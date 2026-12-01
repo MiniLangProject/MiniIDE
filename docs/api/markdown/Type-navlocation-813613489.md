@@ -12,7 +12,7 @@ struct NavLocation
 Represents the nav location data used by the main module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L298)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L399)
 
 ## Members
 
@@ -26,7 +26,7 @@ col
 Stores the col value associated with nav location.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L304)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L405)
 
 <a id="field-field-navlocation-file-file-src-main-ml-1481427432"></a>
 ### file
@@ -38,7 +38,7 @@ file
 Stores the file value associated with nav location.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L300)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L401)
 
 <a id="field-field-navlocation-line-line-src-main-ml-638058584"></a>
 ### line
@@ -50,4 +50,4 @@ line
 Stores the line value associated with nav location.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L302)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L403)

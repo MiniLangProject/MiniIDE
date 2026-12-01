@@ -12,7 +12,7 @@ Reachable from entry: **yes**
 
 - `lang/syntax.ml` as `syntax` → [src/lang/syntax.ml](File-src-lang-syntax-ml-2103667443.md)
 - `platform/win32.ml` as `win` → [src/platform/win32.ml](File-src-platform-win32-ml-830830664.md)
-- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
+- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
 - `ui/theme.ml` as `theme` → [src/ui/theme.ml](File-src-ui-theme-ml-499196665.md)
 
 ## Declarations
@@ -870,6 +870,23 @@ Return an empty rendered Markdown document for cache initialization.
 
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1041)
+
+<a id="function-function-ui-markdown-jump-to-anchor-function-jump-to-anchor-st-target-src-ui-markdown-ml-166446753"></a>
+### jump_to_anchor
+
+```ml
+function jump_to_anchor(st, target)
+```
+
+Navigate to an anchor after a linked Markdown page has been opened.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `st` | `dynamic` | — | Current editor state. |
+| `target` | `dynamic` | — | Link fragment beginning with #. |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1079)
 
 <a id="function-function-ui-markdown-link-at-editor-function-link-at-editor-st-x-y-src-ui-markdown-ml-1515549927"></a>
 ### link_at_editor

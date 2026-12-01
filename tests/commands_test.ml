@@ -60,6 +60,7 @@ function main(args)
   keep_idx = _index_of(labels, "Configuration: Toggle Keep-going")
   max_errors_idx = _index_of(labels, "Configuration: Toggle Max Errors")
   subsystem_idx = _index_of(labels, "Configuration: Toggle Subsystem")
+  console_idx = _index_of(labels, "Panel: Console")
   output_idx = _index_of(labels, "Output: Clear")
   if _assert_true("quick open label exists", quick_idx >= 0) == false then ok = false end if
   if _assert_true("current test label exists", current_test_idx >= 0) == false then ok = false end if
@@ -80,7 +81,9 @@ function main(args)
   end if
   if subsystem_idx >= 0 then
     if _assert_true("pick finds subsystem by alias", commands.pick(ids, labels, search_texts, "subsystem", 0) == ids[subsystem_idx]) == false then ok = false end if
-    if _assert_true("pick finds subsystem by console alias", commands.pick(ids, labels, search_texts, "console", 0) == ids[subsystem_idx]) == false then ok = false end if
+  end if
+  if console_idx >= 0 then
+    if _assert_true("pick finds console panel", commands.pick(ids, labels, search_texts, "console", 0) == ids[console_idx]) == false then ok = false end if
   end if
   if quick_idx >= 0 then
     ranked = commands.ranked_indices(labels, search_texts, "qopen")

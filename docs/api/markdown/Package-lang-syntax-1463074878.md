@@ -18,4 +18,5 @@
 - [`lang.syntax._push_seg`](File-src-lang-syntax-ml-2103667443.md#function-function-lang-syntax-push-seg-function-push-seg-segments-text-kind-src-lang-syntax-ml-1563477006) — function
 - [`lang.syntax.keywords`](File-src-lang-syntax-ml-2103667443.md#function-function-lang-syntax-keywords-function-keywords-src-lang-syntax-ml-1074472159) — function
 - [`lang.syntax.line_segments`](File-src-lang-syntax-ml-2103667443.md#function-function-lang-syntax-line-segments-function-line-segments-line-src-lang-syntax-ml-215739463) — function
+- [`lang.syntax.line_segments_with_state`](File-src-lang-syntax-ml-2103667443.md#function-function-lang-syntax-line-segments-with-state-function-line-segments-with-state-line-in-block-src-lang-syntax-ml-1824362416) — function
 - [`lang.syntax.Segment`](Type-lang-syntax-segment-652467537.md) — struct

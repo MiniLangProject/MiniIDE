@@ -10,8 +10,8 @@ Reachable from entry: **yes**
 
 ## Imports
 
-- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
-- `std/string_builder.ml` as `sb` → `../MiniLangCompilerML/std/string_builder.ml` — external dependency
+- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
+- `std/string_builder.ml` as `sb` → `../release_1_3_17_ml/std/string_builder.ml` — external dependency
 
 ## Declarations
 

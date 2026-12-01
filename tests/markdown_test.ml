@@ -100,13 +100,15 @@ function main(args)
   if _assert_true("mojibake removed from rendered text", _contains(unicode_doc.text, mojibake) == false) == false then ok = false end if
   if _assert_true("strong span survives mojibake normalization", _has_span(unicode_doc, "strong")) == false then ok = false end if
 
-  readme = fs.readAllText("MiniLangCompilerML\\README.md")
+  readme_path = "MiniLangCompilerML\\README.md"
+  if fs.exists(readme_path) == false then readme_path = "..\\MiniLangCompilerML\\README.md" end if
+  readme = fs.readAllText(readme_path)
   if _assert_true("language reference readable", typeof(readme) == "string") == false then ok = false end if
   if typeof(readme) == "string" then
     readme_doc = markdown.render(readme)
-    if _assert_true("language reference apostrophe fixed", _contains(readme_doc.text, "can't grow further") == true) == false then ok = false end if
+    if _assert_true("language reference feature section rendered", _contains(readme_doc.text, "Language and compiler features") == true) == false then ok = false end if
     if _assert_true("language reference mojibake hidden", _contains(readme_doc.text, "â") == false) == false then ok = false end if
-    if _assert_true("language reference heap section rendered", _contains(readme_doc.text, "heap_count()") == true) == false then ok = false end if
+    if _assert_true("language reference project section rendered", _contains(readme_doc.text, "Compile a project") == true) == false then ok = false end if
   end if
 
   if ok then

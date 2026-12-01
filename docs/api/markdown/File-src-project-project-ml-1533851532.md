@@ -10,8 +10,8 @@ Reachable from entry: **yes**
 
 ## Imports
 
-- `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
-- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
+- `std/fs.ml` as `fs` → `../release_1_3_17_ml/std/fs.ml` — external dependency
+- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
 
 ## Declarations
 
@@ -68,6 +68,39 @@ Remove duplicate entries from strings.
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L152)
 
+<a id="function-function-project-project-json-string-property-function-json-string-property-text-key-src-project-project-ml-476469837"></a>
+### _json_string_property
+
+```ml
+function _json_string_property(text, key)
+```
+
+Read a simple top-level JSON string property from a MiniPixels manifest. The MiniPixels driver performs authoritative JSON validation before a build.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `dynamic` | — | Manifest source. |
+| `key` | `dynamic` | — | Property name. |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L240)
+
+<a id="function-function-project-project-minipixels-import-root-function-minipixels-import-root-root-src-project-project-ml-1147665107"></a>
+### _minipixels_import_root
+
+```ml
+function _minipixels_import_root(root)
+```
+
+Locate the MiniPixels source root for IDE symbol and import navigation.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `root` | `dynamic` | — | Project root. |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L255)
+
 <a id="function-function-project-project-parse-project-file-function-parse-project-file-path-root-src-project-project-ml-817428450"></a>
 ### _parse_project_file
 
@@ -83,13 +116,13 @@ Parse project file.
 | `root` | `dynamic` | — | root value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L236)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L270)
 
-<a id="function-function-project-project-scan-dir-function-scan-dir-path-depth-out-files-src-project-project-ml-598517587"></a>
+<a id="function-function-project-project-scan-dir-function-scan-dir-path-depth-out-files-inside-assets-src-project-project-ml-883303545"></a>
 ### _scan_dir
 
 ```ml
-function _scan_dir(path, depth, out_files)
+function _scan_dir(path, depth, out_files, inside_assets)
 ```
 
 Scan directory.
@@ -99,9 +132,10 @@ Scan directory.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 | `depth` | `dynamic` | — | depth value consumed by this operation. |
 | `out_files` | `dynamic` | — | out_files value consumed by this operation. |
+| `inside_assets` | `dynamic` | — | Whether this directory belongs to the asset tree. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L181)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L182)
 
 <a id="function-function-project-project-sort-strings-function-sort-strings-items-src-project-project-ml-1845885793"></a>
 ### _sort_strings
@@ -219,7 +253,7 @@ Load project.
 | `root` | `dynamic` | — | root value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L349)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L395)
 
 <a id="function-function-project-project-load-project-file-function-load-project-file-path-src-project-project-ml-205173262"></a>
 ### load_project_file
@@ -235,7 +269,7 @@ Load project file.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L375)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L426)
 
 - [project.project.MiniProject](Type-project-project-miniproject-1273304103.md) — struct
 <a id="function-function-project-project-path-join-function-path-join-a-b-src-project-project-ml-1853722372"></a>
@@ -269,7 +303,7 @@ Return the project entry path.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L385)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L436)
 
 <a id="function-function-project-project-project-file-path-function-project-file-path-project-src-project-project-ml-1024066472"></a>
 ### project_file_path
@@ -285,7 +319,7 @@ Return the project file path.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L286)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L332)
 
 <a id="function-function-project-project-project-output-path-function-project-output-path-project-src-project-project-ml-2014693874"></a>
 ### project_output_path
@@ -301,7 +335,7 @@ Return the project output path.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L392)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L443)
 
 <a id="function-function-project-project-project-test-entry-path-function-project-test-entry-path-project-src-project-project-ml-1817019038"></a>
 ### project_test_entry_path
@@ -317,7 +351,7 @@ Return the project test entry path.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L399)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L450)
 
 <a id="function-function-project-project-project-working-dir-path-function-project-working-dir-path-project-src-project-project-ml-1166864532"></a>
 ### project_working_dir_path
@@ -333,7 +367,7 @@ Return the project working directory path.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L406)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L457)
 
 - [project.project.ProjectFile](Type-project-project-projectfile-558527884.md) — struct
 <a id="function-function-project-project-resolve-project-path-function-resolve-project-path-project-path-src-project-project-ml-88524739"></a>
@@ -351,7 +385,7 @@ Resolve project path.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L414)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L465)
 
 <a id="function-function-project-project-save-project-function-save-project-project-src-project-project-ml-1457065832"></a>
 ### save_project
@@ -367,7 +401,7 @@ Save project.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L305)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L351)
 
 <a id="function-function-project-project-scan-files-function-scan-files-root-src-project-project-ml-868802743"></a>
 ### scan_files
@@ -383,7 +417,7 @@ Scan files.
 | `root` | `dynamic` | — | root value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L229)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L232)
 
 <a id="function-function-project-project-with-compile-settings-function-with-compile-settings-project-entry-output-src-project-project-ml-2113977589"></a>
 ### with_compile_settings
@@ -401,7 +435,7 @@ Return a copy with updated compile settings.
 | `output` | `dynamic` | — | Output collection or buffer populated by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L332)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L378)
 
 <a id="function-function-project-project-with-run-settings-function-with-run-settings-project-test-entry-run-args-working-dir-src-project-project-ml-247491095"></a>
 ### with_run_settings
@@ -420,4 +454,4 @@ Return a copy with updated run settings.
 | `working_dir` | `dynamic` | — | working_dir value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L342)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L388)

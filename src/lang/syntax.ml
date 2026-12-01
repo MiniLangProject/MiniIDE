@@ -33,7 +33,9 @@ _keywords = [
 "print", "if", "then", "else", "end", "while", "loop", "true", "false", "and", "or", "not",
 "function", "return", "global", "const", "for", "to", "each", "in", "break", "continue",
 "switch", "case", "default", "struct", "enum", "are", "namespace", "import", "as", "package",
-"extern", "from", "returns", "symbol", "out", "static", "inline", "void", "is"
+"extern", "from", "returns", "symbol", "out", "static", "inline", "void", "is",
+"class", "interface", "implements", "extends", "abstract", "final", "override", "public", "private", "protected",
+"async", "await", "yield", "defer", "synchronized", "operator", "iterator", "div"
 ]
 
 /// Return the MiniLang keywords known by the syntax highlighter.
@@ -94,16 +96,34 @@ function _push_seg(segments, text, kind)
   return segments + [Segment(text, kind)]
 end function
 
-/// Tokenize one MiniLang source line into syntax-highlight segments.
+/// Tokenize one MiniLang source line and carry a block comment across lines.
 /// @param line line value consumed by this operation.
-function line_segments(line)
+/// @param in_block Whether an earlier line opened a block comment.
+function line_segments_with_state(line, in_block)
   // Keep validation near the top so callers can treat invalid input as a no-op.
-  if typeof(line) != "string" then return [] end if
+  if typeof(line) != "string" then return [[], in_block] end if
   segments = []
   i = 0
   n = len(line)
   while i < n
     ch = line[i]
+
+    if in_block then
+      start_comment = i
+      closed = false
+      while i + 1 < n
+        if line[i] == "*" and line[i + 1] == "/" then
+          i = i + 2
+          closed = true
+          break
+        end if
+        i = i + 1
+      end while
+      if closed == false then i = n end if
+      segments = _push_seg(segments, s.substr(line, start_comment, i - start_comment), "comment")
+      if closed then in_block = false end if
+      continue
+    end if
 
     if ch == "/" and i + 1 < n and line[i + 1] == "/" then
       segments = _push_seg(segments, s.substr(line, i, n - i), "comment")
@@ -111,17 +131,7 @@ function line_segments(line)
     end if
 
     if ch == "/" and i + 1 < n and line[i + 1] == "*" then
-      start = i
-      i = i + 2
-      while i + 1 < n
-        if line[i] == "*" and line[i + 1] == "/" then
-          i = i + 2
-          break
-        end if
-        i = i + 1
-      end while
-      if i > n then i = n end if
-      segments = _push_seg(segments, s.substr(line, start, i - start), "comment")
+      in_block = true
       continue
     end if
 
@@ -190,5 +200,11 @@ function line_segments(line)
     segments = _push_seg(segments, ch, "operator")
     i = i + 1
   end while
-  return segments
+  return [segments, in_block]
+end function
+
+/// Tokenize a standalone MiniLang source line into syntax-highlight segments.
+/// @param line line value consumed by this operation.
+function line_segments(line)
+  return line_segments_with_state(line, false)[0]
 end function

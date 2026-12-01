@@ -12,7 +12,7 @@ struct Symbol
 Represents the symbol data used by the lang symbols module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L26)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L27)
 
 ## Members
 
@@ -26,7 +26,7 @@ file
 Stores the file value associated with symbol.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L32)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L33)
 
 <a id="field-field-lang-symbols-symbol-kind-kind-src-lang-symbols-ml-1555078496"></a>
 ### kind
@@ -38,7 +38,7 @@ kind
 Stores the kind value associated with symbol.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L30)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L31)
 
 <a id="field-field-lang-symbols-symbol-line-line-src-lang-symbols-ml-1052438624"></a>
 ### line
@@ -50,7 +50,7 @@ line
 Stores the line value associated with symbol.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L34)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L35)
 
 <a id="field-field-lang-symbols-symbol-name-name-src-lang-symbols-ml-1559776970"></a>
 ### name
@@ -62,4 +62,4 @@ name
 Stores the name value associated with symbol.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L28)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L29)

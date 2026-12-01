@@ -279,6 +279,20 @@ function main(args)
   p = project_model.load_project(root)
   snapshot = service.analyze_project(p)
 
+  main_source_path = project_model.path_join(p.root, "src\\main.ml")
+  unsaved_source = "struct Model\n  value as int\n  function jump()\n  end function\nend struct\n// TODO: unsaved marker\n"
+  unsaved_snapshot = service.analyze_project_with_open_files(p, [main_source_path], [unsaved_source])
+  if _assert_true("unsaved method appears in project symbols", len(service.symbol_items(unsaved_snapshot, "Model.jump", 10)) > 0) == false then ok = false end if
+  if _assert_true("unsaved TODO appears in explorer", _has_todo(service.todo_items(unsaved_snapshot, 20), "TODO", "unsaved marker")) == false then ok = false end if
+  member_source = "model as Model\nmodel.ju"
+  member_items = service.completion_items_for_source(unsaved_snapshot, "model.ju", member_source, len(member_source), 20)
+  if _assert_true("typed receiver completes methods", _has_item(member_items, "model.jump", "method")) == false then ok = false end if
+  if _assert_true("typed receiver resolves method definition", service.resolved_symbol_name(unsaved_snapshot, "model.jump", member_source, len(member_source)) == "Model.jump") == false then ok = false end if
+  this_source = "struct Model\n  function test()\n    this.ju"
+  this_items = service.completion_items_for_source(unsaved_snapshot, "this.ju", this_source, len(this_source), 20)
+  if _assert_true("this completes current type methods", _has_item(this_items, "this.jump", "method")) == false then ok = false end if
+  if _assert_true("this resolves current type method", service.resolved_symbol_name(unsaved_snapshot, "this.jump", this_source, len(this_source)) == "Model.jump") == false then ok = false end if
+
   labels = service.completion_labels(snapshot, "mo", 20)
   if _assert_true("symbol completion includes modelValue", _has_label(labels, "modelValue")) == false then ok = false end if
   if _assert_true("symbol completion includes Model", _has_label(labels, "Model")) == false then ok = false end if

@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! Provides ui commands facilities for this project.
+//! Command palette labels, search terms, and fuzzy matching for IDE actions.
 
 package ui.commands
 
@@ -79,30 +79,32 @@ end function
 /// Return the display labels exposed by the command palette.
 function labels()
   return [
+    "Panel: Console", "Panel: Log", "Panel: Problems", "Panel: Git", "Panel: Results", "Panel: Assistant",
     "File: Open Project", "File: Quick Open File", "File: Recent Files", "File: New Project", "File: Reload Project", "File: Close Tab", "File: Save", "File: Save All", "Window: Close Other Tabs", "Window: Close All Tabs", "Output: Copy", "Output: Select All", "Output: Clear",
-    "Build: Clean", "Build: Build", "Build: Rebuild", "Build: Run", "Build: Stop", "Build: Run Tests", "Build: Run Current Test File", "Build: Run Related Test File",
+    "Build: Clean", "Build: Build", "Build: Rebuild", "Build: Run", "Build: Stop", "Build: Run Tests", "Build: Run Current Test File", "Build: Run Related Test File", "Build: Run Selected Test Case", "Build: Rerun Failed Test Cases", "Debug: Start", "Debug: Start Native (GDB)", "Debug: Toggle Breakpoint", "Debug: Continue", "Debug: Step Into", "Debug: Call Stack", "Debug: Variables", "Debug: Breakpoints", "MiniPixels: Validate", "MiniPixels: Pack Assets", "MiniPixels: Build", "MiniPixels: Run", "MiniPixels: Asset Catalog", "MiniPixels: Visual Preview", "Git: Changes", "Git: Working Diff", "Git: Staged Diff", "Git: Stage Selected File", "Git: Unstage Selected File", "Git: Commit Staged Changes", "Git: Commit History",
     "Edit: Undo", "Edit: Redo", "Edit: Cut", "Edit: Copy", "Edit: Paste", "Edit: Find", "Edit: Find Next", "Edit: Select All", "Edit: Rename Symbol Preview", "Edit: Complete", "Edit: Format Document",
-    "Navigation: Back", "Navigation: Forward", "Navigation: Toggle Bookmark", "Navigation: Bookmarks", "Navigation: Next Bookmark", "Navigation: Previous Bookmark", "Navigation: Reveal Active File", "Navigation: Outline", "Navigation: File Structure", "Navigation: Workspace Health", "Navigation: TODOs", "Navigation: Test Explorer", "Navigation: Related Tests", "Navigation: Import Graph", "Navigation: Call Hierarchy", "Navigation: Symbol Info", "Navigation: Code Inspections", "Navigation: Project Index", "Navigation: Project Symbols", "Navigation: Go to Symbol",
+    "Navigation: Back", "Navigation: Forward", "Navigation: Toggle Bookmark", "Navigation: Bookmarks", "Navigation: Next Bookmark", "Navigation: Previous Bookmark", "Navigation: Reveal Active File", "Navigation: Outline", "Navigation: File Structure", "Navigation: Variables and Attributes", "Navigation: Workspace Health", "Navigation: TODOs", "Navigation: Test Explorer", "Navigation: Related Tests", "Navigation: Import Graph", "Navigation: Call Hierarchy", "Navigation: Symbol Info", "Navigation: Code Inspections", "Navigation: Project Index", "Navigation: Project Symbols", "Navigation: Go to Symbol",
     "Navigation: Go to Line", "Navigation: Go to Definition", "Navigation: Find References", "Navigation: Search Word in Project", "Navigation: Problems", "Assistant: Chat Panel", "Assistant: Tool Context",
     "Configuration: Compile Settings", "Configuration: Build Profile Debug", "Configuration: Build Profile Release",
-    "Configuration: Theme Dark", "Configuration: Theme Light", "Configuration: Select Compiler", "Configuration: Reset Compiler",
+    "Configuration: Theme Dark", "Configuration: Theme Light", "Configuration: Select Compiler", "Configuration: Use ML Compiler", "Configuration: Use Python Compiler", "Configuration: Reset Compiler",
     "Configuration: Toggle Keep-going", "Configuration: Toggle Max Errors", "Configuration: Toggle Subsystem", "Configuration: Reload Configuration", "Configuration: AI Assistant Settings", "Configuration: Show Configuration",
-    "Help: Home", "Help: MiniLang Language Reference", "Help: Search MiniLang Help", "Help: About MiniIDE",
+    "Help: Home", "Help: MiniLang Language Reference", "Help: Search MiniLang Help", "MiniDoc: Generate Project Documentation", "MiniDoc: View Project Documentation", "Help: About MiniIDE",
   ]
 end function
 
 /// Return additional search aliases for command palette labels.
 function search_texts()
   return [
+    "output console terminal", "activity diagnostic log", "errors problems", "git status history", "results tests navigation", "assistant chat",
     "file open project workspace ctrl o", "file quick open find file ctrl p", "file recent files switch ctrl e", "file new project create", "file reload project refresh", "file close tab ctrl w editor", "file save ctrl s", "file save all ctrl shift s", "window close other tabs editor", "window close all tabs editor", "output log copy results", "output log select all results", "output log clear results",
-    "build clean", "build compile f5", "build rebuild clean compile", "build run execute f6", "build stop cancel", "build test tests f7", "build test current file ctrl f7", "build test related file ctrl shift f7",
+    "build clean", "build compile f5", "build rebuild clean compile", "build run execute f6", "build stop cancel", "build test tests f7", "build test current file ctrl f7", "build test related file ctrl shift f7", "build test selected case function", "build rerun failed test case", "debug start ctrl f6 probe launch", "debug native gdb symbols dwarf source lines ctrl shift f6", "debug toggle breakpoint f9", "debug continue ctrl f5 resume", "debug step into f10", "debug call stack frames", "debug variables runtime values", "debug breakpoints list", "minipixels manifest validate check", "minipixels assets mpx package pack", "minipixels compile game build", "minipixels game run", "minipixels catalog assets report", "minipixels image audio video gallery preview", "git status source control changes", "git working diff unstaged", "git staged diff index head", "git add stage selected file", "git unstage selected file", "git commit staged changes", "git log commit history",
     "edit undo ctrl z revert", "edit redo ctrl y repeat", "edit cut ctrl x clipboard", "edit copy ctrl c clipboard", "edit paste ctrl v clipboard", "edit find search ctrl f", "edit find next f3", "edit select all ctrl a", "edit rename symbol refactor f2 preview", "edit complete autocomplete ctrl space", "edit format document",
-    "navigation back alt left history previous", "navigation forward alt right history next", "navigation toggle bookmark ctrl f2 marker favorite", "navigation bookmarks shift f2 markers favorites", "navigation next bookmark alt down marker favorite", "navigation previous bookmark alt up marker favorite", "navigation reveal active file project tree select alt f1", "navigation outline symbols current file", "navigation file structure ctrl f12 current symbols", "navigation workspace health dashboard status diagnostics", "navigation todo todos fixme tasks", "navigation test explorer tests runner", "navigation related tests current file", "navigation import graph imports dependencies", "navigation call hierarchy callers references", "navigation symbol info quick documentation inspect", "navigation code inspections unused symbols lint analysis", "navigation project index imports files", "navigation project symbols", "navigation goto symbol ctrl t",
+    "navigation back alt left history previous", "navigation forward alt right history next", "navigation toggle bookmark ctrl f2 marker favorite", "navigation bookmarks shift f2 markers favorites", "navigation next bookmark alt down marker favorite", "navigation previous bookmark alt up marker favorite", "navigation reveal active file project tree select alt f1", "navigation outline symbols current file", "navigation file structure ctrl f12 current symbols", "navigation variables attributes parameters fields local assignments preview", "navigation workspace health dashboard status diagnostics", "navigation todo todos fixme tasks", "navigation test explorer tests runner", "navigation related tests current file", "navigation import graph imports dependencies", "navigation call hierarchy callers references", "navigation symbol info quick documentation inspect", "navigation code inspections unused symbols lint analysis", "navigation project index imports files", "navigation project symbols", "navigation goto symbol ctrl t",
     "navigation goto line ctrl g", "navigation goto definition f12", "navigation find references shift f12", "navigation search word project", "navigation problems diagnostics errors warnings", "assistant chat ai llm copilot", "assistant tool context tabs files minilang help",
     "configuration compile settings compiler build", "configuration build profile debug", "configuration build profile release",
-    "configuration theme dark", "configuration theme light", "configuration compiler select", "configuration compiler reset default",
+    "configuration theme dark", "configuration theme light", "configuration compiler select", "configuration self hosted minilang ml compiler", "configuration python minilang compiler", "configuration compiler reset default",
     "configuration toggle keep going compiler errors", "configuration toggle max errors 20 80 compiler", "configuration toggle subsystem windows console gui cui", "configuration reload", "configuration assistant ai llm provider model openai", "configuration show",
-    "help home welcome", "help minilang language reference", "help search minilang language", "help about miniide",
+    "help home welcome", "help minilang language reference", "help search minilang language", "minidoc documentation generate markdown html", "minidoc documentation view browse", "help about miniide",
   ]
 end function
 

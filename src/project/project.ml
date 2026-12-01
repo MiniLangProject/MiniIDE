@@ -178,7 +178,8 @@ end function
 /// @param path Path of the file or directory used by the operation.
 /// @param depth depth value consumed by this operation.
 /// @param out_files out_files value consumed by this operation.
-function _scan_dir(path, depth, out_files)
+/// @param inside_assets Whether this directory belongs to the asset tree.
+function _scan_dir(path, depth, out_files, inside_assets)
   // Walk collections defensively because project data can be partially populated.
   entries = fs.listDir(path)
   if typeof(entries) == "error" then return out_files end if
@@ -189,14 +190,14 @@ function _scan_dir(path, depth, out_files)
   if len(entries) > 0 then
     for i = 0 to len(entries) - 1
       nm = entries[i]
-      if nm == ".git" or nm == "build" or nm == "__pycache__" or nm == "MiniLangCompilerML" then
+      if nm == ".git" or nm == "build" or nm == "__pycache__" or nm == ".minipixels" or nm == ".minilang-cache" or nm == "MiniLangCompilerML" then
         continue
       end if
       full = path_join(path, nm)
       if fs.isDir(full) then
         dirs = dirs + [nm]
       else
-        if has_ext(nm, ".ml") or has_ext(nm, ".mlproj") then
+        if inside_assets or has_ext(nm, ".ml") or has_ext(nm, ".mlproj") or has_ext(nm, ".md") or has_ext(nm, ".png") or has_ext(nm, ".jpg") or has_ext(nm, ".jpeg") or has_ext(nm, ".wav") or has_ext(nm, ".mp3") or has_ext(nm, ".mp4") or has_ext(nm, ".webm") or has_ext(nm, ".ogg") or has_ext(nm, ".json") or has_ext(nm, ".toml") or nm == "minidoc.toml" then
           files = files + [nm]
         end if
       end if
@@ -208,8 +209,10 @@ function _scan_dir(path, depth, out_files)
       dn = dirs[di]
       dp = path_join(path, dn)
       out_files = _append_file(out_files, dp, dn, true, depth)
-      if depth < 6 then
-        out_files = _scan_dir(dp, depth + 1, out_files)
+      limit = 6
+      if inside_assets or dn == "assets" then limit = 16 end if
+      if depth < limit then
+        out_files = _scan_dir(dp, depth + 1, out_files, inside_assets or dn == "assets")
       end if
     end for
   end if
@@ -227,7 +230,38 @@ end function
 /// Scan files.
 /// @param root root value consumed by this operation.
 function scan_files(root)
-  return _scan_dir(root, 0, [])
+  return _scan_dir(root, 0, [], false)
+end function
+
+/// Read a simple top-level JSON string property from a MiniPixels manifest.
+/// The MiniPixels driver performs authoritative JSON validation before a build.
+/// @param text Manifest source.
+/// @param key Property name.
+function _json_string_property(text, key)
+  marker = "\"" + key + "\""
+  pos = s.indexOf(text, marker, 0)
+  if pos < 0 then return "" end if
+  colon = s.indexOf(text, ":", pos + len(marker))
+  if colon < 0 then return "" end if
+  start = s.indexOf(text, "\"", colon + 1)
+  if start < 0 then return "" end if
+  stop = s.indexOf(text, "\"", start + 1)
+  if stop < 0 then return "" end if
+  return s.substr(text, start + 1, stop - start - 1)
+end function
+
+/// Locate the MiniPixels source root for IDE symbol and import navigation.
+/// @param root Project root.
+function _minipixels_import_root(root)
+  base = root
+  for i = 0 to 5
+    direct = path_join(base, "src\\minipixels.ml")
+    if fs.exists(direct) then return abspath(path_join(base, "src")) end if
+    sibling = path_join(base, "MiniPixels\\src\\minipixels.ml")
+    if fs.exists(sibling) then return abspath(path_join(base, "MiniPixels\\src")) end if
+    base = path_join(base, "..")
+  end for
+  return ""
 end function
 
 /// Parse project file.
@@ -253,6 +287,18 @@ function _parse_project_file(path, root)
     end if
   end if
   if typeof(text) == "string" and text != "" then
+    if has_ext(path, "minipixels.json") then
+      kind = "minipixels"
+      json_name = _json_string_property(text, "name")
+      if json_name != "" then name = json_name end if
+      json_main = _json_string_property(text, "main")
+      if json_main != "" then entry = json_main end if
+      output = "build\\" + name + ".exe"
+      default_import_paths = ["src"]
+      pixels_root = _minipixels_import_root(root)
+      if pixels_root != "" then default_import_paths = default_import_paths + [pixels_root] end if
+      default_import_paths = default_import_paths + [path_join(root, "build\\generated")]
+    end if
     lines = s.split(s.replaceAll(text, "\r\n", "\n"), "\n")
     if len(lines) > 0 then
       for i = 0 to len(lines) - 1
@@ -349,7 +395,7 @@ end function
 function load_project(root)
   // Walk collections defensively because project data can be partially populated.
   if typeof(root) != "string" or root == "" then root = "." end if
-  if has_ext(root, ".mlproj") then return load_project_file(root) end if
+  if has_ext(root, ".mlproj") or has_ext(root, "minipixels.json") then return load_project_file(root) end if
   root = abspath(root)
 
   proj_file = path_join(root, "MiniIDE.mlproj")
@@ -365,6 +411,11 @@ function load_project(root)
         end for
       end if
     end if
+  end if
+
+  if fs.exists(proj_file) == false then
+    pixels_file = path_join(root, "minipixels.json")
+    if fs.exists(pixels_file) then proj_file = pixels_file end if
   end if
 
   return _parse_project_file(proj_file, root)

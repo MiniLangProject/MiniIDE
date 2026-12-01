@@ -12,7 +12,7 @@ struct SymbolIndex
 Represents the symbol index data used by the lang symbols module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L38)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L39)
 
 ## Members
 
@@ -26,4 +26,4 @@ symbols
 Stores the symbols value associated with symbol index.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L40)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L41)

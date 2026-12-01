@@ -11,8 +11,9 @@ Reachable from entry: **yes**
 ## Imports
 
 - `lang/syntax.ml` as `syntax` → [src/lang/syntax.ml](File-src-lang-syntax-ml-2103667443.md)
-- `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
-- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
+- `project/project.ml` as `project_model` → [src/project/project.ml](File-src-project-project-ml-1533851532.md)
+- `std/fs.ml` as `fs` → `../release_1_3_17_ml/std/fs.ml` — external dependency
+- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
 
 ## Declarations
 
@@ -34,7 +35,7 @@ Add symbol.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L88)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L114)
 
 <a id="function-function-lang-symbols-completion-add-function-completion-add-items-name-prefix-limit-src-lang-symbols-ml-1973820499"></a>
 ### _completion_add
@@ -53,7 +54,7 @@ Add a completion item when it is not already present.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L200)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L354)
 
 <a id="function-function-lang-symbols-completion-has-function-completion-has-items-name-src-lang-symbols-ml-102265454"></a>
 ### _completion_has
@@ -70,7 +71,23 @@ Return true when a completion item is already present.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L185)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L339)
+
+<a id="function-function-lang-symbols-field-name-function-field-name-line-src-lang-symbols-ml-866005391"></a>
+### _field_name
+
+```ml
+function _field_name(line)
+```
+
+Return a field name after optional access and static modifiers.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `line` | `dynamic` | — | Trimmed declaration line. |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L84)
 
 <a id="function-function-lang-symbols-has-symbol-function-has-symbol-symbols-name-src-lang-symbols-ml-1263651325"></a>
 ### _has_symbol
@@ -87,7 +104,7 @@ Return true when symbol.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L72)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L98)
 
 <a id="function-function-lang-symbols-is-word-char-function-is-word-char-ch-src-lang-symbols-ml-430925392"></a>
 ### _is_word_char
@@ -103,7 +120,7 @@ Return true when a character belongs to an editor word.
 | `ch` | `dynamic` | — | ch value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L45)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L58)
 
 <a id="function-function-lang-symbols-scan-source-function-scan-source-path-text-symbols-src-lang-symbols-ml-1586744268"></a>
 ### _scan_source
@@ -121,7 +138,7 @@ Scan source.
 | `symbols` | `dynamic` | — | symbols value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L98)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L124)
 
 <a id="function-function-lang-symbols-take-word-function-take-word-text-start-src-lang-symbols-ml-1057623360"></a>
 ### _take_word
@@ -138,7 +155,7 @@ Read word.
 | `start` | `dynamic` | — | start value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L55)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L68)
 
 <a id="function-function-lang-symbols-build-index-function-build-index-project-src-lang-symbols-ml-1420651198"></a>
 ### build_index
@@ -154,7 +171,7 @@ Build index.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L162)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L225)
 
 <a id="function-function-lang-symbols-completions-function-completions-index-prefix-src-lang-symbols-ml-1287723581"></a>
 ### completions
@@ -171,7 +188,24 @@ Return completion items matching a word prefix.
 | `prefix` | `dynamic` | — | prefix value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L211)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L365)
 
 - [lang.symbols.Symbol](Type-lang-symbols-symbol-1041781040.md) — struct
 - [lang.symbols.SymbolIndex](Type-lang-symbols-symbolindex-695056204.md) — struct
+<a id="function-function-lang-symbols-variable-previews-function-variable-previews-text-src-lang-symbols-ml-1428875626"></a>
+### variable_previews
+
+```ml
+function variable_previews(text)
+```
+
+Return source-level fields, parameters and assignments for the active file. Values are source expressions, not evaluated runtime values.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `dynamic` | — | MiniLang source text. |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L263)
+
+- [lang.symbols.VariablePreview](Type-lang-symbols-variablepreview-426358728.md) — struct

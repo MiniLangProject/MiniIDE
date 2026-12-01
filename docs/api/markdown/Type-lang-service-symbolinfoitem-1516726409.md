@@ -12,7 +12,7 @@ struct SymbolInfoItem
 Represents the symbol info item data used by the lang service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L151)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L152)
 
 ## Members
 
@@ -26,7 +26,7 @@ file
 Stores the file value associated with symbol info item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L157)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L158)
 
 <a id="field-field-lang-service-symbolinfoitem-kind-kind-src-lang-service-ml-1798689359"></a>
 ### kind
@@ -38,7 +38,7 @@ kind
 Stores the kind value associated with symbol info item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L155)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L156)
 
 <a id="field-field-lang-service-symbolinfoitem-line-line-src-lang-service-ml-595369027"></a>
 ### line
@@ -50,7 +50,7 @@ line
 Stores the line value associated with symbol info item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L159)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L160)
 
 <a id="field-field-lang-service-symbolinfoitem-name-name-src-lang-service-ml-1596589785"></a>
 ### name
@@ -62,7 +62,7 @@ name
 Stores the name value associated with symbol info item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L153)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L154)
 
 <a id="field-field-lang-service-symbolinfoitem-reference-count-reference-count-src-lang-service-ml-2125831783"></a>
 ### reference_count
@@ -74,4 +74,4 @@ reference_count
 Stores the reference count value associated with symbol info item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L161)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L162)

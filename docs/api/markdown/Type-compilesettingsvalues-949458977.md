@@ -12,7 +12,7 @@ struct CompileSettingsValues
 Represents the compile settings values data used by the main module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L278)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L379)
 
 ## Members
 
@@ -26,7 +26,7 @@ compiler
 Stores the compiler value associated with compile settings values.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L290)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L391)
 
 <a id="field-field-compilesettingsvalues-entry-entry-src-main-ml-1701075584"></a>
 ### entry
@@ -38,7 +38,7 @@ entry
 Stores the entry value associated with compile settings values.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L280)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L381)
 
 <a id="field-field-compilesettingsvalues-extra-args-extra-args-src-main-ml-1472389328"></a>
 ### extra_args
@@ -50,7 +50,7 @@ extra_args
 Stores the extra args value associated with compile settings values.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L294)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L395)
 
 <a id="field-field-compilesettingsvalues-max-text-max-text-src-main-ml-1598820056"></a>
 ### max_text
@@ -62,7 +62,7 @@ max_text
 Stores the max text value associated with compile settings values.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L292)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L393)
 
 <a id="field-field-compilesettingsvalues-output-output-src-main-ml-2062203818"></a>
 ### output
@@ -74,7 +74,7 @@ output
 Stores the output value associated with compile settings values.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L282)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L383)
 
 <a id="field-field-compilesettingsvalues-run-args-run-args-src-main-ml-804812526"></a>
 ### run_args
@@ -86,7 +86,7 @@ run_args
 Stores the run args value associated with compile settings values.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L286)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L387)
 
 <a id="field-field-compilesettingsvalues-test-entry-test-entry-src-main-ml-692573530"></a>
 ### test_entry
@@ -98,7 +98,7 @@ test_entry
 Stores the test entry value associated with compile settings values.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L284)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L385)
 
 <a id="field-field-compilesettingsvalues-working-dir-working-dir-src-main-ml-796867652"></a>
 ### working_dir
@@ -110,4 +110,4 @@ working_dir
 Stores the working dir value associated with compile settings values.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L288)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L389)

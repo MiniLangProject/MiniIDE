@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! Provides build build service facilities for this project.
+//! Background compiler and program jobs, live output capture, and build diagnostics.
 
 package build.build_service
 
@@ -36,6 +36,15 @@ extern function CreateDirectoryW(path as wstr, securityAttributes as ptr) from "
 /// @param template template value consumed by this operation.
 /// @returns Native ptr result produced by the call.
 extern function CreateFileWInherit(path as wstr, access as int, share as int, security as bytes, creation as int, flags as int, template as ptr) from "kernel32.dll" symbol "CreateFileW" returns ptr
+/// Open a log for reading while its child process still writes to it.
+/// @internal
+extern function CreateFileWSharedRead(path as wstr, access as u32, share as u32, security as ptr, creation as u32, flags as u32, template as ptr) from "kernel32.dll" symbol "CreateFileW" returns ptr
+/// Read a snapshot of a live process log.
+/// @internal
+extern function ReadFileShared(handle as ptr, output as bytes, count as u32, actual as bytes, overlapped as ptr) from "kernel32.dll" symbol "ReadFile" returns bool
+/// Get the current byte length of a live process log.
+/// @internal
+extern function GetFileSizeExShared(handle as ptr, output as bytes) from "kernel32.dll" symbol "GetFileSizeEx" returns bool
 /// Bind the native CreateProcessW API used by MiniIDE.
 /// @param applicationName applicationName value consumed by this operation.
 /// @param commandLine commandLine value consumed by this operation.
@@ -77,10 +86,14 @@ extern function Sleep(ms as int) from "kernel32.dll" symbol "Sleep" returns void
 const INVALID_HANDLE_VALUE = -1
 /// Defines the generic write constant used by the build build service module.
 const GENERIC_WRITE = 0x40000000
+/// Defines read access for sharing a process log.
+const GENERIC_READ = 0x80000000
 /// Defines the file share read constant used by the build build service module.
 const FILE_SHARE_READ = 0x00000001
 /// Defines the file share write constant used by the build build service module.
 const FILE_SHARE_WRITE = 0x00000002
+/// Defines the existing-file disposition for live log reads.
+const OPEN_EXISTING = 3
 /// Defines the create always constant used by the build build service module.
 const CREATE_ALWAYS = 2
 /// Defines the file attribute normal constant used by the build build service module.
@@ -233,6 +246,13 @@ function _q(x)
   return "\"" + x + "\""
 end function
 
+/// Prefix a Python compiler script with the Python interpreter.
+/// @param compiler Path to the selected compiler executable or script.
+function compiler_command(compiler)
+  if s.endsWith(s.toLowerAscii(compiler), ".py") then return "python " + _q(compiler) end if
+  return _q(compiler)
+end function
+
 /// Joins path fragments used by build and process operations.
 /// @param a a value consumed by this operation.
 /// @param b b value consumed by this operation.
@@ -289,6 +309,34 @@ end function
 /// Read a build log file, returning an empty string on failure.
 /// @param log_path Path associated with log.
 function _read_log(log_path)
+  // The child retains a writable handle. Read with sharing enabled so debug
+  // stops and compiler output appear before the child exits.
+  handle = CreateFileWSharedRead(log_path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, void, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, void)
+  if handle != INVALID_HANDLE_VALUE then
+    size_buf = bytes(8, 0)
+    has_size = GetFileSizeExShared(handle, size_buf)
+    if has_size then
+      size = _read_u32(size_buf, 0)
+      high = _read_u32(size_buf, 4)
+      if high == 0 and size > 0 and size <= 16777216 then
+        data = bytes(size, 0)
+        actual = bytes(4, 0)
+        ok = ReadFileShared(handle, data, size, actual, void)
+        CloseHandle(handle)
+        if ok then
+          count = _read_u32(actual, 0)
+          if count <= size then
+            live = try(decode(slice(data, 0, count), "utf-8"))
+            if typeof(live) == "string" then return live end if
+          end if
+        end if
+      else
+        CloseHandle(handle)
+      end if
+    else
+      CloseHandle(handle)
+    end if
+  end if
   text = try(fs.readAllText(log_path))
   if typeof(text) == "string" then return text end if
   return ""
@@ -449,19 +497,68 @@ function parse_diagnostics(log_text)
   return items
 end function
 
+/// Return a sortable version number for a release directory such as release_1_3_16_ml.
+/// @param name Directory name.
+/// @param kind Compiler implementation, ml or python.
+function _release_compiler_version(name, kind)
+  suffix = "_ml"
+  if kind == "python" then suffix = "_py" end if
+  if s.startsWith(name, "release_") == false or s.endsWith(name, suffix) == false then return -1 end if
+  core = s.substr(name, len("release_"), len(name) - len("release_") - len(suffix))
+  parts = s.split(core, "_")
+  if len(parts) != 3 then return -1 end if
+  major = toNumber(parts[0])
+  minor = toNumber(parts[1])
+  patch = toNumber(parts[2])
+  if typeof(major) != "int" or typeof(minor) != "int" or typeof(patch) != "int" then return -1 end if
+  if major < 0 or minor < 0 or patch < 0 or minor >= 1000 or patch >= 1000 then return -1 end if
+  return major * 1000000 + minor * 1000 + patch
+end function
+
+/// Find the newest complete release checkout, falling back to the ordinary sibling checkout.
+/// @param project Project whose parent directories are searched.
+/// @param kind Compiler implementation, ml or python.
+function workspace_compiler(project, kind)
+  root = "."
+  if typeof(project) == "struct" then root = project.root end if
+  executable = "build\\mlc_win64.exe"
+  fallback = "MiniLangCompilerML\\build\\mlc_win64.exe"
+  if kind == "python" then
+    executable = "mlc_win64.py"
+    fallback = "MiniLangCompilerPy\\mlc_win64.py"
+  end if
+  best = ""
+  best_version = -1
+  fallback_path = ""
+  base = root
+  for depth = 0 to 5
+    entries = fs.listDir(base)
+    if typeof(entries) == "array" and len(entries) > 0 then
+      for i = 0 to len(entries) - 1
+        version = _release_compiler_version(entries[i], kind)
+        if version <= best_version then continue end if
+        candidate = _resolve(base, entries[i] + "\\" + executable)
+        if fs.exists(candidate) then
+          best = candidate
+          best_version = version
+        end if
+      end for
+    end if
+    candidate_fallback = _resolve(base, fallback)
+    if fallback_path == "" and fs.exists(candidate_fallback) then fallback_path = candidate_fallback end if
+    base = _resolve(base, "..")
+  end for
+  if best != "" then return best end if
+  if fallback_path != "" then return fallback_path end if
+  return _resolve(root, fallback)
+end function
+
 /// Return the default self-hosted compiler path for a project.
 /// @param project project value consumed by this operation.
 function default_compiler(project)
-  root = "."
-  if typeof(project) == "struct" then root = project.root end if
-  rel = "MiniLangCompilerML\\build\\mlc_win64.exe"
-  direct = _resolve(root, rel)
-  if fs.exists(direct) then return direct end if
-  parent = _resolve(root, "..\\" + rel)
-  if fs.exists(parent) then return parent end if
-  grandparent = _resolve(root, "..\\..\\" + rel)
-  if fs.exists(grandparent) then return grandparent end if
-  return direct
+  ml = workspace_compiler(project, "ml")
+  if fs.exists(ml) then return ml end if
+  return workspace_compiler(project, "python")
 end function
 
 /// Read a boolean option with a default fallback.
@@ -524,7 +621,7 @@ function _compile_paths(project, compiler_override, keep_going, max_errors, subs
   subsystem = _string_value(subsystem, "windows")
   extra_args = _string_value(extra_args, "")
 
-  cmd = _q(compiler) + " " + _q(input_path) + " " + _q(output_path)
+  cmd = compiler_command(compiler) + " " + _q(input_path) + " " + _q(output_path)
   if keep_going then
     cmd = cmd + " --keep-going --max-errors " + max_errors
   end if
@@ -549,6 +646,35 @@ function _failed_job(log_path, command_line, compiler, message)
   log_text = message
   fs.writeAllText(log_path, log_text)
   return BuildJob(void, void, -1, log_path, log_text, command_line, compiler, false)
+end function
+
+/// Start a background tool with the same captured output and cancellation as builds.
+/// @param root Working directory of the tool.
+/// @param executable Executable or Python script path.
+/// @param args Quoted argument tail supplied by the caller.
+/// @param log_path Path for captured stdout and stderr.
+function start_tool(root, executable, args, log_path)
+  cmd = compiler_command(executable) + " " + args
+  _ensure_dir(_dirname(log_path))
+  wr = fs.writeAllText(log_path, "")
+  if typeof(wr) == "error" then return _failed_job(log_path, cmd, executable, "Tool start failed: cannot write " + log_path) end if
+  sa = bytes(24, 0)
+  _write_u32(sa, 0, 24)
+  _write_ptr(sa, 8, 0)
+  _write_u32(sa, 16, 1)
+  log_handle = CreateFileWInherit(log_path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, sa, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, void)
+  if log_handle == INVALID_HANDLE_VALUE then return _failed_job(log_path, cmd, executable, "Tool start failed: cannot open " + log_path) end if
+  si = bytes(104, 0)
+  _write_u32(si, 0, 104)
+  _write_u32(si, 60, STARTF_USESHOWWINDOW | STARTF_USESTDHANDLES)
+  _write_u16(si, 64, SW_HIDE)
+  _write_ptr(si, 88, log_handle)
+  _write_ptr(si, 96, log_handle)
+  pi = bytes(24, 0)
+  ok = CreateProcessW(void, cmd, void, void, true, CREATE_NO_WINDOW, void, root, si, pi)
+  CloseHandle(log_handle)
+  if ok == false then return _failed_job(log_path, cmd, executable, "Tool start failed: CreateProcessW failed.\r\nCommand: " + cmd) end if
+  return BuildJob(_read_ptr(pi, 0), _read_ptr(pi, 8), STILL_ACTIVE, log_path, "", cmd, executable, true)
 end function
 
 /// Start compile with options.
@@ -679,7 +805,7 @@ function _test_compile_paths_for_entry(project, test_entry_override, compiler_ov
   subsystem = _string_value(subsystem, "console")
   extra_args = _string_value(extra_args, "")
 
-  cmd = _q(compiler) + " " + _q(input_path) + " " + _q(output_path)
+  cmd = compiler_command(compiler) + " " + _q(input_path) + " " + _q(output_path)
   if keep_going then
     cmd = cmd + " --keep-going --max-errors " + max_errors
   end if

@@ -12,7 +12,7 @@ struct CompletionItem
 Represents the completion item data used by the lang service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L125)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L126)
 
 ## Members
 
@@ -26,7 +26,7 @@ file
 Stores the file value associated with completion item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L133)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L134)
 
 <a id="field-field-lang-service-completionitem-insert-text-insert-text-src-lang-service-ml-1370950113"></a>
 ### insert_text
@@ -38,7 +38,7 @@ insert_text
 Stores the insert text value associated with completion item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L129)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L130)
 
 <a id="field-field-lang-service-completionitem-kind-kind-src-lang-service-ml-1299823449"></a>
 ### kind
@@ -50,7 +50,7 @@ kind
 Stores the kind value associated with completion item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L131)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L132)
 
 <a id="field-field-lang-service-completionitem-label-label-src-lang-service-ml-940397261"></a>
 ### label
@@ -62,7 +62,7 @@ label
 Stores the label value associated with completion item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L127)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L128)
 
 <a id="field-field-lang-service-completionitem-line-line-src-lang-service-ml-1250918229"></a>
 ### line
@@ -74,4 +74,4 @@ line
 Stores the line value associated with completion item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L135)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L136)

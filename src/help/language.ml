@@ -27,14 +27,16 @@ import "project/project.ml" as project_model
 /// @param compiler_path Path associated with compiler.
 function reference_path(root, compiler_path)
   if typeof(root) != "string" or root == "" then root = "." end if
+  if typeof(compiler_path) == "string" and compiler_path != "" then
+    compiler_dir = project_model.dirname(compiler_path)
+    selected_readme = project_model.path_join(compiler_dir, "README.md")
+    if s.endsWith(s.toLowerAscii(compiler_path), ".exe") then selected_readme = project_model.path_join(compiler_dir, "..\\README.md") end if
+    if fs.exists(selected_readme) then return selected_readme end if
+  end if
   p = project_model.path_join(root, "MiniLangCompilerML\\README.md")
   if fs.exists(p) == false then p = project_model.path_join(".", "MiniLangCompilerML\\README.md") end if
   if fs.exists(p) == false then p = project_model.path_join(root, "..\\MiniLangCompilerML\\README.md") end if
   if fs.exists(p) == false then p = project_model.path_join(root, "..\\..\\MiniLangCompilerML\\README.md") end if
-  if fs.exists(p) == false and typeof(compiler_path) == "string" and compiler_path != "" then
-    compiler_dir = project_model.dirname(compiler_path)
-    p = project_model.path_join(compiler_dir, "..\\README.md")
-  end if
   if fs.exists(p) then return p end if
   return ""
 end function

@@ -11,8 +11,8 @@ Reachable from entry: **yes**
 ## Imports
 
 - `project/project.ml` as `project_model` → [src/project/project.ml](File-src-project-project-ml-1533851532.md)
-- `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
-- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
+- `std/fs.ml` as `fs` → `../release_1_3_17_ml/std/fs.ml` — external dependency
+- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
 
 ## Declarations
 
@@ -30,7 +30,7 @@ Extract the visible title from a Markdown heading line.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/help/language.ml#L55)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/help/language.ml#L57)
 
 <a id="function-function-help-language-snippet-function-snippet-line-src-help-language-ml-281659561"></a>
 ### _snippet
@@ -46,7 +46,7 @@ Build a compact search-result snippet from one matched line.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/help/language.ml#L69)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/help/language.ml#L71)
 
 <a id="function-function-help-language-read-reference-function-read-reference-root-compiler-path-src-help-language-ml-528458914"></a>
 ### read_reference
@@ -63,7 +63,7 @@ Read reference.
 | `compiler_path` | `dynamic` | — | Path associated with compiler. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/help/language.ml#L45)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/help/language.ml#L47)
 
 <a id="function-function-help-language-reference-path-function-reference-path-root-compiler-path-src-help-language-ml-1612605702"></a>
 ### reference_path
@@ -97,4 +97,4 @@ Search a Markdown document and return matching snippets.
 | `query` | `dynamic` | — | query value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/help/language.ml#L78)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/help/language.ml#L80)

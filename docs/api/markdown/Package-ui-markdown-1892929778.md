@@ -59,6 +59,7 @@
 - [`ui.markdown._write_markdown_editor`](File-src-ui-markdown-ml-707379131.md#function-function-ui-markdown-write-markdown-editor-function-write-markdown-editor-st-markdown-preserve-view-src-ui-markdown-ml-497295665) — function
 - [`ui.markdown.clear_cache`](File-src-ui-markdown-ml-707379131.md#function-function-ui-markdown-clear-cache-function-clear-cache-st-idx-src-ui-markdown-ml-843552369) — function
 - [`ui.markdown.empty_doc`](File-src-ui-markdown-ml-707379131.md#function-function-ui-markdown-empty-doc-function-empty-doc-src-ui-markdown-ml-313004551) — function
+- [`ui.markdown.jump_to_anchor`](File-src-ui-markdown-ml-707379131.md#function-function-ui-markdown-jump-to-anchor-function-jump-to-anchor-st-target-src-ui-markdown-ml-166446753) — function
 - [`ui.markdown.link_at_editor`](File-src-ui-markdown-ml-707379131.md#function-function-ui-markdown-link-at-editor-function-link-at-editor-st-x-y-src-ui-markdown-ml-1515549927) — function
 - [`ui.markdown.MarkdownAnchor`](Type-ui-markdown-markdownanchor-797870044.md) — struct
 - [`ui.markdown.MarkdownDocument`](Type-ui-markdown-markdowndocument-1251744316.md) — struct

@@ -2,7 +2,7 @@
 
 [Home](README.md) · [Files](Files.md)
 
-Provides ui commands facilities for this project.
+Command palette labels, search terms, and fuzzy matching for IDE actions.
 
 Package: [`ui.commands`](Package-ui-commands-1357230349.md)
 
@@ -10,7 +10,7 @@ Reachable from entry: **yes**
 
 ## Imports
 
-- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
+- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
 
 ## Declarations
 
@@ -108,7 +108,7 @@ Return the match score for a command palette entry.
 | `query` | `dynamic` | — | query value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/commands.ml#L114)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/commands.ml#L116)
 
 <a id="function-function-ui-commands-matches-function-matches-labels-search-texts-idx-query-src-ui-commands-ml-1135746806"></a>
 ### matches
@@ -127,7 +127,7 @@ Return true when a command palette entry matches the query.
 | `query` | `dynamic` | — | query value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/commands.ml#L134)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/commands.ml#L136)
 
 <a id="function-function-ui-commands-pick-function-pick-ids-labels-search-texts-query-selected-src-ui-commands-ml-186237094"></a>
 ### pick
@@ -147,7 +147,7 @@ Return the command selected by query or list selection.
 | `selected` | `dynamic` | — | selected value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/commands.ml#L164)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/commands.ml#L166)
 
 <a id="function-function-ui-commands-ranked-indices-function-ranked-indices-labels-search-texts-query-src-ui-commands-ml-108402627"></a>
 ### ranked_indices
@@ -165,7 +165,7 @@ Return matching command indices ordered by match strength.
 | `query` | `dynamic` | — | query value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/commands.ml#L142)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/commands.ml#L144)
 
 <a id="function-function-ui-commands-search-texts-function-search-texts-src-ui-commands-ml-811353021"></a>
 ### search_texts
@@ -177,4 +177,4 @@ function search_texts()
 Return additional search aliases for command palette labels.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/commands.ml#L95)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/commands.ml#L96)

@@ -21,6 +21,7 @@ package lang.symbols
 import std.fs as fs
 import std.string as s
 import lang.syntax as syntax
+import "project/project.ml" as project_model
 
 /// Represents the symbol data used by the lang symbols module.
 struct Symbol
@@ -38,6 +39,18 @@ end struct
 struct SymbolIndex
   /// Stores the symbols value associated with symbol index.
   symbols,
+end struct
+
+/// A source-level variable declaration or assignment shown in the IDE.
+struct VariablePreview
+  /// Qualified name or local identifier.
+  name,
+  /// Field, parameter, or variable category.
+  kind,
+  /// Zero-based source line.
+  line,
+  /// Source expression or type text.
+  detail,
 end struct
 
 /// Return true when a character belongs to an editor word.
@@ -64,6 +77,19 @@ function _take_word(text, start)
   end while
   if i <= begin then return "" end if
   return s.substr(text, begin, i - begin)
+end function
+
+/// Return a field name after optional access and static modifiers.
+/// @param line Trimmed declaration line.
+function _field_name(line)
+  rest = s.trim(line)
+  while s.startsWith(rest, "public ") or s.startsWith(rest, "private ") or s.startsWith(rest, "protected ") or s.startsWith(rest, "static ")
+    space = s.indexOf(rest, " ", 0)
+    rest = s.trim(s.substr(rest, space + 1, len(rest) - space - 1))
+  end while
+  name = _take_word(rest, 0)
+  if name == "end" or name == "function" or name == "" then return "" end if
+  return name
 end function
 
 /// Return true when symbol.
@@ -103,13 +129,22 @@ function _scan_source(path, text, symbols)
   if len(lines) <= 0 then return symbols end if
 
   current_struct = ""
+  current_type_kind = ""
+  in_method = false
   for i = 0 to len(lines) - 1
     raw = lines[i]
     line = s.trim(raw)
     if line == "" or s.startsWith(line, "//") then continue end if
 
-    if s.startsWith(line, "end struct") then
+    if s.startsWith(line, "end function") then
+      in_method = false
+      continue
+    end if
+
+    if s.startsWith(line, "end struct") or s.startsWith(line, "end class") or s.startsWith(line, "end interface") then
       current_struct = ""
+      current_type_kind = ""
+      in_method = false
       continue
     end if
 
@@ -128,7 +163,22 @@ function _scan_source(path, text, symbols)
     if s.startsWith(line, "struct ") then
       nm_struct = _take_word(line, len("struct "))
       current_struct = nm_struct
+      current_type_kind = "struct"
       symbols = _add_symbol(symbols, nm_struct, "struct", path, i)
+      continue
+    end if
+
+    if s.startsWith(line, "class ") or s.startsWith(line, "interface ") then
+      kind = "class"
+      offset = len("class ")
+      if s.startsWith(line, "interface ") then
+        kind = "interface"
+        offset = len("interface ")
+      end if
+      nm_type = _take_word(line, offset)
+      current_struct = nm_type
+      current_type_kind = kind
+      symbols = _add_symbol(symbols, nm_type, kind, path, i)
       continue
     end if
 
@@ -145,6 +195,15 @@ function _scan_source(path, text, symbols)
         symbols = _add_symbol(symbols, current_struct + "." + nm_fn, "method", path, i)
       end if
       symbols = _add_symbol(symbols, nm_fn, "function", path, i)
+      in_method = current_type_kind != "interface" and s.indexOf(line, "end function", 0) < 0
+      continue
+    end if
+
+    if current_struct != "" and in_method == false then
+      field = _field_name(line)
+      if field != "" then
+        symbols = _add_symbol(symbols, current_struct + "." + field, "field", path, i)
+      end if
       continue
     end if
 
@@ -152,6 +211,10 @@ function _scan_source(path, text, symbols)
       nm_const = _take_word(line, len("const "))
       symbols = _add_symbol(symbols, nm_const, "const", path, i)
       continue
+    end if
+    if in_method == false and current_struct == "" and s.indexOf(line, " = ", 0) > 0 then
+      variable = _take_word(line, 0)
+      if variable != "" then symbols = _add_symbol(symbols, variable, "variable", path, i) end if
     end if
   end for
   return symbols
@@ -176,7 +239,98 @@ function build_index(project)
       end if
     end for
   end if
+  if typeof(project) == "struct" and project.kind == "minipixels" and typeof(project.import_paths) == "array" then
+    for pi = 0 to len(project.import_paths) - 1
+      base = project_model.resolve_project_path(project, project.import_paths[pi])
+      sdk_marker = project_model.path_join(base, "minipixels.ml")
+      generated_marker = project_model.path_join(base, "generated\\assets.ml")
+      if fs.exists(sdk_marker) == false and fs.exists(generated_marker) == false then continue end if
+      imported = project_model.scan_files(base)
+      for fi = 0 to len(imported) - 1
+        file = imported[fi]
+        if file.is_dir or s.endsWith(s.toLowerAscii(file.path), ".ml") == false then continue end if
+        text = fs.readAllText(file.path)
+        if typeof(text) == "string" then symbols = _scan_source(file.path, text, symbols) end if
+      end for
+    end for
+  end if
   return SymbolIndex(symbols)
+end function
+
+/// Return source-level fields, parameters and assignments for the active file.
+/// Values are source expressions, not evaluated runtime values.
+/// @param text MiniLang source text.
+function variable_previews(text)
+  if typeof(text) != "string" then return [] end if
+  lines = s.split(s.replaceAll(text, "\r\n", "\n"), "\n")
+  result = []
+  type_name = ""
+  callable = ""
+  for i = 0 to len(lines) - 1
+    line = s.trim(lines[i])
+    if line == "" or s.startsWith(line, "//") then continue end if
+    if s.startsWith(line, "end function") then
+      callable = ""
+      continue
+    end if
+    if s.startsWith(line, "end struct") or s.startsWith(line, "end class") or s.startsWith(line, "end interface") then
+      type_name = ""
+      callable = ""
+      continue
+    end if
+    if s.startsWith(line, "struct ") or s.startsWith(line, "class ") or s.startsWith(line, "interface ") then
+      space = s.indexOf(line, " ", 0)
+      type_name = _take_word(line, space + 1)
+      continue
+    end if
+    fn_pos = s.indexOf(line, "function ", 0)
+    if fn_pos >= 0 then
+      callable = _take_word(line, fn_pos + len("function "))
+      if type_name != "" then callable = type_name + "." + callable end if
+      open_paren = s.indexOf(line, "(", fn_pos)
+      close_paren = s.indexOf(line, ")", open_paren + 1)
+      if open_paren >= 0 and close_paren > open_paren then
+        params = s.split(s.substr(line, open_paren + 1, close_paren - open_paren - 1), ",")
+        for pi = 0 to len(params) - 1
+          param = s.trim(params[pi])
+          param_name = _take_word(param, 0)
+          if param_name != "" and param_name != "this" then
+            result = result + [VariablePreview(callable + "." + param_name, "parameter", i, param)]
+          end if
+        end for
+      end if
+      if s.indexOf(line, "end function", 0) >= 0 then callable = "" end if
+      continue
+    end if
+    if type_name != "" and callable == "" then
+      field = _field_name(line)
+      if field != "" then
+        result = result + [VariablePreview(type_name + "." + field, "field", i, line)]
+      end if
+      continue
+    end if
+
+    declared = _take_word(line, 0)
+    if declared != "" and s.startsWith(line, declared + " as ") then
+      qualified_decl = declared
+      if callable != "" then qualified_decl = callable + "." + declared end if
+      result = result + [VariablePreview(qualified_decl, "variable", i, line)]
+      continue
+    end if
+    eq = s.indexOf(line, " = ", 0)
+    if eq > 0 then
+      name = _take_word(line, 0)
+      if name != "" and s.startsWith(line, name + " = ") and s.indexOf(name, ".", 0) < 0 then
+        qualified = name
+        if callable != "" then qualified = callable + "." + name end if
+        detail = s.substr(line, eq + 3, len(line) - eq - 3)
+        if len(detail) > 90 then detail = s.substr(detail, 0, 90) + "..." end if
+        result = result + [VariablePreview(qualified, "variable", i, detail)]
+      end if
+    end if
+    if len(result) >= 300 then break end if
+  end for
+  return result
 end function
 
 /// Return true when a completion item is already present.

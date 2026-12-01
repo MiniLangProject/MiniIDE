@@ -209,6 +209,8 @@ const VK_F5 = 0x74
 const VK_F6 = 0x75
 /// Defines the vk f7 constant used by the platform win32 module.
 const VK_F7 = 0x76
+const VK_F9 = 0x78
+const VK_F10 = 0x79
 /// Defines the vk f12 constant used by the platform win32 module.
 const VK_F12 = 0x7B
 
@@ -1985,7 +1987,7 @@ end function
 /// Open project dialog.
 /// @param hwnd hwnd value consumed by this operation.
 function open_project_dialog(hwnd)
-  filter = _wide_alloc("MiniLang projects (*.mlproj)\0*.mlproj\0All files (*.*)\0*.*\0\0")
+  filter = _wide_alloc("MiniLang and MiniPixels projects\0*.mlproj;minipixels.json\0All files (*.*)\0*.*\0\0")
   title = _wide_alloc("Open Project")
   file_buf = GlobalAlloc(0x40, 8192)
   if file_buf is void then
@@ -2019,7 +2021,7 @@ end function
 /// Open compiler dialog.
 /// @param hwnd hwnd value consumed by this operation.
 function open_compiler_dialog(hwnd)
-  filter = _wide_alloc("Executable (*.exe)\0*.exe\0All files (*.*)\0*.*\0\0")
+  filter = _wide_alloc("MiniLang compilers (*.exe;*.py)\0*.exe;*.py\0All files (*.*)\0*.*\0\0")
   title = _wide_alloc("Select Compiler")
   file_buf = GlobalAlloc(0x40, 8192)
   if file_buf is void then

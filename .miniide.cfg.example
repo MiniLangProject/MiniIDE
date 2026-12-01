@@ -1,12 +1,16 @@
 # Copy this file to .miniide.cfg and adjust the compiler path for your machine.
-compiler=C:\path\to\mlc_win64.exe
+# Leave compiler empty for newest workspace release, or choose either compiler explicitly.
+compiler=
+# Example override: compiler=C:\path\to\mlc_win64.exe
 profile=debug
 keepGoing=true
 maxErrors=80
 subsystem=windows
 extraArgs=
+debug.pdb=false
 
 # Optional profile-specific overrides:
 # debug.maxErrors=160
+# debug.pdb=true requires the MSVC x64 linker (link.exe).
 # release.keepGoing=false
 # release.extraArgs=

@@ -12,7 +12,7 @@ struct BuildJob
 Represents the build job data used by the build build service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L126)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L139)
 
 ## Members
 
@@ -26,7 +26,7 @@ command_line
 Stores the command line value associated with build job.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L138)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L151)
 
 <a id="field-field-build-build-service-buildjob-compiler-compiler-src-build-build-service-ml-1630048693"></a>
 ### compiler
@@ -38,7 +38,7 @@ compiler
 Stores the compiler value associated with build job.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L140)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L153)
 
 <a id="field-field-build-build-service-buildjob-exit-code-exit-code-src-build-build-service-ml-1546690851"></a>
 ### exit_code
@@ -50,7 +50,7 @@ exit_code
 Stores the exit code value associated with build job.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L132)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L145)
 
 <a id="field-field-build-build-service-buildjob-log-path-log-path-src-build-build-service-ml-486274479"></a>
 ### log_path
@@ -62,7 +62,7 @@ log_path
 Stores the log path value associated with build job.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L134)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L147)
 
 <a id="field-field-build-build-service-buildjob-log-text-log-text-src-build-build-service-ml-1303244743"></a>
 ### log_text
@@ -74,7 +74,7 @@ log_text
 Stores the log text value associated with build job.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L136)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L149)
 
 <a id="field-field-build-build-service-buildjob-process-process-src-build-build-service-ml-900901583"></a>
 ### process
@@ -86,7 +86,7 @@ process
 Stores the process value associated with build job.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L128)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L141)
 
 <a id="field-field-build-build-service-buildjob-started-started-src-build-build-service-ml-227252971"></a>
 ### started
@@ -98,7 +98,7 @@ started
 Stores the started value associated with build job.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L142)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L155)
 
 <a id="field-field-build-build-service-buildjob-thread-thread-src-build-build-service-ml-911848495"></a>
 ### thread
@@ -110,4 +110,4 @@ thread
 Stores the thread value associated with build job.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L130)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L143)

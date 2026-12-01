@@ -12,7 +12,7 @@ struct RenameApplyResult
 Represents the rename apply result data used by the lang service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L55)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L56)
 
 ## Members
 
@@ -26,7 +26,7 @@ errors
 Stores the errors value associated with rename apply result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L63)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L64)
 
 <a id="field-field-lang-service-renameapplyresult-files-files-src-lang-service-ml-535366243"></a>
 ### files
@@ -38,7 +38,7 @@ files
 Stores the files value associated with rename apply result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L61)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L62)
 
 <a id="field-field-lang-service-renameapplyresult-ok-ok-src-lang-service-ml-1798335059"></a>
 ### ok
@@ -50,7 +50,7 @@ ok
 Stores the ok value associated with rename apply result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L57)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L58)
 
 <a id="field-field-lang-service-renameapplyresult-replacements-replacements-src-lang-service-ml-1763149013"></a>
 ### replacements
@@ -62,4 +62,4 @@ replacements
 Stores the replacements value associated with rename apply result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L59)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L60)

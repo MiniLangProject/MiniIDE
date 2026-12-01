@@ -16,6 +16,25 @@ import std.fs as fs
 import std.string as s
 import "project/project.ml" as project_model
 import "project/templates.ml" as templates
+import "lang/symbols.ml" as symbols
+
+extern function CreateDirectoryW(path as wstr, securityAttributes as ptr) from "kernel32.dll" symbol "CreateDirectoryW" returns bool
+
+function _has_file(files, name)
+  if typeof(files) != "array" then return false end if
+  for i = 0 to len(files) - 1
+    if files[i].name == name then return true end if
+  end for
+  return false
+end function
+
+function _has_symbol(items, name)
+  if typeof(items) != "array" then return false end if
+  for i = 0 to len(items) - 1
+    if items[i].name == name then return true end if
+  end for
+  return false
+end function
 
 // Print a failed assertion and return false.
 function _assert_true(name, condition)
@@ -51,6 +70,34 @@ function main(args)
   if _assert_true("project root loads through load_project", typeof(loaded_from_root) == "struct") == false then ok = false end if
   if typeof(loaded_from_root) == "struct" then
     if _assert_true("load_project keeps the same project name", loaded_from_root.name == name) == false then ok = false end if
+  end if
+
+  pixel_name = "PixelLoadTest"
+  pixel_root = project_model.path_join("build", pixel_name)
+  pixel_suffix = 0
+  while fs.exists(pixel_root)
+    pixel_suffix = pixel_suffix + 1
+    pixel_root = project_model.path_join("build", pixel_name + pixel_suffix)
+  end while
+  CreateDirectoryW(pixel_root, void)
+  pixel_src = project_model.path_join(pixel_root, "src")
+  pixel_assets = project_model.path_join(pixel_root, "assets")
+  CreateDirectoryW(pixel_src, void)
+  CreateDirectoryW(pixel_assets, void)
+  fs.writeAllText(project_model.path_join(pixel_src, "game.ml"), "function main(args) return 0 end function\n")
+  fs.writeAllText(project_model.path_join(pixel_assets, "sprite.png"), "fixture")
+  pixel_manifest = project_model.path_join(pixel_root, "minipixels.json")
+  fs.writeAllText(pixel_manifest, "{\"name\": \"Pixel Test\", \"main\": \"src/game.ml\", \"assets\": [{\"id\": \"sprite\", \"type\": \"image\", \"path\": \"assets/sprite.png\"}]}")
+  pixels = project_model.load_project(pixel_root)
+  if _assert_true("MiniPixels directory loads without mlproj", pixels.kind == "minipixels") == false then ok = false end if
+  if _assert_true("MiniPixels name comes from manifest", pixels.name == "Pixel Test") == false then ok = false end if
+  if _assert_true("MiniPixels custom main is used", pixels.entry == "src/game.ml") == false then ok = false end if
+  if _assert_true("MiniPixels assets appear in tree", _has_file(pixels.files, "sprite.png")) == false then ok = false end if
+  pixels_from_manifest = project_model.load_project(pixel_manifest)
+  if _assert_true("MiniPixels manifest path loads directly", pixels_from_manifest.kind == "minipixels") == false then ok = false end if
+  if fs.exists("..\\MiniPixels\\src\\minipixels.ml") then
+    sdk_index = symbols.build_index(pixels)
+    if _assert_true("MiniPixels SDK functions are indexed", _has_symbol(sdk_index.symbols, "createConfig")) == false then ok = false end if
   end if
 
   if ok == false then return 1 end if

@@ -20,19 +20,40 @@ param(
 
 $ErrorActionPreference = "Stop"
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$Workspace = (Resolve-Path (Join-Path $Root "..")).Path
 $TempRoot = Join-Path $env:TEMP ("mide-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
-$Compiler = Join-Path $Root "MiniLangCompilerML\build\mlc_win64.exe"
+$Compiler = Join-Path $Workspace "MiniLangCompilerML\build\mlc_win64.exe"
 $CompilerPrefixArgs = @()
-$CompilerInclude = ".\MiniLangCompilerML"
-$PythonExe = Join-Path $env:LOCALAPPDATA "Programs\Python\Python314\python.exe"
+$CompilerInclude = Join-Path $Workspace "MiniLangCompilerML"
+$CompilerConfigPath = $Compiler
+$ReleaseMl = Join-Path $Workspace "release_1_3_16_ml"
+$ReleasePy = Join-Path $Workspace "release_1_3_16_py"
+$mlReleases = @(Get-ChildItem -LiteralPath $Workspace -Directory -Filter 'release_*_ml' |
+  Where-Object { $_.Name -match '^release_(\d+)_(\d+)_(\d+)_ml$' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'build\mlc_win64.exe')) } |
+  Sort-Object { [version]($_.Name -replace '^release_(\d+)_(\d+)_(\d+)_ml$', '$1.$2.$3') } -Descending)
+if ($mlReleases.Count -gt 0) { $ReleaseMl = $mlReleases[0].FullName }
+$pyReleases = @(Get-ChildItem -LiteralPath $Workspace -Directory -Filter 'release_*_py' |
+  Where-Object { $_.Name -match '^release_(\d+)_(\d+)_(\d+)_py$' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'mlc_win64.py')) } |
+  Sort-Object { [version]($_.Name -replace '^release_(\d+)_(\d+)_(\d+)_py$', '$1.$2.$3') } -Descending)
+if ($pyReleases.Count -gt 0) { $ReleasePy = $pyReleases[0].FullName }
+if (Test-Path -LiteralPath (Join-Path $ReleaseMl "build\mlc_win64.exe")) {
+  $Compiler = Join-Path $ReleaseMl "build\mlc_win64.exe"
+  $CompilerInclude = $ReleaseMl
+  $CompilerConfigPath = $Compiler
+}
+$PythonExe = (Get-Command python -ErrorAction SilentlyContinue).Source
 $PythonCompiler = $env:MINILANG_PY_COMPILER
 if ([string]::IsNullOrWhiteSpace($PythonCompiler)) {
-  $PythonCompiler = Join-Path ([Environment]::GetFolderPath("Desktop")) "MiniIDE\MiniLangCompilerPy\mlc_win64.py"
+  $PythonCompiler = Join-Path $ReleasePy "mlc_win64.py"
+  if (-not (Test-Path -LiteralPath $PythonCompiler)) {
+    $PythonCompiler = Join-Path $Workspace "MiniLangCompilerPy\mlc_win64.py"
+  }
 }
-if ((Test-Path -LiteralPath $PythonExe) -and (Test-Path -LiteralPath $PythonCompiler)) {
+if ($PythonExe -and (Test-Path -LiteralPath $PythonExe) -and (Test-Path -LiteralPath $PythonCompiler)) {
   $Compiler = $PythonExe
   $CompilerPrefixArgs = @($PythonCompiler)
   $CompilerInclude = Split-Path -Parent $PythonCompiler
+  $CompilerConfigPath = $PythonCompiler
 }
 $MiniIdeExe = Join-Path $Root "build\MiniIDE.exe"
 $CompiledMiniIdeExe = $null
@@ -220,7 +241,7 @@ function Test-StaticWiring {
   Assert-True ($main.Contains("if id == ID_CTX_TAB_CLOSE_ALL then return _close_all_tabs(st)")) "Command palette must dispatch Close All Tabs."
   Assert-True ($main.Contains("ID_FILE_NEW_PROJECT")) "New standard project command is missing."
   Assert-True ($main.Contains("ID_NAV_OUTLINE")) "Outline command is missing."
-  Assert-True ($main.Contains('" functions, " + outline_type_count + " types, " + outline_const_count + " constants, " + outline_scope_count + " scopes)"')) "Outline title must summarize symbol kinds."
+  Assert-True ($main.Contains('" functions, " + outline_type_count + " types, " + outline_const_count + " constants, " + outline_field_count + " fields, " + outline_variable_count + " variables, " + outline_scope_count + " scopes)"')) "Outline title must summarize symbol kinds."
   Assert-True ($main.Contains("ID_NAV_BACK")) "Navigation Back command is missing."
   Assert-True ($main.Contains("ID_NAV_FORWARD")) "Navigation Forward command is missing."
   Assert-True ($main.Contains("ID_NAV_TOGGLE_BOOKMARK")) "Toggle Bookmark command is missing."
@@ -356,12 +377,15 @@ function Test-StaticWiring {
   Assert-True ($main.Contains("problem_error_count")) "Problems title must summarize error count."
   Assert-True ($main.Contains('" errors, " + problem_warning_count + " warnings, " + problem_info_count + " info)"')) "Problems title must summarize warning and info counts."
   Assert-True ($main.Contains("code inspections, or the last build log")) "Problems empty-state text must mention code inspections."
-  Assert-True ($main.Contains("LIVE_DIAGNOSTICS_IDLE_MS")) "Live diagnostics must wait for editor idle before analyzing saved files."
+  Assert-True ($main.Contains("LIVE_DIAGNOSTICS_IDLE_MS")) "Live diagnostics must wait for editor idle."
   Assert-True ($main.Contains("_update_live_diagnostics(st, now)")) "Status bar must refresh active-file live diagnostics."
   Assert-True ($main.Contains("lang_index._scan_imports(st.project.root, current, st.project.import_paths, text)")) "Live diagnostics must use lightweight active-file import checks."
   Assert-True ($main.Contains('s.indexOf(lower_line, "todo", 0)')) "Live diagnostics must surface active-file TODO hints."
   Assert-True ($main.Contains('"Live: " + error_count + " errors, " + warning_count + " warnings, " + info_count + " info"')) "Live diagnostics must summarize active-file severities."
-  Assert-True ($main.Contains('"Live: unsaved changes; analysis uses saved files"')) "Live diagnostics must mark unsaved analysis as stale."
+  Assert-True ($main.Contains("if _active_dirty(st) then text = _read_editor(st) end if")) "Live diagnostics must analyze unsaved editor text."
+  Assert-True ($main.Contains("lang_service.analyze_project_with_open_files")) "Language navigation must use open editor buffers."
+  Assert-True ($main.Contains("asset_preview.show_catalog")) "Visual Preview must open inside MiniIDE."
+  Assert-True ($build.Contains("function workspace_compiler")) "Workspace compiler discovery is missing."
   Assert-True ($service.Contains("Project entry not found")) "Language service diagnostics must report missing project entry files."
   Assert-True ($service.Contains("Project test entry not found")) "Language service diagnostics must report missing test entry files."
   Assert-True ($service.Contains("Working directory not found")) "Language service diagnostics must report missing working directories."
@@ -515,7 +539,7 @@ function Test-StaticWiring {
   Assert-True ($main.Contains("ctrl and _key_pressed(st, win.VK_P)")) "Ctrl+P Quick Open hotkey wiring is missing."
   Assert-True ($main.Contains("ID_EDIT_COMPLETE")) "Autocomplete command is missing."
   Assert-True ($main.Contains("ID_AUTOCOMPLETE_LIST")) "Autocomplete popup list is missing."
-  Assert-True ($main.Contains("lang_service.completion_items(snapshot, prefix, 24)")) "Autocomplete must use rich language service completion items."
+  Assert-True ($main.Contains("lang_service.completion_items_for_source(snapshot, prefix, display_text, sel[0], 24)")) "Autocomplete must use contextual language service completion items."
   Assert-True ($main.Contains("_accept_autocomplete")) "Autocomplete accept handler is missing."
   Assert-True ($main.Contains("_completion_display_text")) "Autocomplete popup must render rich completion display text."
   Assert-True ($main.Contains("_project_relative_path(st, item.file)")) "Autocomplete popup must show symbol source locations."
@@ -626,8 +650,8 @@ function Test-StaticWiring {
   Assert-True ($main.Contains("created = try(templates.create_standard_project")) "New Project must catch template errors and keep the dialog open."
   Assert-True ($main.Contains("Please choose another project name.")) "New Project duplicate-name error must tell the user how to recover."
 
-  $help = Get-Content -LiteralPath (Join-Path $Root "MiniLangCompilerML\README.md") -Raw
-  foreach ($anchor in @("## Contents", "## 16. Syntax Reference (short)", "## 13. Standard Library & Builtins", "## 14. extern", "## Native compiler status")) {
+  $help = Get-Content -LiteralPath (Join-Path $Workspace "MiniLangCompilerML\README.md") -Raw
+  foreach ($anchor in @("## Quick start with a release package", "## Build the compiler from source", "## Language and compiler features", "## Compile a project", "## Documentation and development")) {
     Assert-True ($help.Contains($anchor)) "Language reference README anchor missing: $anchor"
   }
   foreach ($term in @("function", "extern", "array", "try", "package")) {
@@ -670,6 +694,17 @@ function Test-CompileMiniIde {
 }
 
 # Compile and run focused command palette regression tests.
+function Test-DiagnosticLogging {
+  $out = Join-Path $Root "build\logging_test.exe"
+  $args = @(".\tests\logging_test.ml", ".\build\logging_test.exe", "-I", ".\src", "-I", $CompilerInclude, "--subsystem", "console")
+  Invoke-Checked $Compiler $args $Root | Out-Null
+  $fixture = Join-Path $TempRoot "logging"
+  New-Item -ItemType Directory -Force -Path $fixture | Out-Null
+  & $out $fixture
+  Assert-True ($LASTEXITCODE -eq 0) "Diagnostic logging test failed."
+}
+
+# Compile and run focused command palette regression tests.
 function Test-CommandPalette {
   $out = Join-Path $Root "build\commands_test.exe"
   if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Force }
@@ -684,6 +719,72 @@ function Test-CommandPalette {
   & $out
   $exit = $LASTEXITCODE
   Assert-True ($exit -eq 0) "Command palette regression test failed."
+}
+
+# Check current MiniLang keywords and indexed class, method, field, and variable declarations.
+function Test-Symbols {
+  $out = Join-Path $Root "build\symbols_test.exe"
+  $args = @(
+    ".\tests\symbols_test.ml",
+    ".\build\symbols_test.exe",
+    "-I", ".\src",
+    "-I", $CompilerInclude,
+    "--subsystem", "console"
+  )
+  Invoke-Checked $Compiler $args $Root | Out-Null
+  & $out
+  Assert-True ($LASTEXITCODE -eq 0) "MiniLang symbol and syntax tests failed."
+}
+
+# Check compiler release ordering and selection from the workspace.
+function Test-CompilerDiscovery {
+  $out = Join-Path $Root "build\compiler_test.exe"
+  $args = @(
+    ".\tests\compiler_test.ml",
+    ".\build\compiler_test.exe",
+    "-I", ".\src",
+    "-I", $CompilerInclude,
+    "--subsystem", "console"
+  )
+  Invoke-Checked $Compiler $args $Root | Out-Null
+  & $out
+  Assert-True ($LASTEXITCODE -eq 0) "Compiler discovery tests failed."
+}
+
+# Generate a real catalog page from a manifest and assert its asset preview links.
+function Test-MiniPixelsCatalog {
+  $fixture = Join-Path $TempRoot "catalog"
+  $assets = Join-Path $fixture "assets"
+  New-Item -ItemType Directory -Force -Path $assets | Out-Null
+  $png = [Convert]::FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP438DwHwAGgAJ/zxIJ8QAAAABJRU5ErkJggg==")
+  [IO.File]::WriteAllBytes((Join-Path $assets "player.png"), $png)
+  [IO.File]::WriteAllText((Join-Path $assets "strings.json"), '{"hello":"Hello"}')
+  @{ name = "Catalog Test"; main = "src/main.ml"; assets = @(
+      @{ id = "player"; type = "image"; path = "assets/player.png"; sheet = @{ frameWidth = 1; frameHeight = 1 } },
+      @{ id = "badge"; type = "procedural"; kind = "checker"; width = 4; height = 4 },
+      @{ id = "strings"; type = "text"; path = "assets/strings.json" }
+    ) } |
+    ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $fixture "minipixels.json") -Encoding UTF8
+  New-Item -ItemType Directory -Force -Path (Join-Path $fixture "build") | Out-Null
+  @{ container = @(@{ id = "player"; storedBytes = 12; codec = "deflate" }); totals = @{ sourceBytes = $png.Length; containerBytes = 12 } } |
+    ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $fixture "build\asset-report.json") -Encoding UTF8
+  $out = Join-Path $fixture "build\catalog"
+  & $PythonExe (Join-Path $Root "tools\minipixels_catalog.py") (Join-Path $fixture "minipixels.json") $out | Out-Null
+  Assert-True ($LASTEXITCODE -eq 0) "MiniPixels catalog generator failed."
+  $md = Get-Content -LiteralPath (Join-Path $out "Catalog.md") -Raw
+  $html = Get-Content -LiteralPath (Join-Path $out "index.html") -Raw
+  $native = Get-Content -LiteralPath (Join-Path $out "Catalog.tsv") -Raw
+  Assert-True ($md.Contains('stored 12 bytes, codec deflate')) "Catalog does not show packed asset details."
+  Assert-True ($native.Contains("player`timage`t") -and $native.Contains("badge`tprocedural`t")) "Native asset catalog is incomplete."
+  Assert-True ($native.Contains("player / frame 0`tframe`t") -and (Test-Path -LiteralPath (Join-Path $out 'previews\player-frame-000.png'))) "Sprite frame preview is missing."
+  Assert-True ($html.Contains('<img') -and $html.Contains('player.png')) "Catalog does not show an image preview."
+  Assert-True ((Test-Path -LiteralPath (Join-Path $out 'previews\badge.png')) -and $html.Contains('badge.png')) "Catalog does not render a procedural preview."
+  Assert-True ($html.Contains('Hello') -and $html.Contains('<pre>')) "Catalog does not show a text preview."
+  $previewExe = Join-Path $Root "build\asset_preview_test.exe"
+  $previewArgs = @(".\tests\asset_preview_test.ml", ".\build\asset_preview_test.exe", "-I", ".\src", "-I", $CompilerInclude, "--subsystem", "console")
+  Invoke-Checked $Compiler $previewArgs $Root | Out-Null
+  & $previewExe (Join-Path $out "Catalog.tsv") (Join-Path $assets "player.png")
+  Assert-True ($LASTEXITCODE -eq 0) "Native image preview or catalog parsing failed."
 }
 
 # Compile and run focused Markdown renderer regression tests.
@@ -792,10 +893,10 @@ output=build\hello.exe
 testEntry=tests\main_test.ml
 runArgs=
 workingDir=.
-importPath=$($Root)\MiniLangCompilerML
+importPath=$CompilerInclude
 "@ | Set-Content -LiteralPath (Join-Path $projectRoot "MiniIDE.mlproj") -Encoding ASCII
   @"
-compiler=$Compiler
+compiler=$CompilerConfigPath
 keepGoing=true
 maxErrors=7
 subsystem=console
@@ -825,10 +926,13 @@ public static class MiniIdeUiSmoke {
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr hWnd, StringBuilder sb, int max);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, StringBuilder sb, int max);
   [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr hWnd, int id);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
   [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+  [DllImport("user32.dll", EntryPoint="SendMessageW", CharSet=CharSet.Unicode)] public static extern IntPtr SendMessageText(IntPtr hWnd, int msg, IntPtr wParam, StringBuilder lParam);
   public static string ClassName(IntPtr h) { var sb = new StringBuilder(256); GetClassName(h, sb, sb.Capacity); return sb.ToString(); }
   public static string Text(IntPtr h) { var sb = new StringBuilder(8192); GetWindowText(h, sb, sb.Capacity); return sb.ToString(); }
+  public static string ListItem(IntPtr h, int index) { var sb = new StringBuilder(2048); SendMessageText(h, 0x0189, new IntPtr(index), sb); return sb.ToString(); }
   public static List<IntPtr> TopWindowsForPid(int pid) { var list = new List<IntPtr>(); EnumWindows((h,l) => { int windowPid; GetWindowThreadProcessId(h, out windowPid); if (windowPid == pid) list.Add(h); return true; }, IntPtr.Zero); return list; }
   public static List<IntPtr> Children(IntPtr p) { var list = new List<IntPtr>(); EnumChildWindows(p, (h,l) => { list.Add(h); return true; }, IntPtr.Zero); return list; }
 }
@@ -869,6 +973,29 @@ public static class MiniIdeUiSmoke {
     Assert-True ([MiniIdeUiSmoke]::GetDlgItem($hwnd, 1005) -ne [IntPtr]::Zero) "Tab strip control missing. Classes: $classText"
     Assert-True (($classes | Where-Object { $_ -like "RICHEDIT*" }).Count -ge 1) "RichEdit editor missing. Classes: $classText"
 
+    foreach ($tabId in 1130..1135) {
+      Assert-True ([MiniIdeUiSmoke]::GetDlgItem($hwnd, $tabId) -ne [IntPtr]::Zero) "Bottom output tab $tabId missing."
+    }
+    $activityLog = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1136)
+    Assert-True ($activityLog -ne [IntPtr]::Zero) "Diagnostic Log control missing."
+    [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1131, [IntPtr]0) | Out-Null
+    Start-Sleep -Milliseconds 250
+    Assert-True ([MiniIdeUiSmoke]::IsWindowVisible($activityLog)) "Log tab did not show diagnostic events."
+    $resultList = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1090)
+    foreach ($tabId in 1132..1134) {
+      [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]$tabId, [IntPtr]0) | Out-Null
+      Start-Sleep -Milliseconds 100
+      Assert-True ([MiniIdeUiSmoke]::IsWindowVisible($resultList)) "Bottom result tab $tabId did not show its list."
+    }
+    [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1135, [IntPtr]0) | Out-Null
+    Start-Sleep -Milliseconds 100
+    Assert-True ([MiniIdeUiSmoke]::IsWindowVisible([MiniIdeUiSmoke]::GetDlgItem($hwnd, 1077))) "Assistant tab did not show its input."
+    [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1130, [IntPtr]0) | Out-Null
+    Start-Sleep -Milliseconds 250
+    Assert-True (-not [MiniIdeUiSmoke]::IsWindowVisible($activityLog)) "Console tab did not hide the Log view."
+    Assert-True (Test-Path -LiteralPath (Join-Path $projectRoot "build\miniide.log")) "Persistent MiniIDE log missing."
+    Assert-True ((Get-Content -LiteralPath (Join-Path $projectRoot "build\miniide.log") -Raw) -match "\[INFO\] \[startup\]") "Persistent MiniIDE log lacks startup events."
+
     $compileButton = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1002)
     Assert-True ($compileButton -ne [IntPtr]::Zero) "Compile ribbon button missing."
     $buildLog = Join-Path $projectRoot "build\last_build.log"
@@ -905,6 +1032,10 @@ public static class MiniIdeUiSmoke {
     Assert-True (Test-Path -LiteralPath $outputExe) "Output exe missing."
     $log = Get-Content -LiteralPath $buildLog -Raw
     Assert-True ($log -match "OK: wrote") "Build log does not contain success output."
+    if (Get-Command gdb -ErrorAction SilentlyContinue) {
+      $symbols = (& gdb -q -batch -ex "info sources" $outputExe 2>&1 | Out-String)
+      Assert-True ($symbols -match "main\.ml") "Debug profile build did not embed source-line symbols."
+    }
 
     Remove-Item -LiteralPath $outputExe -Force
     $runLog = Join-Path $projectRoot "build\last_run.log"
@@ -1044,6 +1175,89 @@ public static class MiniIdeUiSmoke {
     Assert-True (-not $p.HasExited) "Dark theme command crashed MiniIDE while language reference was open."
     $titleAfterDark = [MiniIdeUiSmoke]::Text($hwnd)
     Assert-True ($titleAfterDark -notmatch "\*MiniLang Language Reference\.md") "Language reference was marked dirty after switching to the dark theme."
+
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+      [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1120, [IntPtr]0) | Out-Null
+      Start-Sleep -Milliseconds 250
+      $p.Refresh()
+      Assert-True (-not $p.HasExited) "Git Changes crashed MiniIDE for a project outside a repository."
+      & git init -b main $projectRoot | Out-Null
+      & git -C $projectRoot config user.name "MiniIDE UI Test"
+      & git -C $projectRoot config user.email "miniide-ui@example.invalid"
+      & git -C $projectRoot add src/main.ml
+      & git -C $projectRoot commit -m initial | Out-Null
+      [IO.File]::WriteAllText((Join-Path $projectRoot "git-ui.txt"), "untracked`n")
+      [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1120, [IntPtr]0) | Out-Null
+      $gitRows = -1
+      $gitChange = ""
+      for ($i = 0; $i -lt 50; $i++) {
+        Start-Sleep -Milliseconds 100
+        $p.Refresh()
+        Assert-True (-not $p.HasExited) "Git Changes command crashed MiniIDE."
+        $gitList = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1090)
+        if ($gitList -ne [IntPtr]::Zero) { $gitRows = [MiniIdeUiSmoke]::SendMessage($gitList, 0x018B, [IntPtr]0, [IntPtr]0).ToInt32() }
+        if ($gitRows -ge 1) {
+          $gitChange = (@(0..($gitRows - 1) | ForEach-Object { [MiniIdeUiSmoke]::ListItem($gitList, $_) }) | Where-Object { $_ -like '*git-ui.txt' } | Select-Object -First 1)
+        }
+        if ($gitChange) { break }
+      }
+      Assert-True $gitChange "Git Changes panel did not show the untracked file. Rows=$gitRows"
+    }
+
+    if (Get-Command gdb -ErrorAction SilentlyContinue) {
+      $nativeLog = Join-Path $projectRoot "build\last_debug.log"
+      $nativeExe = Join-Path $projectRoot "build\miniide-debug\native.exe"
+      [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1117, [IntPtr]0) | Out-Null
+      try {
+        $nativeText = ""
+        for ($i = 0; $i -lt 100; $i++) {
+          Start-Sleep -Milliseconds 200
+          $p.Refresh()
+          Assert-True (-not $p.HasExited) "Native debug command crashed MiniIDE."
+          if (Test-Path -LiteralPath $nativeLog) {
+            $nativeText = Get-Content -LiteralPath $nativeLog -Raw
+            if ($nativeText -match "MINIIDE_DEBUG_BREAK") { break }
+            if ($nativeText -match "MINIIDE_DEBUG_ERROR") { break }
+          }
+        }
+        Assert-True (Test-Path -LiteralPath $nativeExe) "Native debugging did not compile a symbol-enabled executable."
+        Assert-True ($nativeText -match "MINIIDE_DEBUG_BREAK") "Native debugger did not pause at a source line: $nativeText"
+        [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1114, [IntPtr]0) | Out-Null
+        Start-Sleep -Milliseconds 250
+        $stackList = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1090)
+        $stackRow = [MiniIdeUiSmoke]::ListItem($stackList, 0)
+        Assert-True ($stackRow -match "main@.*main\.ml") "Native call stack lacks source locations. Row='$stackRow'; log='$nativeText'"
+        [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1112, [IntPtr]0) | Out-Null
+        for ($i = 0; $i -lt 50; $i++) {
+          Start-Sleep -Milliseconds 200
+          $nativeText = Get-Content -LiteralPath $nativeLog -Raw
+          if ($nativeText -match "MINIIDE_DEBUG_EXIT\s+0") { break }
+        }
+        Assert-True ($nativeText -match "MINIIDE_DEBUG_EXIT\s+0") "Native debugger did not continue to program exit."
+      }
+      finally {
+        [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1042, [IntPtr]0) | Out-Null
+        Start-Sleep -Milliseconds 200
+      }
+    }
+
+    $docMarkdown = Join-Path $projectRoot "build\minidoc\markdown\README.md"
+    $docHtml = Join-Path $projectRoot "build\minidoc\html\index.html"
+    $docLog = Join-Path $projectRoot "build\last_minidoc-generate.log"
+    [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1088, [IntPtr]0) | Out-Null
+    $docTitle = ""
+    for ($i = 0; $i -lt 100; $i++) {
+      Start-Sleep -Milliseconds 200
+      $p.Refresh()
+      Assert-True (-not $p.HasExited) "MiniDoc view command crashed MiniIDE."
+      $docTitle = [MiniIdeUiSmoke]::Text($hwnd)
+      if ((Test-Path -LiteralPath $docMarkdown) -and (Test-Path -LiteralPath $docHtml) -and $docTitle -match "README\.md") { break }
+    }
+    $docOutput = ""
+    if (Test-Path -LiteralPath $docLog) { $docOutput = Get-Content -LiteralPath $docLog -Raw }
+    Assert-True (Test-Path -LiteralPath $docMarkdown) "MiniDoc did not generate Markdown: $docOutput"
+    Assert-True (Test-Path -LiteralPath $docHtml) "MiniDoc did not generate HTML: $docOutput"
+    Assert-True ($docTitle -match "README\.md") "MiniDoc Markdown index did not open in the editor: $docOutput"
   }
   finally {
     foreach ($cpid in $childPids) {
@@ -1057,15 +1271,33 @@ public static class MiniIdeUiSmoke {
   }
 }
 
+Push-Location $Root
 New-CleanDir $TempRoot
 
 try {
   Step "static wiring" { Test-StaticWiring }
+  Step "diagnostic logging" { Test-DiagnosticLogging }
   Step "command palette" { Test-CommandPalette }
+  Step "symbols and syntax" { Test-Symbols }
+  Step "compiler discovery" { Test-CompilerDiscovery }
+  if ($PythonExe) { Step "MiniPixels catalog" { Test-MiniPixelsCatalog } }
+  if ($PythonExe -and (Test-Path -LiteralPath $PythonCompiler)) {
+    Step "Python integration helpers" {
+      & $PythonExe (Join-Path $Root "tests\tools_integration_test.py") $Root $PythonCompiler
+      Assert-True ($LASTEXITCODE -eq 0) "Python integration helpers failed."
+    }
+  }
   Step "markdown renderer" { Test-MarkdownRenderer }
   Step "project loader" { Test-ProjectLoader }
   Step "project index" { Test-ProjectIndex }
   Step "language service" { Test-LanguageService }
+  $NativeGitCompiler = Join-Path $ReleaseMl "build\mlc_win64.exe"
+  if ((Test-Path -LiteralPath $NativeGitCompiler) -and (Get-Command git -ErrorAction SilentlyContinue)) {
+    Step "native MiniLang Git integration" {
+      & (Join-Path $Root "tests\git_native_integration.ps1") -Compiler $NativeGitCompiler -CompilerInclude $ReleaseMl
+      Assert-True ($LASTEXITCODE -eq 0) "Native MiniLang Git integration failed."
+    }
+  }
   Step "compile MiniIDE to temp" { Test-CompileMiniIde }
   if (-not $SkipUi) {
     Step "UI background compile smoke" { Test-UiBuildSmoke }
@@ -1078,4 +1310,5 @@ finally {
       Remove-WithRetry $TempRoot
     }
   }
+  Pop-Location
 }

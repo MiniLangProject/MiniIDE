@@ -12,7 +12,7 @@ struct SymbolItem
 Represents the symbol item data used by the lang service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L139)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L140)
 
 ## Members
 
@@ -26,7 +26,7 @@ file
 Stores the file value associated with symbol item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L145)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L146)
 
 <a id="field-field-lang-service-symbolitem-kind-kind-src-lang-service-ml-838687075"></a>
 ### kind
@@ -38,7 +38,7 @@ kind
 Stores the kind value associated with symbol item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L143)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L144)
 
 <a id="field-field-lang-service-symbolitem-line-line-src-lang-service-ml-224005975"></a>
 ### line
@@ -50,7 +50,7 @@ line
 Stores the line value associated with symbol item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L147)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L148)
 
 <a id="field-field-lang-service-symbolitem-name-name-src-lang-service-ml-1461225869"></a>
 ### name
@@ -62,4 +62,4 @@ name
 Stores the name value associated with symbol item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L141)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L142)

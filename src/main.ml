@@ -12,10 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! Provides main facilities for this project.
+//! Native MiniIDE window, commands, editor layout, project tools, and debugger integration.
 
 import std.fs as fs
 import std.string as s
+import std.process as process
 import "platform/win32.ml" as win
 import "project/project.ml" as project_model
 import "project/config.ml" as project_config
@@ -27,10 +28,28 @@ import "ai/assistant.ml" as assistant
 import "ai/provider.ml" as ai_provider
 import "ui/theme.ml" as theme
 import "ui/markdown.ml" as markdown
+import "ui/asset_preview.ml" as asset_preview
 import "ui/commands.ml" as commands
 import "lang/symbols.ml" as symbols
 import "lang/index.ml" as lang_index
 import "lang/service.ml" as lang_service
+import "git/repository.ml" as git_repository
+import "git/status.ml" as git_status
+import "git/index.ml" as git_index
+import "git/commit.ml" as git_commit
+import "git/diff.ml" as git_diff
+import "git/history.ml" as git_history
+import "diagnostics/logging.ml" as diagnostic_log
+
+/// Open a generated gallery or asset with the user's Windows file association.
+/// @param hwnd Parent window.
+/// @param operation Shell action.
+/// @param file File to open.
+/// @param parameters Optional arguments.
+/// @param directory Optional working directory.
+/// @param show Window display mode.
+/// @returns Shell result handle or error code.
+extern function ShellExecuteW(hwnd as ptr, operation as wstr, file as wstr, parameters as ptr, directory as ptr, show as int) from "shell32.dll" symbol "ShellExecuteW" returns ptr
 
 /// Represents the app state data used by the main module.
 struct AppState
@@ -242,6 +261,88 @@ struct AppState
   last_live_diagnostics_ms,
   /// Stores the running value associated with app state.
   running,
+  /// Last individually selected test file.
+  test_case_file,
+  /// Last individually selected test function.
+  test_case_name,
+  /// Source line of the selected test function.
+  test_case_line,
+  /// Whether the last individual test failed.
+  test_case_failed,
+  /// Individual test results collected during the current project session.
+  test_result_rows,
+  /// Source files for collected test results.
+  test_result_files,
+  /// Source lines for collected test results.
+  test_result_lines,
+  /// Source columns for collected test results.
+  test_result_cols,
+  /// Files of individual test cases currently failing.
+  test_failed_files,
+  /// Names of individual test cases currently failing.
+  test_failed_names,
+  /// Source lines of individual test cases currently failing.
+  test_failed_lines,
+  /// Files queued for a rerun of failed cases.
+  test_rerun_files,
+  /// Names queued for a rerun of failed cases.
+  test_rerun_names,
+  /// Source lines queued for a rerun of failed cases.
+  test_rerun_lines,
+  /// Source breakpoint keys for the current project.
+  debug_breakpoints,
+  /// Last debugger event already handled by the editor.
+  debug_last_event,
+  /// Current stopped source file.
+  debug_file,
+  /// Current stopped source line.
+  debug_line,
+  /// Instrumented call stack at the current stop.
+  debug_stack,
+  /// Runtime scalar previews at the current stop.
+  debug_values,
+  /// Whether the debugged program waits at a source probe.
+  debug_paused,
+  /// Switchable bottom output panel state.
+  panel,
+end struct
+
+/// Saved list content for one bottom-panel tab.
+struct PanelView
+  /// Navigation mode associated with the rows.
+  mode,
+  /// Caption shown above the rows.
+  title,
+  /// Visible result rows.
+  rows,
+  /// Source paths opened from rows.
+  files,
+  /// Source lines opened from rows.
+  lines,
+  /// Source columns opened from rows.
+  cols,
+end struct
+
+/// Controls, saved views, and recovery counters for the bottom panel.
+struct PanelState
+  /// Tab button handles.
+  tabs,
+  /// Read-only structured event log control.
+  activity,
+  /// Active bottom tab index.
+  active,
+  /// Last console text, retained while another tab is visible.
+  console_text,
+  /// Saved Problems, Git, and Results views.
+  views,
+  /// Last repeated error signature.
+  last_error,
+  /// Count of identical consecutive errors.
+  error_repeats,
+  /// Failing background phases disabled until restart.
+  disabled_phases,
+  /// Project diagnostic log path.
+  log_path,
 end struct
 
 /// Represents the fold range data used by the main module.
@@ -349,6 +450,15 @@ const ID_EDITOR_TABS = 1005
 const ID_RESULT_LIST = 1090
 /// Defines the id autocomplete list constant used by the main module.
 const ID_AUTOCOMPLETE_LIST = 1091
+/// Bottom output tab command IDs.
+const ID_PANEL_CONSOLE = 1130
+const ID_PANEL_ACTIVITY = 1131
+const ID_PANEL_PROBLEMS = 1132
+const ID_PANEL_GIT = 1133
+const ID_PANEL_RESULTS = 1134
+const ID_PANEL_ASSISTANT = 1135
+/// Read-only structured activity log control.
+const ID_ACTIVITY_LOG = 1136
 /// Defines the id file open project constant used by the main module.
 const ID_FILE_OPEN_PROJECT = 1006
 /// Defines the id file save constant used by the main module.
@@ -471,10 +581,53 @@ const ID_NAV_FILE_STRUCTURE = 1072
 const ID_NAV_REVEAL_ACTIVE_FILE = 1073
 /// Defines the id file save all constant used by the main module.
 const ID_FILE_SAVE_ALL = 1074
+/// Defines the MiniPixels validation command.
+const ID_PIXELS_VALIDATE = 1081
+/// Defines the MiniPixels pack command.
+const ID_PIXELS_PACK = 1082
+/// Defines the MiniPixels build command.
+const ID_PIXELS_BUILD = 1083
+/// Defines the MiniPixels run command.
+const ID_PIXELS_RUN = 1084
+/// Defines the MiniPixels asset catalog command.
+const ID_PIXELS_CATALOG = 1085
+/// Defines the MiniPixels visual gallery command.
+const ID_PIXELS_PREVIEW = 1086
+/// Defines the MiniDoc generation command.
+const ID_MINIDOC_GENERATE = 1087
+/// Defines the MiniDoc documentation view command.
+const ID_MINIDOC_VIEW = 1088
+/// Defines the self-hosted compiler selection command.
+const ID_CONFIG_COMPILER_ML = 1089
+/// Defines the Python compiler selection command.
+const ID_CONFIG_COMPILER_PY = 1092
+/// Defines the active-file variable preview command.
+const ID_NAV_VARIABLES = 1093
 /// Defines the id edit select all constant used by the main module.
 const ID_EDIT_SELECT_ALL = 1075
 /// Defines the id file close tab constant used by the main module.
 const ID_FILE_CLOSE_TAB = 1076
+const ID_FILE_TEST_SELECTED = 1094
+const ID_FILE_TEST_RERUN_FAILED = 1095
+const ID_DEBUG_START = 1110
+const ID_DEBUG_TOGGLE_BREAKPOINT = 1111
+const ID_DEBUG_CONTINUE = 1112
+const ID_DEBUG_STEP = 1113
+const ID_DEBUG_STACK = 1114
+const ID_DEBUG_VARIABLES = 1115
+const ID_DEBUG_BREAKPOINTS = 1116
+/// Start a source-level GDB session using compiler-emitted DWARF records.
+const ID_DEBUG_NATIVE = 1117
+const ID_GIT_STATUS = 1120
+const ID_GIT_DIFF_WORKING = 1121
+const ID_GIT_DIFF_STAGED = 1122
+const ID_GIT_STAGE = 1123
+const ID_GIT_UNSTAGE = 1124
+const ID_GIT_COMMIT = 1125
+const ID_GIT_HISTORY = 1126
+const ID_GIT_MESSAGE_EDIT = 1127
+const ID_GIT_MESSAGE_OK = 1128
+const ID_GIT_MESSAGE_CANCEL = 1129
 /// Defines the id edit complete constant used by the main module.
 const ID_EDIT_COMPLETE = 1033
 /// Defines the id edit format constant used by the main module.
@@ -929,25 +1082,151 @@ function _mark_active_dirty_pending(st)
   return st
 end function
 
-/// Replace the result log text and refresh the log control.
-/// @param st st value consumed by this operation.
-/// @param text Text consumed by the operation.
-function _set_log(st, text)
-  if typeof(text) != "string" then text = "" end if
-  st.result_mode = "log"
-  win.ShowWindow(st.log, win.SW_SHOW)
+/// Update console output without switching the user's selected bottom tab.
+/// @param st Current IDE state.
+/// @param value Complete console output.
+function _update_console(st, value)
+  if typeof(value) != "string" then value = "" end if
+  st.panel.console_text = value
+  if st.panel.active == 0 then
+    win.set_window_text(st.log, value)
+    win.edit_set_background(st.log, theme.panel_bg(st))
+    win.rich_set_all_color(st.log, theme.editor_fg(st))
+    win.edit_setsel(st.log, len(value), len(value))
+    win.edit_scroll_caret(st.log)
+  end if
+  return st
+end function
+
+/// Select and restore one of the persistent bottom views.
+/// @param st Current IDE state.
+/// @param tab Tab index: Console, Log, Problems, Git, Results, or Assistant.
+function _panel_activate(st, tab)
+  if typeof(st.panel) != "struct" or tab < 0 or tab > 5 then return st end if
+  st.panel.active = tab
+  win.ShowWindow(st.log, win.SW_HIDE)
+  win.ShowWindow(st.panel.activity, win.SW_HIDE)
   win.ShowWindow(st.panel_title, win.SW_HIDE)
   win.ShowWindow(st.result_list, win.SW_HIDE)
-  win.ShowWindow(st.autocomplete_list, win.SW_HIDE)
   win.ShowWindow(st.assistant_output, win.SW_HIDE)
   win.ShowWindow(st.assistant_input, win.SW_HIDE)
   win.ShowWindow(st.assistant_send, win.SW_HIDE)
-  win.set_window_text(st.log, text)
-  win.edit_set_background(st.log, theme.panel_bg(st))
-  win.rich_set_all_color(st.log, theme.editor_fg(st))
-  win.edit_setsel(st.log, len(text), len(text))
-  win.edit_scroll_caret(st.log)
+  win.ShowWindow(st.autocomplete_list, win.SW_HIDE)
+  if tab == 0 then
+    st.result_mode = "log"
+    win.ShowWindow(st.log, win.SW_SHOW)
+    win.set_window_text(st.log, st.panel.console_text)
+  else if tab == 1 then
+    st.result_mode = "activity"
+    events = try(diagnostic_log.recent(st.panel.log_path))
+    if typeof(events) == "error" then events = "Diagnostic log could not be read." end if
+    win.set_window_text(st.panel.activity, events)
+    win.ShowWindow(st.panel.activity, win.SW_SHOW)
+  else if tab == 5 then
+    st.result_mode = "assistant"
+    win.set_window_text(st.panel_title, "Assistant")
+    win.set_window_text(st.assistant_output, st.assistant_transcript)
+    win.ShowWindow(st.panel_title, win.SW_SHOW)
+    win.ShowWindow(st.assistant_output, win.SW_SHOW)
+    win.ShowWindow(st.assistant_input, win.SW_SHOW)
+    win.ShowWindow(st.assistant_send, win.SW_SHOW)
+  else
+    view = st.panel.views[tab]
+    st.result_mode = view.mode
+    st.result_files = view.files
+    st.result_lines = view.lines
+    st.result_cols = view.cols
+    win.set_window_text(st.panel_title, view.title)
+    win.listbox_reset(st.result_list)
+    if len(view.rows) > 0 then
+      for i = 0 to len(view.rows) - 1
+        win.listbox_add(st.result_list, view.rows[i])
+      end for
+      win.listbox_setsel(st.result_list, 0)
+    end if
+    win.ShowWindow(st.panel_title, win.SW_SHOW)
+    win.ShowWindow(st.result_list, win.SW_SHOW)
+  end if
+  if typeof(st.panel.tabs) == "array" and len(st.panel.tabs) == 6 then
+    labels = ["Console", "Log", "Problems", "Git", "Results", "Assistant"]
+    for i = 0 to 5
+      caption = labels[i]
+      if i == tab then caption = "[" + caption + "]" end if
+      win.set_window_text(st.panel.tabs[i], caption)
+    end for
+  end if
   return st
+end function
+
+/// Replace the console output and switch to its tab.
+/// @param st Current IDE state.
+/// @param text Complete console text.
+function _set_log(st, text)
+  st = _update_console(st, text)
+  return _panel_activate(st, 0)
+end function
+
+/// Record one durable event and update the Log tab if it is visible.
+/// @param st Current IDE state.
+/// @param level INFO, WARN, or ERROR.
+/// @param component Subsystem name.
+/// @param message Short event description.
+function _record_event(st, level, component, message)
+  if typeof(st.panel) != "struct" then return st end if
+  written = try(diagnostic_log.append(st.panel.log_path, level, component, message))
+  if typeof(st.panel) == "struct" and st.panel.active == 1 then
+    events = try(diagnostic_log.recent(st.panel.log_path))
+    if typeof(events) == "error" then events = "Diagnostic log could not be read." end if
+    refreshed = try(win.set_window_text(st.panel.activity, events))
+  end if
+  return st
+end function
+
+/// Return whether a recovery phase is already disabled.
+/// @param phases Disabled phase names.
+/// @param name Phase to find.
+function _has_disabled_phase(phases, name)
+  if typeof(phases) != "array" or len(phases) == 0 then return false end if
+  for i = 0 to len(phases) - 1
+    if phases[i] == name then return true end if
+  end for
+  return false
+end function
+
+/// Keep the IDE responsive after a failed UI operation and preserve diagnostics.
+/// @param st Last usable IDE state.
+/// @param phase Operation that failed.
+/// @param err Caught MiniLang error.
+function _recover_error(st, phase, err)
+  details = try(diagnostic_log.errorText(err))
+  if typeof(details) != "string" then details = "Unknown error" end if
+  signature = phase + " " + details
+  if signature == st.panel.last_error then
+    st.panel.error_repeats = st.panel.error_repeats + 1
+  else
+    st.panel.last_error = signature
+    st.panel.error_repeats = 1
+  end if
+  if st.panel.error_repeats == 1 or st.panel.error_repeats == 3 then
+    st = _record_event(st, "ERROR", phase, details + " repeat=" + st.panel.error_repeats)
+  end if
+  if st.panel.error_repeats >= 3 and phase != "messages" and _has_disabled_phase(st.panel.disabled_phases, phase) == false then
+    st.panel.disabled_phases = st.panel.disabled_phases + [phase]
+    st = _record_event(st, "WARN", phase, "Disabled after repeated errors; restart MiniIDE to retry")
+  end if
+  status_updated = try(win.set_window_text(st.status, "Error in " + phase + " - see Log"))
+  if st.panel.error_repeats == 1 then
+    shown = try(_panel_activate(st, 1))
+    if typeof(shown) == "struct" then st = shown end if
+  end if
+  return st
+end function
+
+/// Return whether a repeatedly failing background phase is disabled.
+/// @param st Current IDE state.
+/// @param phase Background phase name.
+function _phase_disabled(st, phase)
+  return _has_disabled_phase(st.panel.disabled_phases, phase)
 end function
 
 /// Show result panel.
@@ -966,27 +1245,11 @@ function _show_result_panel(st, mode, title, rows, files, lines, cols)
   if typeof(files) != "array" then files = [] end if
   if typeof(lines) != "array" then lines = [] end if
   if typeof(cols) != "array" then cols = [] end if
-  st.result_mode = mode
-  st.result_files = files
-  st.result_lines = lines
-  st.result_cols = cols
-  win.set_window_text(st.panel_title, title)
-  win.edit_set_background(st.panel_title, theme.chrome_bg(st))
-  win.rich_set_all_color(st.panel_title, theme.editor_fg(st))
-  win.listbox_reset(st.result_list)
-  if len(rows) > 0 then
-    for i = 0 to len(rows) - 1
-      win.listbox_add(st.result_list, rows[i])
-    end for
-    win.listbox_setsel(st.result_list, 0)
-  end if
-  win.ShowWindow(st.log, win.SW_HIDE)
-  win.ShowWindow(st.assistant_output, win.SW_HIDE)
-  win.ShowWindow(st.assistant_input, win.SW_HIDE)
-  win.ShowWindow(st.assistant_send, win.SW_HIDE)
-  win.ShowWindow(st.panel_title, win.SW_SHOW)
-  win.ShowWindow(st.result_list, win.SW_SHOW)
-  return st
+  tab = 4
+  if mode == "problems" then tab = 2 end if
+  if s.startsWith(mode, "git-") then tab = 3 end if
+  st.panel.views[tab] = PanelView(mode, title, rows, files, lines, cols)
+  return _panel_activate(st, tab)
 end function
 
 /// Append text to the assistant transcript.
@@ -1119,10 +1382,17 @@ function _assistant_replace_in_project_file(st, rel_path, old_text, new_text)
   return [st, "replaced text in: " + _project_relative_path(st, path) + "\nold_chars: " + len(old_text) + "\nnew_chars: " + len(new_text)]
 end function
 
+/// Build a project language snapshot using the current open editor buffers.
+/// @param st st value consumed by this operation.
+function _language_snapshot(st)
+  st = _sync_active_tab(st)
+  return lang_service.analyze_project_with_open_files(st.project, st.open_files, st.open_texts)
+end function
+
 /// Return project diagnostics in assistant-friendly text form.
 /// @param st st value consumed by this operation.
 function _assistant_diagnostics_text(st)
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   diagnostics = lang_service.diagnostics(snapshot)
   inspections = lang_service.code_inspection_items(snapshot, 100)
   text = "diagnostics:\n"
@@ -1155,7 +1425,7 @@ end function
 /// @param st st value consumed by this operation.
 /// @param query query value consumed by this operation.
 function _assistant_symbols_text(st, query)
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   items = lang_service.symbol_items(snapshot, query, 80)
   text = "symbols"
   if typeof(query) == "string" and s.trim(query) != "" then text = text + " for " + s.trim(query) end if
@@ -1180,7 +1450,7 @@ function _assistant_references_text(st, word)
   end if
   word = s.trim(word)
   if word == "" then return "references:\n- no symbol provided and no symbol at cursor\n" end if
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   refs = lang_service.references(snapshot, word, 120)
   text = "references for " + word + ":\n"
   if typeof(refs) != "array" or len(refs) <= 0 then return text + "- none\n" end if
@@ -1302,18 +1572,10 @@ end function
 /// Show the assistant panel.
 /// @param st st value consumed by this operation.
 function _show_assistant_panel(st)
-  st.result_mode = "assistant"
-  win.ShowWindow(st.log, win.SW_HIDE)
-  win.ShowWindow(st.result_list, win.SW_HIDE)
-  win.ShowWindow(st.autocomplete_list, win.SW_HIDE)
-  win.ShowWindow(st.panel_title, win.SW_SHOW)
-  win.ShowWindow(st.assistant_output, win.SW_SHOW)
-  win.ShowWindow(st.assistant_input, win.SW_SHOW)
-  win.ShowWindow(st.assistant_send, win.SW_SHOW)
-  win.set_window_text(st.panel_title, "Assistant")
   if typeof(st.assistant_transcript) != "string" or st.assistant_transcript == "" then
     st.assistant_transcript = "Assistant:\r\nRead-only MiniLang tooling is ready. Enable provider calls in Configuration > AI Assistant Settings."
   end if
+  st = _panel_activate(st, 5)
   win.set_window_text(st.assistant_output, st.assistant_transcript)
   win.edit_set_background(st.assistant_output, theme.panel_bg(st))
   win.rich_set_all_color(st.assistant_output, theme.editor_fg(st))
@@ -1961,6 +2223,13 @@ function _apply_syntax_highlight(st)
   line_count = win.edit_line_count(st.editor)
   if typeof(lines) == "array" and len(lines) > 0 then
     if first < len(lines) then
+      in_block_comment = false
+      if first > 0 then
+        for before = 0 to first - 1
+          prior = syntax.line_segments_with_state(_strip_cr(lines[before]), in_block_comment)
+          in_block_comment = prior[1]
+        end for
+      end if
       last = first + HIGHLIGHT_VISIBLE_LINES
       if last >= len(lines) then last = len(lines) - 1 end if
       for li = first to last
@@ -1969,7 +2238,9 @@ function _apply_syntax_highlight(st)
         if pos < 0 then continue end if
         line = _strip_cr(lines[li])
         win.rich_set_color(st.editor, pos, pos + len(line), base_color)
-        segments = syntax.line_segments(line)
+        parsed_line = syntax.line_segments_with_state(line, in_block_comment)
+        segments = parsed_line[0]
+        in_block_comment = parsed_line[1]
         off = 0
         if typeof(segments) == "array" and len(segments) > 0 then
           for si = 0 to len(segments) - 1
@@ -2172,6 +2443,7 @@ function _save_config(st)
   text = text + "maxErrors=" + st.build_max_errors + "\n"
   text = text + "subsystem=" + st.build_subsystem + "\n"
   text = text + "extraArgs=" + st.build_extra_args + "\n"
+  text = text + "debug.pdb=" + project_config.load_bool(st.project, "debug.pdb", false) + "\n"
   direct_key = ""
   if st.assistant_config.api_key_mode == "direct" then direct_key = st.assistant_config.api_key end if
   text = text + "\n# AI assistant options. Environment-variable mode avoids storing secrets; direct mode stores ai.apiKey in this file.\n"
@@ -2189,6 +2461,7 @@ function _save_config(st)
   text = text + "ai.includeMiniLangHelp=" + st.assistant_config.include_help + "\n"
   text = text + "\n# Optional profile overrides, for example:\n"
   text = text + "# debug.maxErrors=80\n"
+  text = text + "# debug.pdb requires the MSVC x64 linker (link.exe).\n"
   text = text + "# release.keepGoing=false\n"
   text = text + "# release.extraArgs=\n"
   wr = fs.writeAllText(cfg, text)
@@ -2246,6 +2519,11 @@ function _apply_theme(st)
   win.rich_set_all_color(st.line_numbers, theme.muted_fg(st))
   win.edit_set_background(st.log, theme.panel_bg(st))
   win.rich_set_all_color(st.log, theme.editor_fg(st))
+  win.edit_set_background(st.panel.activity, theme.panel_bg(st))
+  win.rich_set_all_color(st.panel.activity, theme.editor_fg(st))
+  for i = 0 to len(st.panel.tabs) - 1
+    win.set_control_dark_theme(st.panel.tabs[i], dark)
+  end for
   win.edit_set_background(st.assistant_output, theme.panel_bg(st))
   win.rich_set_all_color(st.assistant_output, theme.editor_fg(st))
   win.edit_set_background(st.panel_title, theme.chrome_bg(st))
@@ -2294,6 +2572,7 @@ function _create_menus()
   nav_menu = win.CreatePopupMenu()
   config_menu = win.CreatePopupMenu()
   help_menu = win.CreatePopupMenu()
+  git_menu = win.CreatePopupMenu()
 
   win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_COMPILE_SETTINGS, "&Compile Settings...")
   win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_PROFILE_DEBUG, "Build Profile: &Debug")
@@ -2305,6 +2584,8 @@ function _create_menus()
   win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_ASSISTANT_SETTINGS, "&AI Assistant Settings...")
   win.AppendMenuWId(config_menu, win.MF_SEPARATOR, 0, "")
   win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_COMPILER_SELECT, "Select &Compiler...")
+  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_COMPILER_ML, "Use MiniLang &ML Compiler")
+  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_COMPILER_PY, "Use MiniLang &Python Compiler")
   win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_COMPILER_RESET, "Reset Compiler to &Default")
   win.AppendMenuWId(config_menu, win.MF_SEPARATOR, 0, "")
   win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_TOGGLE_KEEP_GOING, "Toggle &Keep-going")
@@ -2327,11 +2608,38 @@ function _create_menus()
   win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_BUILD, "&Build\tF5")
   win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_REBUILD, "&Rebuild")
   win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_RUN, "&Run\tF6")
+  win.AppendMenuWId(file_menu, win.MF_SEPARATOR, 0, "")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_START, "Start &Debugging\tCtrl+F6")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_NATIVE, "Start Native Debugging\tCtrl+Shift+F6")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_TOGGLE_BREAKPOINT, "Toggle Breakpoint\tF9")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_CONTINUE, "Debug Continue\tCtrl+F5")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_STEP, "Debug Step Into\tF10")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_STACK, "Debug Call Stack")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_VARIABLES, "Debug Variables")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_BREAKPOINTS, "Debug Breakpoints")
   win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_STOP, "St&op")
   win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_TEST, "Run &Tests\tF7")
   win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_TEST_CURRENT, "Run Current Test &File\tCtrl+F7")
   win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_TEST_RELATED, "Run &Related Test File\tCtrl+Shift+F7")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_TEST_SELECTED, "Run Selected Test Case")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_TEST_RERUN_FAILED, "Rerun Failed Test Cases")
   win.AppendMenuWId(file_menu, win.MF_SEPARATOR, 0, "")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_PIXELS_VALIDATE, "MiniPixels: &Validate")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_PIXELS_PACK, "MiniPixels: &Pack Assets")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_PIXELS_BUILD, "MiniPixels: &Build")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_PIXELS_RUN, "MiniPixels: &Run")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_PIXELS_CATALOG, "MiniPixels: Asset &Catalog")
+  win.AppendMenuWId(file_menu, win.MF_STRING, ID_PIXELS_PREVIEW, "MiniPixels: Visual P&review")
+  win.AppendMenuWId(file_menu, win.MF_SEPARATOR, 0, "")
+  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_STATUS, "&Changes")
+  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_DIFF_WORKING, "Working &Diff")
+  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_DIFF_STAGED, "&Staged Diff")
+  win.AppendMenuWId(git_menu, win.MF_SEPARATOR, 0, "")
+  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_STAGE, "&Stage Selected File")
+  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_UNSTAGE, "&Unstage Selected File")
+  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_COMMIT, "&Commit Staged Changes...")
+  win.AppendMenuWId(git_menu, win.MF_SEPARATOR, 0, "")
+  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_HISTORY, "Commit &History")
   win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_EXIT, "E&xit")
 
   win.AppendMenuWId(edit_menu, win.MF_STRING, ID_EDIT_UNDO, "&Undo\tCtrl+Z")
@@ -2361,6 +2669,7 @@ function _create_menus()
   win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_REVEAL_ACTIVE_FILE, "Reveal Active &File\tAlt+F1")
   win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_OUTLINE, "&Outline")
   win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_FILE_STRUCTURE, "File &Structure\tCtrl+F12")
+  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_VARIABLES, "Variables && &Attributes")
   win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_WORKSPACE_HEALTH, "Workspace &Health")
   win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_TODOS, "&TODOs")
   win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_TEST_EXPLORER, "Test &Explorer")
@@ -2385,12 +2694,15 @@ function _create_menus()
   win.AppendMenuWId(help_menu, win.MF_SEPARATOR, 0, "")
   win.AppendMenuWId(help_menu, win.MF_STRING, ID_HELP_LANGUAGE, "MiniLang Language &Reference")
   win.AppendMenuWId(help_menu, win.MF_STRING, ID_HELP_LANGUAGE_SEARCH, "&Search MiniLang Help...")
+  win.AppendMenuWId(help_menu, win.MF_STRING, ID_MINIDOC_GENERATE, "Generate Project Mini&Doc")
+  win.AppendMenuWId(help_menu, win.MF_STRING, ID_MINIDOC_VIEW, "View Project MiniDoc")
   win.AppendMenuWId(help_menu, win.MF_SEPARATOR, 0, "")
   win.AppendMenuWId(help_menu, win.MF_STRING, ID_HELP_ABOUT, "&About MiniIDE")
 
   win.AppendMenuWPopup(main_menu, win.MF_POPUP, file_menu, "&File")
   win.AppendMenuWPopup(main_menu, win.MF_POPUP, edit_menu, "&Edit")
   win.AppendMenuWPopup(main_menu, win.MF_POPUP, nav_menu, "&Navigation")
+  win.AppendMenuWPopup(main_menu, win.MF_POPUP, git_menu, "&Git")
   win.AppendMenuWPopup(main_menu, win.MF_POPUP, config_menu, "&Configuration")
   win.AppendMenuWPopup(main_menu, win.MF_POPUP, help_menu, "&Help")
 
@@ -2517,9 +2829,27 @@ end function
 function _open_file(st, path)
   if typeof(path) != "string" or path == "" then return st end if
   if s.endsWith(s.toLowerAscii(path), ".mlproj") then return _open_project_file(st, path) end if
+  lower_path = s.toLowerAscii(path)
+  if s.endsWith(lower_path, ".png") or s.endsWith(lower_path, ".jpg") or s.endsWith(lower_path, ".jpeg") or s.endsWith(lower_path, ".gif") or s.endsWith(lower_path, ".webp") or s.endsWith(lower_path, ".wav") or s.endsWith(lower_path, ".mp3") or s.endsWith(lower_path, ".ogg") or s.endsWith(lower_path, ".flac") or s.endsWith(lower_path, ".mp4") or s.endsWith(lower_path, ".webm") then
+    if asset_preview.show_file(path, st.font_ui) then return _set_log(st, "Previewed asset: " + path) end if
+    return _set_log(st, "Asset preview could not be opened: " + path)
+  end if
   st = _sync_active_tab(st)
   idx = _path_index(st.open_files, path)
-  if idx >= 0 then return _activate_tab(st, idx) end if
+  if idx >= 0 then
+    if _is_markdown_path(path) and fs.exists(path) then
+      updated = fs.readAllText(path)
+      if typeof(updated) == "string" then
+        updated = _normalize_editor_text(updated)
+        if idx < len(st.open_texts) and st.open_texts[idx] != updated then
+          st.open_texts[idx] = updated
+          if idx < len(st.open_saved_texts) then st.open_saved_texts[idx] = updated end if
+          st = _invalidate_markdown_view(st, idx)
+        end if
+      end if
+    end if
+    return _activate_tab(st, idx)
+  end if
 
   if len(st.open_files) >= MAX_TABS then
     return _set_log(st, "Tab limit reached. Save or close a file before opening another one.")
@@ -2544,6 +2874,42 @@ function _open_file(st, path)
   st.open_markdown_view_sources = st.open_markdown_view_sources + [""]
   st.open_markdown_view_themes = st.open_markdown_view_themes + [""]
   return _activate_tab(st, len(st.open_files) - 1)
+end function
+
+/// Follow a Markdown link to another local page, an anchor, or an external file.
+/// @param st Current IDE state.
+/// @param x Horizontal click coordinate.
+/// @param y Vertical click coordinate.
+function _follow_markdown_link(st, x, y)
+  link = markdown.link_at_editor(st, x, y)
+  if typeof(link) != "struct" then return st end if
+  target = link.link_target
+  if typeof(target) != "string" or target == "" then return st end if
+  if s.startsWith(target, "#") then return markdown.open_link_at(st, x, y) end if
+  if s.startsWith(target, "http://") or s.startsWith(target, "https://") or s.startsWith(target, "mailto:") then
+    ShellExecuteW(st.hwnd, "open", target, void, void, win.SW_SHOW)
+    return st
+  end if
+  hash = s.indexOf(target, "#", 0)
+  path_part = target
+  anchor = ""
+  if hash >= 0 then
+    path_part = s.substr(target, 0, hash)
+    anchor = s.substr(target, hash, len(target) - hash)
+  end if
+  if path_part == "" then return markdown.jump_to_anchor(st, anchor) end if
+  if _is_virtual_doc_path(st.current_file) then return _set_log(st, "Link: " + target) end if
+  resolved = path_part
+  if _is_abs(path_part) == false then resolved = project_model.path_join(project_model.dirname(st.current_file), path_part) end if
+  if fs.exists(resolved) == false then return _set_log(st, "Linked file not found: " + resolved) end if
+  lower = s.toLowerAscii(path_part)
+  if s.endsWith(lower, ".md") or s.endsWith(lower, ".markdown") then
+    st = _open_file(st, resolved)
+    if anchor != "" then return markdown.jump_to_anchor(st, anchor) end if
+    return st
+  end if
+  ShellExecuteW(st.hwnd, "open", resolved, void, void, win.SW_SHOW)
+  return st
 end function
 
 /// Open virtual tab.
@@ -2819,12 +3185,198 @@ function _save_all(st)
   return _set_log(st, "Save All: saved " + dirty + ".")
 end function
 
+/// Find a workspace tool relative to the project, IDE executable, or launch directory.
+/// @param st Current IDE state.
+/// @param relative_path Workspace-relative tool path.
+function _find_workspace_tool(st, relative_path)
+  base = st.project.root
+  for i = 0 to 5
+    candidate = project_model.path_join(base, relative_path)
+    if fs.exists(candidate) then return project_model.abspath(candidate) end if
+    base = project_model.path_join(base, "..")
+  end for
+  executable = try(process.executablePath())
+  if typeof(executable) == "string" and executable != "" then
+    base = project_model.dirname(executable)
+    for i = 0 to 5
+      candidate = project_model.path_join(base, relative_path)
+      if fs.exists(candidate) then return project_model.abspath(candidate) end if
+      base = project_model.path_join(base, "..")
+    end for
+  end if
+  launch_dir = try(process.currentDirectory())
+  if typeof(launch_dir) == "string" and launch_dir != "" then
+    base = launch_dir
+    for i = 0 to 5
+      candidate = project_model.path_join(base, relative_path)
+      if fs.exists(candidate) then return project_model.abspath(candidate) end if
+      base = project_model.path_join(base, "..")
+    end for
+  end if
+  return ""
+end function
+
+/// Start a background integration command with captured output.
+/// @param st Current IDE state.
+/// @param mode Name of the running integration.
+/// @param tool Executable or Python script.
+/// @param args Quoted argument tail.
+function _start_integration_job(st, mode, tool, args)
+  if st.build_running then return _set_log(st, "A background process is already running. Stop it first.") end if
+  job = build_service.start_tool(st.project.root, tool, args, project_model.path_join(st.project.root, "build\\last_" + mode + ".log"))
+  st.build_job = job
+  st.build_mode = mode
+  st.build_running = build_service.job_started(job)
+  st.build_last_poll_ms = 0
+  st.build_last_log = _format_build_log(st, job.log_text, st.build_running, job.exit_code)
+  return _set_log(st, st.build_last_log)
+end function
+
+/// Run a MiniPixels project operation through its supported Python driver.
+/// @param st Current IDE state.
+/// @param action MiniPixels command.
+function _run_pixels_command(st, action)
+  manifest = project_model.path_join(st.project.root, "minipixels.json")
+  if fs.exists(manifest) == false then return _set_log(st, "MiniPixels: minipixels.json is missing from this project.") end if
+  driver = _find_workspace_tool(st, "MiniPixels\\tools\\minipixels.py")
+  if driver == "" then return _set_log(st, "MiniPixels: tools\\minipixels.py was not found in the workspace.") end if
+  saved = _save_all_open(st)
+  st = saved[0]
+  if saved[1] == false then return _set_log(st, saved[2]) end if
+  cli_action = action
+  if action == "rebuild" then cli_action = "build" end if
+  args = cli_action + " \"" + manifest + "\""
+  if cli_action == "build" or cli_action == "run" then
+    compiler = _effective_compiler(st)
+    if st.compiler_path == "" then
+      py_compiler = build_service.workspace_compiler(st.project, "python")
+      if fs.exists(py_compiler) then compiler = py_compiler end if
+    end if
+    args = args + " --compiler \"" + compiler + "\""
+    if st.build_profile == "debug" then args = args + " --debug" else args = args + " --release" end if
+    if action == "rebuild" then args = args + " --no-incremental" end if
+  end if
+  return _start_integration_job(st, "pixels-" + action, driver, args)
+end function
+
+/// Build the local asset catalog and optional visual gallery.
+/// @param st Current IDE state.
+/// @param preview Open the visual gallery after generation.
+function _generate_pixels_catalog(st, preview)
+  manifest = project_model.path_join(st.project.root, "minipixels.json")
+  if fs.exists(manifest) == false then return _set_log(st, "MiniPixels: minipixels.json is missing from this project.") end if
+  tool = _find_workspace_tool(st, "MiniIDE\\tools\\minipixels_catalog.py")
+  if tool == "" then tool = _find_workspace_tool(st, "tools\\minipixels_catalog.py") end if
+  if tool == "" then return _set_log(st, "MiniPixels catalog generator was not found.") end if
+  saved = _save_all_open(st)
+  st = saved[0]
+  if saved[1] == false then return _set_log(st, saved[2]) end if
+  out_dir = project_model.path_join(st.project.root, "build\\miniide-assets")
+  args = "\"" + manifest + "\" \"" + out_dir + "\""
+  mode = "pixels-catalog"
+  if preview then mode = "pixels-preview" end if
+  return _start_integration_job(st, mode, tool, args)
+end function
+
+/// Generate MiniDoc for the active project.
+/// @param st Current IDE state.
+function _generate_minidoc(st)
+  if st.project.kind == "minipixels" then
+    generated_assets = project_model.path_join(st.project.root, "build\\generated\\generated\\assets.ml")
+    if fs.exists(generated_assets) == false then return _run_pixels_command(st, "generate") end if
+  end if
+  tool = _find_workspace_tool(st, "MiniDoc\\build\\minidoc.exe")
+  if tool == "" then return _set_log(st, "MiniDoc: build\\minidoc.exe was not found in the workspace.") end if
+  saved = _save_all_open(st)
+  st = saved[0]
+  if saved[1] == false then return _set_log(st, saved[2]) end if
+  config = project_model.path_join(st.project.root, "minidoc.toml")
+  args = ""
+  has_compiler_include = false
+  if fs.exists(config) then
+    args = "--config \"" + config + "\""
+    config_text = try(fs.readAllText(config))
+    if typeof(config_text) == "string" then
+      config_text = s.toLowerAscii(config_text)
+      has_compiler_include = s.indexOf(config_text, "minilangcompiler", 0) >= 0 or s.indexOf(config_text, "release_", 0) >= 0
+    end if
+  else
+    args = "\"" + project_model.project_entry_path(st.project) + "\" --name \"" + st.project.name + "\""
+    if typeof(st.project.import_paths) == "array" then
+      for i = 0 to len(st.project.import_paths) - 1
+        args = args + " -I \"" + project_model.resolve_project_path(st.project, st.project.import_paths[i]) + "\""
+      end for
+    end if
+    if st.project.kind == "minipixels" then
+      pixels_driver = _find_workspace_tool(st, "MiniPixels\\tools\\minipixels.py")
+      if pixels_driver != "" then
+        pixels_src = project_model.path_join(project_model.dirname(project_model.dirname(pixels_driver)), "src")
+        args = args + " -I \"" + pixels_src + "\""
+      end if
+      generated_src = project_model.path_join(st.project.root, "build\\generated")
+      if fs.exists(generated_src) then args = args + " -I \"" + generated_src + "\"" end if
+    end if
+  end if
+  compiler = _effective_compiler(st)
+  compiler_root = project_model.dirname(compiler)
+  if s.endsWith(s.toLowerAscii(compiler), ".exe") then compiler_root = project_model.dirname(compiler_root) end if
+  if has_compiler_include == false and fs.exists(project_model.path_join(compiler_root, "std")) then args = args + " -I \"" + compiler_root + "\"" end if
+  md_out = project_model.path_join(st.project.root, "build\\minidoc\\markdown")
+  html_out = project_model.path_join(st.project.root, "build\\minidoc\\html")
+  args = args + " --format all --keep-going --md-out \"" + md_out + "\" --html-out \"" + html_out + "\""
+  return _start_integration_job(st, "minidoc-generate", tool, args)
+end function
+
+/// Return true when generated MiniDoc predates a relevant source file.
+/// @param st Current IDE state.
+/// @param path Generated Markdown index path.
+function _minidoc_is_stale(st, path)
+  output_time = build_service._file_write_time(path)
+  if output_time < 0 then return true end if
+  if _has_dirty_tabs(st) then return true end if
+  project_files = project_model.scan_files(st.project.root)
+  if typeof(project_files) == "array" and len(project_files) > 0 then
+    for i = 0 to len(project_files) - 1
+      file = project_files[i]
+      if typeof(file) != "struct" or file.is_dir then continue end if
+      lower = s.toLowerAscii(file.path)
+      if s.endsWith(lower, ".ml") or s.endsWith(lower, ".mlproj") or s.endsWith(lower, "minipixels.json") or s.endsWith(lower, "minidoc.toml") then
+        if build_service._file_write_time(file.path) > output_time then return true end if
+      end if
+    end for
+  end if
+  config = project_model.path_join(st.project.root, "minidoc.toml")
+  if build_service._file_write_time(config) > output_time then return true end if
+  generated = project_model.path_join(st.project.root, "build\\generated\\generated\\assets.ml")
+  if build_service._file_write_time(generated) > output_time then return true end if
+  return false
+end function
+
+/// Open fresh generated documentation, regenerating it after source changes.
+/// @param st Current IDE state.
+function _view_minidoc(st)
+  path = project_model.path_join(st.project.root, "build\\minidoc\\markdown\\README.md")
+  if _minidoc_is_stale(st, path) == false then return _open_file(st, path) end if
+  return _generate_minidoc(st)
+end function
+
+/// Add native source symbols for the Debug profile without changing Release builds.
+/// @param st Current IDE state.
+function _profile_compile_args(st)
+  args = st.build_extra_args
+  if typeof(args) != "string" then args = "" end if
+  if st.build_profile != "debug" then return args end if
+  if s.indexOf(" " + args + " ", " --debug-info ", 0) < 0 then args = args + " --debug-info" end if
+  if project_config.load_bool(st.project, "debug.pdb", false) and s.indexOf(" " + args + " ", " --pdb ", 0) < 0 then args = args + " --pdb" end if
+  return s.trim(args)
+end function
+
 /// Start compile job.
 /// @param st st value consumed by this operation.
 /// @param mode Mode selecting the requested behavior.
 function _start_compile_job(st, mode)
   // Keep process setup and state capture together for reliable polling.
-  job = build_service.start_compile_with_options(st.project, st.compiler_path, st.build_keep_going, st.build_max_errors, st.build_subsystem, st.build_extra_args)
+  job = build_service.start_compile_with_options(st.project, st.compiler_path, st.build_keep_going, st.build_max_errors, st.build_subsystem, _profile_compile_args(st))
   st.build_job = job
   st.build_mode = mode
   st.build_running = build_service.job_started(job)
@@ -2876,7 +3428,7 @@ end function
 /// @param st st value consumed by this operation.
 function _start_test_compile_job(st)
   // Keep process setup and state capture together for reliable polling.
-  job = build_service.start_test_compile_with_options(st.project, st.compiler_path, st.build_keep_going, st.build_max_errors, "console", st.build_extra_args)
+  job = build_service.start_test_compile_with_options(st.project, st.compiler_path, st.build_keep_going, st.build_max_errors, "console", _profile_compile_args(st))
   st.build_job = job
   st.build_mode = "test-compile"
   st.build_running = build_service.job_started(job)
@@ -2901,7 +3453,7 @@ function _start_test_file_compile_job(st, test_file, mode, label)
   // Keep process setup and state capture together for reliable polling.
   if typeof(mode) != "string" or mode == "" then mode = "test-current-compile" end if
   if typeof(label) != "string" or label == "" then label = "Run Current Test File" end if
-  job = build_service.start_test_file_compile_with_options(st.project, test_file, st.compiler_path, st.build_keep_going, st.build_max_errors, "console", st.build_extra_args)
+  job = build_service.start_test_file_compile_with_options(st.project, test_file, st.compiler_path, st.build_keep_going, st.build_max_errors, "console", _profile_compile_args(st))
   st.build_job = job
   st.build_mode = mode
   st.build_running = build_service.job_started(job)
@@ -2963,6 +3515,7 @@ end function
 /// Build project.
 /// @param st st value consumed by this operation.
 function _build_project(st)
+  if st.project.kind == "minipixels" then return _run_pixels_command(st, "build") end if
   if st.build_running then
     return _set_log(st, st.build_last_log + "\r\n\r\nA background process is already running.")
   end if
@@ -2975,6 +3528,7 @@ end function
 /// Run project.
 /// @param st st value consumed by this operation.
 function _run_project(st)
+  if st.project.kind == "minipixels" then return _run_pixels_command(st, "run") end if
   if st.build_running then
     return _set_log(st, st.build_last_log + "\r\n\r\nA background process is already running.")
   end if
@@ -2985,6 +3539,198 @@ function _run_project(st)
     return _start_compile_job(st, "compile-run")
   end if
   return _start_run_job(st)
+end function
+
+/// Return the per-project debug-control directory.
+/// @param st Current IDE state.
+function _debug_dir(st)
+  return project_model.path_join(st.project.root, "build\\miniide-debug")
+end function
+
+/// Normalize a source file and line to the debugger's breakpoint key.
+/// @param st Current IDE state.
+/// @param file Source path.
+/// @param line_no One-based source line.
+function _debug_breakpoint_key(st, file, line_no)
+  return s.replaceAll(_project_relative_path(st, file), "\\", "/") + ":" + line_no
+end function
+
+/// Resolve a debugger source path from project-relative or absolute GDB output.
+/// @param st Current IDE state.
+/// @param path Reported source path.
+function _debug_source_path(st, path)
+  if typeof(path) != "string" or path == "" then return "" end if
+  if len(path) >= 2 and path[1] == ":" then return path end if
+  if s.startsWith(path, "\\\\") or s.startsWith(path, "/") then return path end if
+  return project_model.path_join(st.project.root, path)
+end function
+
+/// Persist source breakpoints for the instrumented child process.
+/// @param st Current IDE state.
+function _write_debug_breakpoints(st)
+  build_service._ensure_dir(project_model.path_join(st.project.root, "build"))
+  if build_service._ensure_dir(_debug_dir(st)) == false then return false end if
+  content = "\n"
+  if len(st.debug_breakpoints) > 0 then
+    for i = 0 to len(st.debug_breakpoints) - 1
+      content = content + st.debug_breakpoints[i] + "\n"
+    end for
+  end if
+  result = fs.writeAllText(project_model.path_join(_debug_dir(st), "breakpoints.txt"), content)
+  return typeof(result) != "error"
+end function
+
+/// Toggle a source-line breakpoint at the editor caret.
+/// @param st Current IDE state.
+function _debug_toggle_breakpoint(st)
+  if typeof(st.current_file) != "string" or s.endsWith(s.toLowerAscii(st.current_file), ".ml") == false then return _set_log(st, "Open a MiniLang source file to set a breakpoint.") end if
+  line_no = win.edit_line_from_char(st.editor, win.edit_getsel(st.editor)[0]) + 1
+  key = _debug_breakpoint_key(st, st.current_file, line_no)
+  retained = []
+  removed = false
+  if len(st.debug_breakpoints) > 0 then
+    for i = 0 to len(st.debug_breakpoints) - 1
+      if st.debug_breakpoints[i] == key then removed = true else retained = retained + [st.debug_breakpoints[i]] end if
+    end for
+  end if
+  if removed == false then retained = retained + [key] end if
+  st.debug_breakpoints = retained
+  st.last_line_numbers_text = ""
+  if _write_debug_breakpoints(st) == false then return _set_log(st, "Could not save debug breakpoints.") end if
+  if removed then return _set_log(st, "Breakpoint removed: " + key) end if
+  return _set_log(st, "Breakpoint added: " + key)
+end function
+
+/// Compile and launch a source-level debug session.
+/// @param st Current IDE state.
+/// @param native Select the compiler-symbol and GDB backend.
+function _debug_start(st, native = false)
+  if st.build_running then return _set_log(st, "A background process is already running. Stop it first.") end if
+  tool_name = "debug_session.py"
+  if native then tool_name = "native_debug_session.py" end if
+  tool = _find_workspace_tool(st, "MiniIDE\\tools\\" + tool_name)
+  if tool == "" then tool = _find_workspace_tool(st, "tools\\" + tool_name) end if
+  if tool == "" then return _set_log(st, "MiniIDE debug runner was not found.") end if
+  saved = _save_all_open(st)
+  st = saved[0]
+  if saved[1] == false then return _set_log(st, saved[2]) end if
+  if _write_debug_breakpoints(st) == false then return _set_log(st, "Could not save debug breakpoints.") end if
+  compiler = _effective_compiler(st)
+  entry = project_model.project_entry_path(st.project)
+  args = "\"" + st.project.root + "\" \"" + entry + "\" \"" + compiler + "\""
+  if typeof(st.project.import_paths) == "array" and len(st.project.import_paths) > 0 then
+    for i = 0 to len(st.project.import_paths) - 1
+      include_path = project_model.resolve_project_path(st.project, st.project.import_paths[i])
+      args = args + " --include \"" + include_path + "\""
+    end for
+  end if
+  if typeof(st.project.run_args) == "string" and st.project.run_args != "" then
+    args = args + " --run-args \"" + s.replaceAll(st.project.run_args, "\"", "\\\"") + "\""
+  end if
+  if native and project_config.load_bool(st.project, "debug.pdb", false) then args = args + " --pdb" end if
+  st.debug_last_event = ""
+  st.debug_file = ""
+  st.debug_line = 0
+  st.debug_stack = ""
+  st.debug_values = ""
+  st.debug_paused = false
+  st.last_line_numbers_text = ""
+  backend = "probe"
+  if native then backend = "native-gdb" end if
+  st = _record_event(st, "INFO", "debug", "starting backend=" + backend)
+  return _start_integration_job(st, "debug", tool, args)
+end function
+
+/// Continue to the next breakpoint or step to the next source probe.
+/// @param st Current IDE state.
+/// @param command continue or step.
+function _debug_resume(st, command)
+  if st.build_mode != "debug" or st.build_running == false or st.debug_paused == false then return _set_log(st, "The debugger is not paused.") end if
+  path = project_model.path_join(_debug_dir(st), "control.txt")
+  result = fs.writeAllText(path, command)
+  if typeof(result) == "error" then return _set_log(st, "Could not resume the debugged program.") end if
+  st.debug_paused = false
+  st.last_line_numbers_text = ""
+  return _set_log(st, "Debug " + command + " requested.")
+end function
+
+/// Show the call stack at the current source stop.
+/// @param st Current IDE state.
+function _debug_show_stack(st)
+  if st.debug_paused == false or st.debug_stack == "" then return _set_log(st, "Pause the debugger to inspect its call stack.") end if
+  frames = s.split(st.debug_stack, " > ")
+  rows = []
+  files = []
+  lines = []
+  cols = []
+  i = len(frames) - 1
+  while i >= 0
+    frame = frames[i]
+    at = s.lastIndexOf(frame, "@")
+    file = st.debug_file
+    line_no = 1
+    if at >= 0 then
+      location = s.substr(frame, at + 1, len(frame) - at - 1)
+      colon = s.lastIndexOf(location, ":")
+      if colon >= 0 then
+        parsed_line = toNumber(s.substr(location, colon + 1, len(location) - colon - 1))
+        if typeof(parsed_line) == "int" and parsed_line > 0 then
+          line_no = parsed_line
+          location = s.substr(location, 0, colon)
+        end if
+      end if
+      if location != "" then file = _debug_source_path(st, location) end if
+    end if
+    if i == len(frames) - 1 then line_no = st.debug_line end if
+    rows = rows + [frame]
+    files = files + [file]
+    lines = lines + [line_no]
+    cols = cols + [1]
+    i = i - 1
+  end while
+  return _show_result_panel(st, "debug-stack", "Debug Call Stack", rows, files, lines, cols)
+end function
+
+/// Show scalar runtime values captured at the current source stop.
+/// @param st Current IDE state.
+function _debug_show_variables(st)
+  if st.debug_paused == false then return _set_log(st, "Pause the debugger to inspect variables.") end if
+  if st.debug_values == "" then return _set_log(st, "No scalar variables are available at this source probe.") end if
+  values = s.split(st.debug_values, " | ")
+  rows = []
+  files = []
+  lines = []
+  cols = []
+  for i = 0 to len(values) - 1
+    rows = rows + [values[i]]
+    files = files + [st.debug_file]
+    lines = lines + [st.debug_line]
+    cols = cols + [1]
+  end for
+  return _show_result_panel(st, "debug-variables", "Debug Variables", rows, files, lines, cols)
+end function
+
+/// List active source breakpoints and let users jump to them.
+/// @param st Current IDE state.
+function _debug_show_breakpoints(st)
+  if len(st.debug_breakpoints) <= 0 then return _set_log(st, "No source breakpoints are set.") end if
+  rows = []
+  files = []
+  lines = []
+  cols = []
+  for i = 0 to len(st.debug_breakpoints) - 1
+    key = st.debug_breakpoints[i]
+    colon = s.lastIndexOf(key, ":")
+    if colon < 0 then continue end if
+    path = s.substr(key, 0, colon)
+    line_no = toNumber(s.substr(key, colon + 1, len(key) - colon - 1))
+    if typeof(line_no) != "int" then continue end if
+    rows = rows + [key]
+    files = files + [project_model.path_join(st.project.root, path)]
+    lines = lines + [line_no]
+    cols = cols + [1]
+  end for
+  return _show_result_panel(st, "debug-breakpoints", "Debug Breakpoints", rows, files, lines, cols)
 end function
 
 /// Run tests.
@@ -3028,13 +3774,92 @@ function _run_related_test_file(st)
     return _set_log(st, st.build_last_log + "\r\n\r\nA background process is already running.")
   end if
   if typeof(st.current_file) != "string" or st.current_file == "" then return _set_log(st, "Run Related Test File: no file is open.") end if
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   test_file = lang_service.related_test_file(snapshot, st.current_file)
   if typeof(test_file) != "string" or test_file == "" then return _set_log(st, "Run Related Test File: no related test file found for " + _project_relative_path(st, st.current_file)) end if
   save_result = _save_all_open(st)
   st = save_result[0]
   if save_result[1] == false then return _set_log(st, save_result[2]) end if
   return _start_related_test_compile_job(st, test_file)
+end function
+
+/// Compile and run one selected zero-argument test function in an isolated harness.
+/// @param st Current IDE state.
+/// @param file Source test file.
+/// @param name Test function name.
+/// @param line_no Source line of the function.
+function _run_test_case(st, file, name, line_no)
+  if st.build_running then return _set_log(st, "A background process is already running. Stop it first.") end if
+  if typeof(file) != "string" or file == "" or typeof(name) != "string" or name == "" then return _set_log(st, "Select a test function in Test Explorer first.") end if
+  tool = _find_workspace_tool(st, "MiniIDE\\tools\\run_test_case.py")
+  if tool == "" then tool = _find_workspace_tool(st, "tools\\run_test_case.py") end if
+  if tool == "" then return _set_log(st, "Individual test runner was not found.") end if
+  saved = _save_all_open(st)
+  st = saved[0]
+  if saved[1] == false then return _set_log(st, saved[2]) end if
+  compiler = _effective_compiler(st)
+  args = "\"" + st.project.root + "\" \"" + file + "\" \"" + name + "\" \"" + compiler + "\""
+  if typeof(st.project.import_paths) == "array" and len(st.project.import_paths) > 0 then
+    for i = 0 to len(st.project.import_paths) - 1
+      include_path = project_model.resolve_project_path(st.project, st.project.import_paths[i])
+      args = args + " --include \"" + include_path + "\""
+    end for
+  end if
+  st.test_case_file = file
+  st.test_case_name = name
+  st.test_case_line = line_no
+  st.test_case_failed = false
+  return _start_integration_job(st, "test-case", tool, args)
+end function
+
+/// Run the test case selected in the Test Explorer results.
+/// @param st Current IDE state.
+function _run_selected_test_case(st)
+  if st.result_mode != "test-explorer" then return _set_log(st, "Open Navigation > Test Explorer and select a test function first.") end if
+  selected = win.listbox_getsel(st.result_list)
+  items = lang_service.test_items(_language_snapshot(st), 300)
+  if selected < 0 or selected >= len(items) then return _set_log(st, "Select a test function first.") end if
+  item = items[selected]
+  if item.kind == "entry" then return _run_tests(st) end if
+  if item.kind != "function" then return _set_log(st, "Only top-level test functions can run individually.") end if
+  name = item.name
+  dot = s.lastIndexOf(name, ".")
+  if dot >= 0 then name = s.substr(name, dot + 1, len(name) - dot - 1) end if
+  return _run_test_case(st, item.file, name, item.line)
+end function
+
+/// Start the next queued individual test case.
+/// @param st Current IDE state.
+function _run_next_queued_test(st)
+  if len(st.test_rerun_files) <= 0 then return st end if
+  file = st.test_rerun_files[0]
+  name = st.test_rerun_names[0]
+  line_no = st.test_rerun_lines[0]
+  remaining_files = []
+  remaining_names = []
+  remaining_lines = []
+  if len(st.test_rerun_files) > 1 then
+    for i = 1 to len(st.test_rerun_files) - 1
+      remaining_files = remaining_files + [st.test_rerun_files[i]]
+      remaining_names = remaining_names + [st.test_rerun_names[i]]
+      remaining_lines = remaining_lines + [st.test_rerun_lines[i]]
+    end for
+  end if
+  st.test_rerun_files = remaining_files
+  st.test_rerun_names = remaining_names
+  st.test_rerun_lines = remaining_lines
+  return _run_test_case(st, file, name, line_no)
+end function
+
+/// Rerun every individual test case that is currently failing.
+/// @param st Current IDE state.
+function _rerun_failed_test_case(st)
+  if st.build_running then return _set_log(st, "A background process is already running. Stop it first.") end if
+  if len(st.test_failed_files) <= 0 then return _set_log(st, "No failed individual test is available to rerun.") end if
+  st.test_rerun_files = st.test_failed_files
+  st.test_rerun_names = st.test_failed_names
+  st.test_rerun_lines = st.test_failed_lines
+  return _run_next_queued_test(st)
 end function
 
 /// Clean project.
@@ -3050,6 +3875,7 @@ end function
 /// Rebuild project.
 /// @param st st value consumed by this operation.
 function _rebuild_project(st)
+  if st.project.kind == "minipixels" then return _run_pixels_command(st, "rebuild") end if
   if st.build_running then
     return _set_log(st, st.build_last_log + "\r\n\r\nPlease stop the running process first.")
   end if
@@ -3066,8 +3892,17 @@ end function
 /// @param st st value consumed by this operation.
 function _stop_build_job(st)
   if st.build_running == false then return _set_log(st, "No background process is running.") end if
+  if st.build_mode == "debug" then
+    fs.writeAllText(project_model.path_join(_debug_dir(st), "control.txt"), "stop")
+    win.Sleep(80)
+    st.debug_paused = false
+    st.last_line_numbers_text = ""
+  end if
   st.build_job = build_service.stop_job(st.build_job)
   st.build_running = false
+  st.test_rerun_files = []
+  st.test_rerun_names = []
+  st.test_rerun_lines = []
   log_text = build_service.job_log(st.build_job)
   st.build_last_log = _format_build_log(st, log_text, false, 1) + "\r\nCanceled."
   st.build_mode = ""
@@ -3125,6 +3960,11 @@ function _format_build_log(st, log_text, running, exit_code)
     running_text = "Tests are running in the background..."
     ok_text = "Tests finished: exit 0"
     fail_text = "Tests finished: exit "
+  else if s.startsWith(st.build_mode, "pixels-") or st.build_mode == "minidoc-generate" then
+    label = "Tool"
+    running_text = "Tool is running in the background..."
+    ok_text = "Tool finished: OK"
+    fail_text = "Tool failed: exit "
   end if
   if typeof(st.build_job) == "struct" and typeof(st.build_job.compiler) == "string" then
     compiler = st.build_job.compiler
@@ -3156,6 +3996,34 @@ function _format_build_log(st, log_text, running, exit_code)
   return log
 end function
 
+/// Navigate to a newly reported source-level debugger stop.
+/// @param st Current IDE state.
+/// @param log_text Captured debugger output.
+function _debug_poll_break(st, log_text)
+  if st.build_mode != "debug" or typeof(log_text) != "string" then return st end if
+  rows = s.split(s.replaceAll(log_text, "\r\n", "\n"), "\n")
+  event = ""
+  if len(rows) <= 0 then return st end if
+  for i = 0 to len(rows) - 1
+    if s.startsWith(rows[i], "MINIIDE_DEBUG_BREAK\t") then event = rows[i] end if
+  end for
+  if event == "" or event == st.debug_last_event then return st end if
+  fields = s.split(event, "\t")
+  if len(fields) < 6 then return st end if
+  line_no = toNumber(fields[3])
+  if typeof(line_no) != "int" or line_no < 1 then return st end if
+  st.debug_last_event = event
+  st.debug_file = _debug_source_path(st, fields[2])
+  st.debug_line = line_no
+  st.debug_stack = fields[5]
+  st.debug_values = ""
+  if len(fields) >= 7 then st.debug_values = fields[6] end if
+  st.debug_paused = true
+  st.last_line_numbers_text = ""
+  st = _open_problem_location(st, st.debug_file, st.debug_line, 1)
+  return _set_log(st, st.build_last_log)
+end function
+
 /// Poll build_service.
 /// @param st st value consumed by this operation.
 function _poll_build(st)
@@ -3170,17 +4038,73 @@ function _poll_build(st)
   log = _format_build_log(st, log_text, running, exit_code)
   if log != st.build_last_log then
     st.build_last_log = log
-    st = _set_log(st, log)
+    st = _update_console(st, log)
   end if
+  if st.build_mode == "debug" then st = _debug_poll_break(st, log_text) end if
   if running == false then
     finished_mode = st.build_mode
     st.build_job = build_service.close_job(st.build_job)
     st.build_running = false
+    outcome = "INFO"
+    if exit_code != 0 then outcome = "ERROR" end if
+    st = _record_event(st, outcome, "build", finished_mode + " exit=" + exit_code)
+    if finished_mode == "debug" then
+      st.debug_paused = false
+      st.last_line_numbers_text = ""
+    end if
     if finished_mode == "compile-run" and exit_code == 0 then
       return _start_run_job_with_prefix(st, st.build_last_log)
     end if
     if (finished_mode == "test-compile" or finished_mode == "test-current-compile" or finished_mode == "test-related-compile") and exit_code == 0 then
       return _start_test_run_job_with_prefix(st, st.build_last_log)
+    end if
+    if exit_code == 0 and finished_mode == "pixels-catalog" then
+      return _open_file(st, project_model.path_join(st.project.root, "build\\miniide-assets\\Catalog.md"))
+    end if
+    if exit_code == 0 and finished_mode == "pixels-generate" then return _generate_minidoc(st) end if
+    if exit_code == 0 and finished_mode == "pixels-preview" then
+      catalog = project_model.path_join(st.project.root, "build\\miniide-assets\\Catalog.tsv")
+      if asset_preview.show_catalog(catalog, st.font_ui) then return _set_log(st, st.build_last_log + "\r\nVisual preview: " + catalog) end if
+      return _set_log(st, st.build_last_log + "\r\nVisual preview could not be opened: " + catalog)
+    end if
+    if finished_mode == "minidoc-generate" and s.indexOf(log_text, "MiniDoc:", 0) >= 0 then
+      doc = project_model.path_join(st.project.root, "build\\minidoc\\markdown\\README.md")
+      if fs.exists(doc) then return _open_file(st, doc) end if
+    end if
+    if finished_mode == "test-case" then
+      st.test_case_failed = exit_code != 0
+      label = "PASS"
+      if st.test_case_failed then label = "FAIL" end if
+      failed_files = []
+      failed_names = []
+      failed_lines = []
+      if len(st.test_failed_files) > 0 then
+        for i = 0 to len(st.test_failed_files) - 1
+          same = st.test_failed_files[i] == st.test_case_file and st.test_failed_names[i] == st.test_case_name
+          if same == false then
+            failed_files = failed_files + [st.test_failed_files[i]]
+            failed_names = failed_names + [st.test_failed_names[i]]
+            failed_lines = failed_lines + [st.test_failed_lines[i]]
+          end if
+        end for
+      end if
+      if st.test_case_failed then
+        failed_files = failed_files + [st.test_case_file]
+        failed_names = failed_names + [st.test_case_name]
+        failed_lines = failed_lines + [st.test_case_line]
+      end if
+      st.test_failed_files = failed_files
+      st.test_failed_names = failed_names
+      st.test_failed_lines = failed_lines
+      row = label + "  " + st.test_case_name + "  " + _project_relative_path(st, st.test_case_file) + ":" + st.test_case_line
+      if st.test_case_failed then row = row + "  (see Output for details)" end if
+      st.test_result_rows = st.test_result_rows + [row]
+      st.test_result_files = st.test_result_files + [st.test_case_file]
+      st.test_result_lines = st.test_result_lines + [st.test_case_line]
+      st.test_result_cols = st.test_result_cols + [1]
+      st = _show_result_panel(st, "test-results", "Individual Test Results", st.test_result_rows, st.test_result_files, st.test_result_lines, st.test_result_cols)
+      if len(st.test_rerun_files) > 0 then return _run_next_queued_test(st) end if
+      return st
     end if
     if exit_code != 0 then
       if finished_mode == "compile" or finished_mode == "compile-run" or finished_mode == "rebuild" or finished_mode == "test-compile" or finished_mode == "test-current-compile" or finished_mode == "test-related-compile" then
@@ -3206,6 +4130,16 @@ function _reload_project(st)
   if typeof(st.project) == "struct" then root = st.project.root end if
   st.project = project_model.load_project(root)
   st = _load_build_config(st)
+  st.test_result_rows = []
+  st.test_result_files = []
+  st.test_result_lines = []
+  st.test_result_cols = []
+  st.test_failed_files = []
+  st.test_failed_names = []
+  st.test_failed_lines = []
+  st.test_rerun_files = []
+  st.test_rerun_names = []
+  st.test_rerun_lines = []
   st.open_files = []
   st.open_texts = []
   st.open_saved_texts = []
@@ -3251,9 +4185,32 @@ function _open_project_file(st, path)
   win.ShowWindow(st.code_editor, win.SW_SHOW)
   loaded_project = try(project_model.load_project_file(path))
   if typeof(loaded_project) == "error" then
+    details = try(diagnostic_log.errorText(loaded_project))
+    if typeof(details) != "string" then details = loaded_project.message end if
+    st = _record_event(st, "ERROR", "project.open", details)
     return _set_log(st, "Open project failed: " + loaded_project.message)
   end if
   st.project = loaded_project
+  next_log = try(diagnostic_log.configure(loaded_project.root))
+  if typeof(next_log) == "string" then st.panel.log_path = next_log end if
+  st = _record_event(st, "INFO", "project.open", "Opened " + loaded_project.root)
+  st.panel.views[2] = PanelView("problems", "Problems", ["No problems reported."], [""], [0], [0])
+  st.panel.views[3] = PanelView("git-status", "Git", ["Open Git > Changes to inspect the worktree."], [""], [0], [0])
+  st.panel.views[4] = PanelView("results", "Results", ["No results yet."], [""], [0], [0])
+  st.test_result_rows = []
+  st.test_result_files = []
+  st.test_result_lines = []
+  st.test_result_cols = []
+  st.test_failed_files = []
+  st.test_failed_names = []
+  st.test_failed_lines = []
+  st.test_rerun_files = []
+  st.test_rerun_names = []
+  st.test_rerun_lines = []
+  st.test_case_failed = false
+  st.debug_breakpoints = []
+  st.debug_last_event = ""
+  st.debug_paused = false
   loaded_config = try(_load_build_config(st))
   if typeof(loaded_config) == "error" then
     return _set_log(st, "Open project failed while reading configuration: " + loaded_config.message)
@@ -3517,6 +4474,17 @@ function _select_compiler(st)
   st.compiler_path = path
   st = _save_config(st)
   return _set_log(st, "Compiler set: " + path)
+end function
+
+/// Select a compiler supplied by the current workspace.
+/// @param st Current IDE state.
+/// @param kind Either ML or Python.
+function _select_workspace_compiler(st, kind)
+  path = build_service.workspace_compiler(st.project, kind)
+  if fs.exists(path) == false then return _set_log(st, "Compiler not found: " + path) end if
+  st.compiler_path = project_model.abspath(path)
+  st = _save_config(st)
+  return _set_log(st, "Compiler set: " + st.compiler_path)
 end function
 
 /// Reset compiler.
@@ -4067,6 +5035,7 @@ end function
 /// Open compile settings window.
 /// @param st st value consumed by this operation.
 function _open_compile_settings_window(st)
+  if st.project.kind == "minipixels" then return _open_file(st, project_model.path_join(st.project.root, "minipixels.json")) end if
   // Run a local message loop so the modal UI stays responsive.
   st = _sync_active_tab(st)
   dlg = win.create_main_window("Compile Settings", 760, 460)
@@ -4574,6 +5543,56 @@ function _accept_autocomplete(st)
   return _set_log(st, "Completed: " + label)
 end function
 
+/// Ask the current MiniLang Python frontend for scoped members of a receiver.
+/// @param st Current IDE state.
+/// @param source Current editor source, including unsaved edits.
+/// @param cursor Editor character offset.
+/// @param receiver Dotted expression before the requested member.
+function _semantic_members(st, source, cursor, receiver)
+  if typeof(receiver) != "string" or receiver == "" or typeof(st.current_file) != "string" or st.current_file == "" then return ["", []] end if
+  if s.endsWith(s.toLowerAscii(st.current_file), ".ml") == false then return ["", []] end if
+  tool = _find_workspace_tool(st, "MiniIDE\\tools\\semantic_query.py")
+  if tool == "" then tool = _find_workspace_tool(st, "tools\\semantic_query.py") end if
+  py_compiler = build_service.workspace_compiler(st.project, "python")
+  if tool == "" or fs.exists(py_compiler) == false then return ["", []] end if
+  work_dir = project_model.path_join(st.project.root, "build\\miniide-semantic")
+  build_service._ensure_dir(project_model.path_join(st.project.root, "build"))
+  if build_service._ensure_dir(work_dir) == false then return ["", []] end if
+  input_path = project_model.path_join(work_dir, "current.ml")
+  written = fs.writeAllText(input_path, source)
+  if typeof(written) == "error" then return ["", []] end if
+  line_no = win.edit_line_from_char(st.editor, cursor) + 1
+  args = "\"" + st.project.root + "\" \"" + project_model.dirname(py_compiler) + "\" \"" + st.current_file + "\" \"" + input_path + "\" " + line_no + " \"" + receiver + "\""
+  log_path = project_model.path_join(work_dir, "query.log")
+  job = build_service.start_tool(st.project.root, tool, args, log_path)
+  if build_service.job_started(job) == false then return ["", []] end if
+  started = win.GetTickCount()
+  while build_service.job_is_running(job)
+    if win.GetTickCount() - started > 5000 then
+      job = build_service.stop_job(job)
+      return ["", []]
+    end if
+    win.Sleep(10)
+  end while
+  output = build_service.job_log(job)
+  exit_code = build_service.job_exit_code(job)
+  job = build_service.close_job(job)
+  if exit_code != 0 then return ["", []] end if
+  rows = s.split(s.replaceAll(output, "\r\n", "\n"), "\n")
+  owner = ""
+  members = []
+  if len(rows) <= 0 then return [owner, members] end if
+  for i = 0 to len(rows) - 1
+    fields = s.split(rows[i], "\t")
+    if len(fields) >= 2 and fields[0] == "TYPE" then owner = fields[1] end if
+    if len(fields) >= 6 and fields[0] == "MEMBER" then
+      line = toNumber(fields[5])
+      if typeof(line) == "int" then members = members + [[fields[1], fields[2], fields[3], fields[4], line]] end if
+    end if
+  end for
+  return [owner, members]
+end function
+
 /// Return the autocomplete.
 /// @param st st value consumed by this operation.
 function _autocomplete(st)
@@ -4581,8 +5600,25 @@ function _autocomplete(st)
   display_text = win.edit_get_text(st.editor)
   sel = win.edit_getsel(st.editor)
   prefix = _word_prefix_before(display_text, sel[0])
-  snapshot = lang_service.analyze_project(st.project)
-  items = lang_service.completion_items(snapshot, prefix, 24)
+  snapshot = _language_snapshot(st)
+  items = lang_service.completion_items_for_source(snapshot, prefix, display_text, sel[0], 24)
+  dot = s.lastIndexOf(prefix, ".")
+  if dot > 0 then
+    receiver = s.substr(prefix, 0, dot)
+    member_prefix = s.toLowerAscii(s.substr(prefix, dot + 1, len(prefix) - dot - 1))
+    semantic = _semantic_members(st, display_text, sel[0], receiver)
+    if len(semantic[1]) > 0 then
+      semantic_items = []
+      for i = 0 to len(semantic[1]) - 1
+        member = semantic[1][i]
+        if s.startsWith(s.toLowerAscii(member[0]), member_prefix) then
+          label = receiver + "." + member[0]
+          semantic_items = semantic_items + [lang_service.CompletionItem(label, label, member[1], member[3], member[4])]
+        end if
+      end for
+      if len(semantic_items) > 0 then items = semantic_items end if
+    end if
+  end if
   if typeof(items) != "array" or len(items) <= 0 then
     if prefix == "" then return _set_log(st, "No completions found.") end if
     return _set_log(st, "No completions for: " + prefix)
@@ -4605,15 +5641,16 @@ end function
 /// Return the command IDs exposed by the command palette.
 function _command_palette_ids()
   return [
+    ID_PANEL_CONSOLE, ID_PANEL_ACTIVITY, ID_PANEL_PROBLEMS, ID_PANEL_GIT, ID_PANEL_RESULTS, ID_PANEL_ASSISTANT,
     ID_FILE_OPEN_PROJECT, ID_FILE_QUICK_OPEN, ID_FILE_RECENT_FILES, ID_FILE_NEW_PROJECT, ID_FILE_RELOAD, ID_FILE_CLOSE_TAB, ID_FILE_SAVE, ID_FILE_SAVE_ALL, ID_CTX_TAB_CLOSE_OTHERS, ID_CTX_TAB_CLOSE_ALL, ID_CTX_LOG_COPY, ID_CTX_LOG_SELECT_ALL, ID_CTX_LOG_CLEAR,
-    ID_FILE_CLEAN, ID_FILE_BUILD, ID_FILE_REBUILD, ID_FILE_RUN, ID_FILE_STOP, ID_FILE_TEST, ID_FILE_TEST_CURRENT, ID_FILE_TEST_RELATED,
+    ID_FILE_CLEAN, ID_FILE_BUILD, ID_FILE_REBUILD, ID_FILE_RUN, ID_FILE_STOP, ID_FILE_TEST, ID_FILE_TEST_CURRENT, ID_FILE_TEST_RELATED, ID_FILE_TEST_SELECTED, ID_FILE_TEST_RERUN_FAILED, ID_DEBUG_START, ID_DEBUG_NATIVE, ID_DEBUG_TOGGLE_BREAKPOINT, ID_DEBUG_CONTINUE, ID_DEBUG_STEP, ID_DEBUG_STACK, ID_DEBUG_VARIABLES, ID_DEBUG_BREAKPOINTS, ID_PIXELS_VALIDATE, ID_PIXELS_PACK, ID_PIXELS_BUILD, ID_PIXELS_RUN, ID_PIXELS_CATALOG, ID_PIXELS_PREVIEW, ID_GIT_STATUS, ID_GIT_DIFF_WORKING, ID_GIT_DIFF_STAGED, ID_GIT_STAGE, ID_GIT_UNSTAGE, ID_GIT_COMMIT, ID_GIT_HISTORY,
     ID_EDIT_UNDO, ID_EDIT_REDO, ID_EDIT_CUT, ID_EDIT_COPY, ID_EDIT_PASTE, ID_EDIT_FIND, ID_EDIT_FIND_NEXT, ID_EDIT_SELECT_ALL, ID_EDIT_RENAME_SYMBOL, ID_EDIT_COMPLETE, ID_EDIT_FORMAT,
-    ID_NAV_BACK, ID_NAV_FORWARD, ID_NAV_TOGGLE_BOOKMARK, ID_NAV_BOOKMARKS, ID_NAV_NEXT_BOOKMARK, ID_NAV_PREV_BOOKMARK, ID_NAV_REVEAL_ACTIVE_FILE, ID_NAV_OUTLINE, ID_NAV_FILE_STRUCTURE, ID_NAV_WORKSPACE_HEALTH, ID_NAV_TODOS, ID_NAV_TEST_EXPLORER, ID_NAV_RELATED_TESTS, ID_NAV_IMPORT_GRAPH, ID_NAV_CALL_HIERARCHY, ID_NAV_SYMBOL_INFO, ID_NAV_CODE_INSPECTIONS, ID_NAV_PROJECT_INDEX, ID_NAV_PROJECT_SYMBOLS, ID_NAV_GOTO_SYMBOL,
+    ID_NAV_BACK, ID_NAV_FORWARD, ID_NAV_TOGGLE_BOOKMARK, ID_NAV_BOOKMARKS, ID_NAV_NEXT_BOOKMARK, ID_NAV_PREV_BOOKMARK, ID_NAV_REVEAL_ACTIVE_FILE, ID_NAV_OUTLINE, ID_NAV_FILE_STRUCTURE, ID_NAV_VARIABLES, ID_NAV_WORKSPACE_HEALTH, ID_NAV_TODOS, ID_NAV_TEST_EXPLORER, ID_NAV_RELATED_TESTS, ID_NAV_IMPORT_GRAPH, ID_NAV_CALL_HIERARCHY, ID_NAV_SYMBOL_INFO, ID_NAV_CODE_INSPECTIONS, ID_NAV_PROJECT_INDEX, ID_NAV_PROJECT_SYMBOLS, ID_NAV_GOTO_SYMBOL,
     ID_NAV_GOTO_LINE, ID_NAV_GOTO_DEFINITION, ID_NAV_FIND_REFERENCES, ID_NAV_SEARCH_WORD, ID_NAV_PROBLEMS, ID_ASSISTANT_PANEL, ID_ASSISTANT_CONTEXT,
     ID_CONFIG_COMPILE_SETTINGS, ID_CONFIG_PROFILE_DEBUG, ID_CONFIG_PROFILE_RELEASE,
-    ID_CONFIG_THEME_DARK, ID_CONFIG_THEME_LIGHT, ID_CONFIG_COMPILER_SELECT, ID_CONFIG_COMPILER_RESET,
+    ID_CONFIG_THEME_DARK, ID_CONFIG_THEME_LIGHT, ID_CONFIG_COMPILER_SELECT, ID_CONFIG_COMPILER_ML, ID_CONFIG_COMPILER_PY, ID_CONFIG_COMPILER_RESET,
     ID_CONFIG_TOGGLE_KEEP_GOING, ID_CONFIG_TOGGLE_MAX_ERRORS, ID_CONFIG_TOGGLE_SUBSYSTEM, ID_CONFIG_RELOAD, ID_CONFIG_ASSISTANT_SETTINGS, ID_CONFIG_SHOW,
-    ID_HELP_WELCOME, ID_HELP_LANGUAGE, ID_HELP_LANGUAGE_SEARCH, ID_HELP_ABOUT,
+    ID_HELP_WELCOME, ID_HELP_LANGUAGE, ID_HELP_LANGUAGE_SEARCH, ID_MINIDOC_GENERATE, ID_MINIDOC_VIEW, ID_HELP_ABOUT,
   ]
 end function
 
@@ -4816,7 +5853,7 @@ end function
 function _quick_open_query(st, query)
   if typeof(query) != "string" then query = "" end if
   query = s.trim(query)
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   items = lang_service.file_items(snapshot, query, 300)
   if typeof(items) != "array" or len(items) <= 0 then
     if query == "" then return _set_log(st, "Quick Open: no project files found.") end if
@@ -4989,14 +6026,18 @@ function _show_outline(st)
   outline_function_count = 0
   outline_type_count = 0
   outline_const_count = 0
+  outline_field_count = 0
+  outline_variable_count = 0
   outline_scope_count = 0
   for i = 0 to len(index.symbols) - 1
     sym = index.symbols[i]
     if typeof(sym) != "struct" then continue end if
     if current != "" and s.toLowerAscii(sym.file) != current_key then continue end if
     if sym.kind == "function" or sym.kind == "method" then outline_function_count = outline_function_count + 1 end if
-    if sym.kind == "struct" or sym.kind == "enum" then outline_type_count = outline_type_count + 1 end if
+    if sym.kind == "struct" or sym.kind == "class" or sym.kind == "interface" or sym.kind == "enum" then outline_type_count = outline_type_count + 1 end if
     if sym.kind == "const" then outline_const_count = outline_const_count + 1 end if
+    if sym.kind == "field" then outline_field_count = outline_field_count + 1 end if
+    if sym.kind == "variable" then outline_variable_count = outline_variable_count + 1 end if
     if sym.kind == "package" or sym.kind == "namespace" then outline_scope_count = outline_scope_count + 1 end if
     rows = rows + ["" + (sym.line + 1) + "  " + sym.kind + "  " + sym.name]
     files = files + [sym.file]
@@ -5006,8 +6047,32 @@ function _show_outline(st)
   if len(rows) <= 0 and current != "" then return _set_log(st, "Outline: no symbols found in " + _basename(current) + ".") end if
   title = "Outline"
   if current != "" then title = "Outline: " + _basename(current) end if
-  title = title + " (" + outline_function_count + " functions, " + outline_type_count + " types, " + outline_const_count + " constants, " + outline_scope_count + " scopes)"
+  title = title + " (" + outline_function_count + " functions, " + outline_type_count + " types, " + outline_const_count + " constants, " + outline_field_count + " fields, " + outline_variable_count + " variables, " + outline_scope_count + " scopes)"
   return _show_result_panel(st, "outline", title, rows, files, lines_out, cols)
+end function
+
+/// Show source-level variables, parameters and fields in the current file.
+/// @param st Current IDE state.
+function _show_variables(st)
+  st = _sync_active_tab(st)
+  if typeof(st.current_file) != "string" or s.endsWith(s.toLowerAscii(st.current_file), ".ml") == false then
+    return _set_log(st, "Variables: open a MiniLang source file first.")
+  end if
+  source = ""
+  if st.active_tab >= 0 and st.active_tab < len(st.open_texts) then source = st.open_texts[st.active_tab] end if
+  items = symbols.variable_previews(source)
+  rows = []
+  files = []
+  lines_out = []
+  cols = []
+  for i = 0 to len(items) - 1
+    item = items[i]
+    rows = rows + ["" + (item.line + 1) + "  " + item.kind + "  " + item.name + "  " + item.detail]
+    files = files + [st.current_file]
+    lines_out = lines_out + [item.line + 1]
+    cols = cols + [1]
+  end for
+  return _show_result_panel(st, "variables", "Variables & Attributes: " + _basename(st.current_file) + " (" + len(rows) + ")", rows, files, lines_out, cols)
 end function
 
 /// Show project symbols matching a query.
@@ -5016,7 +6081,7 @@ end function
 function _show_project_symbols_query(st, query)
   // Walk collections defensively because project data can be partially populated.
   if typeof(query) != "string" then query = "" end if
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   items = lang_service.symbol_items(snapshot, query, 300)
   if typeof(items) != "array" or len(items) <= 0 then
     if query == "" then return _set_log(st, "Project symbols: no symbols found.") end if
@@ -5163,7 +6228,7 @@ end function
 /// @param st st value consumed by this operation.
 function _show_workspace_health(st)
   // Walk collections defensively because project data can be partially populated.
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   health = lang_service.workspace_health_lines(snapshot)
   rows = []
   files = []
@@ -5212,7 +6277,7 @@ end function
 /// @param st st value consumed by this operation.
 function _show_todos(st)
   // Walk collections defensively because project data can be partially populated.
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   items = lang_service.todo_items(snapshot, 300)
   if typeof(items) != "array" or len(items) <= 0 then return _set_log(st, "TODOs: no TODO or FIXME entries found.") end if
 
@@ -5242,7 +6307,7 @@ end function
 /// @param st st value consumed by this operation.
 function _show_test_explorer(st)
   // Walk collections defensively because project data can be partially populated.
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   items = lang_service.test_items(snapshot, 300)
   if typeof(items) != "array" or len(items) <= 0 then return _set_log(st, "Test Explorer: no tests configured or discovered.") end if
 
@@ -5275,7 +6340,7 @@ end function
 function _show_related_tests(st)
   // Walk collections defensively because project data can be partially populated.
   if typeof(st.current_file) != "string" or st.current_file == "" then return _set_log(st, "Related Tests: no file is open.") end if
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   items = lang_service.related_test_items(snapshot, st.current_file, 300)
   if typeof(items) != "array" or len(items) <= 0 then return _set_log(st, "Related Tests: no tests found for " + _project_relative_path(st, st.current_file)) end if
 
@@ -5305,7 +6370,7 @@ end function
 /// @param st st value consumed by this operation.
 function _show_import_graph(st)
   // Walk collections defensively because project data can be partially populated.
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   items = lang_service.import_items(snapshot, "", 500)
   if typeof(items) != "array" or len(items) <= 0 then return _set_log(st, "Import Graph: no imports found.") end if
 
@@ -5413,7 +6478,7 @@ function _show_problems(st)
   problem_warning_count = 0
   problem_info_count = 0
 
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   project_items = lang_service.diagnostics(snapshot)
   if typeof(project_items) == "array" and len(project_items) > 0 then
     for pi = 0 to len(project_items) - 1
@@ -5472,7 +6537,7 @@ end function
 /// @param st st value consumed by this operation.
 function _show_code_inspections(st)
   // Walk collections defensively because project data can be partially populated.
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   items = lang_service.code_inspection_items(snapshot, 300)
   if typeof(items) != "array" or len(items) <= 0 then return _set_log(st, "Code Inspections: no findings.") end if
 
@@ -5553,7 +6618,7 @@ function _show_rename_symbol_preview(st, word, new_name)
   new_name = s.trim(new_name)
   if word == new_name then return _set_log(st, "Rename Symbol: name is unchanged.") end if
 
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   items = lang_service.rename_preview_items(snapshot, word, new_name, 200)
   if typeof(items) != "array" or len(items) <= 0 then return _set_log(st, "Rename Symbol: no safe rename targets for " + word) end if
 
@@ -5626,7 +6691,7 @@ function _apply_rename_symbol(st, word, new_name)
   st = guard[0]
   if guard[1] == false then return st end if
 
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   result = lang_service.apply_rename(snapshot, word, new_name, 1000)
   if typeof(result) != "struct" or result.ok == false then return _set_log(st, _rename_error_text(result)) end if
 
@@ -5767,7 +6832,7 @@ function _find_references(st)
   word = _word_at_pos(display_text, sel[0])
   if word == "" then return _set_log(st, "No symbol under the cursor.") end if
 
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   refs = lang_service.references(snapshot, word, 100)
   if typeof(refs) != "array" or len(refs) <= 0 then return _set_log(st, "No references found: " + word) end if
 
@@ -5801,7 +6866,7 @@ function _show_call_hierarchy(st)
   word = _word_at_pos(display_text, sel[0])
   if word == "" then return _set_log(st, "No symbol under the cursor.") end if
 
-  snapshot = lang_service.analyze_project(st.project)
+  snapshot = _language_snapshot(st)
   items = lang_service.call_hierarchy_items(snapshot, word, 120)
   if typeof(items) != "array" or len(items) <= 0 then return _set_log(st, "Call Hierarchy: no entries found for " + word) end if
 
@@ -5837,8 +6902,9 @@ function _show_symbol_info(st)
   word = _word_at_pos(display_text, sel[0])
   if word == "" then return _set_log(st, "No symbol under the cursor.") end if
 
-  snapshot = lang_service.analyze_project(st.project)
-  items = lang_service.symbol_info(snapshot, word)
+  snapshot = _language_snapshot(st)
+  resolved_word = lang_service.resolved_symbol_name(snapshot, word, display_text, sel[0])
+  items = lang_service.symbol_info(snapshot, resolved_word)
   if typeof(items) != "array" or len(items) <= 0 then return _set_log(st, "Symbol Info: no indexed symbol found for " + word) end if
 
   rows = []
@@ -6207,8 +7273,24 @@ function _goto_definition(st)
   sel = win.edit_getsel(st.editor)
   word = _word_at_pos(text, sel[0])
   if word == "" then return _set_log(st, "No symbol under the cursor.") end if
-  index = symbols.build_index(st.project)
-  sym = _find_symbol(index, word)
+  dot = s.lastIndexOf(word, ".")
+  if dot > 0 then
+    receiver = s.substr(word, 0, dot)
+    member_name = s.substr(word, dot + 1, len(word) - dot - 1)
+    semantic = _semantic_members(st, text, sel[0], receiver)
+    if len(semantic[1]) > 0 then
+      for i = 0 to len(semantic[1]) - 1
+        member = semantic[1][i]
+        if member[0] == member_name then
+          st = _open_problem_location(st, member[3], member[4], 1)
+          return _set_log(st, "Definition: " + semantic[0] + "." + member_name + " in " + _project_relative_path(st, member[3]) + ":" + member[4])
+        end if
+      end for
+    end if
+  end if
+  snapshot = _language_snapshot(st)
+  resolved_word = lang_service.resolved_symbol_name(snapshot, word, text, sel[0])
+  sym = _find_symbol(symbols.SymbolIndex(snapshot.project_index.symbols), resolved_word)
   if typeof(sym) != "struct" then return _set_log(st, "Definition not found: " + word) end if
   st = _record_navigation(st)
   st = _open_file(st, sym.file)
@@ -6310,22 +7392,28 @@ end function
 /// Return the log copy.
 /// @param st st value consumed by this operation.
 function _log_copy(st)
-  win.SetFocus(st.log)
-  win.edit_copy(st.log)
+  target = st.log
+  if st.panel.active == 1 then target = st.panel.activity end if
+  win.SetFocus(target)
+  win.edit_copy(target)
   return st
 end function
 
 /// Return the log select all.
 /// @param st st value consumed by this operation.
 function _log_select_all(st)
-  win.SetFocus(st.log)
-  win.edit_select_all(st.log)
+  target = st.log
+  if st.panel.active == 1 then target = st.panel.activity end if
+  win.SetFocus(target)
+  win.edit_select_all(target)
   return st
 end function
 
 /// Return the log clear.
 /// @param st st value consumed by this operation.
 function _log_clear(st)
+  if st.panel.active == 1 then return st end if
+  st.panel.console_text = ""
   win.set_window_text(st.log, "")
   return st
 end function
@@ -6361,12 +7449,14 @@ end function
 /// Create log.
 /// @param parent parent value consumed by this operation.
 /// @param font font value consumed by this operation.
-function _create_log(parent, font)
+/// @param control_id Optional stable child-control identifier.
+function _create_log(parent, font, control_id = 0)
   _load_msftedit()
   style = win.WS_VSCROLL | win.ES_MULTILINE | win.ES_AUTOVSCROLL | win.ES_READONLY | win.ES_NOHIDESEL
-  hwnd = win.create_child(parent, "RICHEDIT50W", "", 0, style, 0, 0, 100, 100)
+  hwnd = void
+  if control_id > 0 then hwnd = win.create_child_id(parent, "RICHEDIT50W", "", 0, style, 0, 0, 100, 100, control_id) else hwnd = win.create_child(parent, "RICHEDIT50W", "", 0, style, 0, 0, 100, 100) end if
   if hwnd is void then
-    hwnd = win.create_child(parent, "EDIT", "", 0, style, 0, 0, 100, 100)
+    if control_id > 0 then hwnd = win.create_child_id(parent, "EDIT", "", 0, style, 0, 0, 100, 100, control_id) else hwnd = win.create_child(parent, "EDIT", "", 0, style, 0, 0, 100, 100) end if
   end if
   win.set_control_font(hwnd, font)
   win.edit_allow_large_text(hwnd)
@@ -6446,7 +7536,17 @@ end function
 /// @param root root value consumed by this operation.
 function _create_state(root)
   // Keep validation near the top so callers can treat invalid input as a no-op.
-  p = project_model.load_project(root)
+  startup_log = try(diagnostic_log.configure(root))
+  if typeof(startup_log) != "string" then startup_log = "build\\miniide.log" end if
+  startup_event = try(diagnostic_log.append(startup_log, "INFO", "startup", "Loading project " + root))
+  p = try(project_model.load_project(root))
+  if typeof(p) == "error" then
+    project_event = try(diagnostic_log.append(startup_log, "ERROR", "startup.project", diagnostic_log.errorText(p)))
+    return p
+  end if
+  log_path = try(diagnostic_log.configure(p.root))
+  if typeof(log_path) != "string" then log_path = startup_log end if
+  project_event = try(diagnostic_log.append(log_path, "INFO", "startup", "Project loaded"))
   compiler_path = _load_compiler_path(p)
   build_keep_going = _load_build_keep_going(p)
   build_max_errors = _load_build_max_errors(p)
@@ -6484,6 +7584,15 @@ function _create_state(root)
   line_numbers = _create_line_numbers(hwnd, font_code)
   editor = _create_editor(hwnd, font_code)
   log = _create_log(hwnd, font_code)
+  activity = _create_log(hwnd, font_code, ID_ACTIVITY_LOG)
+  panel_tab_ids = [ID_PANEL_CONSOLE, ID_PANEL_ACTIVITY, ID_PANEL_PROBLEMS, ID_PANEL_GIT, ID_PANEL_RESULTS, ID_PANEL_ASSISTANT]
+  panel_tab_names = ["Console", "Log", "Problems", "Git", "Results", "Assistant"]
+  panel_tabs = []
+  for i = 0 to 5
+    button = win.create_child_id(hwnd, "BUTTON", panel_tab_names[i], 0, win.WS_TABSTOP | win.BS_PUSHBUTTON, 0, 0, 90, 24, panel_tab_ids[i])
+    win.set_control_font(button, font_ui)
+    panel_tabs = panel_tabs + [button]
+  end for
   panel_title = win.create_child(hwnd, "RICHEDIT50W", "Results", 0, win.ES_READONLY, 0, 0, 100, 24)
   result_style = win.WS_TABSTOP | win.WS_VSCROLL | win.LBS_NOTIFY | win.LBS_HASSTRINGS | win.LBS_NOINTEGRALHEIGHT
   result_list = win.create_child_id(hwnd, "LISTBOX", "", 0, result_style, 0, 0, 100, 100, ID_RESULT_LIST)
@@ -6493,6 +7602,7 @@ function _create_state(root)
   assistant_send = win.create_child_id(hwnd, "BUTTON", "Send", 0, win.WS_TABSTOP | win.BS_PUSHBUTTON, 0, 0, 72, 24, ID_ASSISTANT_SEND)
   autocomplete_list = win.create_child_id(hwnd, "LISTBOX", "", 0, result_style, 0, 0, 240, 140, ID_AUTOCOMPLETE_LIST)
   win.ShowWindow(panel_title, win.SW_HIDE)
+  win.ShowWindow(activity, win.SW_HIDE)
   win.ShowWindow(result_list, win.SW_HIDE)
   win.ShowWindow(assistant_output, win.SW_HIDE)
   win.ShowWindow(assistant_input, win.SW_HIDE)
@@ -6544,13 +7654,31 @@ function _create_state(root)
   win.set_control_font(btn_copy, font_ui)
   win.set_control_font(btn_paste, font_ui)
 
-  st = AppState(hwnd, menus[0], menus[1], menus[2], menus[3], menus[4], menus[5], toolbar_bg, tree_images, tree, tabbar, line_numbers, editor, editor, log, panel_title, result_list, autocomplete_list, assistant_output, assistant_input, assistant_send, status, btn_open, btn_save, btn_build, btn_run, btn_test, btn_reload, btn_cut, btn_copy, btn_paste, toolbar_icons, font_ui, font_code, p, compiler_path, build_keep_going, build_max_errors, build_subsystem, build_extra_args, build_profile, theme_mode, assistant_config, "", [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], -1, "", -1, [], [], [], 0, 0, "", "", -1, 0, 0, false, "", 0, "", -1, 0, false, 0, 0, array(256, 0), false, false, -1, "", 0, "", "log", [], [], [], [], "", void, "", false, "", "", 0, "", "", 0, true)
-  st = _load_build_config(st)
-  st = _populate_project_tree(st)
-  st = _open_file(st, _entry_file(p))
-  st = _refresh_tabs(st)
-  st = _set_log(st, "MiniIDE ready.")
-  st = _apply_theme(st)
+  views = [
+    PanelView("log", "Console", [], [], [], []),
+    PanelView("activity", "Log", [], [], [], []),
+    PanelView("problems", "Problems", ["No problems reported."], [""], [0], [0]),
+    PanelView("git-status", "Git", ["Open Git > Changes to inspect the worktree."], [""], [0], [0]),
+    PanelView("results", "Results", ["No results yet."], [""], [0], [0]),
+    PanelView("assistant", "Assistant", [], [], [], []),
+  ]
+  panel = PanelState(panel_tabs, activity, 0, "", views, "", 0, [], log_path)
+  st = AppState(hwnd, menus[0], menus[1], menus[2], menus[3], menus[4], menus[5], toolbar_bg, tree_images, tree, tabbar, line_numbers, editor, editor, log, panel_title, result_list, autocomplete_list, assistant_output, assistant_input, assistant_send, status, btn_open, btn_save, btn_build, btn_run, btn_test, btn_reload, btn_cut, btn_copy, btn_paste, toolbar_icons, font_ui, font_code, p, compiler_path, build_keep_going, build_max_errors, build_subsystem, build_extra_args, build_profile, theme_mode, assistant_config, "", [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], -1, "", -1, [], [], [], 0, 0, "", "", -1, 0, 0, false, "", 0, "", -1, 0, false, 0, 0, array(256, 0), false, false, -1, "", 0, "", "log", [], [], [], [], "", void, "", false, "", "", 0, "", "", 0, true, "", "", 1, false, [], [], [], [], [], [], [], [], [], [], [], "", "", 0, "", "", false, panel)
+  startup_event = try(diagnostic_log.append(log_path, "INFO", "startup", "Controls created"))
+  next = try(_load_build_config(st))
+  if typeof(next) == "error" then st = _recover_error(st, "startup.config", next) else st = next end if
+  startup_event = try(diagnostic_log.append(log_path, "INFO", "startup", "Loading project tree"))
+  next = try(_populate_project_tree(st))
+  if typeof(next) == "error" then st = _recover_error(st, "startup.tree", next) else st = next end if
+  startup_event = try(diagnostic_log.append(log_path, "INFO", "startup", "Opening entry file"))
+  next = try(_open_file(st, _entry_file(p)))
+  if typeof(next) == "error" then st = _recover_error(st, "startup.editor", next) else st = next end if
+  next = try(_refresh_tabs(st))
+  if typeof(next) == "error" then st = _recover_error(st, "startup.tabs", next) else st = next end if
+  if st.panel.last_error == "" then st = _set_log(st, "MiniIDE ready.") else st = _update_console(st, "MiniIDE started with errors. See Log.") end if
+  next = try(_apply_theme(st))
+  if typeof(next) == "error" then st = _recover_error(st, "startup.theme", next) else st = next end if
+  startup_event = try(diagnostic_log.append(log_path, "INFO", "startup", "IDE ready"))
   return st
 end function
 
@@ -6666,10 +7794,20 @@ function _layout(st)
   end if
   win.MoveWindow(st.editor, LEFT_W + line_w, editor_y, w - LEFT_W - line_w - STATUS_PAD, body_h, true)
   panel_h = LOG_H - STATUS_PAD - STATUS_H
-  win.MoveWindow(st.log, STATUS_PAD, log_y, w - STATUS_PAD * 2, panel_h, true)
-  win.MoveWindow(st.panel_title, STATUS_PAD, log_y, w - STATUS_PAD * 2, 24, true)
-  win.MoveWindow(st.result_list, STATUS_PAD, log_y + 24, w - STATUS_PAD * 2, panel_h - 24, true)
-  win.MoveWindow(st.assistant_output, STATUS_PAD, log_y + 24, w - STATUS_PAD * 2, panel_h - 58, true)
+  tab_x = STATUS_PAD
+  for i = 0 to 5
+    tab_width = 92
+    if i == 2 or i == 5 then tab_width = 104 end if
+    win.MoveWindow(st.panel.tabs[i], tab_x, log_y, tab_width, 26, true)
+    tab_x = tab_x + tab_width + 3
+  end for
+  content_y = log_y + 29
+  content_h = panel_h - 29
+  win.MoveWindow(st.log, STATUS_PAD, content_y, w - STATUS_PAD * 2, content_h, true)
+  win.MoveWindow(st.panel.activity, STATUS_PAD, content_y, w - STATUS_PAD * 2, content_h, true)
+  win.MoveWindow(st.panel_title, STATUS_PAD, content_y, w - STATUS_PAD * 2, 24, true)
+  win.MoveWindow(st.result_list, STATUS_PAD, content_y + 24, w - STATUS_PAD * 2, content_h - 24, true)
+  win.MoveWindow(st.assistant_output, STATUS_PAD, content_y + 24, w - STATUS_PAD * 2, content_h - 58, true)
   win.MoveWindow(st.assistant_input, STATUS_PAD, log_y + panel_h - 28, w - STATUS_PAD * 2 - 84, 26, true)
   win.MoveWindow(st.assistant_send, w - STATUS_PAD - 76, log_y + panel_h - 28, 76, 26, true)
   win.MoveWindow(st.status, STATUS_PAD, log_y + LOG_H - STATUS_PAD - STATUS_H, w - STATUS_PAD * 2, STATUS_H, true)
@@ -7455,7 +8593,7 @@ function _line_label(line_no, marker)
   while len(num) < 4
     num = " " + num
   end while
-  return " " + num
+  return marker + num
 end function
 
 /// Return the simple line numbers text.
@@ -7490,6 +8628,31 @@ function _all_line_numbers_text(count)
   return text_out
 end function
 
+/// Render source breakpoint and stopped-line markers beside editor line numbers.
+/// @param st Current IDE state.
+/// @param count Visible editor line count.
+function _debug_line_numbers_text(st, count)
+  if typeof(count) != "int" or count <= 0 then count = 1 end if
+  path = s.replaceAll(_project_relative_path(st, st.current_file), "\\", "/")
+  output = ""
+  source = st.open_texts[st.active_tab]
+  folds = _active_folds(st)
+  for display_line = 0 to count - 1
+    source_line = _display_to_source_line(source, folds, display_line) + 1
+    marker = " "
+    key = path + ":" + source_line
+    if len(st.debug_breakpoints) > 0 then
+      for bi = 0 to len(st.debug_breakpoints) - 1
+        if st.debug_breakpoints[bi] == key then marker = "*"; break end if
+      end for
+    end if
+    if st.debug_paused and st.debug_line == source_line and s.toLowerAscii(st.debug_file) == s.toLowerAscii(st.current_file) then marker = ">" end if
+    if display_line > 0 then output = output + "\r\n" end if
+    output = output + _line_label(source_line, marker)
+  end for
+  return output
+end function
+
 /// Synchronize line numbers.
 /// @param st st value consumed by this operation.
 function _sync_line_numbers(st)
@@ -7504,7 +8667,7 @@ function _sync_line_numbers(st)
   count = win.edit_line_count(st.editor)
   if typeof(count) != "int" or count <= 0 then count = 1 end if
   if count != st.last_line_numbers_count or st.last_line_numbers_text == "" then
-      nums = _all_line_numbers_text(count)
+      nums = _debug_line_numbers_text(st, count)
       win.set_window_text(st.line_numbers, nums)
       win.edit_set_background(st.line_numbers, theme.gutter_bg(st))
       win.rich_set_all_color(st.line_numbers, theme.muted_fg(st))
@@ -7549,7 +8712,6 @@ end function
 function _active_live_diagnostics_text(st)
   if st.active_tab < 0 or st.active_tab >= len(st.open_files) then return "" end if
   if _active_is_markdown(st) then return "" end if
-  if _active_dirty(st) then return "Live: unsaved changes; analysis uses saved files" end if
 
   current = st.open_files[st.active_tab]
   error_count = 0
@@ -7560,6 +8722,7 @@ function _active_live_diagnostics_text(st)
     error_count = error_count + 1
   else
     text = fs.readAllText(current)
+    if _active_dirty(st) then text = _read_editor(st) end if
     if typeof(text) != "string" then
       error_count = error_count + 1
     else
@@ -7819,8 +8982,10 @@ function _show_log_context(st, mx, my)
   menu = win.CreatePopupMenu()
   win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_LOG_COPY, "Copy")
   win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_LOG_SELECT_ALL, "Select All")
-  win.AppendMenuWId(menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_LOG_CLEAR, "Clear")
+  if st.panel.active == 0 then
+    win.AppendMenuWId(menu, win.MF_SEPARATOR, 0, "")
+    win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_LOG_CLEAR, "Clear")
+  end if
   return _popup_command(st, menu, mx, my)
 end function
 
@@ -7876,11 +9041,195 @@ function _request_exit(st)
   return st
 end function
 
+/// Return the Git file selected in Changes, or the active source file.
+/// @param st Current IDE state.
+function _git_selected_file(st)
+  if st.result_mode == "git-status" then
+    selected = win.listbox_getsel(st.result_list)
+    if selected >= 0 and selected < len(st.result_files) then return st.result_files[selected] end if
+  end if
+  if typeof(st.current_file) == "string" and _is_virtual_doc_path(st.current_file) == false then return st.current_file end if
+  return ""
+end function
+
+/// Show staged, working, and untracked paths from the native MiniLang engine.
+/// @param st Current IDE state.
+function _git_show_status(st)
+  repo = try(git_repository.open(st.project.root))
+  if typeof(repo) == "error" then return _set_log(st, "Git: " + repo.message) end if
+  head = try(git_repository.head(repo))
+  if typeof(head) == "error" then return _set_log(st, "Git: " + head.message) end if
+  changes = try(git_status.changes(repo))
+  if typeof(changes) == "error" then return _set_log(st, "Git: " + changes.message) end if
+  rows = []
+  files = []
+  lines = []
+  cols = []
+  if len(changes) > 0 then
+    for i = 0 to len(changes) - 1
+      item = changes[i]
+      label = item.staged + item.working
+      if item.staged == "" then label = " " + item.working end if
+      if item.working == "" then label = item.staged + " " end if
+      if item.untracked then label = "??" end if
+      rows = rows + [label + "  " + item.path]
+      files = files + [project_model.path_join(repo.root, s.replaceAll(item.path, "/", "\\"))]
+      lines = lines + [1]
+      cols = cols + [1]
+    end for
+  else
+    rows = ["Working tree clean"]
+    files = [""]
+    lines = [0]
+    cols = [0]
+  end if
+  return _show_result_panel(st, "git-status", "Git Changes: " + head[0], rows, files, lines, cols)
+end function
+
+/// Open a read-only virtual tab with a native Git line diff.
+/// @param st Current IDE state.
+/// @param staged Whether to compare HEAD against the index.
+function _git_show_diff(st, staged)
+  file = _git_selected_file(st)
+  if file == "" then return _set_log(st, "Select a Git change or open a project file first.") end if
+  repo = try(git_repository.open(st.project.root))
+  if typeof(repo) == "error" then return _set_log(st, "Git: " + repo.message) end if
+  path = git_index.relativePath(repo, file)
+  if path == "" then return _set_log(st, "This file is outside the Git worktree.") end if
+  if staged == false then
+    saved = _save_all_open(st)
+    st = saved[0]
+    if saved[1] == false then return _set_log(st, saved[2]) end if
+  end if
+  output = ""
+  if staged then output = try(git_diff.staged(repo, path)) else output = try(git_diff.working(repo, path)) end if
+  if typeof(output) == "error" then return _set_log(st, "Git diff: " + output.message) end if
+  kind = "Working"
+  if staged then kind = "Staged" end if
+  return _open_virtual_tab(st, "miniide://Git " + kind + " Diff - " + path + ".diff", output)
+end function
+
+/// Stage a selected file or its removal from the worktree.
+/// @param st Current IDE state.
+function _git_stage_selected(st)
+  file = _git_selected_file(st)
+  if file == "" then return _set_log(st, "Select a Git change or open a project file first.") end if
+  saved = _save_all_open(st)
+  st = saved[0]
+  if saved[1] == false then return _set_log(st, saved[2]) end if
+  repo = try(git_repository.open(st.project.root))
+  if typeof(repo) == "error" then return _set_log(st, "Git: " + repo.message) end if
+  path = git_index.relativePath(repo, file)
+  if path == "" then return _set_log(st, "This file is outside the Git worktree.") end if
+  result = void
+  if fs.isFile(file) then result = try(git_index.stage(repo, file)) else result = try(git_commit.stageDeletion(repo, path)) end if
+  if typeof(result) == "error" then return _set_log(st, "Git stage: " + result.message) end if
+  return _git_show_status(st)
+end function
+
+/// Restore the selected path in the index from HEAD.
+/// @param st Current IDE state.
+function _git_unstage_selected(st)
+  file = _git_selected_file(st)
+  if file == "" then return _set_log(st, "Select a Git change first.") end if
+  repo = try(git_repository.open(st.project.root))
+  if typeof(repo) == "error" then return _set_log(st, "Git: " + repo.message) end if
+  path = git_index.relativePath(repo, file)
+  if path == "" then return _set_log(st, "This file is outside the Git worktree.") end if
+  result = try(git_commit.unstage(repo, path))
+  if typeof(result) == "error" then return _set_log(st, "Git unstage: " + result.message) end if
+  return _git_show_status(st)
+end function
+
+/// Display the first-parent local commit history.
+/// @param st Current IDE state.
+function _git_show_history(st)
+  repo = try(git_repository.open(st.project.root))
+  if typeof(repo) == "error" then return _set_log(st, "Git: " + repo.message) end if
+  commits = try(git_history.recent(repo, 80))
+  if typeof(commits) == "error" then return _set_log(st, "Git history: " + commits.message) end if
+  rows = []
+  files = []
+  lines = []
+  cols = []
+  if len(commits) > 0 then
+    for i = 0 to len(commits) - 1
+      item = commits[i]
+      rows = rows + [s.substr(item.oid, 0, 10) + "  " + item.subject + "  " + item.author]
+      files = files + [""]
+      lines = lines + [0]
+      cols = cols + [0]
+    end for
+  else
+    rows = ["No commits yet"]
+    files = [""]
+    lines = [0]
+    cols = [0]
+  end if
+  return _show_result_panel(st, "git-history", "Git Commit History", rows, files, lines, cols)
+end function
+
+/// Prompt for a commit subject and write exactly the staged index.
+/// @param st Current IDE state.
+function _git_commit_dialog(st)
+  repo = try(git_repository.open(st.project.root))
+  if typeof(repo) == "error" then return _set_log(st, "Git: " + repo.message) end if
+  dlg = win.create_main_window("Git Commit", 520, 195)
+  if dlg is void then return st end if
+  _settings_label(dlg, st.font_ui, "Commit staged changes", 20, 20, 460, 24)
+  edit = _settings_edit_id(dlg, st.font_ui, "", 20, 52, 460, 28, ID_GIT_MESSAGE_EDIT)
+  ok_btn = _settings_button(dlg, st.font_ui, "Commit", 278, 100, 92, 32, ID_GIT_MESSAGE_OK)
+  cancel_btn = _settings_button(dlg, st.font_ui, "Cancel", 388, 100, 92, 32, ID_GIT_MESSAGE_CANCEL)
+  win.SetFocus(edit)
+  accepted = false
+  message = ""
+  done = false
+  while done == false and win.IsWindow(dlg)
+    msg = bytes(48, 0)
+    while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+      code = win.msg_message(msg)
+      hwnd = win.msg_hwnd(msg)
+      handled = false
+      if code == win.WM_QUIT then
+        st.running = false
+        done = true
+        handled = true
+      else if code == win.WM_CLOSE and hwnd == dlg then
+        done = true
+        win.DestroyWindow(dlg)
+        handled = true
+      else if code == win.WM_KEYDOWN then
+        key = win.msg_wparam_u32(msg)
+        if key == win.VK_ESCAPE then done = true; win.DestroyWindow(dlg); handled = true end if
+        if key == win.VK_RETURN then message = s.trim(win.get_control_text(edit)); accepted = true; done = true; win.DestroyWindow(dlg); handled = true end if
+      else if code == win.WM_COMMAND and hwnd == dlg then
+        cid = win.msg_command_id(msg)
+        if cid == ID_GIT_MESSAGE_OK then message = s.trim(win.get_control_text(edit)); accepted = true; done = true; win.DestroyWindow(dlg); handled = true end if
+        if cid == ID_GIT_MESSAGE_CANCEL then done = true; win.DestroyWindow(dlg); handled = true end if
+      else if code == win.WM_LBUTTONUP then
+        if hwnd == ok_btn then message = s.trim(win.get_control_text(edit)); accepted = true; done = true; win.DestroyWindow(dlg); handled = true end if
+        if hwnd == cancel_btn then done = true; win.DestroyWindow(dlg); handled = true end if
+      end if
+      if handled == false then win.TranslateMessage(msg); win.DispatchMessageW(msg) end if
+    end while
+    if done == false then win.Sleep(15) end if
+  end while
+  if accepted == false then return st end if
+  if message == "" then return _set_log(st, "Git commit message is empty.") end if
+  result = try(git_commit.create(repo, message))
+  if typeof(result) == "error" then return _set_log(st, "Git commit: " + result.message) end if
+  st = _git_show_status(st)
+  win.set_window_text(st.panel_title, "Committed " + s.substr(result, 0, 10) + " - Git Changes")
+  return st
+end function
+
 /// Dispatch a menu, toolbar, or context-menu command.
 /// @param st st value consumed by this operation.
 /// @param id Stable identifier of the affected item.
 function _perform_command(st, id)
   // Keep validation near the top so callers can treat invalid input as a no-op.
+  if id >= ID_PANEL_CONSOLE and id <= ID_PANEL_ASSISTANT then return _panel_activate(st, id - ID_PANEL_CONSOLE) end if
+  if id != 0 then st = _record_event(st, "INFO", "command", "id=" + id) end if
   if id == ID_FILE_OPEN_PROJECT then return _open_project_dialog(st) end if
   if id == ID_FILE_QUICK_OPEN then return _open_quick_open_window(st) end if
   if id == ID_FILE_RECENT_FILES then return _show_recent_files(st) end if
@@ -7895,6 +9244,29 @@ function _perform_command(st, id)
   if id == ID_FILE_TEST then return _run_tests(st) end if
   if id == ID_FILE_TEST_CURRENT then return _run_current_test_file(st) end if
   if id == ID_FILE_TEST_RELATED then return _run_related_test_file(st) end if
+  if id == ID_FILE_TEST_SELECTED then return _run_selected_test_case(st) end if
+  if id == ID_FILE_TEST_RERUN_FAILED then return _rerun_failed_test_case(st) end if
+  if id == ID_GIT_STATUS then return _git_show_status(st) end if
+  if id == ID_GIT_DIFF_WORKING then return _git_show_diff(st, false) end if
+  if id == ID_GIT_DIFF_STAGED then return _git_show_diff(st, true) end if
+  if id == ID_GIT_STAGE then return _git_stage_selected(st) end if
+  if id == ID_GIT_UNSTAGE then return _git_unstage_selected(st) end if
+  if id == ID_GIT_COMMIT then return _git_commit_dialog(st) end if
+  if id == ID_GIT_HISTORY then return _git_show_history(st) end if
+  if id == ID_DEBUG_START then return _debug_start(st) end if
+  if id == ID_DEBUG_NATIVE then return _debug_start(st, true) end if
+  if id == ID_DEBUG_TOGGLE_BREAKPOINT then return _debug_toggle_breakpoint(st) end if
+  if id == ID_DEBUG_CONTINUE then return _debug_resume(st, "continue") end if
+  if id == ID_DEBUG_STEP then return _debug_resume(st, "step") end if
+  if id == ID_DEBUG_STACK then return _debug_show_stack(st) end if
+  if id == ID_DEBUG_VARIABLES then return _debug_show_variables(st) end if
+  if id == ID_DEBUG_BREAKPOINTS then return _debug_show_breakpoints(st) end if
+  if id == ID_PIXELS_VALIDATE then return _run_pixels_command(st, "validate") end if
+  if id == ID_PIXELS_PACK then return _run_pixels_command(st, "pack") end if
+  if id == ID_PIXELS_BUILD then return _run_pixels_command(st, "build") end if
+  if id == ID_PIXELS_RUN then return _run_pixels_command(st, "run") end if
+  if id == ID_PIXELS_CATALOG then return _generate_pixels_catalog(st, false) end if
+  if id == ID_PIXELS_PREVIEW then return _generate_pixels_catalog(st, true) end if
   if id == ID_FILE_RELOAD then return _reload_project(st) end if
   if id == ID_FILE_CLOSE_TAB then return _close_current_tab(st) end if
   if id == ID_EDIT_UNDO then return _edit_undo(st) end if
@@ -7918,6 +9290,7 @@ function _perform_command(st, id)
   if id == ID_NAV_REVEAL_ACTIVE_FILE then return _reveal_active_file(st) end if
   if id == ID_NAV_OUTLINE then return _show_outline(st) end if
   if id == ID_NAV_FILE_STRUCTURE then return _open_file_structure_window(st) end if
+  if id == ID_NAV_VARIABLES then return _show_variables(st) end if
   if id == ID_NAV_WORKSPACE_HEALTH then return _show_workspace_health(st) end if
   if id == ID_NAV_TODOS then return _show_todos(st) end if
   if id == ID_NAV_TEST_EXPLORER then return _show_test_explorer(st) end if
@@ -7957,6 +9330,8 @@ function _perform_command(st, id)
   if id == ID_CONFIG_THEME_DARK then return _select_theme(st, "dark") end if
   if id == ID_CONFIG_THEME_LIGHT then return _select_theme(st, "light") end if
   if id == ID_CONFIG_COMPILER_SELECT then return _select_compiler(st) end if
+  if id == ID_CONFIG_COMPILER_ML then return _select_workspace_compiler(st, "ml") end if
+  if id == ID_CONFIG_COMPILER_PY then return _select_workspace_compiler(st, "python") end if
   if id == ID_CONFIG_COMPILER_RESET then return _reset_compiler(st) end if
   if id == ID_CONFIG_RELOAD then return _reload_config(st) end if
   if id == ID_CONFIG_ASSISTANT_SETTINGS then return _open_assistant_settings_window(st) end if
@@ -7967,6 +9342,8 @@ function _perform_command(st, id)
   if id == ID_HELP_WELCOME then return _show_welcome(st) end if
   if id == ID_HELP_LANGUAGE then return _open_language_help(st) end if
   if id == ID_HELP_LANGUAGE_SEARCH then return _open_language_help_search(st) end if
+  if id == ID_MINIDOC_GENERATE then return _generate_minidoc(st) end if
+  if id == ID_MINIDOC_VIEW then return _view_minidoc(st) end if
   if id == ID_HELP_ABOUT then return _about(st) end if
   if id == ID_FILE_EXIT then return _request_exit(st) end if
   if id == ID_WINDOW_MINIMIZE then
@@ -8149,6 +9526,11 @@ function _handle_hotkeys(st)
   if alt and _key_pressed(st, win.VK_DOWN) then return _goto_bookmark(st, 1) end if
   if alt and _key_pressed(st, win.VK_UP) then return _goto_bookmark(st, -1) end if
   if alt and _key_pressed(st, win.VK_F1) then return _reveal_active_file(st) end if
+  if _key_pressed(st, win.VK_F9) then return _debug_toggle_breakpoint(st) end if
+  if _key_pressed(st, win.VK_F10) then return _debug_resume(st, "step") end if
+  if ctrl and shift and _key_pressed(st, win.VK_F6) then return _debug_start(st, true) end if
+  if ctrl and _key_pressed(st, win.VK_F6) then return _debug_start(st) end if
+  if ctrl and _key_pressed(st, win.VK_F5) then return _debug_resume(st, "continue") end if
   if ctrl and _key_pressed(st, win.VK_O) then return _open_project_dialog(st) end if
   if ctrl and _key_pressed(st, win.VK_E) then return _show_recent_files(st) end if
   if ctrl and shift and _key_pressed(st, win.VK_S) then return _save_all(st) end if
@@ -8444,7 +9826,7 @@ function _pump_messages(st)
           st = _handle_tab_click(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg))
           handled = true
         else if win.msg_hwnd(msg) == st.editor and _active_is_markdown(st) and typeof(markdown.link_at_editor(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg))) == "struct" then
-          st = markdown.open_link_at(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg))
+          st = _follow_markdown_link(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg))
           handled = true
         else if win.msg_hwnd(msg) == st.line_numbers then
           win.SetFocus(st.editor)
@@ -8541,14 +9923,38 @@ function _run(root)
   end if
 
   while st.running
-    st = _pump_messages(st)
+    next = try(_pump_messages(st))
+    if typeof(next) == "error" then
+      st = _recover_error(st, "messages", next)
+      if st.panel.error_repeats >= 3 then error(1001, "Message handling failed repeatedly; see diagnostic log") end if
+    else
+      st = next
+    end if
     if st.running == false then break end if
-    st = _layout(st)
-    st = _handle_hotkeys(st)
-    st = _handle_mouse(st)
-    st = _check_editor_dirty(st)
-    st = _poll_build(st)
-    st = _update_editor_aux(st)
+    if _phase_disabled(st, "layout") == false then
+      next = try(_layout(st))
+      if typeof(next) == "error" then st = _recover_error(st, "layout", next) else st = next end if
+    end if
+    if _phase_disabled(st, "hotkeys") == false then
+      next = try(_handle_hotkeys(st))
+      if typeof(next) == "error" then st = _recover_error(st, "hotkeys", next) else st = next end if
+    end if
+    if _phase_disabled(st, "mouse") == false then
+      next = try(_handle_mouse(st))
+      if typeof(next) == "error" then st = _recover_error(st, "mouse", next) else st = next end if
+    end if
+    if _phase_disabled(st, "editor") == false then
+      next = try(_check_editor_dirty(st))
+      if typeof(next) == "error" then st = _recover_error(st, "editor", next) else st = next end if
+    end if
+    if _phase_disabled(st, "build") == false then
+      next = try(_poll_build(st))
+      if typeof(next) == "error" then st = _recover_error(st, "build", next) else st = next end if
+    end if
+    if _phase_disabled(st, "editor-aux") == false then
+      next = try(_update_editor_aux(st))
+      if typeof(next) == "error" then st = _recover_error(st, "editor-aux", next) else st = next end if
+    end if
     win.Sleep(15)
   end while
   return 0
@@ -8557,13 +9963,16 @@ end function
 /// Run the program entry point.
 /// @param args Command-line or caller-supplied arguments.
 function main(args)
-  root = _default_root(args)
+  root = try(_default_root(args))
+  if typeof(root) == "error" then root = "." end if
   result = try(_run(root))
   if typeof(result) == "error" then
-    msg = "MiniIDE crashed."
-    if typeof(result.message) == "string" and result.message != "" then
-      msg = msg + "\n\n" + result.message
-    end if
+    log_path = try(diagnostic_log.configure(root))
+    if typeof(log_path) != "string" then log_path = "build\\miniide.log" end if
+    details = try(diagnostic_log.errorText(result))
+    if typeof(details) != "string" then details = "Unknown error" end if
+    fatal_event = try(diagnostic_log.append(log_path, "ERROR", "fatal", details))
+    msg = "MiniIDE could not continue.\n\n" + details + "\n\nDiagnostic log: " + log_path
     win.MessageBoxW(void, msg, "MiniIDE", 0)
     return 1
   end if

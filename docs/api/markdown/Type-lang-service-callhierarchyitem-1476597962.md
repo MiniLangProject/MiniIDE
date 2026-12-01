@@ -12,7 +12,7 @@ struct CallHierarchyItem
 Represents the call hierarchy item data used by the lang service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L67)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L68)
 
 ## Members
 
@@ -26,7 +26,7 @@ col
 Stores the col value associated with call hierarchy item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L77)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L78)
 
 <a id="field-field-lang-service-callhierarchyitem-file-file-src-lang-service-ml-862648076"></a>
 ### file
@@ -38,7 +38,7 @@ file
 Stores the file value associated with call hierarchy item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L73)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L74)
 
 <a id="field-field-lang-service-callhierarchyitem-kind-kind-src-lang-service-ml-1404064636"></a>
 ### kind
@@ -50,7 +50,7 @@ kind
 Stores the kind value associated with call hierarchy item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L71)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L72)
 
 <a id="field-field-lang-service-callhierarchyitem-line-line-src-lang-service-ml-1659266372"></a>
 ### line
@@ -62,7 +62,7 @@ line
 Stores the line value associated with call hierarchy item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L75)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L76)
 
 <a id="field-field-lang-service-callhierarchyitem-name-name-src-lang-service-ml-107646654"></a>
 ### name
@@ -74,7 +74,7 @@ name
 Stores the name value associated with call hierarchy item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L69)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L70)
 
 <a id="field-field-lang-service-callhierarchyitem-text-text-src-lang-service-ml-418072998"></a>
 ### text
@@ -86,4 +86,4 @@ text
 Stores the text value associated with call hierarchy item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L79)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L80)

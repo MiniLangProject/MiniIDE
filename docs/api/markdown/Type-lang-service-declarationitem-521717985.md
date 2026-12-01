@@ -12,7 +12,7 @@ struct DeclarationItem
 Represents the declaration item data used by the lang service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L111)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L112)
 
 ## Members
 
@@ -26,7 +26,7 @@ col
 Stores the col value associated with declaration item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L121)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L122)
 
 <a id="field-field-lang-service-declarationitem-file-file-src-lang-service-ml-1727091815"></a>
 ### file
@@ -38,7 +38,7 @@ file
 Stores the file value associated with declaration item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L117)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L118)
 
 <a id="field-field-lang-service-declarationitem-kind-kind-src-lang-service-ml-1257017219"></a>
 ### kind
@@ -50,7 +50,7 @@ kind
 Stores the kind value associated with declaration item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L115)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L116)
 
 <a id="field-field-lang-service-declarationitem-line-line-src-lang-service-ml-2071225591"></a>
 ### line
@@ -62,7 +62,7 @@ line
 Stores the line value associated with declaration item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L119)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L120)
 
 <a id="field-field-lang-service-declarationitem-name-name-src-lang-service-ml-150287277"></a>
 ### name
@@ -74,4 +74,4 @@ name
 Stores the name value associated with declaration item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L113)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L114)

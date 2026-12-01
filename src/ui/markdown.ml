@@ -1072,3 +1072,10 @@ end function
 function open_link_at(st, x, y)
   return _open_markdown_link_at(st, x, y)
 end function
+
+/// Navigate to an anchor after a linked Markdown page has been opened.
+/// @param st Current editor state.
+/// @param target Link fragment beginning with #.
+function jump_to_anchor(st, target)
+  return _jump_to_markdown_anchor(st, target)
+end function

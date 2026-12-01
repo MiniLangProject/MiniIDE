@@ -22,6 +22,7 @@ import std.string as s
 import std.fs as fs
 import "lang/index.ml" as lang_index
 import "lang/syntax.ml" as syntax
+import "lang/symbols.ml" as symbols
 
 /// Represents the reference item data used by the lang service module.
 struct ReferenceItem
@@ -219,6 +220,10 @@ struct LanguageSnapshot
   project,
   /// Stores the project index value associated with language snapshot.
   project_index,
+  /// Open source paths used in place of saved files.
+  open_files,
+  /// Current text for those paths.
+  open_texts,
 end struct
 
 /// Return true when a character belongs to an identifier-like word.
@@ -257,6 +262,7 @@ end function
 /// @param name Name of the affected item.
 function _is_simple_identifier(name)
   if typeof(name) != "string" or name == "" then return false end if
+  if syntax._is_keyword(name) then return false end if
   if _is_identifier_start(name[0]) == false then return false end if
   for i = 1 to len(name) - 1
     if _is_identifier_char(name[i]) == false then return false end if
@@ -324,7 +330,71 @@ end function
 /// Analyze a project and return the reusable language snapshot.
 /// @param project project value consumed by this operation.
 function analyze_project(project)
-  return LanguageSnapshot(project, lang_index.build_project_index(project))
+  return LanguageSnapshot(project, lang_index.build_project_index(project), [], [])
+end function
+
+/// Overlay open editor buffers on the project index for navigation and diagnostics.
+/// @param project Current project.
+/// @param open_files Open editor paths.
+/// @param open_texts Matching unsaved editor contents.
+function analyze_project_with_open_files(project, open_files, open_texts)
+  snapshot = analyze_project(project)
+  if typeof(open_files) != "array" or typeof(open_texts) != "array" then return snapshot end if
+  if len(open_files) <= 0 then return snapshot end if
+  idx = snapshot.project_index
+  for i = 0 to len(open_files) - 1
+    if i >= len(open_texts) then break end if
+    path = open_files[i]
+    text = open_texts[i]
+    if typeof(path) != "string" or typeof(text) != "string" then continue end if
+    if s.endsWith(s.toLowerAscii(path), ".ml") == false then continue end if
+    retained_symbols = []
+    if len(idx.symbols) > 0 then
+      for si = 0 to len(idx.symbols) - 1
+        if idx.symbols[si].file != path then retained_symbols = retained_symbols + [idx.symbols[si]] end if
+      end for
+    end if
+    idx.symbols = symbols._scan_source(path, text, retained_symbols)
+    retained_files = []
+    if len(idx.files) > 0 then
+      for fi = 0 to len(idx.files) - 1
+        if idx.files[fi].path != path then retained_files = retained_files + [idx.files[fi]] end if
+      end for
+    end if
+    idx.files = retained_files + [lang_index.SourceFileInfo(path, lang_index._relative(project.root, path), lang_index._line_count(text))]
+    retained_imports = []
+    if len(idx.imports) > 0 then
+      for ri = 0 to len(idx.imports) - 1
+        if idx.imports[ri].file != path then retained_imports = retained_imports + [idx.imports[ri]] end if
+      end for
+    end if
+    refs = lang_index._scan_imports(project.root, path, project.import_paths, text)
+    idx.imports = retained_imports + refs
+    unresolved = []
+    if len(idx.imports) > 0 then
+      for ri = 0 to len(idx.imports) - 1
+        if idx.imports[ri].resolved == false then unresolved = unresolved + [idx.imports[ri]] end if
+      end for
+    end if
+    idx.unresolved_imports = unresolved
+  end for
+  snapshot.open_files = open_files
+  snapshot.open_texts = open_texts
+  return snapshot
+end function
+
+/// Return an open buffer when present, otherwise the saved file.
+/// @param snapshot Language snapshot.
+/// @param path Source path.
+function _source_text(snapshot, path)
+  if typeof(snapshot) == "struct" and typeof(snapshot.open_files) == "array" then
+    if len(snapshot.open_files) > 0 then
+      for i = 0 to len(snapshot.open_files) - 1
+        if snapshot.open_files[i] == path and i < len(snapshot.open_texts) then return snapshot.open_texts[i] end if
+      end for
+    end if
+  end if
+  return fs.readAllText(path)
 end function
 
 /// Return true when the completion item already exists.
@@ -436,6 +506,120 @@ function completion_items(snapshot, prefix, limit)
   end if
 
   return items
+end function
+
+/// Return true when the project index declares the requested struct or class.
+/// @param idx Project index.
+/// @param name Candidate type name.
+function _is_known_type(idx, name)
+  if typeof(idx) != "struct" or typeof(idx.symbols) != "array" then return false end if
+  if len(idx.symbols) <= 0 then return false end if
+  for i = 0 to len(idx.symbols) - 1
+    sym = idx.symbols[i]
+    if sym.name == name and (sym.kind == "class" or sym.kind == "struct" or sym.kind == "interface") then return true end if
+  end for
+  return false
+end function
+
+/// Infer the receiver type from a class scope or a preceding typed declaration.
+/// @param idx Project index.
+/// @param source Current editor source.
+/// @param cursor Cursor offset in source.
+/// @param receiver Identifier before the completion dot.
+function _receiver_type(idx, source, cursor, receiver)
+  if _is_known_type(idx, receiver) then return receiver end if
+  if typeof(source) != "string" then return "" end if
+  if cursor < 0 then cursor = 0 end if
+  if cursor > len(source) then cursor = len(source) end if
+  before = s.substr(source, 0, cursor)
+  lines = s.split(s.replaceAll(before, "\r\n", "\n"), "\n")
+  current_type = ""
+  inferred = ""
+  for i = 0 to len(lines) - 1
+    line = s.trim(_strip_line_comment(lines[i]))
+    if s.startsWith(line, "class ") or s.startsWith(line, "struct ") or s.startsWith(line, "interface ") then
+      space = s.indexOf(line, " ", 0)
+      current_type = _take_word(line, space + 1)
+    else if s.startsWith(line, "end class") or s.startsWith(line, "end struct") or s.startsWith(line, "end interface") then
+      current_type = ""
+    end if
+    typed = s.indexOf(line, receiver + " as ", 0)
+    if typed >= 0 then
+      boundary = typed == 0
+      if typed > 0 then boundary = _is_word_char(line[typed - 1]) == false end if
+      if boundary then
+        candidate = _take_word(line, typed + len(receiver) + len(" as "))
+        if _is_known_type(idx, candidate) then inferred = candidate end if
+      end if
+    end if
+    if s.startsWith(line, receiver + " = ") then
+      candidate = _take_word(line, len(receiver) + len(" = "))
+      if _is_known_type(idx, candidate) then inferred = candidate end if
+    end if
+  end for
+  if receiver == "this" then return current_type end if
+  return inferred
+end function
+
+/// Complete members of this, a typed variable, or a named project type.
+/// @param snapshot Language snapshot.
+/// @param prefix Full editor prefix, including the receiver and dot.
+/// @param source Current unsaved editor source.
+/// @param cursor Cursor offset in source.
+/// @param limit Maximum suggestions.
+function completion_items_for_source(snapshot, prefix, source, cursor, limit)
+  if typeof(prefix) != "string" then prefix = "" end if
+  if prefix == "" then return completion_items(snapshot, prefix, limit) end if
+  dot = -1
+  for i = 0 to len(prefix) - 1
+    if prefix[i] == "." then dot = i end if
+  end for
+  if dot < 0 then return completion_items(snapshot, prefix, limit) end if
+  receiver = s.substr(prefix, 0, dot)
+  member_prefix = s.substr(prefix, dot + 1, len(prefix) - dot - 1)
+  idx = snapshot.project_index
+  owner = _receiver_type(idx, source, cursor, receiver)
+  if owner == "" then return completion_items(snapshot, prefix, limit) end if
+  if typeof(limit) != "int" or limit <= 0 then limit = 24 end if
+  items = []
+  owner_prefix = owner + "."
+  if typeof(idx.symbols) != "array" or len(idx.symbols) <= 0 then return items end if
+  for i = 0 to len(idx.symbols) - 1
+    sym = idx.symbols[i]
+    if s.startsWith(sym.name, owner_prefix) == false then continue end if
+    member = s.substr(sym.name, len(owner_prefix), len(sym.name) - len(owner_prefix))
+    if s.indexOf(member, ".", 0) >= 0 then continue end if
+    if _matches_prefix(member, member_prefix) == false then continue end if
+    label = receiver + "." + member
+    items = _add_completion(items, label, label, sym.kind, sym.file, sym.line, prefix, limit)
+    if len(items) >= limit then break end if
+  end for
+  return items
+end function
+
+/// Resolve an instance member at the cursor to its indexed type member.
+/// @param snapshot Language snapshot.
+/// @param word Full identifier under the cursor.
+/// @param source Current editor source.
+/// @param cursor Cursor offset in source.
+function resolved_symbol_name(snapshot, word, source, cursor)
+  if typeof(word) != "string" or word == "" then return "" end if
+  dot = -1
+  for i = 0 to len(word) - 1
+    if word[i] == "." then dot = i end if
+  end for
+  if dot < 0 then return word end if
+  receiver = s.substr(word, 0, dot)
+  member = s.substr(word, dot + 1, len(word) - dot - 1)
+  idx = snapshot.project_index
+  owner = _receiver_type(idx, source, cursor, receiver)
+  if owner == "" then return word end if
+  qualified = owner + "." + member
+  if typeof(idx.symbols) != "array" or len(idx.symbols) <= 0 then return word end if
+  for i = 0 to len(idx.symbols) - 1
+    if idx.symbols[i].name == qualified then return qualified end if
+  end for
+  return word
 end function
 
 /// Return labels for the existing MiniIDE completion popup.
@@ -731,7 +915,7 @@ function todo_items(snapshot, limit)
   for fi = 0 to len(idx.files) - 1
     file_info = idx.files[fi]
     if typeof(file_info) != "struct" then continue end if
-    text = fs.readAllText(file_info.path)
+    text = _source_text(snapshot, file_info.path)
     if typeof(text) != "string" then continue end if
     lines = s.split(s.replaceAll(text, "\r\n", "\n"), "\n")
     if typeof(lines) != "array" then continue end if
@@ -866,7 +1050,7 @@ function test_items(snapshot, limit)
     sym = idx.symbols[si]
     if typeof(sym) != "struct" then continue end if
     if sym.kind != "function" and sym.kind != "method" then continue end if
-    if _is_test_path(sym.file) == false and _is_test_symbol(sym.name) == false then continue end if
+    if _is_test_symbol(sym.name) == false then continue end if
     items = _add_test_item(items, sym.name, sym.kind, sym.file, sym.line + 1, "discovered")
     if len(items) >= limit then return items end if
   end for
@@ -966,7 +1150,7 @@ function references(snapshot, word, limit)
   for fi = 0 to len(idx.files) - 1
     file_info = idx.files[fi]
     if typeof(file_info) != "struct" then continue end if
-    text = fs.readAllText(file_info.path)
+    text = _source_text(snapshot, file_info.path)
     if typeof(text) != "string" then continue end if
     lines = s.split(s.replaceAll(text, "\r\n", "\n"), "\n")
     if typeof(lines) != "array" then continue end if
@@ -985,6 +1169,59 @@ function references(snapshot, word, limit)
   return refs
 end function
 
+/// Count unambiguous project declarations eligible for a lexical rename.
+/// @param snapshot Indexed project snapshot.
+/// @param word Simple declaration name.
+function _rename_declaration_count(snapshot, word)
+  if _is_simple_identifier(word) == false then return 0 end if
+  if typeof(snapshot) != "struct" or typeof(snapshot.project_index) != "struct" then return 0 end if
+  idx = snapshot.project_index
+  if typeof(idx.symbols) != "array" then return 0 end if
+  count = 0
+  if len(idx.symbols) <= 0 then return count end if
+  for i = 0 to len(idx.symbols) - 1
+    sym = idx.symbols[i]
+    if sym.name != word then continue end if
+    if sym.kind == "function" or sym.kind == "variable" or sym.kind == "constant" or sym.kind == "class" or sym.kind == "struct" or sym.kind == "interface" then count = count + 1 end if
+  end for
+  return count
+end function
+
+/// Find exact identifier tokens, excluding strings and both comment forms.
+/// @param snapshot Indexed project snapshot.
+/// @param word Simple identifier.
+/// @param limit Maximum references.
+function _rename_references(snapshot, word, limit)
+  refs = []
+  if _is_simple_identifier(word) == false then return refs end if
+  idx = snapshot.project_index
+  if typeof(idx.files) != "array" or len(idx.files) <= 0 then return refs end if
+  for fi = 0 to len(idx.files) - 1
+    path = idx.files[fi].path
+    source = _source_text(snapshot, path)
+    if typeof(source) != "string" then continue end if
+    lines = s.split(s.replaceAll(source, "\r\n", "\n"), "\n")
+    in_block = false
+    for li = 0 to len(lines) - 1
+      parsed = syntax.line_segments_with_state(lines[li], in_block)
+      in_block = parsed[1]
+      segments = parsed[0]
+      col = 1
+      if len(segments) > 0 then
+        for si = 0 to len(segments) - 1
+          segment = segments[si]
+          if segment.kind == "ident" and segment.text == word then
+            refs = refs + [ReferenceItem(path, li + 1, col, s.trim(lines[li]))]
+            if len(refs) >= limit then return refs end if
+          end if
+          col = col + len(segment.text)
+        end for
+      end if
+    end for
+  end for
+  return refs
+end function
+
 /// Return the references that would be affected by a symbol rename.
 /// @param snapshot snapshot value consumed by this operation.
 /// @param word word value consumed by this operation.
@@ -997,7 +1234,8 @@ function rename_preview_items(snapshot, word, new_name, limit)
   new_name = s.trim(new_name)
   if _is_simple_identifier(new_name) == false then return items end if
   if word == new_name then return items end if
-  refs = references(snapshot, word, limit)
+  if _rename_declaration_count(snapshot, word) != 1 or _rename_declaration_count(snapshot, new_name) != 0 then return items end if
+  refs = _rename_references(snapshot, word, limit)
   if typeof(refs) != "array" or len(refs) <= 0 then return items end if
   for i = 0 to len(refs) - 1
     ref = refs[i]
@@ -1013,24 +1251,33 @@ end function
 /// @param word word value consumed by this operation.
 /// @param new_name new_name value consumed by this operation.
 function _replace_word_in_line(line, word, new_name)
-  if typeof(line) != "string" then return ["", 0] end if
-  if typeof(word) != "string" or word == "" then return [line, 0] end if
-  if typeof(new_name) != "string" then return [line, 0] end if
-  searchable = _strip_line_comment(line)
+  replaced = _replace_segments(line, word, new_name, false)
+  return [replaced[0], replaced[1]]
+end function
+
+/// Replace exact identifier segments on one line while carrying block-comment state.
+/// @param line Source line.
+/// @param word Old identifier.
+/// @param new_name New identifier.
+/// @param in_block Whether the preceding line opened a block comment.
+function _replace_segments(line, word, new_name, in_block)
+  if typeof(line) != "string" then return ["", 0, in_block] end if
+  parsed = syntax.line_segments_with_state(line, in_block)
+  segments = parsed[0]
   result = ""
-  cursor = 0
   count = 0
-  pos = _find_word(searchable, word, 0)
-  while pos >= 0
-    if pos > cursor then result = result + s.substr(line, cursor, pos - cursor) end if
-    result = result + new_name
-    cursor = pos + len(word)
-    count = count + 1
-    pos = _find_word(searchable, word, cursor)
-  end while
-  if count <= 0 then return [line, 0] end if
-  if cursor < len(line) then result = result + s.substr(line, cursor, len(line) - cursor) end if
-  return [result, count]
+  if len(segments) > 0 then
+    for i = 0 to len(segments) - 1
+      segment = segments[i]
+      if segment.kind == "ident" and segment.text == word then
+        result = result + new_name
+        count = count + 1
+      else
+        result = result + segment.text
+      end if
+    end for
+  end if
+  return [result, count, parsed[1]]
 end function
 
 /// Return a source text with whole-word replacements outside line comments.
@@ -1043,10 +1290,12 @@ function _replace_word_in_text(text, word, new_name)
   if typeof(lines) != "array" then return [text, 0] end if
   output = ""
   count = 0
+  in_block = false
   for li = 0 to len(lines) - 1
-    replaced = _replace_word_in_line(lines[li], word, new_name)
+    replaced = _replace_segments(lines[li], word, new_name, in_block)
     line = replaced[0]
     count = count + replaced[1]
+    in_block = replaced[2]
     if li > 0 then output = output + "\n" end if
     output = output + line
   end for
@@ -1065,8 +1314,10 @@ function apply_rename(snapshot, word, new_name, limit)
   new_name = s.trim(new_name)
   if _is_simple_identifier(new_name) == false then return RenameApplyResult(false, 0, [], ["Invalid new name: " + new_name]) end if
   if word == new_name then return RenameApplyResult(false, 0, [], ["Name is unchanged"]) end if
+  if _rename_declaration_count(snapshot, word) != 1 then return RenameApplyResult(false, 0, [], ["Rename requires one unambiguous project declaration"]) end if
+  if _rename_declaration_count(snapshot, new_name) != 0 then return RenameApplyResult(false, 0, [], ["A declaration already uses the new name"]) end if
 
-  refs = references(snapshot, word, limit + 1)
+  refs = _rename_references(snapshot, word, limit + 1)
   if typeof(refs) != "array" or len(refs) <= 0 then return RenameApplyResult(false, 0, [], ["No rename targets found"]) end if
   if len(refs) > limit then return RenameApplyResult(false, 0, [], ["Too many rename targets"]) end if
 
@@ -1081,7 +1332,7 @@ function apply_rename(snapshot, word, new_name, limit)
   for fi = 0 to len(idx.files) - 1
     file_info = idx.files[fi]
     if typeof(file_info) != "struct" then continue end if
-    text = fs.readAllText(file_info.path)
+    text = _source_text(snapshot, file_info.path)
     if typeof(text) != "string" then continue end if
     changed = _replace_word_in_text(text, word, new_name)
     if changed[1] <= 0 then continue end if
@@ -1142,12 +1393,13 @@ function _line_uses_import_alias(line, alias)
 end function
 
 /// Return true when an import alias is used outside import declarations.
+/// @param snapshot Language snapshot.
 /// @param file file value consumed by this operation.
 /// @param alias alias value consumed by this operation.
 /// @param import_line import_line value consumed by this operation.
-function _import_alias_used(file, alias, import_line)
+function _import_alias_used(snapshot, file, alias, import_line)
   if typeof(file) != "string" or typeof(alias) != "string" or alias == "" then return false end if
-  text = fs.readAllText(file)
+  text = _source_text(snapshot, file)
   if typeof(text) != "string" then return false end if
   lines = s.split(s.replaceAll(text, "\r\n", "\n"), "\n")
   if typeof(lines) != "array" then return false end if
@@ -1163,11 +1415,12 @@ function _import_alias_used(file, alias, import_line)
 end function
 
 /// Return declaration-like symbols from a source file for inspections.
+/// @param snapshot Language snapshot.
 /// @param file file value consumed by this operation.
-function _declarations_for_file(file)
+function _declarations_for_file(snapshot, file)
   items = []
   if typeof(file) != "string" or file == "" then return items end if
-  text = fs.readAllText(file)
+  text = _source_text(snapshot, file)
   if typeof(text) != "string" then return items end if
   lines = s.split(s.replaceAll(text, "\r\n", "\n"), "\n")
   if typeof(lines) != "array" then return items end if
@@ -1238,10 +1491,11 @@ function _has_declaration_name(items, name)
 end function
 
 /// Add duplicate-declaration inspection findings.
+/// @param snapshot Language snapshot.
 /// @param items Items consumed or updated by the operation.
 /// @param idx idx value consumed by this operation.
 /// @param limit limit value consumed by this operation.
-function _add_duplicate_declaration_inspections(items, idx, limit)
+function _add_duplicate_declaration_inspections(snapshot, items, idx, limit)
   seen = []
   if typeof(idx) != "struct" or typeof(idx.files) != "array" then return items end if
   if len(idx.files) <= 0 then return items end if
@@ -1249,7 +1503,7 @@ function _add_duplicate_declaration_inspections(items, idx, limit)
   for fi = 0 to len(idx.files) - 1
     file_info = idx.files[fi]
     if typeof(file_info) != "struct" then continue end if
-    declarations = _declarations_for_file(file_info.path)
+    declarations = _declarations_for_file(snapshot, file_info.path)
     if typeof(declarations) != "array" then continue end if
     if len(declarations) <= 0 then continue end if
     for di = 0 to len(declarations) - 1
@@ -1278,7 +1532,7 @@ function code_inspection_items(snapshot, limit)
   if typeof(snapshot) == "struct" then idx = snapshot.project_index end if
   if typeof(idx) != "struct" then return items end if
 
-  items = _add_duplicate_declaration_inspections(items, idx, limit)
+  items = _add_duplicate_declaration_inspections(snapshot, items, idx, limit)
   if len(items) >= limit then return items end if
 
   if typeof(idx.imports) == "array" then
@@ -1287,7 +1541,7 @@ function code_inspection_items(snapshot, limit)
       if typeof(imp) != "struct" then continue end if
       if imp.resolved == false then continue end if
       if typeof(imp.alias) != "string" or imp.alias == "" then continue end if
-      if _import_alias_used(imp.file, imp.alias, imp.line) then continue end if
+      if _import_alias_used(snapshot, imp.file, imp.alias, imp.line) then continue end if
       msg_import = "Unused import alias: " + imp.alias
       items = items + [InspectionItem("info", msg_import, imp.file, imp.line + 1, 1)]
       if len(items) >= limit then return items end if
