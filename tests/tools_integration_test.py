@@ -190,6 +190,12 @@ def test_native_debug(root: Path, repo: Path, compiler: Path):
     control = breakpoints.parent / "control.txt"
     try:
         first = wait_line(lines, "MINIIDE_DEBUG_BREAK", timeout=30)
+        # With ELF symbols GDB can stop on the function declaration before
+        # the first statement. Verify both steps when it does.
+        if sys.platform.startswith("linux") and "\tmain.ml\t5\tmain\t" in first:
+            assert "main@main.ml:5" in first, first
+            control.write_text("step", encoding="utf-8")
+            first = wait_line(lines, "MINIIDE_DEBUG_BREAK")
         assert "\tmain.ml\t6\tmain\t" in first, first
         assert "main@main.ml:6" in first, first
         control.write_text("step", encoding="utf-8")
@@ -202,7 +208,7 @@ def test_native_debug(root: Path, repo: Path, compiler: Path):
         control.write_text("continue", encoding="utf-8")
         assert "MINIIDE_DEBUG_EXIT\t0" in wait_line(lines, "MINIIDE_DEBUG_EXIT")
         assert process.wait(timeout=5) == 0
-        assert (breakpoints.parent / "native.exe").is_file()
+        assert (breakpoints.parent / ("native.exe" if sys.platform == "win32" else "native")).is_file()
     finally:
         if process.poll() is None:
             if control.exists():

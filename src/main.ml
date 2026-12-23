@@ -17,7 +17,14 @@
 import std.fs as fs
 import std.string as s
 import std.process as process
+#if TARGET_OS == "linux"
+import "platform/gtk.ml" as win
+#else
 import "platform/win32.ml" as win
+#endif
+import "ui/desktop.ml" as desktop
+import "ui/workspace.ml" as workspace
+import MiniGuiLib.minigui as gui
 import "project/project.ml" as project_model
 import "project/config.ml" as project_config
 import "project/templates.ml" as templates
@@ -41,16 +48,6 @@ import "git/diff.ml" as git_diff
 import "git/history.ml" as git_history
 import "diagnostics/logging.ml" as diagnostic_log
 
-/// Open a generated gallery or asset with the user's Windows file association.
-/// @param hwnd Parent window.
-/// @param operation Shell action.
-/// @param file File to open.
-/// @param parameters Optional arguments.
-/// @param directory Optional working directory.
-/// @param show Window display mode.
-/// @returns Shell result handle or error code.
-extern function ShellExecuteW(hwnd as ptr, operation as wstr, file as wstr, parameters as ptr, directory as ptr, show as int) from "shell32.dll" symbol "ShellExecuteW" returns ptr
-
 /// Represents the app state data used by the main module.
 struct AppState
   /// Stores the hwnd value associated with app state.
@@ -67,8 +64,8 @@ struct AppState
   config_menu,
   /// Stores the help menu value associated with app state.
   help_menu,
-  /// Stores the toolbar bg value associated with app state.
-  toolbar_bg,
+  /// MiniGui workspace commands and dock geometry.
+  chrome,
   /// Stores the tree images value associated with app state.
   tree_images,
   /// Stores the tree value associated with app state.
@@ -97,26 +94,6 @@ struct AppState
   assistant_send,
   /// Stores the status value associated with app state.
   status,
-  /// Stores the btn open value associated with app state.
-  btn_open,
-  /// Stores the btn save value associated with app state.
-  btn_save,
-  /// Stores the btn build value associated with app state.
-  btn_build,
-  /// Stores the btn run value associated with app state.
-  btn_run,
-  /// Stores the btn test value associated with app state.
-  btn_test,
-  /// Stores the btn reload value associated with app state.
-  btn_reload,
-  /// Stores the btn cut value associated with app state.
-  btn_cut,
-  /// Stores the btn copy value associated with app state.
-  btn_copy,
-  /// Stores the btn paste value associated with app state.
-  btn_paste,
-  /// Stores the toolbar icons value associated with app state.
-  toolbar_icons,
   /// Stores the font ui value associated with app state.
   font_ui,
   /// Stores the font code value associated with app state.
@@ -183,10 +160,6 @@ struct AppState
   nav_forward,
   /// Stores the bookmarks value associated with app state.
   bookmarks,
-  /// Stores the last tree click ms value associated with app state.
-  last_tree_click_ms,
-  /// Stores the last tree click item value associated with app state.
-  last_tree_click_item,
   /// Stores the last editor text value associated with app state.
   last_editor_text,
   /// Stores the last highlight text value associated with app state.
@@ -217,10 +190,6 @@ struct AppState
   last_h,
   /// Stores the prev keys value associated with app state.
   prev_keys,
-  /// Stores the prev mouse value associated with app state.
-  prev_mouse,
-  /// Stores the prev right mouse value associated with app state.
-  prev_right_mouse,
   /// Stores the context tab value associated with app state.
   context_tab,
   /// Stores the file clipboard path value associated with app state.
@@ -405,22 +374,6 @@ struct NavLocation
   col,
 end struct
 
-/// Defines the menu h constant used by the main module.
-const MENU_H = 26
-/// Defines the tool h constant used by the main module.
-const TOOL_H = 70
-/// Defines the tab h constant used by the main module.
-const TAB_H = 30
-/// Defines the left w constant used by the main module.
-const LEFT_W = 300
-/// Defines the line no w constant used by the main module.
-const LINE_NO_W = 58
-/// Defines the log h constant used by the main module.
-const LOG_H = 190
-/// Defines the status h constant used by the main module.
-const STATUS_H = 24
-/// Defines the status pad constant used by the main module.
-const STATUS_PAD = 8
 /// Defines the max tabs constant used by the main module.
 const MAX_TABS = 8
 /// Defines the max undo constant used by the main module.
@@ -951,7 +904,7 @@ end function
 /// Record editor activity used for undo and dirty tracking.
 /// @param st st value consumed by this operation.
 function _record_edit_activity(st)
-  now = win.GetTickCount()
+  now = win.ticks_ms()
   st.last_edit_ms = now
   st.highlight_pending = true
   st.last_line_numbers_text = ""
@@ -964,7 +917,7 @@ end function
 /// @param idx idx value consumed by this operation.
 function _record_undo_snapshot(st, idx)
   if idx < 0 or idx >= len(st.open_texts) or idx >= len(st.open_undo) then return st end if
-  now = win.GetTickCount()
+  now = win.ticks_ms()
   should_push = false
   if idx >= len(st.open_dirty) then
     should_push = true
@@ -986,25 +939,27 @@ end function
 /// @param view view value consumed by this operation.
 function _markdown_view_is_live(view)
   if typeof(view) != "ptr" then return false end if
-  return win.IsWindow(view)
+  return win.is_alive(view)
 end function
 
 /// Create a hidden RichEdit view used to cache one rendered Markdown tab.
 /// @param st st value consumed by this operation.
 function _create_markdown_view(st)
-  view = _create_editor(st.hwnd, st.font_ui)
+  view = desktop.widget(st.hwnd, "output", 0, "", st.font_ui)
   if view is void then return view end if
   win.set_control_font(view, st.font_ui)
   win.edit_set_readonly(view, true)
+#if TARGET_OS == "windows"
   win.edit_allow_large_text(view)
-  win.ShowWindow(view, win.SW_HIDE)
+#endif
+  desktop.visible(view, false)
   return view
 end function
 
 /// Destroy a cached Markdown view when its tab is removed.
 /// @param view view value consumed by this operation.
 function _destroy_markdown_view(view)
-  if _markdown_view_is_live(view) then win.DestroyWindow(view) end if
+  if _markdown_view_is_live(view) then desktop.release(view) end if
 end function
 
 /// Destroy all cached Markdown views.
@@ -1044,7 +999,7 @@ function _hide_markdown_views_except(st, keep_idx)
   if typeof(st.open_markdown_views) != "array" then return st end if
   for i = 0 to len(st.open_markdown_views) - 1
     view = st.open_markdown_views[i]
-    if i != keep_idx and _markdown_view_is_live(view) then win.ShowWindow(view, win.SW_HIDE) end if
+    if i != keep_idx and _markdown_view_is_live(view) then desktop.visible(view, false) end if
   end for
   return st
 end function
@@ -1104,32 +1059,27 @@ end function
 function _panel_activate(st, tab)
   if typeof(st.panel) != "struct" or tab < 0 or tab > 5 then return st end if
   st.panel.active = tab
-  win.ShowWindow(st.log, win.SW_HIDE)
-  win.ShowWindow(st.panel.activity, win.SW_HIDE)
-  win.ShowWindow(st.panel_title, win.SW_HIDE)
-  win.ShowWindow(st.result_list, win.SW_HIDE)
-  win.ShowWindow(st.assistant_output, win.SW_HIDE)
-  win.ShowWindow(st.assistant_input, win.SW_HIDE)
-  win.ShowWindow(st.assistant_send, win.SW_HIDE)
-  win.ShowWindow(st.autocomplete_list, win.SW_HIDE)
+  // Keep the selected view mapped while updating its contents.
+  desktop.visible(st.log, tab == 0)
+  desktop.visible(st.panel.activity, tab == 1)
+  desktop.visible(st.panel_title, tab >= 2)
+  desktop.visible(st.result_list, tab >= 2 and tab < 5)
+  desktop.visible(st.assistant_output, tab == 5)
+  desktop.visible(st.assistant_input, tab == 5)
+  desktop.visible(st.assistant_send, tab == 5)
+  desktop.visible(st.autocomplete_list, false)
   if tab == 0 then
     st.result_mode = "log"
-    win.ShowWindow(st.log, win.SW_SHOW)
     win.set_window_text(st.log, st.panel.console_text)
   else if tab == 1 then
     st.result_mode = "activity"
     events = try(diagnostic_log.recent(st.panel.log_path))
     if typeof(events) == "error" then events = "Diagnostic log could not be read." end if
     win.set_window_text(st.panel.activity, events)
-    win.ShowWindow(st.panel.activity, win.SW_SHOW)
   else if tab == 5 then
     st.result_mode = "assistant"
     win.set_window_text(st.panel_title, "Assistant")
     win.set_window_text(st.assistant_output, st.assistant_transcript)
-    win.ShowWindow(st.panel_title, win.SW_SHOW)
-    win.ShowWindow(st.assistant_output, win.SW_SHOW)
-    win.ShowWindow(st.assistant_input, win.SW_SHOW)
-    win.ShowWindow(st.assistant_send, win.SW_SHOW)
   else
     view = st.panel.views[tab]
     st.result_mode = view.mode
@@ -1144,17 +1094,8 @@ function _panel_activate(st, tab)
       end for
       win.listbox_setsel(st.result_list, 0)
     end if
-    win.ShowWindow(st.panel_title, win.SW_SHOW)
-    win.ShowWindow(st.result_list, win.SW_SHOW)
   end if
-  if typeof(st.panel.tabs) == "array" and len(st.panel.tabs) == 6 then
-    labels = ["Console", "Log", "Problems", "Git", "Results", "Assistant"]
-    for i = 0 to 5
-      caption = labels[i]
-      if i == tab then caption = "[" + caption + "]" end if
-      win.set_window_text(st.panel.tabs[i], caption)
-    end for
-  end if
+  workspace.panelSelection(st)
   return st
 end function
 
@@ -1285,8 +1226,13 @@ function _assistant_path_inside_project(st, path)
   if typeof(st.project) != "struct" or typeof(path) != "string" or path == "" then return false end if
   root = project_model.abspath(st.project.root)
   abs = project_model.abspath(path)
+#if TARGET_OS == "linux"
+  root_l = root
+  abs_l = abs
+#else
   root_l = s.toLowerAscii(root)
   abs_l = s.toLowerAscii(abs)
+#endif
   if abs_l == root_l then return true end if
   if len(abs_l) > len(root_l) and s.startsWith(abs_l, root_l) then
     sep = abs[len(root)]
@@ -2133,11 +2079,11 @@ function _write_markdown_active_editor(st, text, preserve_view)
   end if
 
   st = _hide_markdown_views_except(st, idx)
-  win.ShowWindow(st.code_editor, win.SW_HIDE)
+  desktop.visible(st.code_editor, false)
   st.editor = view
 
   if st.open_markdown_view_sources[idx] == source and st.open_markdown_view_themes[idx] == st.theme_mode then
-    win.ShowWindow(view, win.SW_SHOW)
+    desktop.visible(view, true)
     win.edit_set_modified(view, false)
     st.highlight_pending = false
     return st
@@ -2146,7 +2092,7 @@ function _write_markdown_active_editor(st, text, preserve_view)
   st = markdown.write_editor(st, text, preserve_view)
   st.open_markdown_view_sources[idx] = source
   st.open_markdown_view_themes[idx] = st.theme_mode
-  win.ShowWindow(view, win.SW_SHOW)
+  desktop.visible(view, true)
   return st
 end function
 
@@ -2157,7 +2103,7 @@ function _write_active_editor(st, text)
   if _active_is_markdown(st) then return _write_markdown_active_editor(st, text, false) end if
   st = _hide_markdown_views_except(st, -1)
   st.editor = st.code_editor
-  win.ShowWindow(st.code_editor, win.SW_SHOW)
+  desktop.visible(st.code_editor, true)
   win.set_control_font(st.editor, st.font_code)
   folds = _active_folds(st)
   return _write_editor(st, _visible_text_from_source(text, folds))
@@ -2277,9 +2223,9 @@ function _set_title(st)
   file = _basename(st.current_file)
   if file != "" and _active_dirty(st) then file = "*" + file end if
   if file != "" then
-    win.set_window_text(st.hwnd, "MiniIDE - " + name + " - " + file)
+    desktop.title("MiniIDE - " + name + " - " + file)
   else
-    win.set_window_text(st.hwnd, "MiniIDE - " + name)
+    desktop.title("MiniIDE - " + name)
   end if
 end function
 
@@ -2314,7 +2260,11 @@ end function
 /// Load compiler path.
 /// @param p p value consumed by this operation.
 function _load_compiler_path(p)
-  return project_config.load_value(p, "compiler", "")
+  path = project_config.load_value(p, "compiler", "")
+#if TARGET_OS == "linux"
+  if s.indexOf(path, ":", 0) >= 0 or s.endsWith(s.toLowerAscii(path), ".exe") then return "" end if
+#endif
+  return path
 end function
 
 /// Load build keep going.
@@ -2490,7 +2440,6 @@ function _apply_theme(st)
   // Walk collections defensively because project data can be partially populated.
   dark = theme.is_dark(st)
   win.set_window_dark_mode(st.hwnd, dark)
-  win.set_menu_bar(st.hwnd, void)
   win.set_control_dark_theme(st.tree, dark)
   win.set_control_dark_theme(st.tabbar, dark)
   win.set_control_dark_theme(st.result_list, dark)
@@ -2498,21 +2447,8 @@ function _apply_theme(st)
   win.set_control_dark_theme(st.assistant_input, dark)
   win.set_control_dark_theme(st.assistant_send, dark)
   win.tree_set_colors(st.tree, theme.panel_bg(st), theme.editor_fg(st), theme.border_color(st))
-  win.edit_set_background(st.toolbar_bg, theme.chrome_bg(st))
-  win.rich_set_all_color(st.toolbar_bg, theme.muted_fg(st))
-  toolbar_buttons = [st.btn_open, st.btn_save, st.btn_build, st.btn_run, st.btn_test, st.btn_reload, st.btn_cut, st.btn_copy, st.btn_paste]
-  for i = 0 to len(toolbar_buttons) - 1
-    win.set_control_dark_theme(toolbar_buttons[i], dark)
-    win.edit_set_background(toolbar_buttons[i], theme.chrome_bg(st))
-    win.rich_set_all_color(toolbar_buttons[i], theme.editor_fg(st))
-  end for
-  if typeof(st.toolbar_icons) == "array" then
-    for i = 0 to len(st.toolbar_icons) - 1
-      win.edit_set_background(st.toolbar_icons[i], theme.chrome_bg(st))
-      win.rich_set_all_color(st.toolbar_icons[i], theme.editor_fg(st))
-    end for
-  end if
-  win.InvalidateRect(st.tabbar, void, true)
+  workspace.applyColors(st, dark)
+  win.invalidate(st.tabbar, void, true)
   win.edit_set_background(st.editor, theme.editor_bg(st))
   win.rich_set_all_color(st.editor, theme.editor_fg(st))
   win.edit_set_background(st.line_numbers, theme.gutter_bg(st))
@@ -2521,20 +2457,14 @@ function _apply_theme(st)
   win.rich_set_all_color(st.log, theme.editor_fg(st))
   win.edit_set_background(st.panel.activity, theme.panel_bg(st))
   win.rich_set_all_color(st.panel.activity, theme.editor_fg(st))
-  for i = 0 to len(st.panel.tabs) - 1
-    win.set_control_dark_theme(st.panel.tabs[i], dark)
-  end for
+  workspace.panelSelection(st)
   win.edit_set_background(st.assistant_output, theme.panel_bg(st))
   win.rich_set_all_color(st.assistant_output, theme.editor_fg(st))
-  win.edit_set_background(st.panel_title, theme.chrome_bg(st))
-  win.rich_set_all_color(st.panel_title, theme.editor_fg(st))
-  win.edit_set_background(st.status, theme.chrome_bg(st))
-  win.rich_set_all_color(st.status, theme.muted_fg(st))
   st.last_highlight_text = ""
   st.highlight_pending = true
   st.last_line_numbers_text = ""
   st.last_status_text = ""
-  win.InvalidateRect(st.hwnd, void, true)
+  win.invalidate(st.hwnd, void, true)
   return st
 end function
 
@@ -2566,147 +2496,147 @@ end function
 /// Create menus.
 function _create_menus()
   // Keep validation near the top so callers can treat invalid input as a no-op.
-  main_menu = win.CreateMenu()
-  file_menu = win.CreatePopupMenu()
-  edit_menu = win.CreatePopupMenu()
-  nav_menu = win.CreatePopupMenu()
-  config_menu = win.CreatePopupMenu()
-  help_menu = win.CreatePopupMenu()
-  git_menu = win.CreatePopupMenu()
+  main_menu = win.create_menu()
+  file_menu = win.create_popup_menu()
+  edit_menu = win.create_popup_menu()
+  nav_menu = win.create_popup_menu()
+  config_menu = win.create_popup_menu()
+  help_menu = win.create_popup_menu()
+  git_menu = win.create_popup_menu()
 
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_COMPILE_SETTINGS, "&Compile Settings...")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_PROFILE_DEBUG, "Build Profile: &Debug")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_PROFILE_RELEASE, "Build Profile: &Release")
-  win.AppendMenuWId(config_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_THEME_DARK, "Theme: &Dark")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_THEME_LIGHT, "Theme: &Light")
-  win.AppendMenuWId(config_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_ASSISTANT_SETTINGS, "&AI Assistant Settings...")
-  win.AppendMenuWId(config_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_COMPILER_SELECT, "Select &Compiler...")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_COMPILER_ML, "Use MiniLang &ML Compiler")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_COMPILER_PY, "Use MiniLang &Python Compiler")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_COMPILER_RESET, "Reset Compiler to &Default")
-  win.AppendMenuWId(config_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_TOGGLE_KEEP_GOING, "Toggle &Keep-going")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_TOGGLE_MAX_ERRORS, "Max &Errors 20/80")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_TOGGLE_SUBSYSTEM, "&Subsystem Windows/Console")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_RELOAD, "&Reload Configuration")
-  win.AppendMenuWId(config_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(config_menu, win.MF_STRING, ID_CONFIG_SHOW, "&Show Configuration")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_COMPILE_SETTINGS, "&Compile Settings...")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_PROFILE_DEBUG, "Build Profile: &Debug")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_PROFILE_RELEASE, "Build Profile: &Release")
+  win.menu_item(config_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_THEME_DARK, "Theme: &Dark")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_THEME_LIGHT, "Theme: &Light")
+  win.menu_item(config_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_ASSISTANT_SETTINGS, "&AI Assistant Settings...")
+  win.menu_item(config_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_COMPILER_SELECT, "Select &Compiler...")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_COMPILER_ML, "Use MiniLang &ML Compiler")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_COMPILER_PY, "Use MiniLang &Python Compiler")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_COMPILER_RESET, "Reset Compiler to &Default")
+  win.menu_item(config_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_TOGGLE_KEEP_GOING, "Toggle &Keep-going")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_TOGGLE_MAX_ERRORS, "Max &Errors 20/80")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_TOGGLE_SUBSYSTEM, "&Subsystem Windows/Console")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_RELOAD, "&Reload Configuration")
+  win.menu_item(config_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_SHOW, "&Show Configuration")
 
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_OPEN_PROJECT, "&Open Project...\tCtrl+O")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_QUICK_OPEN, "Quick Open &File...\tCtrl+P")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_RECENT_FILES, "Recent Fil&es\tCtrl+E")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_NEW_PROJECT, "&New Project...")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_RELOAD, "&Reload Project")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_CLOSE_TAB, "&Close Tab")
-  win.AppendMenuWId(file_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_SAVE, "&Save\tCtrl+S")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_SAVE_ALL, "Save &All\tCtrl+Shift+S")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_CLEAN, "&Clean")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_BUILD, "&Build\tF5")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_REBUILD, "&Rebuild")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_RUN, "&Run\tF6")
-  win.AppendMenuWId(file_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_START, "Start &Debugging\tCtrl+F6")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_NATIVE, "Start Native Debugging\tCtrl+Shift+F6")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_TOGGLE_BREAKPOINT, "Toggle Breakpoint\tF9")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_CONTINUE, "Debug Continue\tCtrl+F5")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_STEP, "Debug Step Into\tF10")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_STACK, "Debug Call Stack")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_VARIABLES, "Debug Variables")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_DEBUG_BREAKPOINTS, "Debug Breakpoints")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_STOP, "St&op")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_TEST, "Run &Tests\tF7")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_TEST_CURRENT, "Run Current Test &File\tCtrl+F7")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_TEST_RELATED, "Run &Related Test File\tCtrl+Shift+F7")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_TEST_SELECTED, "Run Selected Test Case")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_TEST_RERUN_FAILED, "Rerun Failed Test Cases")
-  win.AppendMenuWId(file_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_PIXELS_VALIDATE, "MiniPixels: &Validate")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_PIXELS_PACK, "MiniPixels: &Pack Assets")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_PIXELS_BUILD, "MiniPixels: &Build")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_PIXELS_RUN, "MiniPixels: &Run")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_PIXELS_CATALOG, "MiniPixels: Asset &Catalog")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_PIXELS_PREVIEW, "MiniPixels: Visual P&review")
-  win.AppendMenuWId(file_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_STATUS, "&Changes")
-  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_DIFF_WORKING, "Working &Diff")
-  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_DIFF_STAGED, "&Staged Diff")
-  win.AppendMenuWId(git_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_STAGE, "&Stage Selected File")
-  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_UNSTAGE, "&Unstage Selected File")
-  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_COMMIT, "&Commit Staged Changes...")
-  win.AppendMenuWId(git_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(git_menu, win.MF_STRING, ID_GIT_HISTORY, "Commit &History")
-  win.AppendMenuWId(file_menu, win.MF_STRING, ID_FILE_EXIT, "E&xit")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_OPEN_PROJECT, "&Open Project...\tCtrl+O")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_QUICK_OPEN, "Quick Open &File...\tCtrl+P")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_RECENT_FILES, "Recent Fil&es\tCtrl+E")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_NEW_PROJECT, "&New Project...")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_RELOAD, "&Reload Project")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_CLOSE_TAB, "&Close Tab")
+  win.menu_item(file_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_SAVE, "&Save\tCtrl+S")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_SAVE_ALL, "Save &All\tCtrl+Shift+S")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_CLEAN, "&Clean")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_BUILD, "&Build\tF5")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_REBUILD, "&Rebuild")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_RUN, "&Run\tF6")
+  win.menu_item(file_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_START, "Start &Debugging\tCtrl+F6")
+  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_NATIVE, "Start Native Debugging\tCtrl+Shift+F6")
+  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_TOGGLE_BREAKPOINT, "Toggle Breakpoint\tF9")
+  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_CONTINUE, "Debug Continue\tCtrl+F5")
+  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_STEP, "Debug Step Into\tF10")
+  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_STACK, "Debug Call Stack")
+  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_VARIABLES, "Debug Variables")
+  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_BREAKPOINTS, "Debug Breakpoints")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_STOP, "St&op")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_TEST, "Run &Tests\tF7")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_TEST_CURRENT, "Run Current Test &File\tCtrl+F7")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_TEST_RELATED, "Run &Related Test File\tCtrl+Shift+F7")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_TEST_SELECTED, "Run Selected Test Case")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_TEST_RERUN_FAILED, "Rerun Failed Test Cases")
+  win.menu_item(file_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(file_menu, win.MF_STRING, ID_PIXELS_VALIDATE, "MiniPixels: &Validate")
+  win.menu_item(file_menu, win.MF_STRING, ID_PIXELS_PACK, "MiniPixels: &Pack Assets")
+  win.menu_item(file_menu, win.MF_STRING, ID_PIXELS_BUILD, "MiniPixels: &Build")
+  win.menu_item(file_menu, win.MF_STRING, ID_PIXELS_RUN, "MiniPixels: &Run")
+  win.menu_item(file_menu, win.MF_STRING, ID_PIXELS_CATALOG, "MiniPixels: Asset &Catalog")
+  win.menu_item(file_menu, win.MF_STRING, ID_PIXELS_PREVIEW, "MiniPixels: Visual P&review")
+  win.menu_item(file_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(git_menu, win.MF_STRING, ID_GIT_STATUS, "&Changes")
+  win.menu_item(git_menu, win.MF_STRING, ID_GIT_DIFF_WORKING, "Working &Diff")
+  win.menu_item(git_menu, win.MF_STRING, ID_GIT_DIFF_STAGED, "&Staged Diff")
+  win.menu_item(git_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(git_menu, win.MF_STRING, ID_GIT_STAGE, "&Stage Selected File")
+  win.menu_item(git_menu, win.MF_STRING, ID_GIT_UNSTAGE, "&Unstage Selected File")
+  win.menu_item(git_menu, win.MF_STRING, ID_GIT_COMMIT, "&Commit Staged Changes...")
+  win.menu_item(git_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(git_menu, win.MF_STRING, ID_GIT_HISTORY, "Commit &History")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_EXIT, "E&xit")
 
-  win.AppendMenuWId(edit_menu, win.MF_STRING, ID_EDIT_UNDO, "&Undo\tCtrl+Z")
-  win.AppendMenuWId(edit_menu, win.MF_STRING, ID_EDIT_REDO, "&Redo\tCtrl+Y")
-  win.AppendMenuWId(edit_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(edit_menu, win.MF_STRING, ID_EDIT_CUT, "Cu&t\tCtrl+X")
-  win.AppendMenuWId(edit_menu, win.MF_STRING, ID_EDIT_COPY, "&Copy\tCtrl+C")
-  win.AppendMenuWId(edit_menu, win.MF_STRING, ID_EDIT_PASTE, "&Paste\tCtrl+V")
-  win.AppendMenuWId(edit_menu, win.MF_STRING, ID_EDIT_SELECT_ALL, "Select &All\tCtrl+A")
-  win.AppendMenuWId(edit_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(edit_menu, win.MF_STRING, ID_EDIT_FIND, "&Find...\tCtrl+F")
-  win.AppendMenuWId(edit_menu, win.MF_STRING, ID_EDIT_FIND_NEXT, "Find &Next\tF3")
-  win.AppendMenuWId(edit_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(edit_menu, win.MF_STRING, ID_COMMAND_PALETTE, "Command &Palette...\tCtrl+Shift+P")
-  win.AppendMenuWId(edit_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(edit_menu, win.MF_STRING, ID_EDIT_RENAME_SYMBOL, "Rename &Symbol...\tF2")
-  win.AppendMenuWId(edit_menu, win.MF_STRING, ID_EDIT_COMPLETE, "&Complete\tCtrl+Space")
-  win.AppendMenuWId(edit_menu, win.MF_STRING, ID_EDIT_FORMAT, "Format &Document")
+  win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_UNDO, "&Undo\tCtrl+Z")
+  win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_REDO, "&Redo\tCtrl+Y")
+  win.menu_item(edit_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_CUT, "Cu&t\tCtrl+X")
+  win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_COPY, "&Copy\tCtrl+C")
+  win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_PASTE, "&Paste\tCtrl+V")
+  win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_SELECT_ALL, "Select &All\tCtrl+A")
+  win.menu_item(edit_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_FIND, "&Find...\tCtrl+F")
+  win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_FIND_NEXT, "Find &Next\tF3")
+  win.menu_item(edit_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(edit_menu, win.MF_STRING, ID_COMMAND_PALETTE, "Command &Palette...\tCtrl+Shift+P")
+  win.menu_item(edit_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_RENAME_SYMBOL, "Rename &Symbol...\tF2")
+  win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_COMPLETE, "&Complete\tCtrl+Space")
+  win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_FORMAT, "Format &Document")
 
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_BACK, "Navigate &Back\tAlt+Left")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_FORWARD, "Navigate &Forward\tAlt+Right")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_TOGGLE_BOOKMARK, "Toggle &Bookmark\tCtrl+F2")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_BOOKMARKS, "&Bookmarks\tShift+F2")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_NEXT_BOOKMARK, "Next Bookmark\tAlt+Down")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_PREV_BOOKMARK, "Previous Bookmark\tAlt+Up")
-  win.AppendMenuWId(nav_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_REVEAL_ACTIVE_FILE, "Reveal Active &File\tAlt+F1")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_OUTLINE, "&Outline")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_FILE_STRUCTURE, "File &Structure\tCtrl+F12")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_VARIABLES, "Variables && &Attributes")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_WORKSPACE_HEALTH, "Workspace &Health")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_TODOS, "&TODOs")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_TEST_EXPLORER, "Test &Explorer")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_RELATED_TESTS, "Related Te&sts")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_IMPORT_GRAPH, "Import &Graph")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_CALL_HIERARCHY, "Call &Hierarchy")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_SYMBOL_INFO, "Symbol &Info")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_CODE_INSPECTIONS, "Code &Inspections")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_PROJECT_INDEX, "Project &Index")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_PROJECT_SYMBOLS, "Project &Symbols")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_GOTO_SYMBOL, "Go to &Symbol...\tCtrl+T")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_GOTO_LINE, "&Go to Line...\tCtrl+G")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_GOTO_DEFINITION, "Go to &Definition\tF12")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_FIND_REFERENCES, "Find &References\tShift+F12")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_SEARCH_WORD, "Search &Word in Project")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_NAV_PROBLEMS, "&Problems")
-  win.AppendMenuWId(nav_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_ASSISTANT_PANEL, "&Assistant")
-  win.AppendMenuWId(nav_menu, win.MF_STRING, ID_ASSISTANT_CONTEXT, "Assistant Tool &Context")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_BACK, "Navigate &Back\tAlt+Left")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_FORWARD, "Navigate &Forward\tAlt+Right")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_TOGGLE_BOOKMARK, "Toggle &Bookmark\tCtrl+F2")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_BOOKMARKS, "&Bookmarks\tShift+F2")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_NEXT_BOOKMARK, "Next Bookmark\tAlt+Down")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_PREV_BOOKMARK, "Previous Bookmark\tAlt+Up")
+  win.menu_item(nav_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_REVEAL_ACTIVE_FILE, "Reveal Active &File\tAlt+F1")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_OUTLINE, "&Outline")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_FILE_STRUCTURE, "File &Structure\tCtrl+F12")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_VARIABLES, "Variables && &Attributes")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_WORKSPACE_HEALTH, "Workspace &Health")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_TODOS, "&TODOs")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_TEST_EXPLORER, "Test &Explorer")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_RELATED_TESTS, "Related Te&sts")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_IMPORT_GRAPH, "Import &Graph")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_CALL_HIERARCHY, "Call &Hierarchy")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_SYMBOL_INFO, "Symbol &Info")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_CODE_INSPECTIONS, "Code &Inspections")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_PROJECT_INDEX, "Project &Index")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_PROJECT_SYMBOLS, "Project &Symbols")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_GOTO_SYMBOL, "Go to &Symbol...\tCtrl+T")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_GOTO_LINE, "&Go to Line...\tCtrl+G")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_GOTO_DEFINITION, "Go to &Definition\tF12")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_FIND_REFERENCES, "Find &References\tShift+F12")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_SEARCH_WORD, "Search &Word in Project")
+  win.menu_item(nav_menu, win.MF_STRING, ID_NAV_PROBLEMS, "&Problems")
+  win.menu_item(nav_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(nav_menu, win.MF_STRING, ID_ASSISTANT_PANEL, "&Assistant")
+  win.menu_item(nav_menu, win.MF_STRING, ID_ASSISTANT_CONTEXT, "Assistant Tool &Context")
 
-  win.AppendMenuWId(help_menu, win.MF_STRING, ID_HELP_WELCOME, "&Home")
-  win.AppendMenuWId(help_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(help_menu, win.MF_STRING, ID_HELP_LANGUAGE, "MiniLang Language &Reference")
-  win.AppendMenuWId(help_menu, win.MF_STRING, ID_HELP_LANGUAGE_SEARCH, "&Search MiniLang Help...")
-  win.AppendMenuWId(help_menu, win.MF_STRING, ID_MINIDOC_GENERATE, "Generate Project Mini&Doc")
-  win.AppendMenuWId(help_menu, win.MF_STRING, ID_MINIDOC_VIEW, "View Project MiniDoc")
-  win.AppendMenuWId(help_menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(help_menu, win.MF_STRING, ID_HELP_ABOUT, "&About MiniIDE")
+  win.menu_item(help_menu, win.MF_STRING, ID_HELP_WELCOME, "&Home")
+  win.menu_item(help_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(help_menu, win.MF_STRING, ID_HELP_LANGUAGE, "MiniLang Language &Reference")
+  win.menu_item(help_menu, win.MF_STRING, ID_HELP_LANGUAGE_SEARCH, "&Search MiniLang Help...")
+  win.menu_item(help_menu, win.MF_STRING, ID_MINIDOC_GENERATE, "Generate Project Mini&Doc")
+  win.menu_item(help_menu, win.MF_STRING, ID_MINIDOC_VIEW, "View Project MiniDoc")
+  win.menu_item(help_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(help_menu, win.MF_STRING, ID_HELP_ABOUT, "&About MiniIDE")
 
-  win.AppendMenuWPopup(main_menu, win.MF_POPUP, file_menu, "&File")
-  win.AppendMenuWPopup(main_menu, win.MF_POPUP, edit_menu, "&Edit")
-  win.AppendMenuWPopup(main_menu, win.MF_POPUP, nav_menu, "&Navigation")
-  win.AppendMenuWPopup(main_menu, win.MF_POPUP, git_menu, "&Git")
-  win.AppendMenuWPopup(main_menu, win.MF_POPUP, config_menu, "&Configuration")
-  win.AppendMenuWPopup(main_menu, win.MF_POPUP, help_menu, "&Help")
+  win.menu_submenu(main_menu, win.MF_POPUP, file_menu, "&File")
+  win.menu_submenu(main_menu, win.MF_POPUP, edit_menu, "&Edit")
+  win.menu_submenu(main_menu, win.MF_POPUP, nav_menu, "&Navigation")
+  win.menu_submenu(main_menu, win.MF_POPUP, git_menu, "&Git")
+  win.menu_submenu(main_menu, win.MF_POPUP, config_menu, "&Configuration")
+  win.menu_submenu(main_menu, win.MF_POPUP, help_menu, "&Help")
 
-  return [main_menu, file_menu, edit_menu, nav_menu, config_menu, help_menu]
+  return [main_menu, file_menu, edit_menu, nav_menu, config_menu, help_menu, git_menu]
 end function
 
 /// Return the first project file.
@@ -2756,11 +2686,11 @@ function _refresh_tabs(st)
   win.tab_clear(st.tabbar)
   if typeof(st.open_files) == "array" and len(st.open_files) > 0 then
     for i = 0 to len(st.open_files) - 1
-      win.tab_insert(st.tabbar, i, _tab_label(st, i), i)
+      gui.TabControl.addTab(desktop.control(st.tabbar), i, _tab_label(st, i))
     end for
   end if
-  if st.active_tab >= 0 then win.tab_set_cur_sel(st.tabbar, st.active_tab) end if
-  win.InvalidateRect(st.tabbar, void, true)
+  if st.active_tab >= 0 then gui.Control.setSelectedIndex(desktop.control(st.tabbar), st.active_tab) end if
+  win.invalidate(st.tabbar, void, true)
   return st
 end function
 
@@ -2819,7 +2749,7 @@ function _activate_tab(st, idx)
   st.last_w = -1
   st = _layout(st)
   if _active_is_markdown(st) == false then st = _apply_syntax_highlight(st) end if
-  win.SetFocus(st.editor)
+  win.focus_control(st.editor)
   return st
 end function
 
@@ -2887,7 +2817,7 @@ function _follow_markdown_link(st, x, y)
   if typeof(target) != "string" or target == "" then return st end if
   if s.startsWith(target, "#") then return markdown.open_link_at(st, x, y) end if
   if s.startsWith(target, "http://") or s.startsWith(target, "https://") or s.startsWith(target, "mailto:") then
-    ShellExecuteW(st.hwnd, "open", target, void, void, win.SW_SHOW)
+    win.open_external(st.hwnd, target)
     return st
   end if
   hash = s.indexOf(target, "#", 0)
@@ -2908,7 +2838,7 @@ function _follow_markdown_link(st, x, y)
     if anchor != "" then return markdown.jump_to_anchor(st, anchor) end if
     return st
   end if
-  ShellExecuteW(st.hwnd, "open", resolved, void, void, win.SW_SHOW)
+  win.open_external(st.hwnd, resolved)
   return st
 end function
 
@@ -2970,7 +2900,7 @@ function _check_editor_dirty(st)
     return st
   end if
   if win.edit_is_modified(st.editor) == false then return st end if
-  now = win.GetTickCount()
+  now = win.ticks_ms()
   if st.last_edit_ms > 0 and now - st.last_edit_ms < EDIT_SYNC_IDLE_MS then
     st = _mark_active_dirty_pending(st)
     st.highlight_pending = true
@@ -3067,8 +2997,6 @@ function _populate_project_tree(st)
   st.tree_paths = paths
   st.tree_is_dir = dirs
   st.current_sel = -1
-  st.last_tree_click_ms = 0
-  st.last_tree_click_item = 0
   return st
 end function
 
@@ -3144,7 +3072,7 @@ function _confirm_exit_with_dirty_tabs(st)
   if dirty == "" then return [st, true] end if
 
   msg = "Unsaved changes in:\n" + dirty + "\n\nIf you exit MiniIDE now, these changes will be lost.\n\nDo you really want to exit?"
-  answer = win.MessageBoxW(st.hwnd, msg, "Unsaved Changes", win.MB_YESNO | win.MB_ICONWARNING | win.MB_DEFBUTTON2)
+  answer = win.message_box(st.hwnd, msg, "Unsaved Changes", win.MB_YESNO | win.MB_ICONWARNING | win.MB_DEFBUTTON2)
   if answer == win.IDYES then return [st, true] end if
   return [st, false]
 end function
@@ -3285,7 +3213,11 @@ function _generate_minidoc(st)
     generated_assets = project_model.path_join(st.project.root, "build\\generated\\generated\\assets.ml")
     if fs.exists(generated_assets) == false then return _run_pixels_command(st, "generate") end if
   end if
+#if TARGET_OS == "linux"
+  tool = _find_workspace_tool(st, "MiniDoc/build/minidoc")
+#else
   tool = _find_workspace_tool(st, "MiniDoc\\build\\minidoc.exe")
+#endif
   if tool == "" then return _set_log(st, "MiniDoc: build\\minidoc.exe was not found in the workspace.") end if
   saved = _save_all_open(st)
   st = saved[0]
@@ -3319,7 +3251,7 @@ function _generate_minidoc(st)
   end if
   compiler = _effective_compiler(st)
   compiler_root = project_model.dirname(compiler)
-  if s.endsWith(s.toLowerAscii(compiler), ".exe") then compiler_root = project_model.dirname(compiler_root) end if
+  if s.endsWith(s.toLowerAscii(compiler), ".py") == false then compiler_root = project_model.dirname(compiler_root) end if
   if has_compiler_include == false and fs.exists(project_model.path_join(compiler_root, "std")) then args = args + " -I \"" + compiler_root + "\"" end if
   md_out = project_model.path_join(st.project.root, "build\\minidoc\\markdown")
   html_out = project_model.path_join(st.project.root, "build\\minidoc\\html")
@@ -3367,7 +3299,9 @@ function _profile_compile_args(st)
   if typeof(args) != "string" then args = "" end if
   if st.build_profile != "debug" then return args end if
   if s.indexOf(" " + args + " ", " --debug-info ", 0) < 0 then args = args + " --debug-info" end if
+#if TARGET_OS == "windows"
   if project_config.load_bool(st.project, "debug.pdb", false) and s.indexOf(" " + args + " ", " --pdb ", 0) < 0 then args = args + " --pdb" end if
+#endif
   return s.trim(args)
 end function
 
@@ -3627,7 +3561,9 @@ function _debug_start(st, native = false)
   if typeof(st.project.run_args) == "string" and st.project.run_args != "" then
     args = args + " --run-args \"" + s.replaceAll(st.project.run_args, "\"", "\\\"") + "\""
   end if
+#if TARGET_OS == "windows"
   if native and project_config.load_bool(st.project, "debug.pdb", false) then args = args + " --pdb" end if
+#endif
   st.debug_last_event = ""
   st.debug_file = ""
   st.debug_line = 0
@@ -3657,6 +3593,8 @@ end function
 /// Show the call stack at the current source stop.
 /// @param st Current IDE state.
 function _debug_show_stack(st)
+  // A breakpoint can arrive between two periodic build polls.
+  if st.build_running and st.build_mode == "debug" then st = _debug_poll_break(st, build_service.job_log(st.build_job)) end if
   if st.debug_paused == false or st.debug_stack == "" then return _set_log(st, "Pause the debugger to inspect its call stack.") end if
   frames = s.split(st.debug_stack, " > ")
   rows = []
@@ -3894,7 +3832,7 @@ function _stop_build_job(st)
   if st.build_running == false then return _set_log(st, "No background process is running.") end if
   if st.build_mode == "debug" then
     fs.writeAllText(project_model.path_join(_debug_dir(st), "control.txt"), "stop")
-    win.Sleep(80)
+    win.sleep_ms(80)
     st.debug_paused = false
     st.last_line_numbers_text = ""
   end if
@@ -4028,7 +3966,7 @@ end function
 /// @param st st value consumed by this operation.
 function _poll_build(st)
   if st.build_running == false then return st end if
-  now = win.GetTickCount()
+  now = win.ticks_ms()
   if now - st.build_last_poll_ms < 100 then return st end if
   st.build_last_poll_ms = now
   running = build_service.job_is_running(st.build_job)
@@ -4125,7 +4063,7 @@ function _reload_project(st)
   st = _sync_active_tab(st)
   st = _destroy_all_markdown_views(st)
   st.editor = st.code_editor
-  win.ShowWindow(st.code_editor, win.SW_SHOW)
+  desktop.visible(st.code_editor, true)
   root = "."
   if typeof(st.project) == "struct" then root = st.project.root end if
   st.project = project_model.load_project(root)
@@ -4182,7 +4120,7 @@ function _open_project_file(st, path)
   st = _sync_active_tab(st)
   st = _destroy_all_markdown_views(st)
   st.editor = st.code_editor
-  win.ShowWindow(st.code_editor, win.SW_SHOW)
+  desktop.visible(st.code_editor, true)
   loaded_project = try(project_model.load_project_file(path))
   if typeof(loaded_project) == "error" then
     details = try(diagnostic_log.errorText(loaded_project))
@@ -4290,18 +4228,18 @@ function _new_project_create_from_dialog(dlg, name_edit, parent_edit, kind_combo
   target_parent = s.trim(win.get_control_text(parent_edit))
   if target_parent == "" then target_parent = default_parent end if
   if name == "" then
-    win.MessageBoxW(dlg, "Please enter a project name.", "New Project", 0)
+    win.message_box(dlg, "Please enter a project name.", "New Project", 0)
     return ""
   end if
   if fs.exists(target_parent) == false then win.create_directory(target_parent) end if
   if fs.exists(target_parent) == false then
-    win.MessageBoxW(dlg, "The target folder could not be created:\n" + target_parent, "New Project", 0)
+    win.message_box(dlg, "The target folder could not be created:\n" + target_parent, "New Project", 0)
     return ""
   end if
   created = try(templates.create_standard_project(target_parent, name, _selected_project_kind(kind_combo)))
   if typeof(created) == "error" then
-    win.MessageBoxW(dlg, created.message + "\n\nPlease choose another project name.", "New Project", 0)
-    win.SetFocus(name_edit)
+    win.message_box(dlg, created.message + "\n\nPlease choose another project name.", "New Project", 0)
+    win.focus_control(name_edit)
     return ""
   end if
   return created
@@ -4326,7 +4264,7 @@ function _new_standard_project(st)
   parent = "projects"
   if typeof(st.project) == "struct" then parent = project_model.path_join(st.project.root, "projects") end if
 
-  dlg = win.create_main_window("New Project", 620, 260)
+  dlg = desktop.dialog("New Project", 620, 260)
   if dlg is void then return _set_log(st, "New Project could not be opened.") end if
 
   _settings_label(dlg, st.font_ui, "Project name", 20, 28, 120, 24)
@@ -4336,9 +4274,7 @@ function _new_standard_project(st)
   parent_edit = _settings_edit_id(dlg, st.font_ui, parent, 150, 68, 420, 26, ID_NEW_PROJECT_PARENT_EDIT)
 
   _settings_label(dlg, st.font_ui, "Type", 20, 116, 120, 24)
-  combo_style = win.WS_TABSTOP | win.WS_VSCROLL | win.CBS_DROPDOWNLIST | win.CBS_HASSTRINGS
-  kind_combo = win.create_child_id(dlg, "COMBOBOX", "", 0, combo_style, 150, 112, 180, 160, ID_NEW_PROJECT_KIND)
-  win.set_control_font(kind_combo, st.font_ui)
+  kind_combo = desktop.widget(dlg, "choice", ID_NEW_PROJECT_KIND, "", st.font_ui, 150, 112, 180, 160)
   win.combo_add(kind_combo, "console")
   win.combo_add(kind_combo, "library")
   win.combo_setsel(kind_combo, 0)
@@ -4348,9 +4284,10 @@ function _new_standard_project(st)
 
   created_root = ""
   done = false
-  while done == false and win.IsWindow(dlg)
+  desktop.show(dlg)
+  while done == false and win.is_alive(dlg)
     msg = bytes(48, 0)
-    while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+    while win.next_event(msg)
       code = win.msg_message(msg)
       hwnd = win.msg_hwnd(msg)
       handled = false
@@ -4361,12 +4298,10 @@ function _new_standard_project(st)
         handled = true
       else if code == win.WM_CLOSE and hwnd == dlg then
         done = true
-        win.DestroyWindow(dlg)
         handled = true
       else if code == win.WM_CLOSE and hwnd == st.hwnd then
         st = _request_exit(st)
         done = true
-        if win.IsWindow(dlg) then win.DestroyWindow(dlg) end if
         handled = true
       else if (code == win.WM_DESTROY or code == win.WM_NCDESTROY) and hwnd == dlg then
         done = true
@@ -4375,14 +4310,12 @@ function _new_standard_project(st)
         key = win.msg_wparam_u32(msg)
         if key == win.VK_ESCAPE then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if key == win.VK_RETURN then
           created = _new_project_create_from_dialog(dlg, name_edit, parent_edit, kind_combo, parent)
           if created != "" then
             created_root = created
             done = true
-            win.DestroyWindow(dlg)
           end if
           handled = true
         end if
@@ -4390,46 +4323,31 @@ function _new_standard_project(st)
         cid = win.msg_command_id(msg)
         if cid == ID_NEW_PROJECT_CANCEL then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if cid == ID_NEW_PROJECT_OK then
           created = _new_project_create_from_dialog(dlg, name_edit, parent_edit, kind_combo, parent)
           if created != "" then
             created_root = created
             done = true
-            win.DestroyWindow(dlg)
-          end if
-          handled = true
-        end if
-      else if code == win.WM_LBUTTONUP then
-        if hwnd == cancel_btn then
-          done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        else if hwnd == ok_btn then
-          created = _new_project_create_from_dialog(dlg, name_edit, parent_edit, kind_combo, parent)
-          if created != "" then
-            created_root = created
-            done = true
-            win.DestroyWindow(dlg)
           end if
           handled = true
         end if
       end if
 
       if handled == false then
-        win.TranslateMessage(msg)
-        win.DispatchMessageW(msg)
+        win.dispatch_event(msg)
       end if
+      if done then break end if
     end while
-    if done == false then win.Sleep(15) end if
+    if done == false then win.sleep_ms(15) end if
   end while
+  desktop.finishDialog(dlg)
 
   if created_root != "" then
     st = _open_project_file(st, created_root)
     return _set_log(st, "Created standard project: " + created_root)
   end if
-  if st.running and win.IsWindow(st.hwnd) then win.SetFocus(st.editor) end if
+  if st.running and win.is_alive(st.hwnd) then win.focus_control(st.editor) end if
   return st
 end function
 
@@ -4572,7 +4490,7 @@ function _show_config(st)
   msg = msg + "AI allow self-signed TLS: " + st.assistant_config.allow_insecure_tls + "\n\n"
   msg = msg + "Edit .miniide.cfg for advanced options:\n"
   msg = msg + "compiler, profile, theme, keepGoing, maxErrors, subsystem, extraArgs, ai.*"
-  win.MessageBoxW(st.hwnd, msg, "MiniIDE configuration", 0)
+  win.message_box(st.hwnd, msg, "MiniIDE configuration", 0)
   return st
 end function
 
@@ -4585,9 +4503,7 @@ end function
 /// @param w w value consumed by this operation.
 /// @param h h value consumed by this operation.
 function _settings_label(parent, font, text, x, y, w, h)
-  hwnd = win.create_child(parent, "STATIC", text, 0, win.SS_NOPREFIX, x, y, w, h)
-  win.set_control_font(hwnd, font)
-  return hwnd
+  return desktop.widget(parent, "label", 0, text, font, x, y, w, h)
 end function
 
 /// Create a standard settings edit control.
@@ -4599,10 +4515,7 @@ end function
 /// @param w w value consumed by this operation.
 /// @param h h value consumed by this operation.
 function _settings_edit(parent, font, text, x, y, w, h)
-  style = win.WS_TABSTOP | win.ES_AUTOHSCROLL
-  hwnd = win.create_child(parent, "EDIT", text, win.WS_EX_CLIENTEDGE, style, x, y, w, h)
-  win.set_control_font(hwnd, font)
-  return hwnd
+  return desktop.widget(parent, "input", 0, text, font, x, y, w, h)
 end function
 
 /// Create a settings edit control with a stable command ID.
@@ -4615,10 +4528,7 @@ end function
 /// @param h h value consumed by this operation.
 /// @param control_id Identifier of control.
 function _settings_edit_id(parent, font, text, x, y, w, h, control_id)
-  style = win.WS_TABSTOP | win.ES_AUTOHSCROLL
-  hwnd = win.create_child_id(parent, "EDIT", text, win.WS_EX_CLIENTEDGE, style, x, y, w, h, control_id)
-  win.set_control_font(hwnd, font)
-  return hwnd
+  return desktop.widget(parent, "input", control_id, text, font, x, y, w, h)
 end function
 
 /// Create a password-style settings edit control for direct API keys.
@@ -4631,10 +4541,7 @@ end function
 /// @param h h value consumed by this operation.
 /// @param control_id Identifier of control.
 function _settings_password_id(parent, font, text, x, y, w, h, control_id)
-  style = win.WS_TABSTOP | win.ES_AUTOHSCROLL | win.ES_PASSWORD
-  hwnd = win.create_child_id(parent, "EDIT", text, win.WS_EX_CLIENTEDGE, style, x, y, w, h, control_id)
-  win.set_control_font(hwnd, font)
-  return hwnd
+  return desktop.widget(parent, "password", control_id, text, font, x, y, w, h)
 end function
 
 /// Create a settings combo box with fixed choices.
@@ -4646,10 +4553,7 @@ end function
 /// @param h h value consumed by this operation.
 /// @param control_id Identifier of control.
 function _settings_combo_id(parent, font, x, y, w, h, control_id)
-  style = win.WS_TABSTOP | win.CBS_DROPDOWNLIST | win.CBS_HASSTRINGS | win.WS_VSCROLL
-  hwnd = win.create_child_id(parent, "COMBOBOX", "", win.WS_EX_CLIENTEDGE, style, x, y, w, h, control_id)
-  win.set_control_font(hwnd, font)
-  return hwnd
+  return desktop.widget(parent, "choice", control_id, "", font, x, y, w, h)
 end function
 
 /// Return the settings button.
@@ -4662,10 +4566,7 @@ end function
 /// @param h h value consumed by this operation.
 /// @param control_id Identifier of control.
 function _settings_button(parent, font, text, x, y, w, h, control_id)
-  style = win.WS_TABSTOP | win.BS_PUSHBUTTON
-  hwnd = win.create_child_id(parent, "BUTTON", text, 0, style, x, y, w, h, control_id)
-  win.set_control_font(hwnd, font)
-  return hwnd
+  return desktop.widget(parent, "button", control_id, text, font, x, y, w, h)
 end function
 
 /// Return a compact On/Off label for toggle buttons.
@@ -4786,7 +4687,7 @@ end function
 /// Open assistant settings window.
 /// @param st st value consumed by this operation.
 function _open_assistant_settings_window(st)
-  dlg = win.create_main_window("AI Assistant Settings", 800, 540)
+  dlg = desktop.dialog("AI Assistant Settings", 800, 540)
   if dlg is void then return _set_log(st, "AI Assistant Settings could not be opened.") end if
 
   _settings_label(dlg, st.font_ui, "Provider", 20, 26, 140, 24)
@@ -4833,9 +4734,10 @@ function _open_assistant_settings_window(st)
   cancel_btn = _settings_button(dlg, st.font_ui, "Cancel", 644, 460, 100, 30, ID_AI_SETTINGS_CANCEL)
 
   done = false
-  while done == false and win.IsWindow(dlg)
+  desktop.show(dlg)
+  while done == false and win.is_alive(dlg)
     msg = bytes(48, 0)
-    while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+    while win.next_event(msg)
       code = win.msg_message(msg)
       hwnd = win.msg_hwnd(msg)
       handled = false
@@ -4846,12 +4748,10 @@ function _open_assistant_settings_window(st)
         handled = true
       else if code == win.WM_CLOSE and hwnd == dlg then
         done = true
-        win.DestroyWindow(dlg)
         handled = true
       else if code == win.WM_CLOSE and hwnd == st.hwnd then
         st = _request_exit(st)
         done = true
-        if win.IsWindow(dlg) then win.DestroyWindow(dlg) end if
         handled = true
       else if (code == win.WM_DESTROY or code == win.WM_NCDESTROY) and hwnd == dlg then
         done = true
@@ -4860,13 +4760,11 @@ function _open_assistant_settings_window(st)
         key = win.msg_wparam_u32(msg)
         if key == win.VK_ESCAPE then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if key == win.VK_RETURN then
           st.assistant_config = _read_assistant_dialog_config(provider_combo, base_url_edit, key_mode_combo, key_env_edit, api_key_edit, model_edit, tool_mode_edit, enabled, allow_insecure_tls, include_tabs, include_project, include_help)
           st = _save_config(st)
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         end if
       else if code == win.WM_COMMAND and hwnd == dlg then
@@ -4881,48 +4779,22 @@ function _open_assistant_settings_window(st)
           handled = true
         else if cid == ID_AI_SETTINGS_CANCEL then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if cid == ID_AI_SETTINGS_OK then
           st.assistant_config = _read_assistant_dialog_config(provider_combo, base_url_edit, key_mode_combo, key_env_edit, api_key_edit, model_edit, tool_mode_edit, enabled, allow_insecure_tls, include_tabs, include_project, include_help)
           st = _save_config(st)
           done = true
-          win.DestroyWindow(dlg)
           handled = true
-        end if
-      else if code == win.WM_LBUTTONUP then
-        if hwnd == enabled_btn or hwnd == tls_btn or hwnd == tabs_btn or hwnd == project_btn or hwnd == help_btn or hwnd == cancel_btn or hwnd == ok_btn then
-          // Dispatch the button release first so the native control does not stay visually pressed.
-          win.TranslateMessage(msg)
-          win.DispatchMessageW(msg)
-          handled = true
-
-          if hwnd == enabled_btn then enabled = enabled == false end if
-          if hwnd == tls_btn then allow_insecure_tls = allow_insecure_tls == false end if
-          if hwnd == tabs_btn then include_tabs = include_tabs == false end if
-          if hwnd == project_btn then include_project = include_project == false end if
-          if hwnd == help_btn then include_help = include_help == false end if
-          if hwnd == enabled_btn or hwnd == tls_btn or hwnd == tabs_btn or hwnd == project_btn or hwnd == help_btn then
-            _refresh_assistant_settings_buttons(enabled_btn, tls_btn, tabs_btn, project_btn, help_btn, enabled, allow_insecure_tls, include_tabs, include_project, include_help)
-          else if hwnd == cancel_btn then
-            done = true
-            win.DestroyWindow(dlg)
-          else if hwnd == ok_btn then
-            st.assistant_config = _read_assistant_dialog_config(provider_combo, base_url_edit, key_mode_combo, key_env_edit, api_key_edit, model_edit, tool_mode_edit, enabled, allow_insecure_tls, include_tabs, include_project, include_help)
-            st = _save_config(st)
-            done = true
-            win.DestroyWindow(dlg)
-          end if
         end if
       end if
 
       if handled == false then
-        win.TranslateMessage(msg)
-        win.DispatchMessageW(msg)
+        win.dispatch_event(msg)
       end if
     end while
-    win.Sleep(10)
+    win.sleep_ms(10)
   end while
+  desktop.finishDialog(dlg)
   return st
 end function
 
@@ -4993,12 +4865,12 @@ function _apply_compile_settings(st, dlg, values, keep_going, subsystem)
   extra_args = s.trim(values.extra_args)
 
   if entry == "" then
-    win.MessageBoxW(dlg, "Please select a main file.", "Compile Settings", 0)
+    win.message_box(dlg, "Please select a main file.", "Compile Settings", 0)
     return [st, false]
   end if
   entry_path = project_model.resolve_project_path(st.project, entry)
   if fs.exists(entry_path) == false then
-    win.MessageBoxW(dlg, "The main file was not found:\n" + entry_path, "Compile Settings", 0)
+    win.message_box(dlg, "The main file was not found:\n" + entry_path, "Compile Settings", 0)
     return [st, false]
   end if
   if output == "" then output = "build\\" + st.project.name + ".exe" end if
@@ -5006,7 +4878,7 @@ function _apply_compile_settings(st, dlg, values, keep_going, subsystem)
   if working_dir == "" then working_dir = "." end if
   max_errors = toNumber(max_text)
   if typeof(max_errors) != "int" or max_errors < 1 then
-    win.MessageBoxW(dlg, "Max errors must be a number greater than 0.", "Compile Settings", 0)
+    win.message_box(dlg, "Max errors must be a number greater than 0.", "Compile Settings", 0)
     return [st, false]
   end if
   if subsystem != "console" then subsystem = "windows" end if
@@ -5021,7 +4893,7 @@ function _apply_compile_settings(st, dlg, values, keep_going, subsystem)
 
   wr = project_model.save_project(st.project)
   if typeof(wr) == "error" then
-    win.MessageBoxW(dlg, "The project file could not be saved:\n" + wr.message, "Compile Settings", 0)
+    win.message_box(dlg, "The project file could not be saved:\n" + wr.message, "Compile Settings", 0)
     return [st, false]
   end if
   st = _save_config(st)
@@ -5038,7 +4910,7 @@ function _open_compile_settings_window(st)
   if st.project.kind == "minipixels" then return _open_file(st, project_model.path_join(st.project.root, "minipixels.json")) end if
   // Run a local message loop so the modal UI stays responsive.
   st = _sync_active_tab(st)
-  dlg = win.create_main_window("Compile Settings", 760, 460)
+  dlg = desktop.dialog("Compile Settings", 760, 460)
   if dlg is void then return _set_log(st, "Compile Settings could not be opened.") end if
 
   _settings_label(dlg, st.font_ui, "Main file", 20, 26, 120, 24)
@@ -5082,9 +4954,10 @@ function _open_compile_settings_window(st)
   _refresh_settings_buttons(keep_btn, subsystem_btn, keep_going, subsystem)
 
   done = false
-  while done == false and win.IsWindow(dlg)
+  desktop.show(dlg)
+  while done == false and win.is_alive(dlg)
     msg = bytes(48, 0)
-    while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+    while win.next_event(msg)
       code = win.msg_message(msg)
       hwnd = win.msg_hwnd(msg)
       handled = false
@@ -5095,12 +4968,10 @@ function _open_compile_settings_window(st)
         handled = true
       else if code == win.WM_CLOSE and hwnd == dlg then
         done = true
-        win.DestroyWindow(dlg)
         handled = true
       else if code == win.WM_CLOSE and hwnd == st.hwnd then
         st = _request_exit(st)
         done = true
-        if win.IsWindow(dlg) then win.DestroyWindow(dlg) end if
         handled = true
       else if (code == win.WM_DESTROY or code == win.WM_NCDESTROY) and hwnd == dlg then
         done = true
@@ -5113,7 +4984,6 @@ function _open_compile_settings_window(st)
         key = win.msg_wparam_u32(msg)
         if key == win.VK_ESCAPE then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if key == win.VK_RETURN then
           values = _read_compile_settings_values(st, controls, entry_value, output_value, compiler_value)
@@ -5121,7 +4991,6 @@ function _open_compile_settings_window(st)
           st = applied[0]
           if applied[1] then
             done = true
-            win.DestroyWindow(dlg)
           end if
           handled = true
         end if
@@ -5151,7 +5020,6 @@ function _open_compile_settings_window(st)
           handled = true
         else if cid == ID_SETTINGS_CANCEL then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if cid == ID_SETTINGS_OK then
           values = _read_compile_settings_values(st, controls, entry_value, output_value, compiler_value)
@@ -5159,58 +5027,21 @@ function _open_compile_settings_window(st)
           st = applied[0]
           if applied[1] then
             done = true
-            win.DestroyWindow(dlg)
-          end if
-          handled = true
-        end if
-      else if code == win.WM_LBUTTONUP then
-        if hwnd == entry_browse then
-          path = win.open_minilang_file_dialog(dlg)
-          if typeof(path) == "string" and path != "" then
-            entry_value = _project_relative_path(st, path)
-            win.set_window_text(entry_edit, entry_value)
-          end if
-          handled = true
-        else if hwnd == compiler_browse then
-          path = win.open_compiler_dialog(dlg)
-          if typeof(path) == "string" and path != "" then
-            compiler_value = path
-            win.set_window_text(compiler_edit, compiler_value)
-          end if
-          handled = true
-        else if hwnd == keep_btn then
-          keep_going = keep_going == false
-          _refresh_settings_buttons(keep_btn, subsystem_btn, keep_going, subsystem)
-          handled = true
-        else if hwnd == subsystem_btn then
-          if subsystem == "windows" then subsystem = "console" else subsystem = "windows" end if
-          _refresh_settings_buttons(keep_btn, subsystem_btn, keep_going, subsystem)
-          handled = true
-        else if hwnd == cancel_btn then
-          done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        else if hwnd == ok_btn then
-          values = _read_compile_settings_values(st, controls, entry_value, output_value, compiler_value)
-          applied = _apply_compile_settings(st, dlg, values, keep_going, subsystem)
-          st = applied[0]
-          if applied[1] then
-            done = true
-            win.DestroyWindow(dlg)
           end if
           handled = true
         end if
       end if
 
       if handled == false then
-        win.TranslateMessage(msg)
-        win.DispatchMessageW(msg)
+        win.dispatch_event(msg)
       end if
+      if done then break end if
     end while
-    if done == false then win.Sleep(15) end if
+    if done == false then win.sleep_ms(15) end if
   end while
+  desktop.finishDialog(dlg)
 
-  if st.running and win.IsWindow(st.hwnd) then win.SetFocus(st.editor) end if
+  if st.running and win.is_alive(st.hwnd) then win.focus_control(st.editor) end if
   return st
 end function
 
@@ -5251,20 +5082,21 @@ end function
 function _open_language_help_search(st)
   // Run a local message loop so the modal UI stays responsive.
   initial = _initial_find_text(st)
-  dlg = win.create_main_window("Search MiniLang Help", 500, 170)
+  dlg = desktop.dialog("Search MiniLang Help", 500, 170)
   if dlg is void then return st end if
   _settings_label(dlg, st.font_ui, "Search text", 20, 28, 90, 24)
   help_edit = _settings_edit_id(dlg, st.font_ui, initial, 116, 24, 340, 26, ID_HELP_SEARCH_TEXT_EDIT)
   ok_btn = _settings_button(dlg, st.font_ui, "Search", 244, 92, 96, 30, ID_HELP_SEARCH_OK)
   cancel_btn = _settings_button(dlg, st.font_ui, "Cancel", 350, 92, 106, 30, ID_HELP_SEARCH_CANCEL)
   win.edit_select_all(help_edit)
-  win.SetFocus(help_edit)
+  desktop.show(dlg)
+  win.focus_control(help_edit)
 
   query = ""
   done = false
-  while done == false and win.IsWindow(dlg)
+  while done == false and win.is_alive(dlg)
     msg = bytes(48, 0)
-    while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+    while win.next_event(msg)
       code = win.msg_message(msg)
       hwnd = win.msg_hwnd(msg)
       handled = false
@@ -5275,12 +5107,10 @@ function _open_language_help_search(st)
         handled = true
       else if code == win.WM_CLOSE and hwnd == dlg then
         done = true
-        win.DestroyWindow(dlg)
         handled = true
       else if code == win.WM_CLOSE and hwnd == st.hwnd then
         st = _request_exit(st)
         done = true
-        if win.IsWindow(dlg) then win.DestroyWindow(dlg) end if
         handled = true
       else if (code == win.WM_DESTROY or code == win.WM_NCDESTROY) and hwnd == dlg then
         done = true
@@ -5289,49 +5119,35 @@ function _open_language_help_search(st)
         key = win.msg_wparam_u32(msg)
         if key == win.VK_ESCAPE then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if key == win.VK_RETURN then
           query = win.get_control_text(help_edit)
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         end if
       else if code == win.WM_COMMAND and hwnd == dlg then
         cid = win.msg_command_id(msg)
         if cid == ID_HELP_SEARCH_CANCEL then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if cid == ID_HELP_SEARCH_OK then
           query = win.get_control_text(help_edit)
           done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        end if
-      else if code == win.WM_LBUTTONUP then
-        if hwnd == cancel_btn then
-          done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        else if hwnd == ok_btn then
-          query = win.get_control_text(help_edit)
-          done = true
-          win.DestroyWindow(dlg)
           handled = true
         end if
       end if
 
       if handled == false then
-        win.TranslateMessage(msg)
-        win.DispatchMessageW(msg)
+        win.dispatch_event(msg)
       end if
+      if done then break end if
     end while
-    if done == false then win.Sleep(15) end if
+    if done == false then win.sleep_ms(15) end if
   end while
+  desktop.finishDialog(dlg)
 
   if query != "" then return _search_language_help(st, query) end if
-  if st.running and win.IsWindow(st.hwnd) then win.SetFocus(st.editor) end if
+  if st.running and win.is_alive(st.hwnd) then win.focus_control(st.editor) end if
   return st
 end function
 
@@ -5438,7 +5254,7 @@ end function
 /// Hide autocomplete.
 /// @param st st value consumed by this operation.
 function _hide_autocomplete(st)
-  win.ShowWindow(st.autocomplete_list, win.SW_HIDE)
+  desktop.visible(st.autocomplete_list, false)
   st.autocomplete_items = []
   st.autocomplete_prefix = ""
   return st
@@ -5463,13 +5279,14 @@ function _show_autocomplete_popup(st, items, prefix)
   first = win.edit_first_visible_line(st.editor)
   rel_line = line - first
   if rel_line < 0 then rel_line = 0 end if
-  x = LEFT_W + LINE_NO_W + 18
-  y = TOOL_H + TAB_H + 24 + rel_line * 18
-  if y > st.last_h - LOG_H - 170 then y = st.last_h - LOG_H - 170 end if
-  if y < TOOL_H + TAB_H + 8 then y = TOOL_H + TAB_H + 8 end if
-  win.MoveWindow(st.autocomplete_list, x, y, 260, 150, true)
-  win.ShowWindow(st.autocomplete_list, win.SW_SHOW)
-  win.SetFocus(st.autocomplete_list)
+  x = st.chrome.left + workspace.GUTTER + 18
+  y = workspace.TOP + workspace.TABS + 24 + rel_line * 18
+  if y > st.last_h - st.chrome.bottom - 170 then y = st.last_h - st.chrome.bottom - 170 end if
+  if y < workspace.TOP + workspace.TABS + 8 then y = workspace.TOP + workspace.TABS + 8 end if
+  desktop.bounds(st.autocomplete_list, x, y, 260, 150)
+  win.raise_control(st.autocomplete_list)
+  desktop.visible(st.autocomplete_list, true)
+  win.focus_control(st.autocomplete_list)
   return st
 end function
 
@@ -5535,7 +5352,7 @@ function _accept_autocomplete(st)
   label = _completion_item_label(item)
   insert_text = _completion_insert_text(item, prefix)
   if insert_text == label then _select_completion_prefix(st.editor, prefix) end if
-  win.SetFocus(st.editor)
+  win.focus_control(st.editor)
   win.edit_replace_sel(st.editor, insert_text)
   st = _record_edit_activity(st)
   st = _sync_active_tab(st)
@@ -5566,13 +5383,13 @@ function _semantic_members(st, source, cursor, receiver)
   log_path = project_model.path_join(work_dir, "query.log")
   job = build_service.start_tool(st.project.root, tool, args, log_path)
   if build_service.job_started(job) == false then return ["", []] end if
-  started = win.GetTickCount()
+  started = win.ticks_ms()
   while build_service.job_is_running(job)
-    if win.GetTickCount() - started > 5000 then
+    if win.ticks_ms() - started > 5000 then
       job = build_service.stop_job(job)
       return ["", []]
     end if
-    win.Sleep(10)
+    win.sleep_ms(10)
   end while
   output = build_service.job_log(job)
   exit_code = build_service.job_exit_code(job)
@@ -5725,24 +5542,23 @@ function _open_command_palette(st)
   ids = _command_palette_ids()
   labels = commands.labels()
   search_texts = commands.search_texts()
-  dlg = win.create_main_window("Command Palette", 620, 420)
+  dlg = desktop.dialog("Command Palette", 620, 420)
   if dlg is void then return _set_log(st, "Command Palette could not be opened.") end if
 
   _settings_label(dlg, st.font_ui, "Command", 20, 26, 90, 24)
-  command_edit = _settings_edit_id(dlg, st.font_ui, "", 116, 22, 460, 26, ID_COMMAND_SEARCH_TEXT_EDIT)
-  list_style = win.WS_TABSTOP | win.WS_VSCROLL | win.LBS_NOTIFY | win.LBS_HASSTRINGS | win.LBS_NOINTEGRALHEIGHT
-  command_list = win.create_child_id(dlg, "LISTBOX", "", 0, list_style, 20, 62, 556, 270, ID_COMMAND_LIST)
-  win.set_control_font(command_list, st.font_ui)
+  command_edit = desktop.widget(dlg, "search", ID_COMMAND_SEARCH_TEXT_EDIT, "", st.font_ui, 116, 22, 460, 26)
+  command_list = desktop.widget(dlg, "list", ID_COMMAND_LIST, "", st.font_ui, 20, 62, 556, 270)
   visible_ids = _refresh_command_palette_list(command_list, ids, labels, search_texts, "")
   run_btn = _settings_button(dlg, st.font_ui, "Run", 382, 352, 86, 30, ID_COMMAND_RUN)
   cancel_btn = _settings_button(dlg, st.font_ui, "Cancel", 480, 352, 96, 30, ID_COMMAND_CANCEL)
-  win.SetFocus(command_edit)
+  desktop.show(dlg)
+  win.focus_control(command_edit)
 
   selected_id = 0
   done = false
-  while done == false and win.IsWindow(dlg)
+  while done == false and win.is_alive(dlg)
     msg = bytes(48, 0)
-    while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+    while win.next_event(msg)
       code = win.msg_message(msg)
       hwnd = win.msg_hwnd(msg)
       handled = false
@@ -5753,12 +5569,10 @@ function _open_command_palette(st)
         handled = true
       else if code == win.WM_CLOSE and hwnd == dlg then
         done = true
-        win.DestroyWindow(dlg)
         handled = true
       else if code == win.WM_CLOSE and hwnd == st.hwnd then
         st = _request_exit(st)
         done = true
-        if win.IsWindow(dlg) then win.DestroyWindow(dlg) end if
         handled = true
       else if (code == win.WM_DESTROY or code == win.WM_NCDESTROY) and hwnd == dlg then
         done = true
@@ -5767,7 +5581,6 @@ function _open_command_palette(st)
         key = win.msg_wparam_u32(msg)
         if key == win.VK_ESCAPE then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if key == win.VK_DOWN then
           _move_command_palette_selection(command_list, visible_ids, 1)
@@ -5792,9 +5605,12 @@ function _open_command_palette(st)
           selected_id = _selected_command_palette_id(visible_ids, win.listbox_getsel(command_list))
           if selected_id == 0 then selected_id = commands.pick(ids, labels, search_texts, query, -1) end if
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         end if
+      else if code == win.WM_LBUTTONDBLCLK and hwnd == command_list then
+        selected_id = _selected_command_palette_id(visible_ids, win.listbox_getsel(command_list))
+        done = true
+        handled = true
       else if code == win.WM_COMMAND and hwnd == dlg then
         cid = win.msg_command_id(msg)
         notify = win.msg_command_notify(msg)
@@ -5804,46 +5620,31 @@ function _open_command_palette(st)
           handled = true
         else if cid == ID_COMMAND_CANCEL then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if cid == ID_COMMAND_RUN then
           query = win.get_control_text(command_edit)
           selected_id = _selected_command_palette_id(visible_ids, win.listbox_getsel(command_list))
           if selected_id == 0 then selected_id = commands.pick(ids, labels, search_texts, query, -1) end if
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if cid == ID_COMMAND_LIST and notify == win.LBN_DBLCLK then
           selected_id = _selected_command_palette_id(visible_ids, win.listbox_getsel(command_list))
           done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        end if
-      else if code == win.WM_LBUTTONUP then
-        if hwnd == cancel_btn then
-          done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        else if hwnd == run_btn then
-          query = win.get_control_text(command_edit)
-          selected_id = _selected_command_palette_id(visible_ids, win.listbox_getsel(command_list))
-          if selected_id == 0 then selected_id = commands.pick(ids, labels, search_texts, query, -1) end if
-          done = true
-          win.DestroyWindow(dlg)
           handled = true
         end if
       end if
 
       if handled == false then
-        win.TranslateMessage(msg)
-        win.DispatchMessageW(msg)
+        win.dispatch_event(msg)
       end if
+      if done then break end if
     end while
-    if done == false then win.Sleep(15) end if
+    if done == false then win.sleep_ms(15) end if
   end while
+  desktop.finishDialog(dlg)
 
   if selected_id != 0 then return _perform_palette_command(st, selected_id) end if
-  if st.running and win.IsWindow(st.hwnd) then win.SetFocus(st.editor) end if
+  if st.running and win.is_alive(st.hwnd) then win.focus_control(st.editor) end if
   return st
 end function
 
@@ -5919,21 +5720,22 @@ end function
 /// @param st st value consumed by this operation.
 function _open_quick_open_window(st)
   // Run a local message loop so the modal UI stays responsive.
-  dlg = win.create_main_window("Quick Open File", 520, 180)
+  dlg = desktop.dialog("Quick Open File", 520, 180)
   if dlg is void then return _set_log(st, "Quick Open could not be opened.") end if
   _settings_label(dlg, st.font_ui, "File", 20, 28, 90, 24)
   file_edit = _settings_edit_id(dlg, st.font_ui, "", 116, 24, 360, 26, ID_QUICK_OPEN_TEXT_EDIT)
   _settings_label(dlg, st.font_ui, "Leave empty to list project files.", 116, 56, 360, 22)
   ok_btn = _settings_button(dlg, st.font_ui, "Open", 264, 104, 94, 30, ID_QUICK_OPEN_OK)
   cancel_btn = _settings_button(dlg, st.font_ui, "Cancel", 368, 104, 108, 30, ID_QUICK_OPEN_CANCEL)
-  win.SetFocus(file_edit)
+  desktop.show(dlg)
+  win.focus_control(file_edit)
 
   query = ""
   accepted = false
   done = false
-  while done == false and win.IsWindow(dlg)
+  while done == false and win.is_alive(dlg)
     msg = bytes(48, 0)
-    while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+    while win.next_event(msg)
       code = win.msg_message(msg)
       hwnd = win.msg_hwnd(msg)
       handled = false
@@ -5944,12 +5746,10 @@ function _open_quick_open_window(st)
         handled = true
       else if code == win.WM_CLOSE and hwnd == dlg then
         done = true
-        win.DestroyWindow(dlg)
         handled = true
       else if code == win.WM_CLOSE and hwnd == st.hwnd then
         st = _request_exit(st)
         done = true
-        if win.IsWindow(dlg) then win.DestroyWindow(dlg) end if
         handled = true
       else if (code == win.WM_DESTROY or code == win.WM_NCDESTROY) and hwnd == dlg then
         done = true
@@ -5958,52 +5758,37 @@ function _open_quick_open_window(st)
         key = win.msg_wparam_u32(msg)
         if key == win.VK_ESCAPE then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if key == win.VK_RETURN then
           query = s.trim(win.get_control_text(file_edit))
           accepted = true
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         end if
       else if code == win.WM_COMMAND and hwnd == dlg then
         cid = win.msg_command_id(msg)
         if cid == ID_QUICK_OPEN_CANCEL then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if cid == ID_QUICK_OPEN_OK then
           query = s.trim(win.get_control_text(file_edit))
           accepted = true
           done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        end if
-      else if code == win.WM_LBUTTONUP then
-        if hwnd == cancel_btn then
-          done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        else if hwnd == ok_btn then
-          query = s.trim(win.get_control_text(file_edit))
-          accepted = true
-          done = true
-          win.DestroyWindow(dlg)
           handled = true
         end if
       end if
 
       if handled == false then
-        win.TranslateMessage(msg)
-        win.DispatchMessageW(msg)
+        win.dispatch_event(msg)
       end if
+      if done then break end if
     end while
-    if done == false then win.Sleep(15) end if
+    if done == false then win.sleep_ms(15) end if
   end while
+  desktop.finishDialog(dlg)
 
   if accepted then return _quick_open_query(st, query) end if
-  if st.running and win.IsWindow(st.hwnd) then win.SetFocus(st.editor) end if
+  if st.running and win.is_alive(st.hwnd) then win.focus_control(st.editor) end if
   return st
 end function
 
@@ -6129,7 +5914,7 @@ end function
 function _open_goto_symbol_window(st)
   // Run a local message loop so the modal UI stays responsive.
   initial = _initial_symbol_search_text(st)
-  dlg = win.create_main_window("Go to Symbol", 500, 180)
+  dlg = desktop.dialog("Go to Symbol", 500, 180)
   if dlg is void then return st end if
   _settings_label(dlg, st.font_ui, "Symbol", 20, 28, 90, 24)
   symbol_edit = _settings_edit_id(dlg, st.font_ui, initial, 116, 24, 340, 26, ID_SYMBOL_SEARCH_TEXT_EDIT)
@@ -6137,14 +5922,15 @@ function _open_goto_symbol_window(st)
   ok_btn = _settings_button(dlg, st.font_ui, "Search", 244, 104, 94, 30, ID_SYMBOL_SEARCH_OK)
   cancel_btn = _settings_button(dlg, st.font_ui, "Cancel", 348, 104, 108, 30, ID_SYMBOL_SEARCH_CANCEL)
   win.edit_select_all(symbol_edit)
-  win.SetFocus(symbol_edit)
+  desktop.show(dlg)
+  win.focus_control(symbol_edit)
 
   query = ""
   accepted = false
   done = false
-  while done == false and win.IsWindow(dlg)
+  while done == false and win.is_alive(dlg)
     msg = bytes(48, 0)
-    while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+    while win.next_event(msg)
       code = win.msg_message(msg)
       hwnd = win.msg_hwnd(msg)
       handled = false
@@ -6155,12 +5941,10 @@ function _open_goto_symbol_window(st)
         handled = true
       else if code == win.WM_CLOSE and hwnd == dlg then
         done = true
-        win.DestroyWindow(dlg)
         handled = true
       else if code == win.WM_CLOSE and hwnd == st.hwnd then
         st = _request_exit(st)
         done = true
-        if win.IsWindow(dlg) then win.DestroyWindow(dlg) end if
         handled = true
       else if (code == win.WM_DESTROY or code == win.WM_NCDESTROY) and hwnd == dlg then
         done = true
@@ -6169,52 +5953,37 @@ function _open_goto_symbol_window(st)
         key = win.msg_wparam_u32(msg)
         if key == win.VK_ESCAPE then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if key == win.VK_RETURN then
           query = s.trim(win.get_control_text(symbol_edit))
           accepted = true
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         end if
       else if code == win.WM_COMMAND and hwnd == dlg then
         cid = win.msg_command_id(msg)
         if cid == ID_SYMBOL_SEARCH_CANCEL then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if cid == ID_SYMBOL_SEARCH_OK then
           query = s.trim(win.get_control_text(symbol_edit))
           accepted = true
           done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        end if
-      else if code == win.WM_LBUTTONUP then
-        if hwnd == cancel_btn then
-          done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        else if hwnd == ok_btn then
-          query = s.trim(win.get_control_text(symbol_edit))
-          accepted = true
-          done = true
-          win.DestroyWindow(dlg)
           handled = true
         end if
       end if
 
       if handled == false then
-        win.TranslateMessage(msg)
-        win.DispatchMessageW(msg)
+        win.dispatch_event(msg)
       end if
+      if done then break end if
     end while
-    if done == false then win.Sleep(15) end if
+    if done == false then win.sleep_ms(15) end if
   end while
+  desktop.finishDialog(dlg)
 
   if accepted then return _show_project_symbols_query(st, query) end if
-  if st.running and win.IsWindow(st.hwnd) then win.SetFocus(st.editor) end if
+  if st.running and win.is_alive(st.hwnd) then win.focus_control(st.editor) end if
   return st
 end function
 
@@ -6714,7 +6483,7 @@ function _open_rename_symbol_window(st)
   word = _word_at_pos(display_text, sel[0])
   if word == "" then return _set_log(st, "No symbol under the cursor.") end if
 
-  dlg = win.create_main_window("Rename Symbol", 560, 190)
+  dlg = desktop.dialog("Rename Symbol", 560, 190)
   if dlg is void then return st end if
   _settings_label(dlg, st.font_ui, "New name", 20, 28, 90, 24)
   rename_edit = _settings_edit_id(dlg, st.font_ui, word, 116, 24, 400, 26, ID_RENAME_SYMBOL_TEXT_EDIT)
@@ -6722,15 +6491,16 @@ function _open_rename_symbol_window(st)
   apply_btn = _settings_button(dlg, st.font_ui, "Apply", 300, 104, 94, 30, ID_RENAME_SYMBOL_APPLY)
   cancel_btn = _settings_button(dlg, st.font_ui, "Cancel", 404, 104, 112, 30, ID_RENAME_SYMBOL_CANCEL)
   win.edit_select_all(rename_edit)
-  win.SetFocus(rename_edit)
+  desktop.show(dlg)
+  win.focus_control(rename_edit)
 
   new_name = ""
   action = ""
   accepted = false
   done = false
-  while done == false and win.IsWindow(dlg)
+  while done == false and win.is_alive(dlg)
     msg = bytes(48, 0)
-    while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+    while win.next_event(msg)
       code = win.msg_message(msg)
       hwnd = win.msg_hwnd(msg)
       handled = false
@@ -6741,12 +6511,10 @@ function _open_rename_symbol_window(st)
         handled = true
       else if code == win.WM_CLOSE and hwnd == dlg then
         done = true
-        win.DestroyWindow(dlg)
         handled = true
       else if code == win.WM_CLOSE and hwnd == st.hwnd then
         st = _request_exit(st)
         done = true
-        if win.IsWindow(dlg) then win.DestroyWindow(dlg) end if
         handled = true
       else if (code == win.WM_DESTROY or code == win.WM_NCDESTROY) and hwnd == dlg then
         done = true
@@ -6755,70 +6523,46 @@ function _open_rename_symbol_window(st)
         key = win.msg_wparam_u32(msg)
         if key == win.VK_ESCAPE then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if key == win.VK_RETURN then
           new_name = s.trim(win.get_control_text(rename_edit))
           action = "preview"
           accepted = true
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         end if
       else if code == win.WM_COMMAND and hwnd == dlg then
         cid = win.msg_command_id(msg)
         if cid == ID_RENAME_SYMBOL_CANCEL then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if cid == ID_RENAME_SYMBOL_OK then
           new_name = s.trim(win.get_control_text(rename_edit))
           action = "preview"
           accepted = true
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if cid == ID_RENAME_SYMBOL_APPLY then
           new_name = s.trim(win.get_control_text(rename_edit))
           action = "apply"
           accepted = true
           done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        end if
-      else if code == win.WM_LBUTTONUP then
-        if hwnd == cancel_btn then
-          done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        else if hwnd == ok_btn then
-          new_name = s.trim(win.get_control_text(rename_edit))
-          action = "preview"
-          accepted = true
-          done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        else if hwnd == apply_btn then
-          new_name = s.trim(win.get_control_text(rename_edit))
-          action = "apply"
-          accepted = true
-          done = true
-          win.DestroyWindow(dlg)
           handled = true
         end if
       end if
 
       if handled == false then
-        win.TranslateMessage(msg)
-        win.DispatchMessageW(msg)
+        win.dispatch_event(msg)
       end if
+      if done then break end if
     end while
-    if done == false then win.Sleep(15) end if
+    if done == false then win.sleep_ms(15) end if
   end while
+  desktop.finishDialog(dlg)
 
   if accepted and action == "apply" then return _apply_rename_symbol(st, word, new_name) end if
   if accepted then return _show_rename_symbol_preview(st, word, new_name) end if
-  if st.running and win.IsWindow(st.hwnd) then win.SetFocus(st.editor) end if
+  if st.running and win.is_alive(st.hwnd) then win.focus_control(st.editor) end if
   return st
 end function
 
@@ -6939,7 +6683,7 @@ function _jump_to_line_col(st, line_no, col_no)
   pos = win.edit_line_index(st.editor, line_no - 1)
   if pos < 0 then pos = 0 end if
   pos = pos + col_no - 1
-  win.SetFocus(st.editor)
+  win.focus_control(st.editor)
   win.edit_setsel(st.editor, pos, pos)
   win.edit_scroll_caret(st.editor)
   st.last_status_text = ""
@@ -6970,7 +6714,7 @@ function _read_goto_line(dlg, edit)
   text = s.trim(win.get_control_text(edit))
   line_no = toNumber(text)
   if typeof(line_no) != "int" or line_no < 1 then
-    win.MessageBoxW(dlg, "Please enter a valid line number.", "Go to Line", 0)
+    win.message_box(dlg, "Please enter a valid line number.", "Go to Line", 0)
     return -1
   end if
   return line_no
@@ -6986,7 +6730,7 @@ function _open_goto_line_window(st)
   count = win.edit_line_count(st.editor)
   if typeof(count) != "int" or count <= 0 then count = 1 end if
 
-  dlg = win.create_main_window("Go to Line", 360, 170)
+  dlg = desktop.dialog("Go to Line", 360, 170)
   if dlg is void then return st end if
   _settings_label(dlg, st.font_ui, "Line", 20, 28, 70, 24)
   line_edit = _settings_edit_id(dlg, st.font_ui, "" + current_line, 92, 24, 230, 26, ID_GOTO_LINE_EDIT)
@@ -6994,13 +6738,14 @@ function _open_goto_line_window(st)
   ok_btn = _settings_button(dlg, st.font_ui, "OK", 132, 96, 86, 30, ID_GOTO_LINE_OK)
   cancel_btn = _settings_button(dlg, st.font_ui, "Cancel", 228, 96, 94, 30, ID_GOTO_LINE_CANCEL)
   win.edit_select_all(line_edit)
-  win.SetFocus(line_edit)
+  desktop.show(dlg)
+  win.focus_control(line_edit)
 
   line_to_go = -1
   done = false
-  while done == false and win.IsWindow(dlg)
+  while done == false and win.is_alive(dlg)
     msg = bytes(48, 0)
-    while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+    while win.next_event(msg)
       code = win.msg_message(msg)
       hwnd = win.msg_hwnd(msg)
       handled = false
@@ -7011,12 +6756,10 @@ function _open_goto_line_window(st)
         handled = true
       else if code == win.WM_CLOSE and hwnd == dlg then
         done = true
-        win.DestroyWindow(dlg)
         handled = true
       else if code == win.WM_CLOSE and hwnd == st.hwnd then
         st = _request_exit(st)
         done = true
-        if win.IsWindow(dlg) then win.DestroyWindow(dlg) end if
         handled = true
       else if (code == win.WM_DESTROY or code == win.WM_NCDESTROY) and hwnd == dlg then
         done = true
@@ -7025,14 +6768,12 @@ function _open_goto_line_window(st)
         key = win.msg_wparam_u32(msg)
         if key == win.VK_ESCAPE then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if key == win.VK_RETURN then
           value = _read_goto_line(dlg, line_edit)
           if value > 0 then
             line_to_go = value
             done = true
-            win.DestroyWindow(dlg)
           end if
           handled = true
         end if
@@ -7040,43 +6781,28 @@ function _open_goto_line_window(st)
         cid = win.msg_command_id(msg)
         if cid == ID_GOTO_LINE_CANCEL then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if cid == ID_GOTO_LINE_OK then
           value = _read_goto_line(dlg, line_edit)
           if value > 0 then
             line_to_go = value
             done = true
-            win.DestroyWindow(dlg)
-          end if
-          handled = true
-        end if
-      else if code == win.WM_LBUTTONUP then
-        if hwnd == cancel_btn then
-          done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        else if hwnd == ok_btn then
-          value = _read_goto_line(dlg, line_edit)
-          if value > 0 then
-            line_to_go = value
-            done = true
-            win.DestroyWindow(dlg)
           end if
           handled = true
         end if
       end if
 
       if handled == false then
-        win.TranslateMessage(msg)
-        win.DispatchMessageW(msg)
+        win.dispatch_event(msg)
       end if
+      if done then break end if
     end while
-    if done == false then win.Sleep(15) end if
+    if done == false then win.sleep_ms(15) end if
   end while
+  desktop.finishDialog(dlg)
 
   if line_to_go > 0 then return _goto_line_number(st, line_to_go) end if
-  if st.running and win.IsWindow(st.hwnd) then win.SetFocus(st.editor) end if
+  if st.running and win.is_alive(st.hwnd) then win.focus_control(st.editor) end if
   return st
 end function
 
@@ -7124,7 +6850,7 @@ function _find_next_in_editor(st, query)
     wrapped = true
   end if
   if pos < 0 then return _set_log(st, "Not found: " + query) end if
-  win.SetFocus(st.editor)
+  win.focus_control(st.editor)
   win.edit_setsel(st.editor, pos, pos + len(query))
   win.edit_scroll_caret(st.editor)
   st.last_status_text = ""
@@ -7139,20 +6865,21 @@ function _open_find_window(st)
   // Run a local message loop so the modal UI stays responsive.
   if st.active_tab < 0 or st.active_tab >= len(st.open_texts) then return _set_log(st, "No file is open.") end if
   initial = _initial_find_text(st)
-  dlg = win.create_main_window("Find", 460, 170)
+  dlg = desktop.dialog("Find", 460, 170)
   if dlg is void then return st end if
   _settings_label(dlg, st.font_ui, "Search text", 20, 28, 90, 24)
   find_edit = _settings_edit_id(dlg, st.font_ui, initial, 116, 24, 300, 26, ID_FIND_TEXT_EDIT)
   ok_btn = _settings_button(dlg, st.font_ui, "Find Next", 204, 92, 112, 30, ID_FIND_OK)
   cancel_btn = _settings_button(dlg, st.font_ui, "Cancel", 324, 92, 92, 30, ID_FIND_CANCEL)
   win.edit_select_all(find_edit)
-  win.SetFocus(find_edit)
+  desktop.show(dlg)
+  win.focus_control(find_edit)
 
   query = ""
   done = false
-  while done == false and win.IsWindow(dlg)
+  while done == false and win.is_alive(dlg)
     msg = bytes(48, 0)
-    while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+    while win.next_event(msg)
       code = win.msg_message(msg)
       hwnd = win.msg_hwnd(msg)
       handled = false
@@ -7163,12 +6890,10 @@ function _open_find_window(st)
         handled = true
       else if code == win.WM_CLOSE and hwnd == dlg then
         done = true
-        win.DestroyWindow(dlg)
         handled = true
       else if code == win.WM_CLOSE and hwnd == st.hwnd then
         st = _request_exit(st)
         done = true
-        if win.IsWindow(dlg) then win.DestroyWindow(dlg) end if
         handled = true
       else if (code == win.WM_DESTROY or code == win.WM_NCDESTROY) and hwnd == dlg then
         done = true
@@ -7177,49 +6902,35 @@ function _open_find_window(st)
         key = win.msg_wparam_u32(msg)
         if key == win.VK_ESCAPE then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if key == win.VK_RETURN then
           query = win.get_control_text(find_edit)
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         end if
       else if code == win.WM_COMMAND and hwnd == dlg then
         cid = win.msg_command_id(msg)
         if cid == ID_FIND_CANCEL then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if cid == ID_FIND_OK then
           query = win.get_control_text(find_edit)
           done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        end if
-      else if code == win.WM_LBUTTONUP then
-        if hwnd == cancel_btn then
-          done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        else if hwnd == ok_btn then
-          query = win.get_control_text(find_edit)
-          done = true
-          win.DestroyWindow(dlg)
           handled = true
         end if
       end if
 
       if handled == false then
-        win.TranslateMessage(msg)
-        win.DispatchMessageW(msg)
+        win.dispatch_event(msg)
       end if
+      if done then break end if
     end while
-    if done == false then win.Sleep(15) end if
+    if done == false then win.sleep_ms(15) end if
   end while
+  desktop.finishDialog(dlg)
 
   if query != "" then return _find_next_in_editor(st, query) end if
-  if st.running and win.IsWindow(st.hwnd) then win.SetFocus(st.editor) end if
+  if st.running and win.is_alive(st.hwnd) then win.focus_control(st.editor) end if
   return st
 end function
 
@@ -7301,7 +7012,7 @@ end function
 /// Send the cut operation to a edit control.
 /// @param st st value consumed by this operation.
 function _edit_cut(st)
-  win.SetFocus(st.editor)
+  win.focus_control(st.editor)
   win.edit_cut(st.editor)
   st = _record_edit_activity(st)
   return st
@@ -7310,7 +7021,7 @@ end function
 /// Send the copy operation to a edit control.
 /// @param st st value consumed by this operation.
 function _edit_copy(st)
-  win.SetFocus(st.editor)
+  win.focus_control(st.editor)
   win.edit_copy(st.editor)
   return st
 end function
@@ -7318,7 +7029,7 @@ end function
 /// Send the paste operation to a edit control.
 /// @param st st value consumed by this operation.
 function _edit_paste(st)
-  win.SetFocus(st.editor)
+  win.focus_control(st.editor)
   win.edit_paste(st.editor)
   st = _record_edit_activity(st)
   return st
@@ -7327,7 +7038,7 @@ end function
 /// Send the select all operation to a edit control.
 /// @param st st value consumed by this operation.
 function _edit_select_all(st)
-  win.SetFocus(st.editor)
+  win.focus_control(st.editor)
   win.edit_select_all(st.editor)
   return st
 end function
@@ -7352,7 +7063,7 @@ function _replace_active_text(st, text)
   st = _refresh_tabs(st)
   _set_title(st)
   st = _apply_syntax_highlight(st)
-  win.SetFocus(st.editor)
+  win.focus_control(st.editor)
   return st
 end function
 
@@ -7394,7 +7105,7 @@ end function
 function _log_copy(st)
   target = st.log
   if st.panel.active == 1 then target = st.panel.activity end if
-  win.SetFocus(target)
+  win.focus_control(target)
   win.edit_copy(target)
   return st
 end function
@@ -7404,7 +7115,7 @@ end function
 function _log_select_all(st)
   target = st.log
   if st.panel.active == 1 then target = st.panel.activity end if
-  win.SetFocus(target)
+  win.focus_control(target)
   win.edit_select_all(target)
   return st
 end function
@@ -7421,115 +7132,8 @@ end function
 /// Show the MiniIDE About dialog.
 /// @param st st value consumed by this operation.
 function _about(st)
-  win.MessageBoxW(st.hwnd, "MiniIDE\nMiniLang IDE written in MiniLang.", "About MiniIDE", 0)
+  desktop.about()
   return st
-end function
-
-/// Load RichEdit library.
-function _load_msftedit()
-  Load = win.LoadLibraryW("Msftedit.dll")
-  return Load
-end function
-
-/// Create editor.
-/// @param parent parent value consumed by this operation.
-/// @param font font value consumed by this operation.
-function _create_editor(parent, font)
-  _load_msftedit()
-  style = win.WS_TABSTOP | win.WS_VSCROLL | win.WS_HSCROLL | win.ES_MULTILINE | win.ES_AUTOVSCROLL | win.ES_AUTOHSCROLL | win.ES_WANTRETURN | win.ES_NOHIDESEL
-  hwnd = win.create_child(parent, "RICHEDIT50W", "", 0, style, 0, 0, 100, 100)
-  if hwnd is void then
-    hwnd = win.create_child(parent, "EDIT", "", 0, style, 0, 0, 100, 100)
-  end if
-  win.set_control_font(hwnd, font)
-  win.edit_allow_large_text(hwnd)
-  return hwnd
-end function
-
-/// Create log.
-/// @param parent parent value consumed by this operation.
-/// @param font font value consumed by this operation.
-/// @param control_id Optional stable child-control identifier.
-function _create_log(parent, font, control_id = 0)
-  _load_msftedit()
-  style = win.WS_VSCROLL | win.ES_MULTILINE | win.ES_AUTOVSCROLL | win.ES_READONLY | win.ES_NOHIDESEL
-  hwnd = void
-  if control_id > 0 then hwnd = win.create_child_id(parent, "RICHEDIT50W", "", 0, style, 0, 0, 100, 100, control_id) else hwnd = win.create_child(parent, "RICHEDIT50W", "", 0, style, 0, 0, 100, 100) end if
-  if hwnd is void then
-    if control_id > 0 then hwnd = win.create_child_id(parent, "EDIT", "", 0, style, 0, 0, 100, 100, control_id) else hwnd = win.create_child(parent, "EDIT", "", 0, style, 0, 0, 100, 100) end if
-  end if
-  win.set_control_font(hwnd, font)
-  win.edit_allow_large_text(hwnd)
-  return hwnd
-end function
-
-/// Create line numbers.
-/// @param parent parent value consumed by this operation.
-/// @param font font value consumed by this operation.
-function _create_line_numbers(parent, font)
-  _load_msftedit()
-  style = win.ES_MULTILINE | win.ES_READONLY | win.ES_NOHIDESEL | win.ES_RIGHT
-  hwnd = win.create_child(parent, "RICHEDIT50W", "", 0, style, 0, 0, 64, 100)
-  if hwnd is void then
-    hwnd = win.create_child(parent, "EDIT", "", 0, style, 0, 0, 64, 100)
-  end if
-  win.set_control_font(hwnd, font)
-  win.edit_allow_large_text(hwnd)
-  return hwnd
-end function
-
-/// Create tab strip.
-/// @param parent parent value consumed by this operation.
-/// @param font font value consumed by this operation.
-function _create_tab_strip(parent, font)
-  hwnd = win.create_tab(parent, ID_EDITOR_TABS)
-  win.set_control_font(hwnd, font)
-  return hwnd
-end function
-
-/// Create toolbar button.
-/// @param parent parent value consumed by this operation.
-/// @param font font value consumed by this operation.
-/// @param text Text consumed by the operation.
-/// @param control_id Identifier of control.
-function _create_toolbar_button(parent, font, text, control_id)
-  _load_msftedit()
-  style = win.ES_READONLY | win.ES_NOHIDESEL
-  hwnd = win.create_child_id(parent, "RICHEDIT50W", text, 0, style, 0, 0, 90, 32, control_id)
-  win.set_control_font(hwnd, font)
-  win.set_window_text(hwnd, text)
-  win.edit_allow_large_text(hwnd)
-  return hwnd
-end function
-
-/// Create toolbar icon.
-/// @param parent parent value consumed by this operation.
-/// @param font font value consumed by this operation.
-/// @param glyph_code glyph_code value consumed by this operation.
-function _create_toolbar_icon(parent, font, glyph_code)
-  _load_msftedit()
-  text = win.char_from_code(glyph_code)
-  style = win.ES_READONLY | win.ES_NOHIDESEL
-  hwnd = win.create_child(parent, "RICHEDIT50W", text, 0, style, 0, 0, 22, 22)
-  if hwnd is void then
-    hwnd = win.create_child(parent, "STATIC", text, 0, win.SS_NOTIFY | win.SS_NOPREFIX, 0, 0, 22, 22)
-  end if
-  win.set_control_font(hwnd, font)
-  win.set_window_text(hwnd, text)
-  return hwnd
-end function
-
-/// Create menu label.
-/// @param parent parent value consumed by this operation.
-/// @param font font value consumed by this operation.
-/// @param text Text consumed by the operation.
-function _create_menu_label(parent, font, text)
-  _load_msftedit()
-  style = win.ES_READONLY | win.ES_NOHIDESEL
-  hwnd = win.create_child(parent, "RICHEDIT50W", text, 0, style, 0, 0, 88, 22)
-  win.set_control_font(hwnd, font)
-  win.set_window_text(hwnd, text)
-  return hwnd
 end function
 
 /// Create state.
@@ -7537,7 +7141,7 @@ end function
 function _create_state(root)
   // Keep validation near the top so callers can treat invalid input as a no-op.
   startup_log = try(diagnostic_log.configure(root))
-  if typeof(startup_log) != "string" then startup_log = "build\\miniide.log" end if
+  if typeof(startup_log) != "string" then startup_log = fs.joinPath("build", "miniide.log") end if
   startup_event = try(diagnostic_log.append(startup_log, "INFO", "startup", "Loading project " + root))
   p = try(project_model.load_project(root))
   if typeof(p) == "error" then
@@ -7567,92 +7171,45 @@ function _create_state(root)
   assistant_include_project = project_config.load_bool(p, "ai.includeProjectFiles", true)
   assistant_include_help = project_config.load_bool(p, "ai.includeMiniLangHelp", true)
   assistant_config = assistant.AssistantConfig(assistant_enabled, assistant_provider, assistant_base_url, assistant_api_key_mode, assistant_api_key_env, assistant_api_key, assistant_model, assistant_tool_mode, assistant_allow_insecure_tls, assistant_include_tabs, assistant_include_project, assistant_include_help)
-  win.init_common_controls()
-  hwnd = win.create_main_window("MiniIDE", 1180, 760)
+  hwnd = desktop.start()
   menus = _create_menus()
-  win.set_menu_bar(hwnd, void)
   font_ui = win.make_font(-16, "Segoe UI", false)
   font_code = win.make_font(-16, "Consolas", false)
-  font_icon = win.make_font(-18, "Segoe MDL2 Assets", false)
-
-  _load_msftedit()
-  toolbar_bg = win.create_child(hwnd, "RICHEDIT50W", "", 0, win.ES_READONLY, 0, 0, 100, 40)
+  chrome = workspace.create(hwnd, font_ui, [
+    [ID_FILE_OPEN_PROJECT, "Project…"], [ID_FILE_SAVE, "Save"],
+    [ID_FILE_BUILD, "Build"], [ID_FILE_RUN, "▶  Run"], [ID_FILE_TEST, "Tests"],
+    [ID_FILE_STOP, "■  Stop"], [ID_FILE_RELOAD, "Reload"],
+    [ID_EDIT_CUT, "Cut"], [ID_EDIT_COPY, "Copy"], [ID_EDIT_PASTE, "Paste"],
+  ], menus[6])
+#if TARGET_OS == "linux"
+  tree_images = void
+#else
   tree_images = win.create_tree_image_list()
-  tree = win.create_tree(hwnd, ID_PROJECT_TREE)
+#endif
+  tree = desktop.widget(hwnd, "tree", ID_PROJECT_TREE, "", font_ui)
+#if TARGET_OS == "windows"
   win.tree_set_image_list(tree, tree_images)
-  tabbar = _create_tab_strip(hwnd, font_ui)
-  line_numbers = _create_line_numbers(hwnd, font_code)
-  editor = _create_editor(hwnd, font_code)
-  log = _create_log(hwnd, font_code)
-  activity = _create_log(hwnd, font_code, ID_ACTIVITY_LOG)
-  panel_tab_ids = [ID_PANEL_CONSOLE, ID_PANEL_ACTIVITY, ID_PANEL_PROBLEMS, ID_PANEL_GIT, ID_PANEL_RESULTS, ID_PANEL_ASSISTANT]
-  panel_tab_names = ["Console", "Log", "Problems", "Git", "Results", "Assistant"]
+#endif
+  tabbar = desktop.widget(hwnd, "tabs", ID_EDITOR_TABS, "", font_ui)
+  line_numbers = desktop.widget(hwnd, "gutter", 0, "", font_code)
+  editor = desktop.widget(hwnd, "editor", 0, "", font_code)
+  log = desktop.widget(hwnd, "output", 0, "", font_code)
+  activity = desktop.widget(hwnd, "output", ID_ACTIVITY_LOG, "", font_code)
   panel_tabs = []
+  names = ["Console", "Log", "Problems", "Git", "Results", "Assistant"]
   for i = 0 to 5
-    button = win.create_child_id(hwnd, "BUTTON", panel_tab_names[i], 0, win.WS_TABSTOP | win.BS_PUSHBUTTON, 0, 0, 90, 24, panel_tab_ids[i])
-    win.set_control_font(button, font_ui)
-    panel_tabs = panel_tabs + [button]
+    panel_tabs = panel_tabs + [desktop.widget(hwnd, "action", ID_PANEL_CONSOLE + i, "  " + names[i], font_ui)]
   end for
-  panel_title = win.create_child(hwnd, "RICHEDIT50W", "Results", 0, win.ES_READONLY, 0, 0, 100, 24)
-  result_style = win.WS_TABSTOP | win.WS_VSCROLL | win.LBS_NOTIFY | win.LBS_HASSTRINGS | win.LBS_NOINTEGRALHEIGHT
-  result_list = win.create_child_id(hwnd, "LISTBOX", "", 0, result_style, 0, 0, 100, 100, ID_RESULT_LIST)
-  assistant_output = _create_log(hwnd, font_code)
-  assistant_input_style = win.WS_TABSTOP | win.ES_AUTOHSCROLL
-  assistant_input = win.create_child_id(hwnd, "EDIT", "", win.WS_EX_CLIENTEDGE, assistant_input_style, 0, 0, 100, 24, ID_ASSISTANT_PANEL)
-  assistant_send = win.create_child_id(hwnd, "BUTTON", "Send", 0, win.WS_TABSTOP | win.BS_PUSHBUTTON, 0, 0, 72, 24, ID_ASSISTANT_SEND)
-  autocomplete_list = win.create_child_id(hwnd, "LISTBOX", "", 0, result_style, 0, 0, 240, 140, ID_AUTOCOMPLETE_LIST)
-  win.ShowWindow(panel_title, win.SW_HIDE)
-  win.ShowWindow(activity, win.SW_HIDE)
-  win.ShowWindow(result_list, win.SW_HIDE)
-  win.ShowWindow(assistant_output, win.SW_HIDE)
-  win.ShowWindow(assistant_input, win.SW_HIDE)
-  win.ShowWindow(assistant_send, win.SW_HIDE)
-  win.ShowWindow(autocomplete_list, win.SW_HIDE)
-  status = win.create_child(hwnd, "RICHEDIT50W", "Line 1, Column 1", 0, win.ES_READONLY, 0, 0, 200, STATUS_H)
-  btn_open = _create_toolbar_button(hwnd, font_ui, "          Project", ID_FILE_OPEN_PROJECT)
-  btn_save = _create_toolbar_button(hwnd, font_ui, "          Save", ID_FILE_SAVE)
-  btn_build = _create_toolbar_button(hwnd, font_ui, "          Build", ID_FILE_BUILD)
-  btn_run = _create_toolbar_button(hwnd, font_ui, "          Run", ID_FILE_RUN)
-  btn_test = _create_toolbar_button(hwnd, font_ui, "          Tests", ID_FILE_TEST)
-  btn_reload = _create_toolbar_button(hwnd, font_ui, "          Reload", ID_FILE_RELOAD)
-  btn_cut = _create_toolbar_button(hwnd, font_ui, "          Cut", ID_EDIT_CUT)
-  btn_copy = _create_toolbar_button(hwnd, font_ui, "          Copy", ID_EDIT_COPY)
-  btn_paste = _create_toolbar_button(hwnd, font_ui, "          Paste", ID_EDIT_PASTE)
-  toolbar_icons = [
-    _create_toolbar_icon(hwnd, font_icon, 0xE8E5),
-    _create_toolbar_icon(hwnd, font_icon, 0xE74E),
-    _create_toolbar_icon(hwnd, font_icon, 0xE90F),
-    _create_toolbar_icon(hwnd, font_icon, 0xE768),
-    _create_toolbar_icon(hwnd, font_icon, 0xE9D9),
-    _create_toolbar_icon(hwnd, font_icon, 0xE72C),
-    _create_toolbar_icon(hwnd, font_icon, 0xE8C6),
-    _create_toolbar_icon(hwnd, font_icon, 0xE8C8),
-    _create_toolbar_icon(hwnd, font_icon, 0xE77F),
-    _create_menu_label(hwnd, font_ui, "File"),
-    _create_menu_label(hwnd, font_ui, "Edit"),
-    _create_menu_label(hwnd, font_ui, "Navigation"),
-    _create_menu_label(hwnd, font_ui, "Configuration"),
-    _create_menu_label(hwnd, font_ui, "Help"),
-  ]
-
-  win.set_control_font(tree, font_ui)
-  win.set_control_font(tabbar, font_ui)
-  win.set_control_font(panel_title, font_ui)
-  win.set_control_font(result_list, font_ui)
-  win.set_control_font(assistant_output, font_code)
-  win.set_control_font(assistant_input, font_ui)
-  win.set_control_font(assistant_send, font_ui)
-  win.set_control_font(autocomplete_list, font_ui)
-  win.set_control_font(status, font_ui)
-  win.set_control_font(btn_open, font_ui)
-  win.set_control_font(btn_save, font_ui)
-  win.set_control_font(btn_build, font_ui)
-  win.set_control_font(btn_run, font_ui)
-  win.set_control_font(btn_test, font_ui)
-  win.set_control_font(btn_reload, font_ui)
-  win.set_control_font(btn_cut, font_ui)
-  win.set_control_font(btn_copy, font_ui)
-  win.set_control_font(btn_paste, font_ui)
+  panel_title = desktop.widget(hwnd, "label", 0, "Results", font_ui)
+  result_list = desktop.widget(hwnd, "list", ID_RESULT_LIST, "", font_ui)
+  assistant_output = desktop.widget(hwnd, "output", 0, "", font_code)
+  assistant_input = desktop.widget(hwnd, "input", ID_ASSISTANT_PANEL, "", font_ui)
+  assistant_send = desktop.widget(hwnd, "button", ID_ASSISTANT_SEND, "Send", font_ui)
+  autocomplete_list = desktop.widget(hwnd, "list", ID_AUTOCOMPLETE_LIST, "", font_ui)
+  status = desktop.widget(hwnd, "label", 0, "", font_ui)
+  for each item in [panel_title, activity, result_list, assistant_output, assistant_input, assistant_send, autocomplete_list]
+    desktop.visible(item, false)
+  end for
 
   views = [
     PanelView("log", "Console", [], [], [], []),
@@ -7663,7 +7220,7 @@ function _create_state(root)
     PanelView("assistant", "Assistant", [], [], [], []),
   ]
   panel = PanelState(panel_tabs, activity, 0, "", views, "", 0, [], log_path)
-  st = AppState(hwnd, menus[0], menus[1], menus[2], menus[3], menus[4], menus[5], toolbar_bg, tree_images, tree, tabbar, line_numbers, editor, editor, log, panel_title, result_list, autocomplete_list, assistant_output, assistant_input, assistant_send, status, btn_open, btn_save, btn_build, btn_run, btn_test, btn_reload, btn_cut, btn_copy, btn_paste, toolbar_icons, font_ui, font_code, p, compiler_path, build_keep_going, build_max_errors, build_subsystem, build_extra_args, build_profile, theme_mode, assistant_config, "", [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], -1, "", -1, [], [], [], 0, 0, "", "", -1, 0, 0, false, "", 0, "", -1, 0, false, 0, 0, array(256, 0), false, false, -1, "", 0, "", "log", [], [], [], [], "", void, "", false, "", "", 0, "", "", 0, true, "", "", 1, false, [], [], [], [], [], [], [], [], [], [], [], "", "", 0, "", "", false, panel)
+  st = AppState(hwnd, menus[0], menus[1], menus[2], menus[3], menus[4], menus[5], chrome, tree_images, tree, tabbar, line_numbers, editor, editor, log, panel_title, result_list, autocomplete_list, assistant_output, assistant_input, assistant_send, status, font_ui, font_code, p, compiler_path, build_keep_going, build_max_errors, build_subsystem, build_extra_args, build_profile, theme_mode, assistant_config, "", [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], -1, "", -1, [], [], [], "", "", -1, 0, 0, false, "", 0, "", -1, 0, false, 0, 0, array(256, 0), -1, "", 0, "", "log", [], [], [], [], "", void, "", false, "", "", 0, "", "", 0, true, "", "", 1, false, [], [], [], [], [], [], [], [], [], [], [], "", "", 0, "", "", false, panel)
   startup_event = try(diagnostic_log.append(log_path, "INFO", "startup", "Controls created"))
   next = try(_load_build_config(st))
   if typeof(next) == "error" then st = _recover_error(st, "startup.config", next) else st = next end if
@@ -7678,151 +7235,32 @@ function _create_state(root)
   if st.panel.last_error == "" then st = _set_log(st, "MiniIDE ready.") else st = _update_console(st, "MiniIDE started with errors. See Log.") end if
   next = try(_apply_theme(st))
   if typeof(next) == "error" then st = _recover_error(st, "startup.theme", next) else st = next end if
+  st = _layout(st)
+  desktop.show(hwnd)
+  win.focus_control(st.editor)
   startup_event = try(diagnostic_log.append(log_path, "INFO", "startup", "IDE ready"))
   return st
 end function
 
-/// Move toolbar icon.
-/// @param st st value consumed by this operation.
-/// @param idx idx value consumed by this operation.
-/// @param x Horizontal coordinate used by the operation.
-/// @param y Vertical coordinate used by the operation.
-function _move_toolbar_icon(st, idx, x, y)
-  if typeof(st.toolbar_icons) != "array" then return end if
-  if idx < 0 or idx >= len(st.toolbar_icons) then return end if
-  icon = st.toolbar_icons[idx]
-  if icon is void then return end if
-  win.MoveWindow(icon, x, y, 24, 24, true)
-  win.BringWindowToTop(icon)
-end function
-
-/// Move menu label.
-/// @param st st value consumed by this operation.
-/// @param idx idx value consumed by this operation.
-/// @param x Horizontal coordinate used by the operation.
-/// @param w w value consumed by this operation.
-function _move_menu_label(st, idx, x, w)
-  if typeof(st.toolbar_icons) != "array" then return end if
-  if idx < 0 or idx >= len(st.toolbar_icons) then return end if
-  item = st.toolbar_icons[idx]
-  if item is void then return end if
-  win.MoveWindow(item, x, 2, w, MENU_H - 4, true)
-  win.BringWindowToTop(item)
-end function
-
-/// Resize and position all child controls for the current window size.
-/// @param st st value consumed by this operation.
+/// Arrange the MiniGui dock regions for the current document.
+/// @param st Current IDE state.
 function _layout(st)
-  // Keep validation near the top so callers can treat invalid input as a no-op.
-  size = win.client_size(st.hwnd)
-  w = size[0]
-  h = size[1]
-  if w == st.last_w and h == st.last_h then return st end if
-  st.last_w = w
-  st.last_h = h
-
-  _move_menu_label(st, 9, 8, 54)
-  _move_menu_label(st, 10, 66, 86)
-  _move_menu_label(st, 11, 156, 86)
-  _move_menu_label(st, 12, 246, 110)
-  _move_menu_label(st, 13, 360, 54)
-
-  toolbar_y = MENU_H + 5
-  button_h = 32
-  gap = 6
-  win.MoveWindow(st.toolbar_bg, 0, 0, w, h, true)
-  win.send_to_bottom(st.toolbar_bg)
-  x = STATUS_PAD
-  win.MoveWindow(st.btn_open, x, toolbar_y, 92, button_h, true)
-  x = x + 92 + gap
-  win.MoveWindow(st.btn_save, x, toolbar_y, 104, button_h, true)
-  x = x + 104 + gap
-  win.MoveWindow(st.btn_build, x, toolbar_y, 92, button_h, true)
-  x = x + 92 + gap
-  win.MoveWindow(st.btn_run, x, toolbar_y, 78, button_h, true)
-  x = x + 78 + gap
-  win.MoveWindow(st.btn_test, x, toolbar_y, 82, button_h, true)
-  x = x + 82 + gap
-  win.MoveWindow(st.btn_reload, x, toolbar_y, 92, button_h, true)
-  x = x + 92 + (gap * 3)
-  win.MoveWindow(st.btn_cut, x, toolbar_y, 78, button_h, true)
-  x = x + 78 + gap
-  win.MoveWindow(st.btn_copy, x, toolbar_y, 82, button_h, true)
-  x = x + 82 + gap
-  win.MoveWindow(st.btn_paste, x, toolbar_y, 82, button_h, true)
-  win.BringWindowToTop(st.btn_open)
-  win.BringWindowToTop(st.btn_save)
-  win.BringWindowToTop(st.btn_build)
-  win.BringWindowToTop(st.btn_run)
-  win.BringWindowToTop(st.btn_test)
-  win.BringWindowToTop(st.btn_reload)
-  win.BringWindowToTop(st.btn_cut)
-  win.BringWindowToTop(st.btn_copy)
-  win.BringWindowToTop(st.btn_paste)
-  ix = STATUS_PAD
-  _move_toolbar_icon(st, 0, ix + 10, toolbar_y + 7)
-  ix = ix + 92 + gap
-  _move_toolbar_icon(st, 1, ix + 10, toolbar_y + 7)
-  ix = ix + 104 + gap
-  _move_toolbar_icon(st, 2, ix + 10, toolbar_y + 7)
-  ix = ix + 92 + gap
-  _move_toolbar_icon(st, 3, ix + 10, toolbar_y + 7)
-  ix = ix + 78 + gap
-  _move_toolbar_icon(st, 4, ix + 10, toolbar_y + 7)
-  ix = ix + 82 + gap
-  _move_toolbar_icon(st, 5, ix + 10, toolbar_y + 7)
-  ix = ix + 92 + (gap * 3)
-  _move_toolbar_icon(st, 6, ix + 10, toolbar_y + 7)
-  ix = ix + 78 + gap
-  _move_toolbar_icon(st, 7, ix + 10, toolbar_y + 7)
-  ix = ix + 82 + gap
-  _move_toolbar_icon(st, 8, ix + 10, toolbar_y + 7)
-
-  body_h = h - TOOL_H - TAB_H - LOG_H - STATUS_H - STATUS_PAD
-  if body_h < 100 then body_h = 100 end if
-  editor_y = TOOL_H + TAB_H
-  log_y = editor_y + body_h + STATUS_PAD
-  win.MoveWindow(st.tree, STATUS_PAD, TOOL_H, LEFT_W - STATUS_PAD * 2, body_h + TAB_H, true)
-  win.MoveWindow(st.tabbar, LEFT_W, TOOL_H, w - LEFT_W - STATUS_PAD, TAB_H + 2, true)
-  line_w = LINE_NO_W
-  if _active_is_markdown(st) then line_w = 0 end if
-  if line_w > 0 then
-    win.ShowWindow(st.line_numbers, win.SW_SHOW)
-    win.MoveWindow(st.line_numbers, LEFT_W, editor_y, line_w, body_h, true)
-  else
-    win.ShowWindow(st.line_numbers, win.SW_HIDE)
-  end if
-  win.MoveWindow(st.editor, LEFT_W + line_w, editor_y, w - LEFT_W - line_w - STATUS_PAD, body_h, true)
-  panel_h = LOG_H - STATUS_PAD - STATUS_H
-  tab_x = STATUS_PAD
-  for i = 0 to 5
-    tab_width = 92
-    if i == 2 or i == 5 then tab_width = 104 end if
-    win.MoveWindow(st.panel.tabs[i], tab_x, log_y, tab_width, 26, true)
-    tab_x = tab_x + tab_width + 3
-  end for
-  content_y = log_y + 29
-  content_h = panel_h - 29
-  win.MoveWindow(st.log, STATUS_PAD, content_y, w - STATUS_PAD * 2, content_h, true)
-  win.MoveWindow(st.panel.activity, STATUS_PAD, content_y, w - STATUS_PAD * 2, content_h, true)
-  win.MoveWindow(st.panel_title, STATUS_PAD, content_y, w - STATUS_PAD * 2, 24, true)
-  win.MoveWindow(st.result_list, STATUS_PAD, content_y + 24, w - STATUS_PAD * 2, content_h - 24, true)
-  win.MoveWindow(st.assistant_output, STATUS_PAD, content_y + 24, w - STATUS_PAD * 2, content_h - 58, true)
-  win.MoveWindow(st.assistant_input, STATUS_PAD, log_y + panel_h - 28, w - STATUS_PAD * 2 - 84, 26, true)
-  win.MoveWindow(st.assistant_send, w - STATUS_PAD - 76, log_y + panel_h - 28, 76, 26, true)
-  win.MoveWindow(st.status, STATUS_PAD, log_y + LOG_H - STATUS_PAD - STATUS_H, w - STATUS_PAD * 2, STATUS_H, true)
-  return st
+  return workspace.arrange(st, _active_is_markdown(st))
 end function
 
 /// Return the key pressed.
 /// @param st st value consumed by this operation.
 /// @param vk vk value consumed by this operation.
 function _key_pressed(st, vk)
+#if TARGET_OS == "linux"
+  return win.key_down(vk)
+#else
   down = win.key_down(vk)
   was = false
   if st.prev_keys[vk] != 0 then was = true end if
   if down then st.prev_keys[vk] = 1 else st.prev_keys[vk] = 0 end if
   return down and was == false
+#endif
 end function
 
 /// Return the control down.
@@ -7838,55 +7276,6 @@ end function
 /// Return the alt down.
 function _alt_down()
   return win.key_down(win.VK_MENU)
-end function
-
-/// Return the toolbar command at a mouse position.
-/// @param st st value consumed by this operation.
-/// @param mx mx value consumed by this operation.
-/// @param my my value consumed by this operation.
-function _button_hit(st, mx, my)
-  if my < 0 or my > 32 then return 0 end if
-  size = win.client_size(st.hwnd)
-  x = size[0] - 96
-  if mx >= x and mx < x + 32 then return ID_WINDOW_MINIMIZE end if
-  if mx >= x + 32 and mx < x + 64 then
-    if win.IsZoomed(st.hwnd) then return ID_WINDOW_RESTORE end if
-    return ID_WINDOW_MAXIMIZE
-  end if
-  if mx >= x + 64 and mx < x + 96 then return ID_FILE_EXIT end if
-  return 0
-end function
-
-/// Handle tree click.
-/// @param st st value consumed by this operation.
-/// @param clicked clicked value consumed by this operation.
-/// @param mx mx value consumed by this operation.
-/// @param my my value consumed by this operation.
-function _handle_tree_click(st, clicked, mx, my)
-  if clicked == false then return st end if
-  if mx < 0 or mx >= LEFT_W or my < TOOL_H then return st end if
-  item = win.tree_hit_test(st.tree, mx - STATUS_PAD, my - TOOL_H)
-  if item == 0 then item = win.tree_get_selection(st.tree) end if
-  if item == 0 then return st end if
-  now = win.GetTickCount()
-  idx = _tree_handle_index(st, item)
-  if idx < 0 then return st end if
-  st.current_sel = idx
-
-  if item == st.last_tree_click_item and now - st.last_tree_click_ms <= 500 then
-    st.last_tree_click_ms = 0
-    st.last_tree_click_item = 0
-    is_dir = true
-    if idx < len(st.tree_is_dir) then is_dir = st.tree_is_dir[idx] end if
-    if is_dir == false and idx < len(st.tree_paths) then
-      return _open_file(st, st.tree_paths[idx])
-    end if
-    return st
-  end if
-
-  st.last_tree_click_ms = now
-  st.last_tree_click_item = item
-  return st
 end function
 
 /// Open tree file index.
@@ -7906,8 +7295,8 @@ end function
 /// @param mx mx value consumed by this operation.
 /// @param my my value consumed by this operation.
 function _open_tree_file_at(st, mx, my)
-  if mx < 0 or mx >= LEFT_W or my < TOOL_H then return st end if
-  item = win.tree_hit_test(st.tree, mx - STATUS_PAD, my - TOOL_H)
+  if mx < 0 or mx >= st.chrome.left or my < workspace.TOP then return st end if
+  item = win.tree_hit_test(st.tree, mx - workspace.PAD, my - workspace.TOP)
   if item == 0 then return st end if
   idx = _tree_handle_index(st, item)
   if idx < 0 then return st end if
@@ -7918,24 +7307,12 @@ end function
 /// Handle tab selection.
 /// @param st st value consumed by this operation.
 function _handle_tab_selection(st)
-  sel = win.tab_get_cur_sel(st.tabbar)
+  sel = gui.Control.getSelectedIndex(desktop.control(st.tabbar))
   if typeof(sel) != "int" then return st end if
   if sel < 0 or sel == st.active_tab then return st end if
   if sel >= len(st.open_files) then return st end if
   st = _sync_active_tab(st)
   return _activate_tab(st, sel)
-end function
-
-/// Handle tab click.
-/// @param st st value consumed by this operation.
-/// @param tx tx value consumed by this operation.
-/// @param ty ty value consumed by this operation.
-function _handle_tab_click(st, tx, ty)
-  idx = _tab_at(st, tx + LEFT_W, ty + TOOL_H)
-  if idx < 0 or idx >= len(st.open_files) then return st end if
-  if idx == st.active_tab then return st end if
-  st = _sync_active_tab(st)
-  return _activate_tab(st, idx)
 end function
 
 /// Open selected tree file.
@@ -7963,7 +7340,7 @@ function _reveal_active_file(st)
     if s.toLowerAscii(path) == current then
       st.current_sel = i
       win.tree_select(st.tree, st.tree_handles[i])
-      win.SetFocus(st.tree)
+      win.focus_control(st.tree)
       return _set_log(st, "Reveal Active File: " + _project_relative_path(st, path))
     end if
   end for
@@ -8036,7 +7413,7 @@ function _close_tab(st, idx)
 
   if len(st.open_files) <= 0 then
     st.editor = st.code_editor
-    win.ShowWindow(st.code_editor, win.SW_SHOW)
+    desktop.visible(st.code_editor, true)
     st.active_tab = -1
     st.current_file = ""
     st.last_editor_text = ""
@@ -8141,7 +7518,7 @@ function _close_all_tabs(st)
   end for
   st = _destroy_all_markdown_views(st)
   st.editor = st.code_editor
-  win.ShowWindow(st.code_editor, win.SW_SHOW)
+  desktop.visible(st.code_editor, true)
   st.open_files = []
   st.open_texts = []
   st.open_saved_texts = []
@@ -8217,7 +7594,7 @@ function _unique_file_path(dir, stem, ext)
     if fs.exists(candidate) == false then return candidate end if
     i = i + 1
   end while
-  return project_model.path_join(dir, stem + "_" + win.GetTickCount() + ext)
+  return project_model.path_join(dir, stem + "_" + win.ticks_ms() + ext)
 end function
 
 /// Return the unique named path.
@@ -8232,7 +7609,7 @@ function _unique_named_path(dir, name)
     if fs.exists(candidate) == false then return candidate end if
     i = i + 1
   end while
-  return project_model.path_join(dir, "copy_" + win.GetTickCount() + "_" + name)
+  return project_model.path_join(dir, "copy_" + win.ticks_ms() + "_" + name)
 end function
 
 /// Return the norm path key.
@@ -8240,7 +7617,11 @@ end function
 function _norm_path_key(path)
   if typeof(path) != "string" then return "" end if
   key = s.replaceAll(path, "/", "\\")
+#if TARGET_OS == "linux"
+  return key
+#else
   return s.toLowerAscii(key)
+#endif
 end function
 
 /// Return the same or child path.
@@ -8335,7 +7716,7 @@ function _delete_path_recursive(path)
         if err != "" then return err end if
       end for
     end if
-    if win.remove_directory(path) == false then return "RemoveDirectoryW failed for " + path end if
+    if win.remove_directory(path) == false then return "Could not remove directory " + path end if
     return ""
   end if
   if fs.delete(path) == false then return "Delete failed for " + path end if
@@ -8383,11 +7764,11 @@ end function
 function _read_rename_name(dlg, edit)
   name = s.trim(win.get_control_text(edit))
   if name == "" then
-    win.MessageBoxW(dlg, "Please enter a name.", "Rename", 0)
+    win.message_box(dlg, "Please enter a name.", "Rename", 0)
     return ""
   end if
   if s.indexOf(name, "\\", 0) >= 0 or s.indexOf(name, "/", 0) >= 0 then
-    win.MessageBoxW(dlg, "The name must not contain a path.", "Rename", 0)
+    win.message_box(dlg, "The name must not contain a path.", "Rename", 0)
     return ""
   end if
   return name
@@ -8402,20 +7783,21 @@ function _rename_tree_item(st)
   path = st.tree_paths[idx]
   if _has_open_path_under(st, path) then return _set_log(st, "Please close open files under this path before renaming.") end if
 
-  dlg = win.create_main_window("Rename", 460, 170)
+  dlg = desktop.dialog("Rename", 460, 170)
   if dlg is void then return st end if
   _settings_label(dlg, st.font_ui, "Name", 20, 28, 80, 24)
   name_edit = _settings_edit_id(dlg, st.font_ui, _basename(path), 104, 24, 312, 26, ID_RENAME_TEXT_EDIT)
   ok_btn = _settings_button(dlg, st.font_ui, "OK", 224, 92, 88, 30, ID_RENAME_OK)
   cancel_btn = _settings_button(dlg, st.font_ui, "Cancel", 322, 92, 94, 30, ID_RENAME_CANCEL)
   win.edit_select_all(name_edit)
-  win.SetFocus(name_edit)
+  desktop.show(dlg)
+  win.focus_control(name_edit)
 
   new_name = ""
   done = false
-  while done == false and win.IsWindow(dlg)
+  while done == false and win.is_alive(dlg)
     msg = bytes(48, 0)
-    while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+    while win.next_event(msg)
       code = win.msg_message(msg)
       hwnd = win.msg_hwnd(msg)
       handled = false
@@ -8425,20 +7807,17 @@ function _rename_tree_item(st)
         handled = true
       else if code == win.WM_CLOSE and hwnd == dlg then
         done = true
-        win.DestroyWindow(dlg)
         handled = true
       else if code == win.WM_KEYDOWN then
         key = win.msg_wparam_u32(msg)
         if key == win.VK_ESCAPE then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if key == win.VK_RETURN then
           value = _read_rename_name(dlg, name_edit)
           if value != "" then
             new_name = value
             done = true
-            win.DestroyWindow(dlg)
           end if
           handled = true
         end if
@@ -8446,39 +7825,24 @@ function _rename_tree_item(st)
         cid = win.msg_command_id(msg)
         if cid == ID_RENAME_CANCEL then
           done = true
-          win.DestroyWindow(dlg)
           handled = true
         else if cid == ID_RENAME_OK then
           value = _read_rename_name(dlg, name_edit)
           if value != "" then
             new_name = value
             done = true
-            win.DestroyWindow(dlg)
-          end if
-          handled = true
-        end if
-      else if code == win.WM_LBUTTONUP then
-        if hwnd == cancel_btn then
-          done = true
-          win.DestroyWindow(dlg)
-          handled = true
-        else if hwnd == ok_btn then
-          value = _read_rename_name(dlg, name_edit)
-          if value != "" then
-            new_name = value
-            done = true
-            win.DestroyWindow(dlg)
           end if
           handled = true
         end if
       end if
       if handled == false then
-        win.TranslateMessage(msg)
-        win.DispatchMessageW(msg)
+        win.dispatch_event(msg)
       end if
+      if done then break end if
     end while
-    if done == false then win.Sleep(15) end if
+    if done == false then win.sleep_ms(15) end if
   end while
+  desktop.finishDialog(dlg)
 
   if new_name == "" then return st end if
   dest = project_model.path_join(project_model.dirname(path), new_name)
@@ -8496,7 +7860,7 @@ function _delete_tree_item(st)
   if idx <= 0 or idx >= len(st.tree_paths) then return _set_log(st, "The project root cannot be deleted.") end if
   path = st.tree_paths[idx]
   if _has_open_path_under(st, path) then return _set_log(st, "Please close open files under this path before deleting.") end if
-  answer = win.MessageBoxW(st.hwnd, "Really delete?\n" + path, "Delete", 4)
+  answer = win.message_box(st.hwnd, "Really delete?\n" + path, "Delete", 4)
   if answer != 6 then return st end if
   err = _delete_path_recursive(path)
   if err != "" then return _set_log(st, "Delete failed: " + err) end if
@@ -8578,7 +7942,7 @@ end function
 /// @param my my value consumed by this operation.
 function _toggle_fold_from_y(st, my)
   if st.active_tab < 0 or st.active_tab >= len(st.open_texts) then return st end if
-  editor_y = TOOL_H + TAB_H
+  editor_y = workspace.TOP + workspace.TABS
   display_line = win.edit_line_from_pos(st.editor, 4, my - editor_y)
   if display_line < 0 then display_line = 0 end if
   source_line = _display_to_source_line(st.open_texts[st.active_tab], _active_folds(st), display_line)
@@ -8785,7 +8149,7 @@ end function
 /// Update editor aux.
 /// @param st st value consumed by this operation.
 function _update_editor_aux(st)
-  now = win.GetTickCount()
+  now = win.ticks_ms()
   first = win.edit_first_visible_line(st.editor)
   first_changed = first != st.last_first_visible_line
   editor_modified = win.edit_is_modified(st.editor)
@@ -8802,7 +8166,7 @@ function _update_editor_aux(st)
   status = _caret_status_text(st)
   if st.live_diagnostics_text != "" then status = status + " | " + st.live_diagnostics_text end if
   if status != st.last_status_text then
-    win.set_window_text(st.status, status)
+    win.set_window_text(st.status, "   " + status)
     st.last_status_text = status
   end if
   return st
@@ -8814,8 +8178,8 @@ end function
 /// @param my my value consumed by this operation.
 function _tab_at(st, mx, my)
   if typeof(st.open_files) != "array" or len(st.open_files) <= 0 then return -1 end if
-  if mx < LEFT_W or my < TOOL_H or my >= TOOL_H + TAB_H + 6 then return -1 end if
-  idx = win.tab_hit_test(st.tabbar, mx - LEFT_W, my - TOOL_H)
+  if mx < st.chrome.left or my < workspace.TOP or my >= workspace.TOP + workspace.TABS + 6 then return -1 end if
+  idx = win.tab_hit_test(st.tabbar, mx - st.chrome.left, my - workspace.TOP)
   if typeof(idx) != "int" then return -1 end if
   if idx < 0 or idx >= len(st.open_files) then return -1 end if
   return idx
@@ -8829,12 +8193,10 @@ end function
 function _popup_command(st, menu, mx, my)
   cmd = win.track_popup(st.hwnd, menu, mx, my)
   win.destroy_menu(menu)
-  st.last_context_ms = win.GetTickCount()
-  st.prev_right_mouse = win.key_down(win.VK_RBUTTON)
+  st.last_context_ms = win.ticks_ms()
   if cmd == 0 then return st end if
   st = _perform_command(st, cmd)
-  st.last_context_ms = win.GetTickCount()
-  st.prev_right_mouse = win.key_down(win.VK_RBUTTON)
+  st.last_context_ms = win.ticks_ms()
   return st
 end function
 
@@ -8845,47 +8207,20 @@ end function
 /// @param my my value consumed by this operation.
 function _popup_existing_command(st, menu, mx, my)
   cmd = win.track_popup(st.hwnd, menu, mx, my)
-  st.last_context_ms = win.GetTickCount()
-  st.prev_right_mouse = win.key_down(win.VK_RBUTTON)
+  st.last_context_ms = win.ticks_ms()
   if cmd == 0 then return st end if
   st = _perform_command(st, cmd)
-  st.last_context_ms = win.GetTickCount()
-  st.prev_right_mouse = win.key_down(win.VK_RBUTTON)
+  st.last_context_ms = win.ticks_ms()
   return st
 end function
 
-/// Return the menu label index for a window handle.
-/// @param st st value consumed by this operation.
-/// @param hwnd hwnd value consumed by this operation.
-function _menu_label_index_for_hwnd(st, hwnd)
-  // Walk collections defensively because project data can be partially populated.
-  if typeof(st.toolbar_icons) != "array" or len(st.toolbar_icons) < 14 then return -1 end if
-  for i = 9 to 13
-    if hwnd == st.toolbar_icons[i] then return i - 9 end if
-  end for
-  return -1
-end function
-
-/// Show top menu.
-/// @param st st value consumed by this operation.
-/// @param idx idx value consumed by this operation.
+/// Open a native command popup from the MiniGui menu bar.
+/// @param st Current IDE state.
+/// @param idx Selected menu index.
 function _show_top_menu(st, idx)
-  menu = st.file_menu
-  x = 8
-  if idx == 1 then
-    menu = st.edit_menu
-    x = 66
-  else if idx == 2 then
-    menu = st.nav_menu
-    x = 156
-  else if idx == 3 then
-    menu = st.config_menu
-    x = 246
-  else if idx == 4 then
-    menu = st.help_menu
-    x = 360
-  end if
-  return _popup_existing_command(st, menu, x, MENU_H)
+  menus = [st.file_menu, st.edit_menu, st.nav_menu, st.chrome.git, st.config_menu, st.help_menu]
+  pos = win.mouse_client(st.hwnd)
+  return _popup_existing_command(st, menus[idx], pos[0], 28)
 end function
 
 /// Show tab context.
@@ -8900,12 +8235,12 @@ function _show_tab_context(st, mx, my)
     st = _activate_tab(st, idx)
   end if
   st.context_tab = idx
-  menu = win.CreatePopupMenu()
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_TAB_CLOSE, "Close Tab")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_TAB_CLOSE_OTHERS, "Close Other Tabs")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_TAB_CLOSE_ALL, "Close All Tabs")
-  win.AppendMenuWId(menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_FILE_SAVE, "Save")
+  menu = win.create_popup_menu()
+  win.menu_item(menu, win.MF_STRING, ID_CTX_TAB_CLOSE, "Close Tab")
+  win.menu_item(menu, win.MF_STRING, ID_CTX_TAB_CLOSE_OTHERS, "Close Other Tabs")
+  win.menu_item(menu, win.MF_STRING, ID_CTX_TAB_CLOSE_ALL, "Close All Tabs")
+  win.menu_item(menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(menu, win.MF_STRING, ID_FILE_SAVE, "Save")
   return _popup_command(st, menu, mx, my)
 end function
 
@@ -8914,8 +8249,8 @@ end function
 /// @param mx mx value consumed by this operation.
 /// @param my my value consumed by this operation.
 function _select_tree_item_at(st, mx, my)
-  if mx < 0 or mx >= LEFT_W or my < TOOL_H then return st end if
-  item = win.tree_hit_test(st.tree, mx - STATUS_PAD, my - TOOL_H)
+  if mx < 0 or mx >= st.chrome.left or my < workspace.TOP then return st end if
+  item = win.tree_hit_test(st.tree, mx - workspace.PAD, my - workspace.TOP)
   if item == 0 then return st end if
   idx = _tree_handle_index(st, item)
   if idx < 0 then return st end if
@@ -8930,20 +8265,20 @@ end function
 /// @param my my value consumed by this operation.
 function _show_tree_context(st, mx, my)
   st = _select_tree_item_at(st, mx, my)
-  menu = win.CreatePopupMenu()
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_TREE_OPEN, "Open")
-  win.AppendMenuWId(menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_TREE_NEW_FILE, "New File")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_TREE_NEW_TEST, "New Test File")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_TREE_NEW_FOLDER, "New Folder")
-  win.AppendMenuWId(menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_TREE_RENAME, "Rename")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_TREE_DELETE, "Delete")
-  win.AppendMenuWId(menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_TREE_COPY, "Copy")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_TREE_PASTE, "Paste")
-  win.AppendMenuWId(menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_FILE_RELOAD, "Refresh")
+  menu = win.create_popup_menu()
+  win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_OPEN, "Open")
+  win.menu_item(menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_NEW_FILE, "New File")
+  win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_NEW_TEST, "New Test File")
+  win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_NEW_FOLDER, "New Folder")
+  win.menu_item(menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_RENAME, "Rename")
+  win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_DELETE, "Delete")
+  win.menu_item(menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_COPY, "Copy")
+  win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_PASTE, "Paste")
+  win.menu_item(menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(menu, win.MF_STRING, ID_FILE_RELOAD, "Refresh")
   return _popup_command(st, menu, mx, my)
 end function
 
@@ -8952,25 +8287,25 @@ end function
 /// @param mx mx value consumed by this operation.
 /// @param my my value consumed by this operation.
 function _show_editor_context(st, mx, my)
-  menu = win.CreatePopupMenu()
-  win.AppendMenuWId(menu, win.MF_STRING, ID_EDIT_UNDO, "Undo")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_EDIT_REDO, "Redo")
-  win.AppendMenuWId(menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_EDIT_CUT, "Cut")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_EDIT_COPY, "Copy")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_EDIT_PASTE, "Paste")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_EDITOR_SELECT_ALL, "Select All")
-  win.AppendMenuWId(menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_EDIT_FIND, "Find...")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_EDIT_FIND_NEXT, "Find Next")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_NAV_GOTO_DEFINITION, "Go to Definition")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_EDIT_RENAME_SYMBOL, "Rename Symbol...")
-  win.AppendMenuWId(menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_FILE_TEST_CURRENT, "Run Current Test File")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_FILE_TEST_RELATED, "Run Related Test File")
-  win.AppendMenuWId(menu, win.MF_SEPARATOR, 0, "")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_FILE_SAVE, "Save")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_FILE_BUILD, "Build")
+  menu = win.create_popup_menu()
+  win.menu_item(menu, win.MF_STRING, ID_EDIT_UNDO, "Undo")
+  win.menu_item(menu, win.MF_STRING, ID_EDIT_REDO, "Redo")
+  win.menu_item(menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(menu, win.MF_STRING, ID_EDIT_CUT, "Cut")
+  win.menu_item(menu, win.MF_STRING, ID_EDIT_COPY, "Copy")
+  win.menu_item(menu, win.MF_STRING, ID_EDIT_PASTE, "Paste")
+  win.menu_item(menu, win.MF_STRING, ID_CTX_EDITOR_SELECT_ALL, "Select All")
+  win.menu_item(menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(menu, win.MF_STRING, ID_EDIT_FIND, "Find...")
+  win.menu_item(menu, win.MF_STRING, ID_EDIT_FIND_NEXT, "Find Next")
+  win.menu_item(menu, win.MF_STRING, ID_NAV_GOTO_DEFINITION, "Go to Definition")
+  win.menu_item(menu, win.MF_STRING, ID_EDIT_RENAME_SYMBOL, "Rename Symbol...")
+  win.menu_item(menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(menu, win.MF_STRING, ID_FILE_TEST_CURRENT, "Run Current Test File")
+  win.menu_item(menu, win.MF_STRING, ID_FILE_TEST_RELATED, "Run Related Test File")
+  win.menu_item(menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(menu, win.MF_STRING, ID_FILE_SAVE, "Save")
+  win.menu_item(menu, win.MF_STRING, ID_FILE_BUILD, "Build")
   return _popup_command(st, menu, mx, my)
 end function
 
@@ -8979,12 +8314,12 @@ end function
 /// @param mx mx value consumed by this operation.
 /// @param my my value consumed by this operation.
 function _show_log_context(st, mx, my)
-  menu = win.CreatePopupMenu()
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_LOG_COPY, "Copy")
-  win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_LOG_SELECT_ALL, "Select All")
+  menu = win.create_popup_menu()
+  win.menu_item(menu, win.MF_STRING, ID_CTX_LOG_COPY, "Copy")
+  win.menu_item(menu, win.MF_STRING, ID_CTX_LOG_SELECT_ALL, "Select All")
   if st.panel.active == 0 then
-    win.AppendMenuWId(menu, win.MF_SEPARATOR, 0, "")
-    win.AppendMenuWId(menu, win.MF_STRING, ID_CTX_LOG_CLEAR, "Clear")
+    win.menu_item(menu, win.MF_SEPARATOR, 0, "")
+    win.menu_item(menu, win.MF_STRING, ID_CTX_LOG_CLEAR, "Clear")
   end if
   return _popup_command(st, menu, mx, my)
 end function
@@ -8995,7 +8330,7 @@ end function
 /// @param my my value consumed by this operation.
 /// @param force force value consumed by this operation.
 function _handle_context_menu_at_force(st, mx, my, force)
-  now = win.GetTickCount()
+  now = win.ticks_ms()
   if force then
     if now - st.last_context_ms < CONTEXT_FORCE_DUP_MS then return st end if
   else
@@ -9004,12 +8339,12 @@ function _handle_context_menu_at_force(st, mx, my, force)
   st.last_context_ms = now
   if mx < 0 or my < 0 then return st end if
 
-  log_y = st.last_h - LOG_H
-  if log_y < TOOL_H + TAB_H + 100 then log_y = TOOL_H + TAB_H + 100 end if
+  log_y = st.last_h - st.chrome.bottom
+  if log_y < workspace.TOP + workspace.TABS + 100 then log_y = workspace.TOP + workspace.TABS + 100 end if
   if my >= log_y then return _show_log_context(st, mx, my) end if
-  if mx < LEFT_W and my >= TOOL_H then return _show_tree_context(st, mx, my) end if
-  if mx >= LEFT_W and my >= TOOL_H and my < TOOL_H + TAB_H + 6 then return _show_tab_context(st, mx, my) end if
-  if mx >= LEFT_W and my >= TOOL_H + TAB_H and my < log_y then
+  if mx < st.chrome.left and my >= workspace.TOP then return _show_tree_context(st, mx, my) end if
+  if mx >= st.chrome.left and my >= workspace.TOP and my < workspace.TOP + workspace.TABS + 6 then return _show_tab_context(st, mx, my) end if
+  if mx >= st.chrome.left and my >= workspace.TOP + workspace.TABS and my < log_y then
     return _show_editor_context(st, mx, my)
   end if
   return st
@@ -9036,7 +8371,6 @@ function _request_exit(st)
   confirm = _confirm_exit_with_dirty_tabs(st)
   st = confirm[0]
   if confirm[1] == false then return st end if
-  win.DestroyWindow(st.hwnd)
   st.running = false
   return st
 end function
@@ -9174,19 +8508,20 @@ end function
 function _git_commit_dialog(st)
   repo = try(git_repository.open(st.project.root))
   if typeof(repo) == "error" then return _set_log(st, "Git: " + repo.message) end if
-  dlg = win.create_main_window("Git Commit", 520, 195)
+  dlg = desktop.dialog("Git Commit", 520, 195)
   if dlg is void then return st end if
   _settings_label(dlg, st.font_ui, "Commit staged changes", 20, 20, 460, 24)
   edit = _settings_edit_id(dlg, st.font_ui, "", 20, 52, 460, 28, ID_GIT_MESSAGE_EDIT)
   ok_btn = _settings_button(dlg, st.font_ui, "Commit", 278, 100, 92, 32, ID_GIT_MESSAGE_OK)
   cancel_btn = _settings_button(dlg, st.font_ui, "Cancel", 388, 100, 92, 32, ID_GIT_MESSAGE_CANCEL)
-  win.SetFocus(edit)
+  desktop.show(dlg)
+  win.focus_control(edit)
   accepted = false
   message = ""
   done = false
-  while done == false and win.IsWindow(dlg)
+  while done == false and win.is_alive(dlg)
     msg = bytes(48, 0)
-    while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+    while win.next_event(msg)
       code = win.msg_message(msg)
       hwnd = win.msg_hwnd(msg)
       handled = false
@@ -9196,24 +8531,22 @@ function _git_commit_dialog(st)
         handled = true
       else if code == win.WM_CLOSE and hwnd == dlg then
         done = true
-        win.DestroyWindow(dlg)
         handled = true
       else if code == win.WM_KEYDOWN then
         key = win.msg_wparam_u32(msg)
-        if key == win.VK_ESCAPE then done = true; win.DestroyWindow(dlg); handled = true end if
-        if key == win.VK_RETURN then message = s.trim(win.get_control_text(edit)); accepted = true; done = true; win.DestroyWindow(dlg); handled = true end if
+        if key == win.VK_ESCAPE then done = true; handled = true end if
+        if key == win.VK_RETURN then message = s.trim(win.get_control_text(edit)); accepted = true; done = true; handled = true end if
       else if code == win.WM_COMMAND and hwnd == dlg then
         cid = win.msg_command_id(msg)
-        if cid == ID_GIT_MESSAGE_OK then message = s.trim(win.get_control_text(edit)); accepted = true; done = true; win.DestroyWindow(dlg); handled = true end if
-        if cid == ID_GIT_MESSAGE_CANCEL then done = true; win.DestroyWindow(dlg); handled = true end if
-      else if code == win.WM_LBUTTONUP then
-        if hwnd == ok_btn then message = s.trim(win.get_control_text(edit)); accepted = true; done = true; win.DestroyWindow(dlg); handled = true end if
-        if hwnd == cancel_btn then done = true; win.DestroyWindow(dlg); handled = true end if
+        if cid == ID_GIT_MESSAGE_OK then message = s.trim(win.get_control_text(edit)); accepted = true; done = true; handled = true end if
+        if cid == ID_GIT_MESSAGE_CANCEL then done = true; handled = true end if
       end if
-      if handled == false then win.TranslateMessage(msg); win.DispatchMessageW(msg) end if
+      if handled == false then win.dispatch_event(msg) end if
+      if done then break end if
     end while
-    if done == false then win.Sleep(15) end if
+    if done == false then win.sleep_ms(15) end if
   end while
+  desktop.finishDialog(dlg)
   if accepted == false then return st end if
   if message == "" then return _set_log(st, "Git commit message is empty.") end if
   result = try(git_commit.create(repo, message))
@@ -9347,40 +8680,20 @@ function _perform_command(st, id)
   if id == ID_HELP_ABOUT then return _about(st) end if
   if id == ID_FILE_EXIT then return _request_exit(st) end if
   if id == ID_WINDOW_MINIMIZE then
-    win.ShowWindow(st.hwnd, win.SW_MINIMIZE)
+    win.show_window(st.hwnd, win.SW_MINIMIZE)
     return st
   end if
   if id == ID_WINDOW_MAXIMIZE then
-    win.ShowWindow(st.hwnd, win.SW_MAXIMIZE)
+    win.show_window(st.hwnd, win.SW_MAXIMIZE)
     st.last_w = 0
     st.last_h = 0
     return st
   end if
   if id == ID_WINDOW_RESTORE then
-    win.ShowWindow(st.hwnd, win.SW_RESTORE)
+    win.show_window(st.hwnd, win.SW_RESTORE)
     st.last_w = 0
     st.last_h = 0
     return st
-  end if
-  return st
-end function
-
-/// Handle notify.
-/// @param st st value consumed by this operation.
-/// @param msg msg value consumed by this operation.
-function _handle_notify(st, msg)
-  id = win.notify_id(msg)
-  code = win.notify_code(msg)
-  if id == ID_PROJECT_TREE and code == win.NM_DBLCLK then
-    pos = win.mouse_client(st.hwnd)
-    return _open_tree_file_at(st, pos[0], pos[1])
-  end if
-  if id == ID_PROJECT_TREE and code == win.NM_RCLICK then
-    pos = win.mouse_client(st.hwnd)
-    return _handle_context_menu_at_force(st, pos[0], pos[1], true)
-  end if
-  if id == ID_EDITOR_TABS and code == win.TCN_SELCHANGE then
-    return _handle_tab_selection(st)
   end if
   return st
 end function
@@ -9390,6 +8703,12 @@ end function
 /// @param msg msg value consumed by this operation.
 function _handle_command(st, msg)
   id = win.msg_command_id(msg)
+  if id >= workspace.MENU_FIRST and id < workspace.MENU_FIRST + 6 then return _show_top_menu(st, id - workspace.MENU_FIRST) end if
+  if id == ID_PROJECT_TREE then
+    st.current_sel = _tree_handle_index(st, win.tree_get_selection(st.tree))
+    return st
+  end if
+  if id == ID_EDITOR_TABS then return _handle_tab_selection(st) end if
   if id == ID_ASSISTANT_SEND and win.msg_command_notify(msg) == 0 then return _assistant_send(st) end if
   if id == ID_RESULT_LIST and st.result_mode == "problems" and win.msg_command_notify(msg) == win.LBN_SELCHANGE then
     return _open_result_selection(st)
@@ -9409,7 +8728,7 @@ end function
 /// @param msg msg value consumed by this operation.
 function _update_cursor_for_mouse(st, msg)
   hwnd = win.msg_hwnd(msg)
-  if hwnd == st.tabbar or hwnd == st.toolbar_bg or _toolbar_command_for_hwnd(st, hwnd) != 0 or _menu_label_index_for_hwnd(st, hwnd) >= 0 then
+  if hwnd == st.tabbar or hwnd == st.chrome.menu then
     win.set_cursor_arrow()
   else if hwnd == st.log then
     if _mouse_over_log_diagnostic(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg)) then
@@ -9429,12 +8748,13 @@ function _update_cursor_for_mouse(st, msg)
   return st
 end function
 
+#if TARGET_OS == "windows"
 /// Handle set cursor.
 /// @param st st value consumed by this operation.
 /// @param msg msg value consumed by this operation.
 function _handle_set_cursor(st, msg)
   hwnd = win.msg_hwnd(msg)
-  if hwnd == st.tabbar or hwnd == st.toolbar_bg or _toolbar_command_for_hwnd(st, hwnd) != 0 or _menu_label_index_for_hwnd(st, hwnd) >= 0 then
+  if hwnd == st.tabbar or hwnd == st.chrome.menu then
     win.set_cursor_arrow()
     return true
   end if
@@ -9471,14 +8791,14 @@ function _handle_window_button(st, hit)
     return _request_exit(st)
   end if
   if hit == win.HTMINBUTTON then
-    win.ShowWindow(st.hwnd, win.SW_MINIMIZE)
+    win.show_window(st.hwnd, win.SW_MINIMIZE)
     return st
   end if
   if hit == win.HTMAXBUTTON then
     if win.IsZoomed(st.hwnd) then
-      win.ShowWindow(st.hwnd, win.SW_RESTORE)
+      win.show_window(st.hwnd, win.SW_RESTORE)
     else
-      win.ShowWindow(st.hwnd, win.SW_MAXIMIZE)
+      win.show_window(st.hwnd, win.SW_MAXIMIZE)
     end if
     st.last_w = 0
     st.last_h = 0
@@ -9497,23 +8817,25 @@ function _handle_syscommand(st, msg)
     return _request_exit(st)
   end if
   if cmd == win.SC_MINIMIZE then
-    win.ShowWindow(st.hwnd, win.SW_MINIMIZE)
+    win.show_window(st.hwnd, win.SW_MINIMIZE)
     return st
   end if
   if cmd == win.SC_MAXIMIZE then
-    win.ShowWindow(st.hwnd, win.SW_MAXIMIZE)
+    win.show_window(st.hwnd, win.SW_MAXIMIZE)
     st.last_w = 0
     st.last_h = 0
     return st
   end if
   if cmd == win.SC_RESTORE then
-    win.ShowWindow(st.hwnd, win.SW_RESTORE)
+    win.show_window(st.hwnd, win.SW_RESTORE)
     st.last_w = 0
     st.last_h = 0
     return st
   end if
   return st
 end function
+
+#endif
 
 /// Handle hotkeys.
 /// @param st st value consumed by this operation.
@@ -9556,159 +8878,12 @@ function _handle_hotkeys(st)
   return st
 end function
 
-/// Return the toolbar command at the requested location.
-/// @param mx mx value consumed by this operation.
-/// @param my my value consumed by this operation.
-function _toolbar_command_at(mx, my)
-  toolbar_y = MENU_H + 5
-  button_h = 32
-  gap = 6
-  if my < toolbar_y or my >= toolbar_y + button_h then return 0 end if
-  x = STATUS_PAD
-  if mx >= x and mx < x + 92 then return ID_FILE_OPEN_PROJECT end if
-  x = x + 92 + gap
-  if mx >= x and mx < x + 104 then return ID_FILE_SAVE end if
-  x = x + 104 + gap
-  if mx >= x and mx < x + 92 then return ID_FILE_BUILD end if
-  x = x + 92 + gap
-  if mx >= x and mx < x + 78 then return ID_FILE_RUN end if
-  x = x + 78 + gap
-  if mx >= x and mx < x + 82 then return ID_FILE_TEST end if
-  x = x + 82 + gap
-  if mx >= x and mx < x + 92 then return ID_FILE_RELOAD end if
-  x = x + 92 + (gap * 3)
-  if mx >= x and mx < x + 78 then return ID_EDIT_CUT end if
-  x = x + 78 + gap
-  if mx >= x and mx < x + 82 then return ID_EDIT_COPY end if
-  x = x + 82 + gap
-  if mx >= x and mx < x + 82 then return ID_EDIT_PASTE end if
-  return 0
-end function
-
-/// Return the top menu at the requested location.
-/// @param mx mx value consumed by this operation.
-/// @param my my value consumed by this operation.
-function _top_menu_at(mx, my)
-  if my < 0 or my >= MENU_H then return -1 end if
-  if mx >= 8 and mx < 62 then return 0 end if
-  if mx >= 66 and mx < 152 then return 1 end if
-  if mx >= 156 and mx < 242 then return 2 end if
-  if mx >= 246 and mx < 356 then return 3 end if
-  if mx >= 360 and mx < 414 then return 4 end if
-  return -1
-end function
-
-/// Return the toolbar command for a window handle.
-/// @param st st value consumed by this operation.
-/// @param hwnd hwnd value consumed by this operation.
-function _toolbar_command_for_hwnd(st, hwnd)
-  // Walk collections defensively because project data can be partially populated.
-  if hwnd == st.btn_open then return ID_FILE_OPEN_PROJECT end if
-  if hwnd == st.btn_save then return ID_FILE_SAVE end if
-  if hwnd == st.btn_build then return ID_FILE_BUILD end if
-  if hwnd == st.btn_run then return ID_FILE_RUN end if
-  if hwnd == st.btn_test then return ID_FILE_TEST end if
-  if hwnd == st.btn_reload then return ID_FILE_RELOAD end if
-  if hwnd == st.btn_cut then return ID_EDIT_CUT end if
-  if hwnd == st.btn_copy then return ID_EDIT_COPY end if
-  if hwnd == st.btn_paste then return ID_EDIT_PASTE end if
-  if typeof(st.toolbar_icons) == "array" then
-    cmds = [ID_FILE_OPEN_PROJECT, ID_FILE_SAVE, ID_FILE_BUILD, ID_FILE_RUN, ID_FILE_TEST, ID_FILE_RELOAD, ID_EDIT_CUT, ID_EDIT_COPY, ID_EDIT_PASTE]
-    for i = 0 to len(st.toolbar_icons) - 1
-      if i < len(cmds) and hwnd == st.toolbar_icons[i] then return cmds[i] end if
-    end for
-  end if
-  return 0
-end function
-
-/// Return the toolbar button window handle.
-/// @param st st value consumed by this operation.
-/// @param hwnd hwnd value consumed by this operation.
-function _toolbar_button_hwnd(st, hwnd)
-  if hwnd == st.btn_open then return true end if
-  if hwnd == st.btn_save then return true end if
-  if hwnd == st.btn_build then return true end if
-  if hwnd == st.btn_run then return true end if
-  if hwnd == st.btn_test then return true end if
-  if hwnd == st.btn_reload then return true end if
-  if hwnd == st.btn_cut then return true end if
-  if hwnd == st.btn_copy then return true end if
-  if hwnd == st.btn_paste then return true end if
-  return false
-end function
-
-/// Return the toolbar icon window handle.
-/// @param st st value consumed by this operation.
-/// @param hwnd hwnd value consumed by this operation.
-function _toolbar_icon_hwnd(st, hwnd)
-  // Walk collections defensively because project data can be partially populated.
-  if typeof(st.toolbar_icons) != "array" then return false end if
-  for i = 0 to len(st.toolbar_icons) - 1
-    if hwnd == st.toolbar_icons[i] then return true end if
-  end for
-  return false
-end function
-
-/// Return the toolbar glyph window handle.
-/// @param st st value consumed by this operation.
-/// @param hwnd hwnd value consumed by this operation.
-function _toolbar_glyph_hwnd(st, hwnd)
-  // Walk collections defensively because project data can be partially populated.
-  if typeof(st.toolbar_icons) != "array" then return false end if
-  max = len(st.toolbar_icons)
-  if max > 9 then max = 9 end if
-  for i = 0 to max - 1
-    if hwnd == st.toolbar_icons[i] then return true end if
-  end for
-  return false
-end function
-
-/// Extract the toolbar command from a Win32 message.
-/// @param st st value consumed by this operation.
-/// @param msg msg value consumed by this operation.
-function _toolbar_command_from_message(st, msg)
-  cmd = _toolbar_command_for_hwnd(st, win.msg_hwnd(msg))
-  if cmd != 0 then return cmd end if
-  pos = win.mouse_client(st.hwnd)
-  return _toolbar_command_at(pos[0], pos[1])
-end function
-
-/// Handle left click.
-/// @param st st value consumed by this operation.
-/// @param mx mx value consumed by this operation.
-/// @param my my value consumed by this operation.
-function _handle_left_click(st, mx, my)
-  cmd = _toolbar_command_at(mx, my)
-  if cmd != 0 then return _perform_command(st, cmd) end if
-  return st
-end function
-
-/// Handle mouse.
-/// @param st st value consumed by this operation.
-function _handle_mouse(st)
-  left = win.key_down(win.VK_LBUTTON)
-  right = win.key_down(win.VK_RBUTTON)
-  left_event = win.key_pressed_event(win.VK_LBUTTON)
-  left_released = left == false and st.prev_mouse
-  st.prev_mouse = left
-  st.prev_right_mouse = right
-  if win.is_foreground(st.hwnd) and (left_released or left_event) then
-    pos = win.mouse_client(st.hwnd)
-    log_y = st.last_h - LOG_H
-    if log_y < TOOL_H + TAB_H + 100 then log_y = TOOL_H + TAB_H + 100 end if
-    if pos[0] < LEFT_W and pos[1] >= TOOL_H and pos[1] < log_y then
-      return _handle_tree_click(st, true, pos[0], pos[1])
-    end if
-  end if
-  return st
-end function
-
 /// Run the Win32 message loop and dispatch MiniIDE UI events.
 /// @param st st value consumed by this operation.
 function _pump_messages(st)
   // Run a local message loop so the modal UI stays responsive.
   msg = bytes(48, 0)
-  while win.PeekMessageW(msg, void, 0, 0, win.PM_REMOVE)
+  while win.next_event(msg)
     code = win.msg_message(msg)
     handled = false
 
@@ -9728,21 +8903,26 @@ function _pump_messages(st)
     else if code == win.WM_COMMAND then
       st = _handle_command(st, msg)
       handled = true
-    else if code == win.WM_NOTIFY then
-      st = _handle_notify(st, msg)
-      handled = true
+#if TARGET_OS == "windows"
     else if code == win.WM_SETCURSOR then
       handled = _handle_set_cursor(st, msg)
+#endif
     else if code == win.WM_LBUTTONDBLCLK then
-      if win.msg_hwnd(msg) == st.line_numbers then
-        win.SetFocus(st.editor)
+      if win.msg_hwnd(msg) == st.result_list then
+        st = _open_result_selection(st)
+        handled = true
+      else if win.msg_hwnd(msg) == st.autocomplete_list then
+        st = _accept_autocomplete(st)
+        handled = true
+      else if win.msg_hwnd(msg) == st.line_numbers then
+        win.focus_control(st.editor)
         handled = true
       else if win.msg_hwnd(msg) == st.log then
         st = _open_log_diagnostic_at(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg))
         handled = true
       else if win.msg_hwnd(msg) == st.tree then
-        mx = win.msg_lparam_x(msg) + STATUS_PAD
-        my = win.msg_lparam_y(msg) + TOOL_H
+        mx = win.msg_lparam_x(msg) + workspace.PAD
+        my = win.msg_lparam_y(msg) + workspace.TOP
         st = _open_tree_file_at(st, mx, my)
         handled = true
       else
@@ -9754,20 +8934,12 @@ function _pump_messages(st)
         st = _update_cursor_for_mouse(st, msg)
       end if
       if code == win.WM_RBUTTONDOWN and win.msg_hwnd(msg) == st.tree then
-        mx = win.msg_lparam_x(msg) + STATUS_PAD
-        my = win.msg_lparam_y(msg) + TOOL_H
+        mx = win.msg_lparam_x(msg) + workspace.PAD
+        my = win.msg_lparam_y(msg) + workspace.TOP
         st = _select_tree_item_at(st, mx, my)
         handled = true
-      else if code == win.WM_LBUTTONDOWN and _menu_label_index_for_hwnd(st, win.msg_hwnd(msg)) >= 0 then
-        handled = true
-      else if code == win.WM_LBUTTONDOWN and _toolbar_command_for_hwnd(st, win.msg_hwnd(msg)) != 0 then
-        handled = true
-      else if code == win.WM_LBUTTONDOWN and win.msg_hwnd(msg) == st.hwnd and _toolbar_command_at(win.msg_lparam_x(msg), win.msg_lparam_y(msg)) != 0 then
-        handled = true
-      else if code == win.WM_LBUTTONDOWN and win.msg_hwnd(msg) == st.hwnd and _top_menu_at(win.msg_lparam_x(msg), win.msg_lparam_y(msg)) >= 0 then
-        handled = true
       else if win.msg_hwnd(msg) == st.line_numbers then
-        win.SetFocus(st.editor)
+        win.focus_control(st.editor)
         handled = true
       end if
     else if code == win.WM_KEYDOWN then
@@ -9796,7 +8968,7 @@ function _pump_messages(st)
         handled = true
       else if win.msg_hwnd(msg) == st.autocomplete_list and key == win.VK_ESCAPE then
         st = _hide_autocomplete(st)
-        win.SetFocus(st.editor)
+        win.focus_control(st.editor)
         handled = true
       else if win.msg_hwnd(msg) == st.assistant_input and key == win.VK_RETURN then
         st = _assistant_send(st)
@@ -9806,64 +8978,46 @@ function _pump_messages(st)
           st = _record_edit_activity(st)
         end if
       end if
+#if TARGET_OS == "linux"
+      if handled == false then st = _handle_hotkeys(st) end if
+#endif
     else if code == win.WM_CHAR then
       if win.msg_hwnd(msg) == st.editor then st = _record_edit_activity(st) end if
     else if code == win.WM_LBUTTONUP then
-      menu_idx = _menu_label_index_for_hwnd(st, win.msg_hwnd(msg))
-      if menu_idx < 0 and win.msg_hwnd(msg) == st.hwnd then menu_idx = _top_menu_at(win.msg_lparam_x(msg), win.msg_lparam_y(msg)) end if
-      if menu_idx >= 0 then
-        st = _show_top_menu(st, menu_idx)
+      if win.msg_hwnd(msg) == st.editor and _active_is_markdown(st) and typeof(markdown.link_at_editor(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg))) == "struct" then
+        st = _follow_markdown_link(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg))
+        handled = true
+      else if win.msg_hwnd(msg) == st.line_numbers then
+        win.focus_control(st.editor)
+        handled = true
+      else if win.msg_hwnd(msg) == st.log and _mouse_over_log_diagnostic(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg)) then
+        st = _open_log_diagnostic_at(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg))
+        handled = true
+      else if win.msg_hwnd(msg) == st.result_list and st.result_mode == "problems" then
+        st = _open_result_selection(st)
         handled = true
       end if
-      cmd = 0
-      if handled == false then cmd = _toolbar_command_for_hwnd(st, win.msg_hwnd(msg)) end if
-      if cmd != 0 then
-        st = _perform_command(st, cmd)
-        handled = true
-      end if
-      if handled == false then
-        if win.msg_hwnd(msg) == st.tabbar then
-          st = _handle_tab_click(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg))
-          handled = true
-        else if win.msg_hwnd(msg) == st.editor and _active_is_markdown(st) and typeof(markdown.link_at_editor(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg))) == "struct" then
-          st = _follow_markdown_link(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg))
-          handled = true
-        else if win.msg_hwnd(msg) == st.line_numbers then
-          win.SetFocus(st.editor)
-          handled = true
-        else if win.msg_hwnd(msg) == st.log and _mouse_over_log_diagnostic(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg)) then
-          st = _open_log_diagnostic_at(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg))
-          handled = true
-        else if win.msg_hwnd(msg) == st.result_list and st.result_mode == "problems" then
-          st = _open_result_selection(st)
-          handled = true
-        else if win.msg_hwnd(msg) == st.assistant_send then
-          st = _assistant_send(st)
-          handled = true
-        else if win.msg_hwnd(msg) == st.hwnd then
-          st = _handle_left_click(st, win.msg_lparam_x(msg), win.msg_lparam_y(msg))
-          handled = true
-        end if
-      end if
+#if TARGET_OS == "windows"
     else if code == win.WM_MOUSEWHEEL then
       if win.msg_hwnd(msg) == st.line_numbers then
         win.SendMessageW(st.editor, win.WM_MOUSEWHEEL, win.msg_wparam_u32(msg), 0)
         handled = true
       end if
+#endif
     else if code == win.WM_MBUTTONUP then
       if win.msg_hwnd(msg) == st.tabbar then
-        idx = _tab_at(st, win.msg_lparam_x(msg) + LEFT_W, win.msg_lparam_y(msg) + TOOL_H)
+        idx = _tab_at(st, win.msg_lparam_x(msg) + st.chrome.left, win.msg_lparam_y(msg) + workspace.TOP)
         st = _close_tab(st, idx)
         handled = true
       end if
     else if code == win.WM_RBUTTONUP then
       if win.msg_hwnd(msg) == st.tree then
-        mx = win.msg_lparam_x(msg) + STATUS_PAD
-        my = win.msg_lparam_y(msg) + TOOL_H
+        mx = win.msg_lparam_x(msg) + workspace.PAD
+        my = win.msg_lparam_y(msg) + workspace.TOP
         st = _handle_context_menu_at_force(st, mx, my, true)
       else if win.msg_hwnd(msg) == st.tabbar then
-        mx = win.msg_lparam_x(msg) + LEFT_W
-        my = win.msg_lparam_y(msg) + TOOL_H
+        mx = win.msg_lparam_x(msg) + st.chrome.left
+        my = win.msg_lparam_y(msg) + workspace.TOP
         st = _handle_context_menu_at(st, mx, my)
       else
         st = _handle_context_menu(st)
@@ -9880,6 +9034,7 @@ function _pump_messages(st)
         st = _handle_context_menu(st)
       end if
       handled = true
+#if TARGET_OS == "windows"
     else if code == win.WM_SYSCOMMAND then
       cmd = win.msg_wparam_u32(msg) & 0xFFF0
       if win.msg_hwnd(msg) == st.hwnd and (cmd == win.SC_CLOSE or cmd == win.SC_MINIMIZE or cmd == win.SC_MAXIMIZE or cmd == win.SC_RESTORE) then
@@ -9892,11 +9047,11 @@ function _pump_messages(st)
         st = _handle_window_button(st, hit)
         handled = true
       end if
+#endif
     end if
 
     if handled == false then
-      win.TranslateMessage(msg)
-      win.DispatchMessageW(msg)
+      win.dispatch_event(msg)
     end if
   end while
   return st
@@ -9909,7 +9064,7 @@ function _default_root(args)
     return args[0]
   end if
   if fs.exists("MiniIDE.mlproj") then return "." end if
-  if fs.exists("..\\MiniIDE.mlproj") then return ".." end if
+  if fs.exists(fs.joinPath("..", "MiniIDE.mlproj")) then return ".." end if
   return "."
 end function
 
@@ -9918,7 +9073,7 @@ end function
 function _run(root)
   st = _create_state(root)
   if st.hwnd is void then
-    win.MessageBoxW(void, "MiniIDE: failed to create window", "MiniIDE", 0)
+    win.message_box(void, "MiniIDE: failed to create window", "MiniIDE", 0)
     return 1
   end if
 
@@ -9935,14 +9090,12 @@ function _run(root)
       next = try(_layout(st))
       if typeof(next) == "error" then st = _recover_error(st, "layout", next) else st = next end if
     end if
+#if TARGET_OS == "windows"
     if _phase_disabled(st, "hotkeys") == false then
       next = try(_handle_hotkeys(st))
       if typeof(next) == "error" then st = _recover_error(st, "hotkeys", next) else st = next end if
     end if
-    if _phase_disabled(st, "mouse") == false then
-      next = try(_handle_mouse(st))
-      if typeof(next) == "error" then st = _recover_error(st, "mouse", next) else st = next end if
-    end if
+#endif
     if _phase_disabled(st, "editor") == false then
       next = try(_check_editor_dirty(st))
       if typeof(next) == "error" then st = _recover_error(st, "editor", next) else st = next end if
@@ -9955,8 +9108,9 @@ function _run(root)
       next = try(_update_editor_aux(st))
       if typeof(next) == "error" then st = _recover_error(st, "editor-aux", next) else st = next end if
     end if
-    win.Sleep(15)
+    win.sleep_ms(15)
   end while
+  win.destroy_menu(st.main_menu)
   return 0
 end function
 
@@ -9966,14 +9120,15 @@ function main(args)
   root = try(_default_root(args))
   if typeof(root) == "error" then root = "." end if
   result = try(_run(root))
+  cleanup = try(desktop.dispose())
   if typeof(result) == "error" then
     log_path = try(diagnostic_log.configure(root))
-    if typeof(log_path) != "string" then log_path = "build\\miniide.log" end if
+    if typeof(log_path) != "string" then log_path = fs.joinPath("build", "miniide.log") end if
     details = try(diagnostic_log.errorText(result))
     if typeof(details) != "string" then details = "Unknown error" end if
     fatal_event = try(diagnostic_log.append(log_path, "ERROR", "fatal", details))
     msg = "MiniIDE could not continue.\n\n" + details + "\n\nDiagnostic log: " + log_path
-    win.MessageBoxW(void, msg, "MiniIDE", 0)
+    win.message_box(void, msg, "MiniIDE", 0)
     return 1
   end if
   return result

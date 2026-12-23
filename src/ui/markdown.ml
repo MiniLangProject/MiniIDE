@@ -19,7 +19,11 @@ package ui.markdown
 // Rendered Markdown tabs: parser, cache, styles, links, and anchor navigation.
 
 import std.string as s
+#if TARGET_OS == "linux"
+import "platform/gtk.ml" as win
+#else
 import "platform/win32.ml" as win
+#endif
 import "lang/syntax.ml" as syntax
 import "ui/theme.ml" as theme
 
@@ -996,7 +1000,7 @@ function _jump_to_markdown_anchor(st, link_target)
     if item.name == anchor_name then
       pos = item.start_pos
       if pos < 0 then pos = 0 end if
-      win.SetFocus(st.editor)
+      win.focus_control(st.editor)
       win.edit_setsel(st.editor, pos, pos)
       win.edit_scroll_caret(st.editor)
       first = win.edit_first_visible_line(st.editor)

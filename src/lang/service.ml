@@ -21,6 +21,7 @@ package lang.service
 import std.string as s
 import std.fs as fs
 import "lang/index.ml" as lang_index
+import "project/project.ml" as project_model
 import "lang/syntax.ml" as syntax
 import "lang/symbols.ml" as symbols
 
@@ -950,9 +951,7 @@ function _join_path(root, path)
   if typeof(root) != "string" or root == "" then return path end if
   if typeof(path) != "string" or path == "" then return root end if
   if _is_abs_path(path) then return path end if
-  last = root[len(root) - 1]
-  if last == "\\" or last == "/" then return root + path end if
-  return root + "\\" + path
+  return project_model.path_join(root, path)
 end function
 
 /// Return a lower-case file stem without extension.

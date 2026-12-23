@@ -93,7 +93,11 @@ function working(repo, path)
     if typeof(obj) == "error" then return obj end if
     before = obj.data
   end if
+#if TARGET_OS == "linux"
+  file = fs.joinPath(repo.root, path)
+#else
   file = fs.joinPath(repo.root, s.replaceAll(path, "/", "\\"))
+#endif
   after = bytes(0, 0)
   if fs.isFile(file) then
     after = fs.readAllBytes(file)

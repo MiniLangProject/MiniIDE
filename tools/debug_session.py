@@ -130,7 +130,11 @@ def probe_module(control: Path, event: Path, breakpoints: Path) -> str:
 import std.fs as fs
 import std.string as s
 import std.time as time
+#if TARGET_OS == "linux"
+extern function ExitProcess(code as int) from "libc.so.6" symbol "_exit" returns void
+#else
 extern function ExitProcess(code as u32) from "kernel32.dll" symbol "ExitProcess" returns void
+#endif
 _stack = ""
 function enter(file, name)
   global _stack
@@ -222,7 +226,7 @@ def debug_project(project: Path, entry: Path, compiler: Path, includes: list[Pat
     event.write_text("", encoding="utf-8")
     if not breakpoints.exists():
         breakpoints.write_text("\n", encoding="utf-8")
-    workspace = compiler.parent.parent.parent if compiler.suffix.lower() == ".exe" else compiler.parent.parent
+    workspace = compiler.parent.parent.parent if compiler.suffix.lower() != ".py" else compiler.parent.parent
     frontend_root = python_frontend_root(workspace, compiler)
     frontend, parser = load_frontend(frontend_root)
     count = 0
@@ -244,10 +248,10 @@ def debug_project(project: Path, entry: Path, compiler: Path, includes: list[Pat
         if count > 2000:
             raise ValueError("project contains too many source files for debug instrumentation")
     (mirror / "miniide_debug_probe.ml").write_text(probe_module(control, event, breakpoints), encoding="utf-8")
-    output = debug_dir / "debug.exe"
+    output = debug_dir / ("debug.exe" if sys.platform == "win32" else "debug")
     cmd = ([sys.executable, str(compiler)] if compiler.suffix.lower() == ".py" else [str(compiler)])
     cmd += [str(mirror / entry.relative_to(project)), str(output), "-I", str(mirror)]
-    compiler_root = compiler.parent.parent if compiler.suffix.lower() == ".exe" else compiler.parent
+    compiler_root = compiler.parent.parent if compiler.suffix.lower() != ".py" else compiler.parent
     cmd += ["-I", str(compiler_root)]
     for include in includes:
         resolved = include.resolve()
@@ -255,7 +259,8 @@ def debug_project(project: Path, entry: Path, compiler: Path, includes: list[Pat
             resolved = mirror / resolved.relative_to(project)
         if resolved != mirror:
             cmd += ["-I", str(resolved)]
-    cmd += ["--subsystem", "console", "--keep-going", "--max-errors", "80"]
+    cmd += ["--target", "linux-x64"] if sys.platform.startswith("linux") else ["--subsystem", "console"]
+    cmd += ["--keep-going", "--max-errors", "80"]
     print(f"MINIIDE_DEBUG_BUILD\t{count} files\t{probes} probes", flush=True)
     built = subprocess.run(cmd, cwd=project, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     print(built.stdout, end="", flush=True)

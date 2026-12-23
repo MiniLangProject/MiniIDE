@@ -8,6 +8,10 @@ import std.fs as fs
 import std.string as s
 import std.time as time
 
+#if TARGET_OS == "linux"
+/// @internal
+extern function ide_mkdir(path as cstr) from "$ORIGIN/libminiide.so" returns bool
+#else
 /// Create a log directory without depending on the project build system.
 /// @internal
 extern function CreateDirectoryW(path as wstr, security as ptr) from "kernel32.dll" returns bool
@@ -23,6 +27,7 @@ extern function FlushFileBuffers(handle as ptr) from "kernel32.dll" returns bool
 /// Close the diagnostic file.
 /// @internal
 extern function CloseHandle(handle as ptr) from "kernel32.dll" returns bool
+#endif
 
 /// Maximum size of the active log before one backup is made.
 const MAX_LOG_BYTES = 2097152
@@ -34,10 +39,18 @@ const VIEW_CHARS = 100000
 function configure(root)
   if typeof(root) != "string" or root == "" then root = "." end if
   directory = fs.joinPath(root, "build")
+#if TARGET_OS == "linux"
+  if fs.isDir(directory) == false then ide_mkdir(directory) end if
+#else
   if fs.isDir(directory) == false then CreateDirectoryW(directory, 0) end if
+#endif
   if fs.isDir(directory) == false then
     directory = "build"
+#if TARGET_OS == "linux"
+    if fs.isDir(directory) == false then ide_mkdir(directory) end if
+#else
     if fs.isDir(directory) == false then CreateDirectoryW(directory, 0) end if
+#endif
   end if
   return fs.joinPath(directory, "miniide.log")
 end function
@@ -72,6 +85,10 @@ function append(logPath, level, component, message)
     rotated = try(fs.moveFile(logPath, logPath + ".1", true))
   end if
   line = timestamp() + " [" + oneLine(level) + "] [" + oneLine(component) + "] " + oneLine(message) + "\r\n"
+#if TARGET_OS == "linux"
+  result = try(fs.appendAllText(logPath, line))
+  return typeof(result) != "error"
+#else
   data = bytes(line)
   handle = CreateFileW(logPath, 4, 7, 0, 4, 0x80, 0)
   if handle == -1 then return false end if
@@ -81,6 +98,7 @@ function append(logPath, level, component, message)
   closed = CloseHandle(handle)
   count = actual[0] | (actual[1] << 8) | (actual[2] << 16) | (actual[3] << 24)
   return written and flushed and closed and count == len(data)
+#endif
 end function
 
 /// Describe an error with the MiniLang source location when available.

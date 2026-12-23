@@ -8,9 +8,14 @@ import std.fs as fs
 import std.string as s
 import std.process as proc
 
+#if TARGET_OS == "linux"
+/// @internal
+extern function ide_absolute(path as cstr) from "$ORIGIN/libminiide.so" returns cstr
+#else
 /// Resolve a Windows path without invoking an external command.
 /// @internal
 extern function GetFullPathNameW(path as wstr, capacity as u32, result as buffer, filePart as ptr) from "kernel32.dll" symbol "GetFullPathNameW" returns u32
+#endif
 
 /// Repository metadata required by the Git object store.
 struct Repository
@@ -31,10 +36,14 @@ const REPO_ERR = 9402
 /// @param path Input path.
 function absolute(path)
   if typeof(path) != "string" or path == "" then return "" end if
+#if TARGET_OS == "linux"
+  return ide_absolute(path)
+#else
   buffer = bytes(8192, 0)
   count = GetFullPathNameW(path, 4096, buffer, 0)
   if count <= 0 or count >= 4096 then return "" end if
   return decode16Z(buffer)
+#endif
 end function
 
 /// Return a path relative to a base directory or preserve an absolute path.
@@ -42,6 +51,7 @@ end function
 /// @param target Relative or absolute target.
 function resolve(base, target)
   if typeof(target) != "string" or target == "" then return "" end if
+  if s.startsWith(target, "/") then return absolute(target) end if
   if len(target) >= 2 and target[1] == ":" then return absolute(target) end if
   if s.startsWith(target, "\\\\") then return absolute(target) end if
   return absolute(fs.joinPath(base, target))
@@ -102,11 +112,19 @@ function configValue(repo, section, key)
   value = void
   systemPath = proc.environment("GIT_CONFIG_SYSTEM")
   if typeof(systemPath) != "string" or systemPath == "" then
+#if TARGET_OS == "linux"
+    systemPath = "/etc/gitconfig"
+#else
     programFiles = proc.environment("ProgramFiles")
     if typeof(programFiles) == "string" then systemPath = fs.joinPath(programFiles, "Git\\etc\\gitconfig") end if
+#endif
   end if
   if typeof(systemPath) == "string" then value = configFileValue(systemPath, section, key) end if
+#if TARGET_OS == "linux"
+  profile = proc.environment("HOME")
+#else
   profile = proc.environment("USERPROFILE")
+#endif
   if typeof(profile) == "string" then
     localValue = configFileValue(fs.joinPath(profile, ".gitconfig"), section, key)
     if typeof(localValue) == "string" then value = localValue end if
@@ -163,7 +181,11 @@ function resolveRef(repo, name)
   for i = 0 to 1
     base = repo.gitDir
     if i == 1 then base = repo.commonDir end if
+#if TARGET_OS == "linux"
+    path = fs.joinPath(base, name)
+#else
     path = fs.joinPath(base, s.replaceAll(name, "/", "\\"))
+#endif
     if fs.isFile(path) then
       content = fs.readAllText(path)
       if typeof(content) == "string" then return s.trim(content) end if

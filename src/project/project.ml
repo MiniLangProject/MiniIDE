@@ -21,6 +21,10 @@ package project.project
 import std.fs as fs
 import std.string as s
 
+#if TARGET_OS == "linux"
+/// @internal
+extern function ide_absolute(path as cstr) from "$ORIGIN/libminiide.so" returns cstr
+#else
 /// Bind the native GetFullPathNameW API used by MiniIDE.
 /// @param path Path of the file or directory used by the operation.
 /// @param bufferLen bufferLen value consumed by this operation.
@@ -28,6 +32,7 @@ import std.string as s
 /// @param filePart filePart value consumed by this operation.
 /// @returns Native u32 result produced by the call.
 extern function GetFullPathNameW(path as wstr, bufferLen as u32, buffer as buffer, filePart as ptr) from "kernel32.dll" symbol "GetFullPathNameW" returns u32
+#endif
 
 /// Represents the project file data used by the project project module.
 struct ProjectFile
@@ -69,11 +74,18 @@ end struct
 /// @param a a value consumed by this operation.
 /// @param b b value consumed by this operation.
 function path_join(a, b)
+#if TARGET_OS == "linux"
+  if typeof(b) != "string" or b == "" then return a end if
+  b = s.replaceAll(b, "\\", "/")
+  if typeof(a) != "string" or a == "" or s.startsWith(b, "/") then return b end if
+  return fs.joinPath(a, b)
+#else
   if typeof(a) != "string" or a == "" then return b end if
   if typeof(b) != "string" or b == "" then return a end if
   last = a[len(a) - 1]
   if last == "\\" or last == "/" then return a + b end if
   return a + "\\" + b
+#endif
 end function
 
 /// Return the directory portion of a path.
@@ -111,6 +123,10 @@ end function
 /// Return the normalized absolute form of a path.
 /// @param path Path of the file or directory used by the operation.
 function abspath(path)
+#if TARGET_OS == "linux"
+  if typeof(path) != "string" or path == "" then path = "." end if
+  return ide_absolute(s.replaceAll(path, "\\", "/"))
+#else
   if typeof(path) != "string" or path == "" then return "." end if
   buf = bytes(8192, 0)
   n = GetFullPathNameW(path, 4096, buf, 0)
@@ -118,6 +134,7 @@ function abspath(path)
   result = decode16Z(buf)
   if typeof(result) != "string" or result == "" then return path end if
   return result
+#endif
 end function
 
 /// Return true when a path has the requested file extension.
@@ -324,6 +341,15 @@ function _parse_project_file(path, root)
   if len(import_paths) <= 0 then import_paths = default_import_paths end if
   import_paths = _dedupe_strings(import_paths)
 
+#if TARGET_OS == "linux"
+  entry = s.replaceAll(entry, "\\", "/")
+  output = s.replaceAll(output, "\\", "/")
+  working_dir = s.replaceAll(working_dir, "\\", "/")
+  test_entry = s.replaceAll(test_entry, "\\", "/")
+  for i = 0 to len(import_paths) - 1
+    import_paths[i] = s.replaceAll(import_paths[i], "\\", "/")
+  end for
+#endif
   return MiniProject(root, name, kind, entry, output, test_entry, run_args, working_dir, import_paths, scan_files(root))
 end function
 
@@ -442,7 +468,7 @@ end function
 /// @param project project value consumed by this operation.
 function project_output_path(project)
   if typeof(project) != "struct" then return "" end if
-  return path_join(project.root, project.output)
+  return path_join(project.root, target_output(project.output))
 end function
 
 /// Return the project test entry path.
@@ -467,4 +493,16 @@ function resolve_project_path(project, path)
   if len(path) > 2 and path[1] == ":" then return path end if
   if s.startsWith(path, "\\") or s.startsWith(path, "/") then return path end if
   return path_join(project.root, path)
+end function
+
+/// Keep Windows executables intact when opening shared projects on Linux.
+function target_output(output)
+#if TARGET_OS == "linux"
+  output = s.replaceAll(output, "\\", "/")
+  if s.endsWith(s.toLowerAscii(output), ".exe") then
+    name = basename(output)
+    return path_join(dirname(output), "linux/" + s.substr(name, 0, len(name) - 4))
+  end if
+#endif
+  return output
 end function

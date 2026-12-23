@@ -214,7 +214,11 @@ end function
 /// @param oldId Expected old object ID.
 /// @param newId New commit ID.
 function updateRef(repo, refName, oldId, newId)
+#if TARGET_OS == "linux"
+  refPath = fs.joinPath(repo.commonDir, refName)
+#else
   refPath = fs.joinPath(repo.commonDir, s.replaceAll(refName, "/", "\\"))
+#endif
   lockPath = refPath + ".lock"
   file = try(atomic.reserve(lockPath))
   if typeof(file) == "error" then return commitError("Git branch is locked by another process") end if

@@ -18,7 +18,11 @@ package ui.theme
 
 // Shared MiniIDE theme colors.
 
+#if TARGET_OS == "linux"
+import "platform/gtk.ml" as win
+#else
 import "platform/win32.ml" as win
+#endif
 
 /// Return true when the active theme is dark.
 /// @param st st value consumed by this operation.

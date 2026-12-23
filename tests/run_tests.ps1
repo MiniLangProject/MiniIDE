@@ -23,6 +23,8 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Workspace = (Resolve-Path (Join-Path $Root "..")).Path
 $TempRoot = Join-Path $env:TEMP ("mide-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
 $Compiler = Join-Path $Workspace "MiniLangCompilerML\build\mlc_win64.exe"
+$MiniGuiRoot = Join-Path $Workspace 'MiniGui'
+& (Join-Path $Root 'tools\prepare_minigui.ps1') -MiniGuiRoot $MiniGuiRoot
 $CompilerPrefixArgs = @()
 $CompilerInclude = Join-Path $Workspace "MiniLangCompilerML"
 $CompilerConfigPath = $Compiler
@@ -207,8 +209,12 @@ function Test-StaticWiring {
   Assert-True ($main.Contains("ID_CONFIG_THEME_LIGHT")) "Light theme command is missing."
   Assert-True ($main.Contains("_apply_theme")) "Theme application function is missing."
   Assert-True ($main.Contains("_load_theme_mode")) "Theme config loader is missing."
-  Assert-True ($main.Contains("_create_tab_strip")) "Themeable custom tab strip is missing."
-  Assert-True ($main.Contains("_create_toolbar_button")) "Themeable ribbon buttons are missing."
+  $desktop = Get-Content -LiteralPath (Join-Path $Root 'src\ui\desktop.ml') -Raw
+  $layout = Get-Content -LiteralPath (Join-Path $Root 'src\ui\workspace.ml') -Raw
+  Assert-True ($desktop.Contains("gui.TabControl.create")) "MiniGui document tabs are missing."
+  Assert-True ($layout.Contains("dock.arrangeDock")) "MiniGui dock layout is missing."
+  Assert-True (-not $win32.Contains("CreateWindowExW")) "The IDE must leave window creation to MiniGui."
+  Assert-True ($desktop.Contains("gui.Button.create")) "Themeable ribbon buttons are missing."
   Assert-True ($main.Contains("ID_FILE_QUICK_OPEN")) "Quick Open command is missing."
   Assert-True ($main.Contains('Quick Open &File...\tCtrl+P')) "Quick Open menu item is missing."
   Assert-True ($main.Contains("_open_quick_open_window")) "Quick Open dialog is missing."
@@ -317,9 +323,9 @@ function Test-StaticWiring {
   Assert-True ($main.Contains("ID_AI_KEY_MODE")) "Assistant settings must expose the API key source selector."
   Assert-True ($main.Contains("ID_AI_API_KEY_EDIT")) "Assistant settings must expose the direct API key input."
   Assert-True ($main.Contains("cid == ID_AI_ENABLED")) "Assistant settings toggles must be handled through WM_COMMAND command IDs."
-  Assert-True ($main.Contains("if hwnd == enabled_btn then enabled = enabled == false end if")) "Assistant settings mouse clicks must toggle the assistant enabled button."
-  Assert-True ($main.Contains("Dispatch the button release first")) "Assistant settings must dispatch button releases before applying actions."
-  Assert-True ($win32.Contains("ES_PASSWORD")) "Direct API key input must use password edit styling."
+  Assert-True ($desktop.Contains("gui.Events.bindClick") -and $main.Contains("if cid == ID_AI_ENABLED then enabled = enabled == false end if")) "Assistant settings mouse clicks must toggle the assistant enabled button."
+  Assert-True ($desktop.Contains("win.post_event(c.parent.handle, win.WM_COMMAND")) "Assistant settings must dispatch button releases before applying actions."
+  Assert-True ($desktop.Contains("gui.PasswordBox.create")) "Direct API key input must use password edit styling."
   Assert-True ($main.Contains('import "ai/assistant.ml" as assistant')) "Assistant module import is missing."
   Assert-True ($main.Contains('import "ai/provider.ml" as ai_provider')) "Assistant provider module import is missing."
   Assert-True ($main.Contains("assistant.tool_context")) "Assistant tool context must be delegated to the AI module."
@@ -558,9 +564,9 @@ function Test-StaticWiring {
   Assert-True ($main.Contains("_delete_tree_item")) "Tree delete action is missing."
   Assert-True ($main.Contains("ID_NEW_PROJECT_NAME_EDIT")) "New project dialog wiring is missing."
   Assert-True ($main.Contains("_normalize_project_kind")) "New project type normalization is missing."
-  Assert-True ($main.Contains('"COMBOBOX"')) "New project type must use a dropdown combo box."
+  Assert-True ($main.Contains('"choice", ID_NEW_PROJECT_KIND')) "New project type must use a dropdown combo box."
   $win32 = Get-Content -LiteralPath (Join-Path $Root "src\platform\win32.ml") -Raw
-  Assert-True ($win32.Contains("CBS_DROPDOWNLIST")) "Combo box dropdown Win32 constants are missing."
+  Assert-True ($desktop.Contains("gui.ComboBox.create")) "MiniGui combo boxes are missing."
   Assert-True ($win32.Contains("VK_F12")) "F12 key support is missing."
   Assert-True ($win32.Contains("VK_P")) "P key support is missing."
   Assert-True ($win32.Contains("VK_T")) "Ctrl+T key support is missing."
@@ -673,7 +679,7 @@ function Test-CompileMiniIde {
     $args = @(
       ".\src\main.ml",
       $outArg,
-      "-I", ".\src",
+      "-I", ".\src", "-I", $MiniGuiRoot,
       "-I", $CompilerInclude,
       "--keep-going", "--max-errors", "160", "--subsystem", "windows"
     )
@@ -781,7 +787,7 @@ function Test-MiniPixelsCatalog {
   Assert-True ((Test-Path -LiteralPath (Join-Path $out 'previews\badge.png')) -and $html.Contains('badge.png')) "Catalog does not render a procedural preview."
   Assert-True ($html.Contains('Hello') -and $html.Contains('<pre>')) "Catalog does not show a text preview."
   $previewExe = Join-Path $Root "build\asset_preview_test.exe"
-  $previewArgs = @(".\tests\asset_preview_test.ml", ".\build\asset_preview_test.exe", "-I", ".\src", "-I", $CompilerInclude, "--subsystem", "console")
+  $previewArgs = @(".\tests\asset_preview_test.ml", ".\build\asset_preview_test.exe", "-I", ".\src", "-I", $MiniGuiRoot, "-I", $CompilerInclude, "--subsystem", "console")
   Invoke-Checked $Compiler $previewArgs $Root | Out-Null
   & $previewExe (Join-Path $out "Catalog.tsv") (Join-Path $assets "player.png")
   Assert-True ($LASTEXITCODE -eq 0) "Native image preview or catalog parsing failed."
@@ -926,7 +932,9 @@ public static class MiniIdeUiSmoke {
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr hWnd, StringBuilder sb, int max);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, StringBuilder sb, int max);
   [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr hWnd, int id);
-  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+  // The host runs hidden. Check the visibility requested for each child independently.
+  [DllImport("user32.dll", EntryPoint="GetWindowLongW")] static extern int GetWindowLong(IntPtr hWnd, int index);
+  public static bool PanelVisible(IntPtr h) { return h != IntPtr.Zero && (GetWindowLong(h, -16) & 0x10000000) != 0; }
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
   [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
   [DllImport("user32.dll", EntryPoint="SendMessageW", CharSet=CharSet.Unicode)] public static extern IntPtr SendMessageText(IntPtr hWnd, int msg, IntPtr wParam, StringBuilder lParam);
@@ -939,7 +947,7 @@ public static class MiniIdeUiSmoke {
 "@
 
   $projectRoot = New-TestProject
-  $p = Start-Process -FilePath $exe -ArgumentList @($projectRoot) -PassThru
+  $p = Start-Process -FilePath $exe -ArgumentList @($projectRoot) -WindowStyle Hidden -PassThru
   $childPids = @()
   try {
     $classes = @()
@@ -978,21 +986,23 @@ public static class MiniIdeUiSmoke {
     }
     $activityLog = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1136)
     Assert-True ($activityLog -ne [IntPtr]::Zero) "Diagnostic Log control missing."
-    [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1131, [IntPtr]0) | Out-Null
+    Assert-True ([MiniIdeUiSmoke]::ClassName($hwnd) -eq 'MiniGuiWindow') "Expected a MiniGui workspace window."
+    # BM_CLICK exercises the real MiniGui event binding and the queued command.
+    [MiniIdeUiSmoke]::PostMessage([MiniIdeUiSmoke]::GetDlgItem($hwnd, 1131), 0x00F5, [IntPtr]0, [IntPtr]0) | Out-Null
     Start-Sleep -Milliseconds 250
-    Assert-True ([MiniIdeUiSmoke]::IsWindowVisible($activityLog)) "Log tab did not show diagnostic events."
+    Assert-True ([MiniIdeUiSmoke]::PanelVisible($activityLog)) "Log tab did not show diagnostic events."
     $resultList = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1090)
     foreach ($tabId in 1132..1134) {
       [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]$tabId, [IntPtr]0) | Out-Null
       Start-Sleep -Milliseconds 100
-      Assert-True ([MiniIdeUiSmoke]::IsWindowVisible($resultList)) "Bottom result tab $tabId did not show its list."
+      Assert-True ([MiniIdeUiSmoke]::PanelVisible($resultList)) "Bottom result tab $tabId did not show its list."
     }
     [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1135, [IntPtr]0) | Out-Null
     Start-Sleep -Milliseconds 100
-    Assert-True ([MiniIdeUiSmoke]::IsWindowVisible([MiniIdeUiSmoke]::GetDlgItem($hwnd, 1077))) "Assistant tab did not show its input."
+    Assert-True ([MiniIdeUiSmoke]::PanelVisible([MiniIdeUiSmoke]::GetDlgItem($hwnd, 1077))) "Assistant tab did not show its input."
     [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1130, [IntPtr]0) | Out-Null
     Start-Sleep -Milliseconds 250
-    Assert-True (-not [MiniIdeUiSmoke]::IsWindowVisible($activityLog)) "Console tab did not hide the Log view."
+    Assert-True (-not [MiniIdeUiSmoke]::PanelVisible($activityLog)) "Console tab did not hide the Log view."
     Assert-True (Test-Path -LiteralPath (Join-Path $projectRoot "build\miniide.log")) "Persistent MiniIDE log missing."
     Assert-True ((Get-Content -LiteralPath (Join-Path $projectRoot "build\miniide.log") -Raw) -match "\[INFO\] \[startup\]") "Persistent MiniIDE log lacks startup events."
 
@@ -1056,6 +1066,15 @@ public static class MiniIdeUiSmoke {
     Assert-True (Test-Path -LiteralPath $runLog) "Run log missing."
     $runText = Get-Content -LiteralPath $runLog -Raw
     Assert-True ($runText -match "hello from MiniIDE test") "Run log does not contain program output."
+
+    # The child can write stdout before MiniIDE reaps it. Wait until the IDE
+    # accepts another command before asking it to compile tests.
+    $events = Join-Path $projectRoot "build\miniide.log"
+    for ($i = 0; $i -lt 100; $i++) {
+      if ((Get-Content -LiteralPath $events -Raw) -match "\[build\] run exit=0") { break }
+      Start-Sleep -Milliseconds 100
+    }
+    Assert-True ((Get-Content -LiteralPath $events -Raw) -match "\[build\] run exit=0") "Run job did not finish."
 
     $testButton = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1009)
     Assert-True ($testButton -ne [IntPtr]::Zero) "Tests ribbon button missing."
@@ -1264,7 +1283,7 @@ public static class MiniIdeUiSmoke {
       try { Stop-Process -Id $cpid -Force -ErrorAction SilentlyContinue } catch {}
     }
     if ($p -and -not $p.HasExited) {
-      $p.CloseMainWindow() | Out-Null
+      if ($hwnd -ne [IntPtr]::Zero) { [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0010, [IntPtr]0, [IntPtr]0) | Out-Null }
       Start-Sleep -Milliseconds 500
       if (-not $p.HasExited) { $p.Kill() }
     }

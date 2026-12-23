@@ -6,4 +6,5 @@ testEntry=tests\main_test.ml
 runArgs=
 workingDir=.
 importPath=src
-importPath=MiniLangCompilerML
+importPath=..\MiniGui
+importPath=..\MiniLangCompilerPy

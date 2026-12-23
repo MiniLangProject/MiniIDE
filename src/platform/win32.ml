@@ -499,36 +499,6 @@ const SC_CLOSE = 0xF060
 /// Defines the sc restore constant used by the platform win32 module.
 const SC_RESTORE = 0xF120
 
-/// Bind the native CreateWindowExW API used by MiniIDE.
-/// @param exStyle exStyle value consumed by this operation.
-/// @param className className value consumed by this operation.
-/// @param windowName windowName value consumed by this operation.
-/// @param style style value consumed by this operation.
-/// @param x Horizontal coordinate used by the operation.
-/// @param y Vertical coordinate used by the operation.
-/// @param width Width in the coordinate or storage units used by the caller.
-/// @param height Height in the coordinate or storage units used by the caller.
-/// @param parent parent value consumed by this operation.
-/// @param menu menu value consumed by this operation.
-/// @param instance instance value consumed by this operation.
-/// @param param param value consumed by this operation.
-/// @returns Native ptr result produced by the call.
-extern function CreateWindowExW(exStyle as u32, className as wstr, windowName as wstr, style as u32, x as int, y as int, width as int, height as int, parent as ptr, menu as ptr, instance as ptr, param as ptr) from "user32.dll" symbol "CreateWindowExW" returns ptr
-/// Bind the native CreateWindowExW API used by MiniIDE.
-/// @param exStyle exStyle value consumed by this operation.
-/// @param className className value consumed by this operation.
-/// @param windowName windowName value consumed by this operation.
-/// @param style style value consumed by this operation.
-/// @param x Horizontal coordinate used by the operation.
-/// @param y Vertical coordinate used by the operation.
-/// @param width Width in the coordinate or storage units used by the caller.
-/// @param height Height in the coordinate or storage units used by the caller.
-/// @param parent parent value consumed by this operation.
-/// @param menuId Identifier of menu.
-/// @param instance instance value consumed by this operation.
-/// @param param param value consumed by this operation.
-/// @returns Native ptr result produced by the call.
-extern function CreateWindowExWId(exStyle as u32, className as wstr, windowName as wstr, style as u32, x as int, y as int, width as int, height as int, parent as ptr, menuId as int, instance as ptr, param as ptr) from "user32.dll" symbol "CreateWindowExW" returns ptr
 /// Bind the native AdjustWindowRect API used by MiniIDE.
 /// @param rect rect value consumed by this operation.
 /// @param style style value consumed by this operation.
@@ -539,7 +509,7 @@ extern function AdjustWindowRect(rect as bytes, style as u32, hasMenu as bool) f
 /// @param hwnd hwnd value consumed by this operation.
 /// @param cmdShow cmdShow value consumed by this operation.
 /// @returns Native bool result produced by the call.
-extern function ShowWindow(hwnd as ptr, cmdShow as int) from "user32.dll" symbol "ShowWindow" returns bool
+extern function show_window(hwnd as ptr, cmdShow as int) from "user32.dll" symbol "ShowWindow" returns bool
 /// Bind the native UpdateWindow API used by MiniIDE.
 /// @param hwnd hwnd value consumed by this operation.
 /// @returns Native bool result produced by the call.
@@ -635,11 +605,11 @@ extern function ClientToScreen(hwnd as ptr, point as bytes) from "user32.dll" sy
 /// Bind the native SetFocus API used by MiniIDE.
 /// @param hwnd hwnd value consumed by this operation.
 /// @returns Native ptr result produced by the call.
-extern function SetFocus(hwnd as ptr) from "user32.dll" symbol "SetFocus" returns ptr
+extern function focus_control(hwnd as ptr) from "user32.dll" symbol "SetFocus" returns ptr
 /// Bind the native IsWindow API used by MiniIDE.
 /// @param hwnd hwnd value consumed by this operation.
 /// @returns Native bool result produced by the call.
-extern function IsWindow(hwnd as ptr) from "user32.dll" symbol "IsWindow" returns bool
+extern function is_alive(hwnd as ptr) from "user32.dll" symbol "IsWindow" returns bool
 /// Bind the native IsZoomed API used by MiniIDE.
 /// @param hwnd hwnd value consumed by this operation.
 /// @returns Native bool result produced by the call.
@@ -656,7 +626,7 @@ extern function MoveWindow(hwnd as ptr, x as int, y as int, width as int, height
 /// Bind the native BringWindowToTop API used by MiniIDE.
 /// @param hwnd hwnd value consumed by this operation.
 /// @returns Native bool result produced by the call.
-extern function BringWindowToTop(hwnd as ptr) from "user32.dll" symbol "BringWindowToTop" returns bool
+extern function raise_control(hwnd as ptr) from "user32.dll" symbol "BringWindowToTop" returns bool
 /// Bind the native SetWindowPos API used by MiniIDE.
 /// @param hwnd hwnd value consumed by this operation.
 /// @param insertAfter insertAfter value consumed by this operation.
@@ -707,7 +677,7 @@ extern function SendMessageW2Bytes(hwnd as ptr, msg as u32, wParam as bytes, lPa
 /// @param rect rect value consumed by this operation.
 /// @param erase erase value consumed by this operation.
 /// @returns Native bool result produced by the call.
-extern function InvalidateRect(hwnd as ptr, rect as ptr, erase as bool) from "user32.dll" symbol "InvalidateRect" returns bool
+extern function invalidate(hwnd as ptr, rect as ptr, erase as bool) from "user32.dll" symbol "InvalidateRect" returns bool
 /// Bind the native LoadLibraryW API used by MiniIDE.
 /// @param path Path of the file or directory used by the operation.
 /// @returns Native ptr result produced by the call.
@@ -750,13 +720,13 @@ extern function RtlMoveMemoryFromPtr(dst as bytes, src as ptr, len as u32) from 
 extern function InitCommonControlsEx(data as bytes) from "comctl32.dll" symbol "InitCommonControlsEx" returns bool
 /// Bind the native GetTickCount API used by MiniIDE.
 /// @returns Native u32 result produced by the call.
-extern function GetTickCount() from "kernel32.dll" symbol "GetTickCount" returns u32
+extern function ticks_ms() from "kernel32.dll" symbol "GetTickCount" returns u32
 /// Bind the native CreateMenu API used by MiniIDE.
 /// @returns Native ptr result produced by the call.
-extern function CreateMenu() from "user32.dll" symbol "CreateMenu" returns ptr
+extern function create_menu() from "user32.dll" symbol "CreateMenu" returns ptr
 /// Bind the native CreatePopupMenu API used by MiniIDE.
 /// @returns Native ptr result produced by the call.
-extern function CreatePopupMenu() from "user32.dll" symbol "CreatePopupMenu" returns ptr
+extern function create_popup_menu() from "user32.dll" symbol "CreatePopupMenu" returns ptr
 /// Bind the native DestroyMenu API used by MiniIDE.
 /// @param menu menu value consumed by this operation.
 /// @returns Native bool result produced by the call.
@@ -767,14 +737,14 @@ extern function DestroyMenu(menu as ptr) from "user32.dll" symbol "DestroyMenu" 
 /// @param id Stable identifier of the affected item.
 /// @param text Text consumed by the operation.
 /// @returns Native bool result produced by the call.
-extern function AppendMenuWId(menu as ptr, flags as u32, id as int, text as wstr) from "user32.dll" symbol "AppendMenuW" returns bool
+extern function menu_item(menu as ptr, flags as u32, id as int, text as wstr) from "user32.dll" symbol "AppendMenuW" returns bool
 /// Bind the native AppendMenuW API used by MiniIDE.
 /// @param menu menu value consumed by this operation.
 /// @param flags Bit flags controlling the operation.
 /// @param popup popup value consumed by this operation.
 /// @param text Text consumed by the operation.
 /// @returns Native bool result produced by the call.
-extern function AppendMenuWPopup(menu as ptr, flags as u32, popup as ptr, text as wstr) from "user32.dll" symbol "AppendMenuW" returns bool
+extern function menu_submenu(menu as ptr, flags as u32, popup as ptr, text as wstr) from "user32.dll" symbol "AppendMenuW" returns bool
 /// Bind the native SetMenu API used by MiniIDE.
 /// @param hwnd hwnd value consumed by this operation.
 /// @param menu menu value consumed by this operation.
@@ -790,7 +760,7 @@ extern function DrawMenuBar(hwnd as ptr) from "user32.dll" symbol "DrawMenuBar" 
 /// @param caption caption value consumed by this operation.
 /// @param flags Bit flags controlling the operation.
 /// @returns Native int result produced by the call.
-extern function MessageBoxW(hwnd as ptr, text as wstr, caption as wstr, flags as u32) from "user32.dll" symbol "MessageBoxW" returns int
+extern function message_box(hwnd as ptr, text as wstr, caption as wstr, flags as u32) from "user32.dll" symbol "MessageBoxW" returns int
 /// Bind the native TrackPopupMenu API used by MiniIDE.
 /// @param menu menu value consumed by this operation.
 /// @param flags Bit flags controlling the operation.
@@ -929,7 +899,7 @@ extern function CreateFontW(height as int, width as int, escapement as int, orie
 
 /// Bind the native Sleep API used by MiniIDE.
 /// @param ms ms value consumed by this operation.
-extern function Sleep(ms as int) from "kernel32.dll" symbol "Sleep" returns void
+extern function sleep_ms(ms as int) from "kernel32.dll" symbol "Sleep" returns void
 
 /// Pack red, green, and blue components into a Win32 COLORREF value.
 /// @param r r value consumed by this operation.
@@ -1186,16 +1156,6 @@ function toolbar_icon(kind)
   return _shell_small_icon("file.txt", FILE_ATTRIBUTE_NORMAL)
 end function
 
-/// Create icon static.
-/// @param parent parent value consumed by this operation.
-/// @param icon icon value consumed by this operation.
-function create_icon_static(parent, icon)
-  hwnd = create_child(parent, "STATIC", "", 0, SS_ICON, 0, 0, 22, 22)
-  if hwnd is void then return hwnd end if
-  if not(icon is void) then SendMessageWPtr(hwnd, STM_SETIMAGE, IMAGE_ICON, icon) end if
-  return hwnd
-end function
-
 /// Fill rect.
 /// @param hdc hdc value consumed by this operation.
 /// @param x Horizontal coordinate used by the operation.
@@ -1250,15 +1210,6 @@ function make_font(height, face, bold)
   weight = FW_NORMAL
   if bold then weight = FW_BOLD end if
   return CreateFontW(height, 0, 0, 0, weight, 0, 0, 0, 0, 0, 0, 0, 0, face)
-end function
-
-/// Initialize common control classes used by MiniIDE.
-function init_common_controls()
-  LoadLibraryW("Comctl32.dll")
-  data = bytes(8, 0)
-  _write_u32(data, 0, 8)
-  _write_u32(data, 4, ICC_TREEVIEW_CLASSES | ICC_TAB_CLASSES)
-  InitCommonControlsEx(data)
 end function
 
 /// Return the wide alloc.
@@ -1423,78 +1374,6 @@ function char_from_code(code)
   s = decode16Z(b)
   if typeof(s) != "string" then return "" end if
   return s
-end function
-
-/// Create main window.
-/// @param title Human-readable title presented to the user.
-/// @param width Width in the coordinate or storage units used by the caller.
-/// @param height Height in the coordinate or storage units used by the caller.
-function create_main_window(title, width, height)
-  style = WS_OVERLAPPEDWINDOW | WS_VISIBLE | WS_CLIPCHILDREN
-  rect = rect_bytes(0, 0, width, height)
-  AdjustWindowRect(rect, style, false)
-  win_w = _read_s32(rect, 8) - _read_s32(rect, 0)
-  win_h = _read_s32(rect, 12) - _read_s32(rect, 4)
-  hwnd = CreateWindowExW(0, "#32770", title, style, 80, 80, win_w, win_h, void, void, void, void)
-  if hwnd is void then return hwnd end if
-  ShowWindow(hwnd, SW_SHOW)
-  UpdateWindow(hwnd)
-  SetFocus(hwnd)
-  return hwnd
-end function
-
-/// Set menu bar.
-/// @param hwnd hwnd value consumed by this operation.
-/// @param menu menu value consumed by this operation.
-function set_menu_bar(hwnd, menu)
-  if hwnd is void then return end if
-  SetMenu(hwnd, menu)
-  DrawMenuBar(hwnd)
-end function
-
-/// Create child.
-/// @param parent parent value consumed by this operation.
-/// @param class_name class_name value consumed by this operation.
-/// @param title Human-readable title presented to the user.
-/// @param ex_style ex_style value consumed by this operation.
-/// @param style style value consumed by this operation.
-/// @param x Horizontal coordinate used by the operation.
-/// @param y Vertical coordinate used by the operation.
-/// @param w w value consumed by this operation.
-/// @param h h value consumed by this operation.
-function create_child(parent, class_name, title, ex_style, style, x, y, w, h)
-  return CreateWindowExW(ex_style, class_name, title, style | WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS, x, y, w, h, parent, void, void, void)
-end function
-
-/// Create child identifier.
-/// @param parent parent value consumed by this operation.
-/// @param class_name class_name value consumed by this operation.
-/// @param title Human-readable title presented to the user.
-/// @param ex_style ex_style value consumed by this operation.
-/// @param style style value consumed by this operation.
-/// @param x Horizontal coordinate used by the operation.
-/// @param y Vertical coordinate used by the operation.
-/// @param w w value consumed by this operation.
-/// @param h h value consumed by this operation.
-/// @param control_id Identifier of control.
-function create_child_id(parent, class_name, title, ex_style, style, x, y, w, h, control_id)
-  return CreateWindowExWId(ex_style, class_name, title, style | WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS, x, y, w, h, parent, control_id, void, void)
-end function
-
-/// Create tree.
-/// @param parent parent value consumed by this operation.
-/// @param control_id Identifier of control.
-function create_tree(parent, control_id)
-  style = WS_TABSTOP | WS_VSCROLL | TVS_HASBUTTONS | TVS_HASLINES | TVS_LINESATROOT | TVS_SHOWSELALWAYS | TVS_FULLROWSELECT
-  return create_child_id(parent, "SysTreeView32", "", 0, style, 0, 0, 100, 100, control_id)
-end function
-
-/// Create tab.
-/// @param parent parent value consumed by this operation.
-/// @param control_id Identifier of control.
-function create_tab(parent, control_id)
-  style = WS_TABSTOP | TCS_FOCUSNEVER
-  return create_child_id(parent, "SysTabControl32", "", 0, style, 0, 0, 100, 30, control_id)
 end function
 
 /// Set control font.
@@ -1699,7 +1578,7 @@ function tree_set_colors(hwnd, bg, text, line)
   SendMessageW(hwnd, TVM_SETBKCOLOR, 0, bg)
   SendMessageW(hwnd, TVM_SETTEXTCOLOR, 0, text)
   SendMessageW(hwnd, TVM_SETLINECOLOR, 0, line)
-  InvalidateRect(hwnd, void, true)
+  invalidate(hwnd, void, true)
 end function
 
 /// Send the hit test operation to a tree-view control.
@@ -1721,50 +1600,6 @@ end function
 function tab_clear(hwnd)
   if hwnd is void then return end if
   SendMessageW(hwnd, TCM_DELETEALLITEMS, 0, 0)
-end function
-
-/// Send the insert operation to a tab control.
-/// @param hwnd hwnd value consumed by this operation.
-/// @param index Zero-based index of the affected item.
-/// @param text Text consumed by the operation.
-/// @param param param value consumed by this operation.
-function tab_insert(hwnd, index, text, param)
-  if hwnd is void then return -1 end if
-  text_ptr = _wide_alloc(text)
-  if text_ptr is void then return -1 end if
-  item = bytes(40, 0)
-  _write_u32(item, 0, TCIF_TEXT | TCIF_PARAM)
-  _write_ptr(item, 16, text_ptr)
-  _write_u32(item, 24, len(text))
-  _write_ptr(item, 32, param)
-  rc = SendMessageWBytes(hwnd, TCM_INSERTITEMW, index, item)
-  _wide_free(text_ptr)
-  return rc
-end function
-
-/// Return cur selection from a tab control.
-/// @param hwnd hwnd value consumed by this operation.
-function tab_get_cur_sel(hwnd)
-  if hwnd is void then return -1 end if
-  return SendMessageW(hwnd, TCM_GETCURSEL, 0, 0)
-end function
-
-/// Send the set cur selection operation to a tab control.
-/// @param hwnd hwnd value consumed by this operation.
-/// @param index Zero-based index of the affected item.
-function tab_set_cur_sel(hwnd, index)
-  if hwnd is void then return end if
-  SendMessageW(hwnd, TCM_SETCURSEL, index, 0)
-end function
-
-/// Send the set item size operation to a tab control.
-/// @param hwnd hwnd value consumed by this operation.
-/// @param width Width in the coordinate or storage units used by the caller.
-/// @param height Height in the coordinate or storage units used by the caller.
-function tab_set_item_size(hwnd, width, height)
-  if hwnd is void then return end if
-  lp = (height << 16) | (width & 0xFFFF)
-  SendMessageW(hwnd, TCM_SETITEMSIZE, 0, lp)
 end function
 
 /// Send the hit test operation to a tab control.
@@ -1981,7 +1816,7 @@ end function
 function edit_set_background(hwnd, color)
   if hwnd is void then return end if
   SendMessageW(hwnd, EM_SETBKGNDCOLOR, 0, color)
-  InvalidateRect(hwnd, void, true)
+  invalidate(hwnd, void, true)
 end function
 
 /// Open project dialog.
@@ -2095,7 +1930,7 @@ function edit_set_redraw(hwnd, enabled)
   if enabled then flag = 1 end if
   SendMessageW(hwnd, WM_SETREDRAW, flag, 0)
   if enabled then
-    InvalidateRect(hwnd, void, true)
+    invalidate(hwnd, void, true)
     UpdateWindow(hwnd)
   end if
 end function
@@ -2162,5 +1997,27 @@ function rich_set_all_color(hwnd, color)
   _write_u32(fmt, 8, 0)
   _write_u32(fmt, 20, color)
   SendMessageWBytes(hwnd, EM_SETCHARFORMAT, SCF_ALL, fmt)
-  InvalidateRect(hwnd, void, true)
+  invalidate(hwnd, void, true)
 end function
+
+/// @internal
+extern function ShellExecuteW(hwnd as ptr, operation as wstr, file as wstr, parameters as ptr, directory as ptr, show as int) from "shell32.dll" returns ptr
+
+/// Open a file or URI using the desktop association.
+function open_external(hwnd, path)
+  ShellExecuteW(hwnd, "open", path, void, void, SW_SHOW)
+end function
+
+/// Read one pending window event.
+function next_event(msg)
+  return PeekMessageW(msg, void, 0, 0, PM_REMOVE)
+end function
+
+/// Pass unhandled input to the native widget.
+function dispatch_event(msg)
+  TranslateMessage(msg)
+  DispatchMessageW(msg)
+end function
+
+/// @internal
+extern function post_event(hwnd as ptr, msg as u32, wp as u32, lp as ptr) from "user32.dll" symbol "PostMessageW" returns bool

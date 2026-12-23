@@ -224,7 +224,11 @@ function relativePath(repo, file)
   absolute = repo_api.absolute(file)
   root = repo_api.absolute(repo.root)
   if absolute == "" or root == "" then return "" end if
+#if TARGET_OS == "linux"
+  if not s.startsWith(absolute, root + "/") then return "" end if
+#else
   if s.startsWith(s.toLowerAscii(absolute), s.toLowerAscii(root + "\\")) == false then return "" end if
+#endif
   path = s.substr(absolute, len(root) + 1, len(absolute) - len(root) - 1)
   path = s.replaceAll(path, "\\", "/")
   if path == "" or path == ".git" or s.startsWith(path, ".git/") then return "" end if

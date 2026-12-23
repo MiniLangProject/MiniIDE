@@ -267,7 +267,11 @@ function changes(repo)
         if previous.oid != entry.oid then staged = "M" end if
       end if
       working = ""
+#if TARGET_OS == "linux"
+      path = fs.joinPath(repo.root, entry.path)
+#else
       path = fs.joinPath(repo.root, s.replaceAll(entry.path, "/", "\\"))
+#endif
       if fs.isFile(path) == false then
         working = "D"
       else

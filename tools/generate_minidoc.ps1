@@ -18,8 +18,8 @@ if ([string]::IsNullOrWhiteSpace($MiniDoc)) { throw 'MiniDoc was not found. Pass
 $versionText = (& $MiniDoc --version | Out-String).Trim()
 if ($LASTEXITCODE -ne 0) { throw "MiniDoc could not report its version: $MiniDoc" }
 $versionMatch = [regex]::Match($versionText, 'MiniDoc\s+(\d+\.\d+\.\d+)')
-if (-not $versionMatch.Success -or [version]$versionMatch.Groups[1].Value -lt [version]'0.4.9') {
-    throw "MiniIDE API documentation requires MiniDoc 0.4.9 or newer; found '$versionText'. Update the sibling MiniDoc build or pass -MiniDoc."
+if (-not $versionMatch.Success -or [version]$versionMatch.Groups[1].Value -lt [version]'0.5.0') {
+    throw "MiniIDE API documentation requires MiniDoc 0.5.0 or newer; found '$versionText'. Update the sibling MiniDoc build or pass -MiniDoc."
 }
 if ([string]::IsNullOrWhiteSpace($CompilerRoot)) {
     $releases = @(Get-ChildItem -LiteralPath $workspace -Directory -Filter 'release_*_ml' |

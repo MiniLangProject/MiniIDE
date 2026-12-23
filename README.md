@@ -3,10 +3,10 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Language: MiniLang](https://img.shields.io/badge/written%20in-MiniLang-5b5bd6.svg)](.)
 
-MiniIDE is a small native Windows IDE for MiniLang, written in MiniLang.
-It is intentionally lightweight: no Electron shell, no web runtime, and no
-large framework. The application uses Win32 controls directly and focuses on
-the core edit/build/run loop for MiniLang projects.
+MiniIDE is a native MiniLang IDE built with [MiniGui](https://github.com/MiniLangProject/MiniGui).
+It uses the MiniGui application, window, control and event APIs directly from
+MiniLang. MiniGui's dock layout places the project tree, editor, document tabs
+and output panels as the window changes size.
 
 ## API documentation
 
@@ -20,7 +20,7 @@ pwsh .\tools\generate_minidoc.ps1
 pwsh .\tools\generate_minidoc.ps1 -Check
 ```
 
-Regenerating the committed reference requires MiniDoc 0.4.9 or newer. The
+Regenerating the committed reference requires MiniDoc 0.5.0 or newer for mixed .ml and .ml2 imports. The
 script uses `MINIDOC_EXE` or a sibling `MiniDoc\build\minidoc.exe`; pass
 `-MiniDoc` to select another executable.
 
@@ -34,19 +34,55 @@ must be on `PATH` when a Python tool or compiler is selected.
 
 ## Current Status
 
-MiniIDE is an MVP-level IDE with a working native Windows UI. It can open and
+MiniIDE has native Windows x64 and Linux x64 builds. It can open and
 create MiniLang projects, edit source files, compile and run programs, run test
 entries, display compiler diagnostics, navigate symbols, render local Markdown
 help, and switch between dark and light themes.
 
-The repository currently targets Windows because the UI is built directly on
-Win32 APIs and RichEdit.
+MiniGui owns the workspace and custom dialogs. The editor uses a MiniGui
+RichTextBox with a separate folding and breakpoint margin. GTK 3 and RichEdit
+provide native text operations on Linux and Windows respectively. On Linux,
+Open Externally launches the desktop media player for audio and video.
+
+## Linux build and run
+
+Place MiniIDE, MiniGui 0.4.0 and MiniLangCompilerPy side by side. The Linux
+build uses MiniGui's GTK backend sources and the Python compiler's Linux
+target. The compiler entry point is named `mlc_win64.py` on both hosts.
+For other checkout locations, set `MINIGUI_ROOT` and `MINILANG_ROOT` to
+absolute paths. On Ubuntu 24.04 x86-64, run these commands from MiniIDE.
+
+```bash
+sudo apt install build-essential pkg-config python3 libgtk-3-dev \
+  libgtksourceview-4-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev
+bash tools/build_linux.sh
+./build/linux/miniide ./examples/hello
+```
+
+Keep `miniide`, `libminiide.so` and the matching `libminigui_gtk.so` together.
+The build compiles MiniIDE's editor extensions into the MiniGui backend.
+Use `bash tools/build_linux.sh --native-only` to rebuild both libraries.
+Projects can set `compiler=/absolute/path/to/MiniLangCompilerPy/mlc_win64.py`
+in `.miniide.cfg`. A shared project output such as `build/app.exe` becomes
+`build/linux/app` on Linux. Clean, Run and Tests use the corresponding Linux
+paths. MiniIDE accepts both slash styles in project files.
+
+For Linux tests, install the following additional packages. The UI test
+starts its own Xvfb display and uses a temporary project. The integration
+tests exercise GDB, the instrumented debugger, selected tests and Git.
+
+```bash
+sudo apt install git gdb python3-pil xvfb xauth xdotool
+bash tests/run_linux.sh
+```
+
+Run `bash tests/linux_smoke.sh` for the GTK test alone after building.
 
 ## Features
 
-- Native Win32 application written in MiniLang.
-- Project tree using `SysTreeView32`.
-- Editor tabs using `SysTabControl32`.
+- Native MiniGui application written in MiniLang.
+- MiniGui TreeView with project icons and context menus.
+- MiniGui TabControl for open documents.
 - RichEdit-based source editor with dirty-file tracking.
 - MiniLang syntax highlighting.
 - Build, rebuild, clean, stop, run, and run-tests commands.
@@ -192,8 +228,9 @@ the choice is stored in `.miniide.cfg` and overrides automatic selection.
 under `build/minidoc/`; **View Project MiniDoc** opens its Markdown index in
 MiniIDE. Links between generated Markdown pages and anchors open inside the
 IDE. MiniPixels projects first generate missing `generated.assets` modules
-so MiniDoc can resolve their imports. A sibling `MiniDoc/build/minidoc.exe` is
-required. View Project MiniDoc regenerates documentation when source files,
+so MiniDoc can resolve their imports. This requires a sibling
+`MiniDoc/build/minidoc` on Linux or `MiniDoc/build/minidoc.exe` on Windows.
+View Project MiniDoc regenerates documentation when source files,
 the project manifest, or MiniDoc configuration are newer than the generated
 Markdown; already open Markdown tabs reload changed output. MiniDoc uses the
 selected compiler's standard library when the project config does not specify
@@ -209,12 +246,17 @@ src/
   editor/         Editor buffer helpers.
   help/           Language-reference lookup and search helpers.
   lang/           MiniLang syntax and symbol helpers.
-  platform/       Win32 declarations and native UI wrappers.
+  platform/       GTK and Windows adapters for native editor operations.
   project/        Project files, .miniide.cfg parsing, and project templates.
-  ui/             Theme, Markdown rendering, and command palette helpers.
-  main.ml         Win32 application shell, layout, command dispatch, and startup.
+  ui/desktop.ml   MiniGui control creation, events and dialog lifetime.
+  ui/workspace.ml MiniGui dock layout, command row and panel colors.
+  ui/             Theme, Markdown rendering, gallery and command palette helpers.
+  main.ml         Application state, command dispatch, editor logic and startup.
+
+native/linux/     GTK editor extensions and POSIX, GLib and libsoup services.
 
 tests/
+  run_linux.sh    Linux integration tests and isolated GTK smoke test.
   run_tests.ps1   Windows test runner and UI smoke test.
   *_test.ml       Focused MiniLang regression tests.
 
@@ -233,7 +275,7 @@ Generated output belongs in `build/` folders and is ignored by Git.
 
 ## External Compiler Dependency
 
-MiniIDE builds projects with either the self-hosted `mlc_win64.exe` or the
+MiniIDE builds projects with a self-hosted compiler or the
 Python `mlc_win64.py` compiler. The AST based editor queries and source
 instrumentation need the Python compiler frontend even when the ML compiler
 performs the final build.
@@ -258,31 +300,36 @@ The checked-in `.miniide.cfg.example` can be copied to `.miniide.cfg` for local
 configuration. `.miniide.cfg` itself is ignored because it usually contains
 machine-specific paths.
 
-## Requirements
+## Windows requirements
 
 - Windows x64.
 - PowerShell.
 - Git, for repository development and the native Git integration test oracle.
-- A local MiniLang 1.3.17 ML or Python compiler.
+- MiniLang Python compiler and standard library (tested with 1.3.40).
+- MiniGui 0.4.0 including its Windows x64 native extension.
 - Python for MiniPixels integration, AST editor queries, the debugger, and
   individual test cases. Pillow is needed for image and sprite previews.
 - GDB on `PATH` for native source-level debugging; MSVC x64 `link.exe` only
   when Windows PDB generation is enabled.
 - RichEdit/MSFTEDIT support, available on normal Windows installations.
 
-## Build
+## Windows build
 
-From the repository root, with the 1.3.17 Python compiler release in the parent workspace:
+Place MiniIDE, MiniGui and MiniLangCompilerPy side by side. From MiniIDE run
 
 ```powershell
-python ..\release_1_3_17_py\mlc_win64.py .\src\main.ml .\build\MiniIDE.exe -I .\src -I ..\release_1_3_17_py --keep-going --max-errors 160 --subsystem windows
+pwsh .\tools\build.ps1
 ```
 
-This writes:
+The build imports MiniGuiLib from the sibling MiniGui directory and places
+`minigui_extra.dll` next to `build\MiniIDE.exe`. Keep both files together
+when distributing or moving MiniIDE. If the DLL is missing, the script runs
+MiniGui's `native\windows\build.ps1`, which needs Visual Studio C++ x64 build
+tools and may download the WebView2 SDK. A MiniGui release containing the
+DLL avoids that build step.
 
-```text
-build\MiniIDE.exe
-```
+Pass `-MiniGuiRoot` and `-Compiler` to select other paths for MiniGui and
+`mlc_win64.py`. Use `-Name MiniIDE_dev.exe` to build while MiniIDE is running.
 
 The IDE project file uses `build\MiniIDE_dev.exe` as its normal development
 output so that a running `build\MiniIDE.exe` is not overwritten from inside the
@@ -302,7 +349,7 @@ Open a specific project root:
 .\build\MiniIDE.exe .\examples\hello
 ```
 
-Inside MiniIDE, use `File > Run` or the Run ribbon button to run the active
+Inside MiniIDE, use `File > Run` or the Run toolbar button to run the active
 project executable. MiniIDE checks whether the executable is missing or older
 than the project sources/configuration; if needed, it compiles first and starts
 the program after a successful build.
@@ -330,7 +377,7 @@ The full test runner:
   execution, and the debugger control protocol when Python is available;
 - compiles and runs project-loader tests;
 - compiles MiniIDE to an isolated temporary executable;
-- starts MiniIDE and runs a Win32 message-based UI smoke test;
+- opens a hidden MiniGui workspace and exercises native control events;
 - verifies background compilation;
 - verifies auto-compile-before-run;
 - verifies test build/run behavior;
@@ -362,7 +409,8 @@ testEntry=tests\main_test.ml
 runArgs=
 workingDir=.
 importPath=src
-importPath=MiniLangCompilerML
+importPath=..\MiniGui
+importPath=..\MiniLangCompilerPy
 ```
 
 Common keys:

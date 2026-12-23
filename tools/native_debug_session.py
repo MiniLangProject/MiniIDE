@@ -198,14 +198,15 @@ def sync_breakpoints(gdb: GdbMi, project: Path, path: Path, installed: dict[str,
 def compile_debug(project: Path, entry: Path, compiler: Path, includes: list[Path], pdb: bool) -> Path:
     debug_dir = project / "build" / "miniide-debug"
     debug_dir.mkdir(parents=True, exist_ok=True)
-    output = debug_dir / "native.exe"
+    output = debug_dir / ("native.exe" if sys.platform == "win32" else "native")
     command = [sys.executable, str(compiler)] if compiler.suffix.lower() == ".py" else [str(compiler)]
     compiler_root = compiler.parent if compiler.suffix.lower() == ".py" else compiler.parent.parent
     command += [str(entry), str(output), "-I", str(compiler_root)]
     for include in includes:
         command += ["-I", str(include.resolve())]
-    command += ["--subsystem", "console", "--keep-going", "--max-errors", "80", "--debug-info"]
-    if pdb:
+    command += ["--target", "linux-x64"] if sys.platform.startswith("linux") else ["--subsystem", "console"]
+    command += ["--keep-going", "--max-errors", "80", "--debug-info"]
+    if pdb and sys.platform == "win32":
         command.append("--pdb")
     print("MINIIDE_DEBUG_BUILD\tnative DWARF source symbols", flush=True)
     result = subprocess.run(command, cwd=project, text=True, stdout=subprocess.PIPE,

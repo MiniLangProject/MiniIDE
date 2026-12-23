@@ -78,8 +78,14 @@ end function
 function _relative(root, path)
   if typeof(root) != "string" or typeof(path) != "string" then return path end if
   prefix = root
+#if TARGET_OS == "linux"
+  if s.endsWith(prefix, "/") == false then prefix = prefix + "/" end if
+  matches = s.startsWith(path, prefix)
+#else
   if s.endsWith(prefix, "\\") == false and s.endsWith(prefix, "/") == false then prefix = prefix + "\\" end if
-  if s.startsWith(s.toLowerAscii(path), s.toLowerAscii(prefix)) then
+  matches = s.startsWith(s.toLowerAscii(path), s.toLowerAscii(prefix))
+#endif
+  if matches then
     return s.substr(path, len(prefix), len(path) - len(prefix))
   end if
   return path
@@ -149,7 +155,11 @@ end function
 function _module_to_path(target)
   if typeof(target) != "string" or target == "" then return "" end if
   if s.endsWith(s.toLowerAscii(target), ".ml") then return target end if
+#if TARGET_OS == "linux"
+  return s.replaceAll(target, ".", "/") + ".ml"
+#else
   return s.replaceAll(target, ".", "\\") + ".ml"
+#endif
 end function
 
 /// Try to resolve an import candidate against the current file, root, and import paths.

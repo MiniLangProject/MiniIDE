@@ -21,6 +21,11 @@ package ai.provider
 import std.string as s
 import std.string_builder as sb
 
+#if TARGET_OS == "linux"
+import std.process as proc
+/// @internal
+extern function ide_post(url as cstr, key as cstr, body as cstr, insecure as bool, status as bytes) from "$ORIGIN/libminiide.so" returns cstr
+#else
 /// Invokes the native WinHttpOpen entry point used by the ai provider module.
 /// @param agent agent value consumed by this operation.
 /// @param accessType accessType value consumed by this operation.
@@ -102,6 +107,7 @@ extern function GetEnvironmentVariableW(name as wstr, buffer as buffer, size as 
 /// Invokes the native GetLastError entry point used by the ai provider module.
 /// @returns Native u32 result produced by the call.
 extern function GetLastError() from "kernel32.dll" returns u32
+#endif
 
 /// Defines the winhttp access type default proxy constant used by the ai provider module.
 const WINHTTP_ACCESS_TYPE_DEFAULT_PROXY = 0
@@ -394,6 +400,11 @@ end function
 /// Performs the _env_value operation for the ai provider module.
 /// @param name Name of the affected item.
 function _env_value(name)
+#if TARGET_OS == "linux"
+  value = try(proc.environment(name))
+  if typeof(value) != "string" then return "" end if
+  return value
+#else
   if typeof(name) != "string" or name == "" then return "" end if
   // 32768 UTF-16 bytes leaves room for the maximum Windows environment variable value.
   buf = bytes(32768, 0)
@@ -403,6 +414,7 @@ function _env_value(name)
   value = decode16Z(buf)
   if typeof(value) != "string" then return "" end if
   return value
+#endif
 end function
 
 /// Resolve the configured API key without exposing it in logs.
@@ -421,6 +433,20 @@ function _api_key_result(config)
   return [true, api_key, ""]
 end function
 
+#if TARGET_OS == "linux"
+/// Send a JSON request via the Linux system TLS stack.
+/// @internal
+function _http_post_json(url, api_key, body, allow_insecure_tls)
+  parsed = _parse_url(url)
+  if parsed.ok == false then return HttpResult(false, 0, "", parsed.error, parsed.error) end if
+  status = bytes(4, 0)
+  reply = ide_post(url, api_key, body, allow_insecure_tls, status)
+  code = _u32le4(status)
+  if code == 0 then return HttpResult(false, 0, "", reply, "HTTP request failed") end if
+  if code < 200 or code >= 300 then return HttpResult(false, code, reply, "Provider returned HTTP " + code, "HTTP " + code) end if
+  return HttpResult(true, code, reply, "", "HTTP " + code)
+end function
+#else
 /// Closes http owned by the ai provider module.
 /// @param handle Native or runtime handle used by the operation.
 function _close_http(handle)
@@ -546,6 +572,8 @@ function _http_post_json(url, api_key, body, allow_insecure_tls)
   if status < 200 or status >= 300 then return HttpResult(false, status, body_text, "Provider returned HTTP " + status, log + "\r\nHTTP " + status) end if
   return HttpResult(true, status, body_text, "", log + "\r\nHTTP " + status)
 end function
+#endif
+
 
 /// Performs the _json_unescape_char operation for the ai provider module.
 /// @param escaped escaped value consumed by this operation.

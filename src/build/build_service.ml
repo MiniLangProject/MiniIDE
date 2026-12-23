@@ -19,8 +19,25 @@ package build.build_service
 // Compiler adapter for MiniIDE.
 
 import std.fs as fs
+import "project/project.ml" as projects
 import std.string as s
 
+#if TARGET_OS == "linux"
+/// @internal
+extern function ide_mkdir(path as cstr) from "$ORIGIN/libminiide.so" returns bool
+/// @internal
+extern function ide_mtime(path as cstr) from "$ORIGIN/libminiide.so" returns int
+/// @internal
+extern function ide_spawn(cwd as cstr, command as cstr, log as cstr) from "$ORIGIN/libminiide.so" returns ptr
+/// @internal
+extern function ide_status(job as ptr) from "$ORIGIN/libminiide.so" returns int
+/// @internal
+extern function ide_job_free(job as ptr) from "$ORIGIN/libminiide.so" returns void
+/// @internal
+extern function ide_stop(job as ptr) from "$ORIGIN/libminiide.so" returns void
+import std.time as clock
+import std.process as proc
+#else
 /// Creates output directories required by the build service.
 /// @param path Path of the file or directory used by the operation.
 /// @param securityAttributes securityAttributes value consumed by this operation.
@@ -81,6 +98,7 @@ extern function CloseHandle(handle as ptr) from "kernel32.dll" symbol "CloseHand
 /// Bind the native Sleep API used by MiniIDE.
 /// @param ms ms value consumed by this operation.
 extern function Sleep(ms as int) from "kernel32.dll" symbol "Sleep" returns void
+#endif
 
 /// Defines the invalid handle value constant used by the build build service module.
 const INVALID_HANDLE_VALUE = -1
@@ -219,6 +237,9 @@ end function
 /// Return the last write timestamp stored in Win32 file attributes.
 /// @param path Path of the file or directory used by the operation.
 function _file_write_time(path)
+#if TARGET_OS == "linux"
+  return ide_mtime(path)
+#else
   if typeof(path) != "string" or path == "" then return -1 end if
   if fs.exists(path) == false then return -1 end if
   data = bytes(40, 0)
@@ -227,6 +248,7 @@ function _file_write_time(path)
   low = _u32_value(_read_u32(data, 20))
   high = _u32_value(_read_u32(data, 24))
   return low + high * 4294967296
+#endif
 end function
 
 /// Return true when a path points at a MiniLang source file.
@@ -243,13 +265,21 @@ end function
 /// @param x Horizontal coordinate used by the operation.
 function _q(x)
   if typeof(x) != "string" then return "\"\"" end if
+#if TARGET_OS == "linux"
+  return "'" + s.replaceAll(x, "'", "'\\''") + "'"
+#else
   return "\"" + x + "\""
+#endif
 end function
 
 /// Prefix a Python compiler script with the Python interpreter.
 /// @param compiler Path to the selected compiler executable or script.
 function compiler_command(compiler)
+#if TARGET_OS == "linux"
+  if s.endsWith(s.toLowerAscii(compiler), ".py") then return "python3 " + _q(compiler) end if
+#else
   if s.endsWith(s.toLowerAscii(compiler), ".py") then return "python " + _q(compiler) end if
+#endif
   return _q(compiler)
 end function
 
@@ -257,11 +287,18 @@ end function
 /// @param a a value consumed by this operation.
 /// @param b b value consumed by this operation.
 function _path_join(a, b)
+#if TARGET_OS == "linux"
+  if typeof(b) != "string" or b == "" then return a end if
+  b = s.replaceAll(b, "\\", "/")
+  if typeof(a) != "string" or a == "" or s.startsWith(b, "/") then return b end if
+  return fs.joinPath(a, b)
+#else
   if typeof(a) != "string" or a == "" then return b end if
   if typeof(b) != "string" or b == "" then return a end if
   last = a[len(a) - 1]
   if last == "\\" or last == "/" then return a + b end if
   return a + "\\" + b
+#endif
 end function
 
 /// Return the directory portion of a path.
@@ -302,13 +339,22 @@ end function
 function _ensure_dir(path)
   if typeof(path) != "string" or path == "" or path == "." then return true end if
   if fs.exists(path) then return true end if
+#if TARGET_OS == "linux"
+  ide_mkdir(path)
+#else
   CreateDirectoryW(path, void)
+#endif
   return fs.exists(path)
 end function
 
 /// Read a build log file, returning an empty string on failure.
 /// @param log_path Path associated with log.
 function _read_log(log_path)
+#if TARGET_OS == "linux"
+  text = try(fs.readAllText(log_path))
+  if typeof(text) != "string" then return "" end if
+  return text
+#else
   // The child retains a writable handle. Read with sharing enabled so debug
   // stops and compiler output appear before the child exits.
   handle = CreateFileWSharedRead(log_path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, void, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, void)
@@ -340,6 +386,7 @@ function _read_log(log_path)
   text = try(fs.readAllText(log_path))
   if typeof(text) == "string" then return text end if
   return ""
+#endif
 end function
 
 /// Return the last index of a character in a string.
@@ -521,8 +568,13 @@ end function
 function workspace_compiler(project, kind)
   root = "."
   if typeof(project) == "struct" then root = project.root end if
+#if TARGET_OS == "linux"
+  executable = "build/mlc_linux_x64"
+  fallback = "MiniLangCompilerML/build/mlc_linux_x64"
+#else
   executable = "build\\mlc_win64.exe"
   fallback = "MiniLangCompilerML\\build\\mlc_win64.exe"
+#endif
   if kind == "python" then
     executable = "mlc_win64.py"
     fallback = "MiniLangCompilerPy\\mlc_win64.py"
@@ -550,6 +602,15 @@ function workspace_compiler(project, kind)
   end for
   if best != "" then return best end if
   if fallback_path != "" then return fallback_path end if
+#if TARGET_OS == "linux"
+  // Projects outside the checkout can use the compiler beside MiniIDE.
+  base = _dirname(proc.executablePath())
+  for i = 0 to 4
+    candidate = _resolve(base, fallback)
+    if fs.exists(candidate) then return candidate end if
+    base = _resolve(base, "..")
+  end for
+#endif
   return _resolve(root, fallback)
 end function
 
@@ -606,7 +667,7 @@ function _compile_paths(project, compiler_override, keep_going, max_errors, subs
   end if
 
   input_path = _resolve(root, entry)
-  output_path = _resolve(root, output)
+  output_path = _resolve(root, projects.target_output(output))
   out_dir = _dirname(output_path)
   _ensure_dir(out_dir)
 
@@ -625,7 +686,11 @@ function _compile_paths(project, compiler_override, keep_going, max_errors, subs
   if keep_going then
     cmd = cmd + " --keep-going --max-errors " + max_errors
   end if
+#if TARGET_OS == "linux"
+  cmd = cmd + " --target linux-x64"
+#else
   cmd = cmd + " --subsystem " + subsystem
+#endif
   if len(imports) > 0 then
     for i = 0 to len(imports) - 1
       inc = imports[i]
@@ -648,6 +713,16 @@ function _failed_job(log_path, command_line, compiler, message)
   return BuildJob(void, void, -1, log_path, log_text, command_line, compiler, false)
 end function
 
+#if TARGET_OS == "linux"
+/// Execute a process in a private group with stdout and stderr redirected.
+/// @internal
+function _launch(root, cmd, log_path, tool)
+  child = ide_spawn(root, cmd, log_path)
+  if child == 0 or child is void then return _failed_job(log_path, cmd, tool, "Could not start " + tool + " " + _read_log(log_path)) end if
+  return BuildJob(child, void, STILL_ACTIVE, log_path, "", cmd, tool, true)
+end function
+#endif
+
 /// Start a background tool with the same captured output and cancellation as builds.
 /// @param root Working directory of the tool.
 /// @param executable Executable or Python script path.
@@ -658,6 +733,9 @@ function start_tool(root, executable, args, log_path)
   _ensure_dir(_dirname(log_path))
   wr = fs.writeAllText(log_path, "")
   if typeof(wr) == "error" then return _failed_job(log_path, cmd, executable, "Tool start failed: cannot write " + log_path) end if
+#if TARGET_OS == "linux"
+  return _launch(root, cmd, log_path, executable)
+#else
   sa = bytes(24, 0)
   _write_u32(sa, 0, 24)
   _write_ptr(sa, 8, 0)
@@ -675,6 +753,7 @@ function start_tool(root, executable, args, log_path)
   CloseHandle(log_handle)
   if ok == false then return _failed_job(log_path, cmd, executable, "Tool start failed: CreateProcessW failed.\r\nCommand: " + cmd) end if
   return BuildJob(_read_ptr(pi, 0), _read_ptr(pi, 8), STILL_ACTIVE, log_path, "", cmd, executable, true)
+#endif
 end function
 
 /// Start compile with options.
@@ -697,6 +776,9 @@ function start_compile_with_options(project, compiler_override, keep_going, max_
     return _failed_job(log_path, cmd, compiler, "Build start failed: cannot write log file " + log_path)
   end if
 
+#if TARGET_OS == "linux"
+  return _launch(root, cmd, log_path, compiler)
+#else
   sa = bytes(24, 0)
   _write_u32(sa, 0, 24)
   _write_ptr(sa, 8, 0)
@@ -724,6 +806,7 @@ function start_compile_with_options(project, compiler_override, keep_going, max_
   process = _read_ptr(pi, 0)
   thread = _read_ptr(pi, 8)
   return BuildJob(process, thread, STILL_ACTIVE, log_path, "", cmd, compiler, true)
+#endif
 end function
 
 /// Start a compile job using an explicit compiler path.
@@ -746,7 +829,7 @@ function _run_paths(project)
     run_args = project.run_args
     working_dir = project.working_dir
   end if
-  output_path = _resolve(root, output)
+  output_path = _resolve(root, projects.target_output(output))
   out_dir = _dirname(output_path)
   _ensure_dir(out_dir)
   log_path = _path_join(out_dir, "last_run.log")
@@ -764,7 +847,7 @@ function _test_output_path(root, name)
   safe = name
   if typeof(safe) != "string" or safe == "" then safe = "tests" end if
   safe = s.replaceAll(safe, " ", "_")
-  return _path_join(root, "build\\" + safe + "_tests.exe")
+  return _path_join(root, projects.target_output("build\\" + safe + "_tests.exe"))
 end function
 
 /// Build the input, output, and log paths for compiling tests.
@@ -809,7 +892,11 @@ function _test_compile_paths_for_entry(project, test_entry_override, compiler_ov
   if keep_going then
     cmd = cmd + " --keep-going --max-errors " + max_errors
   end if
+#if TARGET_OS == "linux"
+  cmd = cmd + " --target linux-x64"
+#else
   cmd = cmd + " --subsystem " + subsystem
+#endif
   if len(imports) > 0 then
     for i = 0 to len(imports) - 1
       inc = imports[i]
@@ -854,7 +941,7 @@ function clean_project(project)
     output = project.output
   end if
 
-  output_path = _resolve(root, output)
+  output_path = _resolve(root, projects.target_output(output))
   output_dir = _dirname(output_path)
   test_output = _test_output_path(root, name)
   test_dir = _dirname(test_output)
@@ -905,6 +992,9 @@ function start_test_compile_with_options(project, compiler_override, keep_going,
     return _failed_job(log_path, cmd, compiler, "Test build start failed: cannot write log file " + log_path)
   end if
 
+#if TARGET_OS == "linux"
+  return _launch(root, cmd, log_path, compiler)
+#else
   sa = bytes(24, 0)
   _write_u32(sa, 0, 24)
   _write_ptr(sa, 8, 0)
@@ -932,6 +1022,7 @@ function start_test_compile_with_options(project, compiler_override, keep_going,
   process = _read_ptr(pi, 0)
   thread = _read_ptr(pi, 8)
   return BuildJob(process, thread, STILL_ACTIVE, log_path, "", cmd, compiler, true)
+#endif
 end function
 
 /// Start compiling a specific test file as the test entry.
@@ -960,6 +1051,9 @@ function start_test_file_compile_with_options(project, test_file, compiler_overr
     return _failed_job(log_path, cmd, compiler, "Test build start failed: cannot write log file " + log_path)
   end if
 
+#if TARGET_OS == "linux"
+  return _launch(root, cmd, log_path, compiler)
+#else
   sa = bytes(24, 0)
   _write_u32(sa, 0, 24)
   _write_ptr(sa, 8, 0)
@@ -987,6 +1081,7 @@ function start_test_file_compile_with_options(project, test_file, compiler_overr
   process = _read_ptr(pi, 0)
   thread = _read_ptr(pi, 8)
   return BuildJob(process, thread, STILL_ACTIVE, log_path, "", cmd, compiler, true)
+#endif
 end function
 
 /// Build the executable and log paths used by a test run job.
@@ -1025,6 +1120,9 @@ function start_test_output(project)
     return _failed_job(log_path, cmd, output_path, "Test run start failed: cannot write log file " + log_path)
   end if
 
+#if TARGET_OS == "linux"
+  return _launch(root, cmd, log_path, output_path)
+#else
   sa = bytes(24, 0)
   _write_u32(sa, 0, 24)
   _write_ptr(sa, 8, 0)
@@ -1052,6 +1150,7 @@ function start_test_output(project)
   process = _read_ptr(pi, 0)
   thread = _read_ptr(pi, 8)
   return BuildJob(process, thread, STILL_ACTIVE, log_path, "", cmd, output_path, true)
+#endif
 end function
 
 /// Return true when source files are newer than the built output.
@@ -1111,6 +1210,9 @@ function start_run_output(project)
     return _failed_job(log_path, cmd, output_path, "Run start failed: cannot write log file " + log_path)
   end if
 
+#if TARGET_OS == "linux"
+  return _launch(root, cmd, log_path, output_path)
+#else
   sa = bytes(24, 0)
   _write_u32(sa, 0, 24)
   _write_ptr(sa, 8, 0)
@@ -1138,6 +1240,7 @@ function start_run_output(project)
   process = _read_ptr(pi, 0)
   thread = _read_ptr(pi, 8)
   return BuildJob(process, thread, STILL_ACTIVE, log_path, "", cmd, output_path, true)
+#endif
 end function
 
 /// Return true when a build job was started successfully.
@@ -1161,10 +1264,14 @@ end function
 function job_exit_code(job)
   if typeof(job) != "struct" then return -1 end if
   if job.started == false then return job.exit_code end if
+#if TARGET_OS == "linux"
+  return ide_status(job.process)
+#else
   code = bytes(4, 0)
   ok = GetExitCodeProcess(job.process, code)
   if ok == false then return -1 end if
   return _read_u32(code, 0)
+#endif
 end function
 
 /// Return true when a build job is still running.
@@ -1177,6 +1284,11 @@ end function
 /// @param job job value consumed by this operation.
 function close_job(job)
   if typeof(job) != "struct" then return job end if
+#if TARGET_OS == "linux"
+  if job.process is void == false then ide_job_free(job.process) end if
+  job.process = void
+  return job
+#else
   if job.thread is void then
   else
     CloseHandle(job.thread)
@@ -1188,6 +1300,7 @@ function close_job(job)
   job.thread = void
   job.process = void
   return job
+#endif
 end function
 
 /// Terminate a running build job and preserve its latest log text.
@@ -1199,8 +1312,12 @@ function stop_job(job)
     if job.process is void then
     else
       if job_is_running(job) then
+#if TARGET_OS == "linux"
+        ide_stop(job.process)
+#else
         TerminateProcess(job.process, 1)
         Sleep(50)
+#endif
         text = job_log(job)
         if text != "" then text = text + "\r\n" end if
         text = text + "Process stopped by MiniIDE."
@@ -1228,7 +1345,11 @@ function compile_with_options(project, compiler_override, keep_going, max_errors
     return BuildResult(job.exit_code, job.log_path, job.log_text, parse_diagnostics(job.log_text))
   end if
   while job_is_running(job)
+#if TARGET_OS == "linux"
+    clock.sleep(30)
+#else
     Sleep(30)
+#endif
   end while
   rc = job_exit_code(job)
   log_text = job_log(job)

@@ -7,6 +7,10 @@ package git.hash
 import std.bytes as by
 import std.crypto as crypto
 
+#if TARGET_OS == "linux"
+/// @internal
+extern function ide_git_sha1(input as ptr, length as int, output as ptr) from "$ORIGIN/libminiide.so" returns bool
+#else
 /// Open a Windows cryptographic hash provider.
 /// @internal
 extern function BCryptOpenAlgorithmProvider(result as bytes, algorithm as wstr, implementation as ptr, flags as u32) from "bcrypt.dll" returns i32
@@ -16,6 +20,7 @@ extern function BCryptHash(handle as ptr, secret as ptr, secretLength as u32, in
 /// Close a Windows cryptographic hash provider.
 /// @internal
 extern function BCryptCloseAlgorithmProvider(handle as ptr, flags as u32) from "bcrypt.dll" returns i32
+#endif
 
 /// Hash error code.
 const HASH_ERR = 9401
@@ -24,6 +29,11 @@ const HASH_ERR = 9401
 /// @param input Bytes to hash.
 function sha1(input)
   if typeof(input) != "bytes" then return error(HASH_ERR, "Git SHA-1 input must be bytes") end if
+#if TARGET_OS == "linux"
+  output = bytes(20, 0)
+  if not ide_git_sha1(nativeBytesPtr(input), len(input), nativeBytesPtr(output)) then return error(HASH_ERR, "Git SHA-1 failed") end if
+  return output
+#else
   handleBytes = bytes(8, 0)
   if BCryptOpenAlgorithmProvider(handleBytes, "SHA1", 0, 0) != 0 then return error(HASH_ERR, "Could not open SHA-1 provider") end if
   handle = 0
@@ -33,6 +43,7 @@ function sha1(input)
   BCryptCloseAlgorithmProvider(handle, 0)
   if status != 0 then return error(HASH_ERR, "Git SHA-1 failed") end if
   return output
+#endif
 end function
 
 /// Return the object digest selected by this repository.

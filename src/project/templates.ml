@@ -19,21 +19,33 @@ package project.templates
 import std.fs as fs
 import std.string as s
 
+#if TARGET_OS == "linux"
+/// @internal
+extern function ide_mkdir(path as cstr) from "$ORIGIN/libminiide.so" returns bool
+#else
 /// Creates the directory tree for a generated project template.
 /// @param path Path of the file or directory used by the operation.
 /// @param securityAttributes securityAttributes value consumed by this operation.
 /// @returns Native bool result produced by the call.
 extern function CreateDirectoryW(path as wstr, securityAttributes as ptr) from "kernel32.dll" symbol "CreateDirectoryW" returns bool
+#endif
 
 /// Joins path fragments used while materializing a project template.
 /// @param a a value consumed by this operation.
 /// @param b b value consumed by this operation.
 function path_join(a, b)
+#if TARGET_OS == "linux"
+  if typeof(b) != "string" or b == "" then return a end if
+  b = s.replaceAll(b, "\\", "/")
+  if typeof(a) != "string" or a == "" or s.startsWith(b, "/") then return b end if
+  return fs.joinPath(a, b)
+#else
   if typeof(a) != "string" or a == "" then return b end if
   if typeof(b) != "string" or b == "" then return a end if
   last = a[len(a) - 1]
   if last == "\\" or last == "/" then return a + b end if
   return a + "\\" + b
+#endif
 end function
 
 /// Create a directory when it does not already exist.
@@ -41,7 +53,11 @@ end function
 function _mkdir(path)
   if typeof(path) != "string" or path == "" then return false end if
   if fs.exists(path) then return true end if
+#if TARGET_OS == "linux"
+  ide_mkdir(path)
+#else
   CreateDirectoryW(path, void)
+#endif
   return fs.exists(path)
 end function
 
@@ -70,7 +86,7 @@ end function
 /// Build the starter MiniLang test source for a new project.
 /// @param name Name of the affected item.
 function _test_source(name)
-  return "import \"..\\src\\main.ml\" as app\n\nfunction main(args)\n  print \"Running tests for " + name + "\"\n  return 0\nend function\n"
+  return "import \"../src/main.ml\" as app\n\nfunction main(args)\n  print \"Running tests for " + name + "\"\n  return 0\nend function\n"
 end function
 
 /// Build the project metadata file for a new project.

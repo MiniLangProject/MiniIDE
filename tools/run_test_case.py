@@ -50,7 +50,7 @@ def run_case(root: Path, source: Path, function: str, compiler: Path, includes: 
     output_dir = root / "build" / "miniide-test-cases"
     output_dir.mkdir(parents=True, exist_ok=True)
     entry = output_dir / "selected_test.ml"
-    executable = output_dir / "selected_test.exe"
+    executable = output_dir / ("selected_test.exe" if sys.platform == "win32" else "selected_test")
     mirror = output_dir / "mirror"
     copied = 0
     for candidate in root.rglob("*.ml"):
@@ -73,14 +73,15 @@ def run_case(root: Path, source: Path, function: str, compiler: Path, includes: 
         if copied > 2000:
             raise ValueError("project contains too many source files for a test case")
     entry.write_text(harness_source(module, function), encoding="utf-8")
-    compiler_root = compiler.parent.parent if compiler.suffix.lower() == ".exe" else compiler.parent
+    compiler_root = compiler.parent.parent if compiler.suffix.lower() != ".py" else compiler.parent
     cmd = ([sys.executable, str(compiler)] if compiler.suffix.lower() == ".py" else [str(compiler)])
     cmd += [str(entry), str(executable), "-I", str(mirror), "-I", str(compiler_root)]
     for include in includes:
         resolved = include.resolve()
         if resolved != root and resolved != mirror:
             cmd += ["-I", str(resolved)]
-    cmd += ["--subsystem", "console", "--keep-going", "--max-errors", "80"]
+    cmd += ["--target", "linux-x64"] if sys.platform.startswith("linux") else ["--subsystem", "console"]
+    cmd += ["--keep-going", "--max-errors", "80"]
     compiled = subprocess.run(cmd, cwd=root, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     print(compiled.stdout, end="", flush=True)
     if compiled.returncode:
