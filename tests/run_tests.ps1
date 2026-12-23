@@ -964,6 +964,7 @@ function Test-EditorHistory($hwnd,$editor) {
   }
   Assert-True ($i -lt 80) "No automatic member popup for x."
   Assert-True ([MiniIdeUiSmoke]::ListItem($list,1).StartsWith("x.height")) "Expected Point members."
+  Assert-True ([MiniIdeUiSmoke]::ClipsPopup($editor,$list)) "RichEdit can paint over the visible member popup."
   [MiniIdeUiSmoke]::PostMessage($editor,256,40,0) | Out-Null
   [MiniIdeUiSmoke]::PostMessage($editor,256,9,0) | Out-Null
   Start-Sleep -Milliseconds 250
@@ -1065,6 +1066,15 @@ public static class MiniIdeUiSmoke {
   // The host runs hidden. Check the visibility requested for each child independently.
   [DllImport("user32.dll", EntryPoint="GetWindowLongW")] static extern int GetWindowLong(IntPtr hWnd, int index);
   public static bool PanelVisible(IntPtr h) { return h != IntPtr.Zero && (GetWindowLong(h, -16) & 0x10000000) != 0; }
+  [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
+  // WS_VISIBLE alone also passes when syntax highlighting paints over the list.
+  public static bool ClipsPopup(IntPtr editor, IntPtr list) {
+    if ((GetWindowLong(editor, -16) & 0x04000000) == 0) return false; // WS_CLIPSIBLINGS
+    for (var h = GetWindow(editor, 3); h != IntPtr.Zero; h = GetWindow(h, 3)) { // GW_HWNDPREV
+      if (h == list) return true;
+    }
+    return false;
+  }
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
   [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
   [DllImport("user32.dll", EntryPoint="SendMessageW", CharSet=CharSet.Unicode)] public static extern IntPtr SendMessageText(IntPtr hWnd, int msg, IntPtr wParam, StringBuilder lParam);

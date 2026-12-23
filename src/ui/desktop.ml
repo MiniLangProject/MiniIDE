@@ -373,6 +373,12 @@ function widget(hwnd, kind, id, text, font, x = 0, y = 0, w = 10, h = 10)
     c = gui.RichTextBox.create(_app, parent, name, text, x, y, w, h)
     gui.Control.setReadOnly(c, kind != "editor")
 #if TARGET_OS == "windows"
+    // RichEdit repaints after syntax highlighting. Exclude the area covered
+    // by higher siblings such as the completion list, including in split view.
+    if kind == "editor" or kind == "split" or kind == "gutter" then
+      style = gui.GetWindowLongPtrW(c.handle, gui.GWL_STYLE)
+      gui.SetWindowLongPtrW(c.handle, gui.GWL_STYLE, style | win.WS_CLIPSIBLINGS)
+    end if
     win.edit_allow_large_text(c.handle)
     // MiniIDE reads the modified flag and synchronizes after idle. There
     // is no TextChanged binding here. EN_CHANGE would otherwise copy the

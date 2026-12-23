@@ -10,17 +10,17 @@ Static metrics are calculated from target-specific preprocessed MiniLang files i
 | --- | ---: |
 | Blank lines | 3235 |
 | Clone groups | 213 |
-| Cognitive complexity | 13189 (maximum per function: 269) |
-| Comment lines | 5827 |
-| Cyclomatic complexity | 10379 (average: 6.88, maximum: 151) |
+| Cognitive complexity | 13193 (maximum per function: 269) |
+| Comment lines | 5829 |
+| Cyclomatic complexity | 10382 (average: 6.88, maximum: 151) |
 | Documentation coverage | 95.46% (4517 of 4732 documentation items) |
 | Duplicated lines | 1433 (5.52%) |
 | Files | 85 |
 | Functions | 1508 |
-| Maintainability index | 5.33 / 100 |
-| Physical lines | 35013 |
-| Source lines | 25956 |
-| Statements | 22471 |
+| Maintainability index | 5.32 / 100 |
+| Physical lines | 35019 |
+| Source lines | 25960 |
+| Statements | 22474 |
 
 ## Documentation coverage
 
@@ -40,7 +40,7 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 
 | Distinct operators | Distinct operands | Total operators | Total operands | Vocabulary | Length | Volume | Difficulty | Effort | Estimated defects |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 54 | 8761 | 136158 | 100680 | 8815 | 236838 | 3103938.4 | 310.28 | 963088915.47 | 1034.65 |
+| 54 | 8764 | 136183 | 100702 | 8818 | 236885 | 3104670.66 | 310.24 | 963196794.31 | 1034.89 |
 
 ## Files
 
@@ -119,7 +119,7 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | [`src/ui/commands.ml`](File-src-ui-commands-ml-847810634.md) | 135 | 10 | 58 / 5.8 / 14 | 59 / 14 | 11 (8.15%) | 12432.38 | 17.06 |
 | [`src/ui/debug_inspector.ml`](File-src-ui-debug-inspector-ml-562643997.md) | 254 | 13 | 107 / 8.23 / 31 | 177 / 81 | 14 (5.51%) | 17536 | 3.43 |
 | [`src/ui/designer.ml`](File-src-ui-designer-ml-1278133811.md) | 866 | 36 | 299 / 8.31 / 58 | 373 / 66 | 0 (0%) | 89667.31 | 0 |
-| [`src/ui/desktop.ml`](File-src-ui-desktop-ml-905974026.md) | 235 | 21 | 74 / 3.52 / 23 | 80 / 26 | 0 (0%) | 16217.5 | 8.85 |
+| [`src/ui/desktop.ml`](File-src-ui-desktop-ml-905974026.md) | 239 | 21 | 77 / 3.67 / 26 | 84 / 29 | 0 (0%) | 16651.43 | 8.2 |
 | [`src/ui/editor_search.ml`](File-src-ui-editor-search-ml-1353261952.md) | 68 | 2 | 29 / 14.5 / 27 | 49 / 48 | 0 (0%) | 5327.64 | 30.03 |
 | [`src/ui/git_workbench.ml`](File-src-ui-git-workbench-ml-1646403012.md) | 208 | 7 | 74 / 10.57 / 31 | 120 / 62 | 0 (0%) | 18120.49 | 9.66 |
 | [`src/ui/intelli.ml`](File-src-ui-intelli-ml-424543567.md) | 100 | 6 | 43 / 7.17 / 23 | 47 / 28 | 0 (0%) | 5908 | 24.18 |
@@ -1507,7 +1507,7 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | [`ui.desktop._menu`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-menu-function-menu-first-event-src-ui-desktop-ml-1851289701) | `src/ui/desktop.ml:76` | 10 | 6 | 3 | 3 | 2 | 348.06 | 59.99 |
 | [`ui.desktop._window`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-window-function-window-hwnd-src-ui-desktop-ml-741791076) | `src/ui/desktop.ml:106` | 7 | 5 | 3 | 3 | 2 | 133.98 | 66.27 |
 | [`ui.desktop.about`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-about-function-about-src-ui-desktop-ml-1338640097) | `src/ui/desktop.ml:261` | 4 | 2 | 1 | 0 | 0 | 76.15 | 73.56 |
-| [`ui.desktop.application`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-application-function-application-src-ui-desktop-ml-1447720091) | `src/ui/desktop.ml:398` | 4 | 2 | 1 | 0 | 0 | 30 | 76.39 |
+| [`ui.desktop.application`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-application-function-application-src-ui-desktop-ml-1447720091) | `src/ui/desktop.ml:404` | 4 | 2 | 1 | 0 | 0 | 30 | 76.39 |
 | [`ui.desktop.bounds`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-bounds-function-bounds-hwnd-x-y-w-h-src-ui-desktop-ml-737415094) | `src/ui/desktop.ml:244` | 5 | 5 | 3 | 2 | 1 | 237.19 | 67.72 |
 | [`ui.desktop.colors`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-colors-function-colors-hwnd-fg-bg-src-ui-desktop-ml-587933502) | `src/ui/desktop.ml:254` | 5 | 3 | 1 | 0 | 0 | 151.24 | 69.36 |
 | [`ui.desktop.control`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-control-function-control-hwnd-src-ui-desktop-ml-1031874312) | `src/ui/desktop.ml:212` | 4 | 2 | 1 | 0 | 0 | 76.15 | 73.56 |
@@ -1522,7 +1522,7 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | [`ui.desktop.theme`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-theme-function-theme-dark-src-ui-desktop-ml-382479021) | `src/ui/desktop.ml:34` | 17 | 17 | 5 | 4 | 1 | 548.01 | 53.31 |
 | [`ui.desktop.title`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-title-function-title-value-src-ui-desktop-ml-717195622) | `src/ui/desktop.ml:268` | 4 | 2 | 1 | 0 | 0 | 79.95 | 73.41 |
 | [`ui.desktop.visible`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-visible-function-visible-hwnd-value-src-ui-desktop-ml-2881345) | `src/ui/desktop.ml:234` | 3 | 1 | 1 | 0 | 0 | 81.41 | 76.08 |
-| [`ui.desktop.widget`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-widget-function-widget-hwnd-kind-id-text-font-x-0-y-0-w-10-h-10-src-ui-desktop-ml-1451952363) | `src/ui/desktop.ml:326` | 53 | 41 | 23 | 25 | 2 | 4441.74 | 33.75 |
+| [`ui.desktop.widget`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-widget-function-widget-hwnd-kind-id-text-font-x-0-y-0-w-10-h-10-src-ui-desktop-ml-1451952363) | `src/ui/desktop.ml:326` | 57 | 44 | 26 | 29 | 2 | 4814.28 | 32.42 |
 | [`ui.editor_search._choice`](File-src-ui-editor-search-ml-1353261952.md#function-function-ui-editor-search-choice-function-choice-dlg-font-x-y-w-items-selected-src-ui-editor-search-ml-982098998) | `src/ui/editor_search.ml:19` | 8 | 5 | 2 | 1 | 1 | 333.67 | 62.36 |
 | [`ui.editor_search.show`](File-src-ui-editor-search-ml-1353261952.md#function-function-ui-editor-search-show-function-show-st-initial-project-search-only-src-ui-editor-search-ml-243498362) | `src/ui/editor_search.ml:33` | 57 | 53 | 27 | 48 | 4 | 4613.7 | 32.41 |
 | [`ui.git_workbench._write`](File-src-ui-git-workbench-ml-1646403012.md#function-function-ui-git-workbench-write-function-write-handle-value-src-ui-git-workbench-ml-1896690732) | `src/ui/git_workbench.ml:99` | 5 | 3 | 1 | 0 | 0 | 175.14 | 68.91 |

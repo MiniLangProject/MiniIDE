@@ -144,7 +144,7 @@ function application()
 Return the current MiniGui application for additional workspace controls.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/desktop.ml#L398)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/desktop.ml#L404)
 
 <a id="function-function-ui-desktop-bounds-function-bounds-hwnd-x-y-w-h-src-ui-desktop-ml-737415094"></a>
 ### bounds
