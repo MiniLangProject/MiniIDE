@@ -8,10 +8,12 @@
 
 ## Symbols
 
+- [`debug.trace._add`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-add-function-add-t-tid-handle-src-debug-trace-ml-205492956) — function
 - [`debug.trace._context`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-context-function-context-t-write-src-debug-trace-ml-359553640) — function
 - [`debug.trace._copyIn`](File-src-debug-trace-ml-1882382678.md#extern_function-extern-function-debug-trace-copyin-extern-function-copyin-dst-as-ptr-src-as-bytes-n-as-u64-from-kernel32-dll-symbol-rtlmovememory-returns-void-src-debug-trace-ml-1557379062) — extern_function
 - [`debug.trace._copyOut`](File-src-debug-trace-ml-1882382678.md#extern_function-extern-function-debug-trace-copyout-extern-function-copyout-dst-as-bytes-src-as-ptr-n-as-u64-from-kernel32-dll-symbol-rtlmovememory-returns-void-src-debug-trace-ml-1954747838) — extern_function
 - [`debug.trace._require`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-require-function-require-ok-src-debug-trace-ml-1854731233) — function
+- [`debug.trace._select`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-select-function-select-t-tid-src-debug-trace-ml-1143309748) — function
 - [`debug.trace._wait`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-wait-function-wait-t-src-debug-trace-ml-633335825) — function
 - [`debug.trace.close`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-close-function-close-t-src-debug-trace-ml-1436261513) — function
 - [`debug.trace.ContinueDebugEvent`](File-src-debug-trace-ml-1882382678.md#extern_function-extern-function-debug-trace-continuedebugevent-extern-function-continuedebugevent-pid-as-u32-tid-as-u32-status-as-u32-from-kernel32-dll-returns-bool-src-debug-trace-ml-1179529447) — extern_function
@@ -27,3 +29,4 @@
 - [`debug.trace.Target`](Type-debug-trace-target-1564971814.md) — struct
 - [`debug.trace.wait`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-wait-function-wait-t-state-src-debug-trace-ml-1662708742) — function
 - [`debug.trace.WaitForDebugEvent`](File-src-debug-trace-ml-1882382678.md#extern_function-extern-function-debug-trace-waitfordebugevent-extern-function-waitfordebugevent-data-as-bytes-timeout-as-u32-from-kernel32-dll-returns-bool-src-debug-trace-ml-1072309959) — extern_function
+- [`debug.trace.Worker`](Type-debug-trace-worker-443236777.md) — struct

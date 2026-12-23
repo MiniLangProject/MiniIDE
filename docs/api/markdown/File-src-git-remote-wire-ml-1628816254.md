@@ -2,7 +2,7 @@
 
 [Home](README.md) · [Files](Files.md)
 
-Smart HTTP protocol v0 for one advertised branch. No thin packs, side bands or forced updates.
+Git protocol v0 for a reviewed branch over Smart HTTPS or SSH.
 
 Package: [`git.remote_wire`](Package-git-remote-wire-840805731.md)
 
@@ -32,7 +32,7 @@ function _format(repo, caps)
 | `caps` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L65)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L67)
 
 <a id="function-function-git-remote-wire-line-function-line-data-pos-src-git-remote-wire-ml-1943874097"></a>
 ### _line
@@ -62,7 +62,7 @@ function accepted(data, name)
 | `name` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L101)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L115)
 
 <a id="function-function-git-remote-wire-advertised-function-advertised-repo-service-name-data-src-git-remote-wire-ml-422719337"></a>
 ### advertised
@@ -81,6 +81,24 @@ function advertised(repo, service, name, data)
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L36)
 
+<a id="function-function-git-remote-wire-checkpush-function-checkpush-repo-head-tip-action-prior-src-git-remote-wire-ml-1994263152"></a>
+### checkPush
+
+```ml
+function checkPush(repo, head, tip, action, prior)
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `repo` | `dynamic` | — |  |
+| `head` | `dynamic` | — |  |
+| `tip` | `dynamic` | — |  |
+| `action` | `dynamic` | — |  |
+| `prior` | `dynamic` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L94)
+
 <a id="function-function-git-remote-wire-fetched-function-fetched-repo-data-tip-prior-src-git-remote-wire-ml-707324090"></a>
 ### fetched
 
@@ -96,7 +114,7 @@ function fetched(repo, data, tip, prior)
 | `prior` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L80)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L83)
 
 <a id="function-function-git-remote-wire-pkt-function-pkt-line-src-git-remote-wire-ml-246256359"></a>
 ### pkt
@@ -128,13 +146,13 @@ function transfer(repo, url, head, action, prior)
 | `prior` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L110)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L124)
 
-<a id="function-function-git-remote-wire-update-function-update-repo-head-tip-caps-src-git-remote-wire-ml-293108399"></a>
+<a id="function-function-git-remote-wire-update-function-update-repo-head-tip-caps-action-push-prior-src-git-remote-wire-ml-498631111"></a>
 ### update
 
 ```ml
-function update(repo, head, tip, caps)
+function update(repo, head, tip, caps, action = "push", prior = "")
 ```
 
 | Parameter | Type | Default | Description |
@@ -143,9 +161,11 @@ function update(repo, head, tip, caps)
 | `head` | `dynamic` | — |  |
 | `tip` | `dynamic` | — |  |
 | `caps` | `dynamic` | — |  |
+| `action` | `dynamic` | <code>&#34;push&#34;</code> |  |
+| `prior` | `dynamic` | <code>&#34;&#34;</code> |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L91)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L105)
 
 <a id="function-function-git-remote-wire-want-function-want-repo-tip-caps-prior-src-git-remote-wire-ml-1846573235"></a>
 ### want
@@ -162,4 +182,4 @@ function want(repo, tip, caps, prior)
 | `prior` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L71)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote_wire.ml#L73)

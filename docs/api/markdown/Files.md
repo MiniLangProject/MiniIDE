@@ -11,10 +11,11 @@
 | [src/debug/dwarf.ml](File-src-debug-dwarf-ml-79269401.md) | `debug.dwarf` | no | 33 |
 | [src/debug/gdb.ml](File-src-debug-gdb-ml-1961696592.md) | `debug.gdb` | no | 16 |
 | [src/debug/instrument.ml](File-src-debug-instrument-ml-1009905042.md) | `debug.instrument` | no | 18 |
-| [src/debug/native.ml](File-src-debug-native-ml-1120378396.md) | `debug.native` | no | 6 |
+| [src/debug/native.ml](File-src-debug-native-ml-1120378396.md) | `debug.native` | no | 15 |
 | [src/debug/probe.ml](File-src-debug-probe-ml-381761435.md) | `debug.probe` | no | 2 |
 | [src/debug/session.ml](File-src-debug-session-ml-1698829509.md) | `debug.session` | no | 21 |
-| [src/debug/trace.ml](File-src-debug-trace-ml-1882382678.md) | `debug.trace` | no | 31 |
+| [src/debug/snapshots.ml](File-src-debug-snapshots-ml-1357334614.md) | `debug.snapshots` | no | 3 |
+| [src/debug/trace.ml](File-src-debug-trace-ml-1882382678.md) | `debug.trace` | no | 39 |
 | [src/debug/values.ml](File-src-debug-values-ml-458686383.md) | `debug.values` | no | 14 |
 | [src/designer/catalog.ml](File-src-designer-catalog-ml-1832282030.md) | `designer.catalog` | yes | 13 |
 | [src/designer/form.ml](File-src-designer-form-ml-1909357429.md) | `designer.form` | yes | 50 |
@@ -42,7 +43,9 @@
 | [src/git/remote_graph.ml](File-src-git-remote-graph-ml-424814521.md) | `git.remote_graph` | yes | 6 |
 | [src/git/remote_http.ml](File-src-git-remote-http-ml-1200311369.md) | `git.remote_http` | yes | 17 |
 | [src/git/remote_pack.ml](File-src-git-remote-pack-ml-1573750810.md) | `git.remote_pack` | yes | 15 |
-| [src/git/remote_wire.ml](File-src-git-remote-wire-ml-1628816254.md) | `git.remote_wire` | yes | 9 |
+| [src/git/remote_ssh.ml](File-src-git-remote-ssh-ml-2021327367.md) | `git.remote_ssh` | yes | 7 |
+| [src/git/remote_ssh_pipe.ml](File-src-git-remote-ssh-pipe-ml-1895203288.md) | `git.remote_ssh_pipe` | yes | 10 |
+| [src/git/remote_wire.ml](File-src-git-remote-wire-ml-1628816254.md) | `git.remote_wire` | yes | 10 |
 | [src/git/repository.ml](File-src-git-repository-ml-1206298382.md) | `git.repository` | yes | 15 |
 | [src/git/status.ml](File-src-git-status-ml-2032609028.md) | `git.status` | yes | 25 |
 | [src/git/timeline.ml](File-src-git-timeline-ml-983692023.md) | `git.timeline` | yes | 10 |
@@ -58,7 +61,7 @@
 | [src/lang/service.ml](File-src-lang-service-ml-621944297.md) | `lang.service` | yes | 142 |
 | [src/lang/symbols.ml](File-src-lang-symbols-ml-2023047483.md) | `lang.symbols` | yes | 24 |
 | [src/lang/syntax.ml](File-src-lang-syntax-ml-2103667443.md) | `lang.syntax` | yes | 15 |
-| [src/main.ml](File-src-main-ml-186468670.md) | `(global)` | yes | 773 |
+| [src/main.ml](File-src-main-ml-186468670.md) | `(global)` | yes | 775 |
 | [src/platform/child.ml](File-src-platform-child-ml-513694659.md) | `platform.child` | yes | 28 |
 | [src/platform/gtk.ml](File-src-platform-gtk-ml-1446483025.md) | `platform.gtk` | no | 167 |
 | [src/platform/win32.ml](File-src-platform-win32-ml-830830664.md) | `platform.win32` | yes | 418 |

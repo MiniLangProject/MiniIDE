@@ -139,3 +139,18 @@ xdotool windowfocus "$dlg" sleep .3 key space
 for i in {1..70}; do grep -q 'Fetched origin/main' "$root/build/last_git-fetch.log" 2>/dev/null && break; sleep .1; done
 grep 'Fetched origin/main' "$root/build/last_git-fetch.log"
 echo 'Confirmed local push and fetch passed'
+sleep .5
+# Review defaults to Cancel. A second attempt explicitly selects the leased update.
+palette 'Git: Force Push with Lease'
+dlg=$(window 'Force push with lease')
+xdotool windowfocus "$dlg" sleep .3 key Return sleep .4
+[[ ! -e "$root/build/last_git-force.log" ]]
+palette 'Git: Force Push with Lease'
+dlg=$(window 'Force push with lease')
+xdotool windowfocus "$dlg" sleep .3 key --delay 90 Down Return
+dlg=$(window 'Git force')
+xdotool windowfocus "$dlg" sleep .3 key space
+for i in {1..70}; do grep -q 'Pushed with lease' "$root/build/last_git-force.log" 2>/dev/null && break; sleep .1; done
+grep 'Pushed with lease' "$root/build/last_git-force.log"
+cmp "$root/.git/refs/heads/main" "$origin/refs/heads/main"
+echo 'Lease cancellation and confirmation passed'

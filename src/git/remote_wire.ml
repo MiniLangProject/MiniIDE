@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Smart HTTP protocol v0 for one advertised branch. No thin packs, side bands or forced updates.
+//! Git protocol v0 for a reviewed branch over Smart HTTPS or SSH.
 package git.remote_wire
 
 import std.bytes as by
@@ -35,7 +35,9 @@ end function
 /// @internal
 function advertised(repo,service,name,data)
   pos = [0]
-  if _line(data,pos)!="# service="+service or _line(data,pos)!="" then return error(9434,"Origin does not support Smart HTTP.") end if
+  if service != "" then
+    if _line(data,pos)!="# service="+service or _line(data,pos)!="" then return error(9434,"Origin does not support Smart HTTP.") end if
+  end if
   result = ""
   caps = " "
   first = true
@@ -71,6 +73,7 @@ end function
 function want(repo,tip,caps,prior)
   options = ""
   if s.contains(caps," ofs-delta ") then options = " ofs-delta" end if
+  if s.contains(caps," no-progress ") then options = options+" no-progress" end if
   body = pkt("want "+tip+options+_format(repo,caps)+"\n")+"0000"
   if prior!="" then body = body + pkt("have "+prior+"\n") end if
   return bytes(body+pkt("done\n"))
@@ -88,9 +91,20 @@ function fetched(repo,data,tip,prior)
 end function
 
 /// @internal
-function update(repo,head,tip,caps)
-  if not s.contains(caps," report-status ") then return error(9434,"Server cannot confirm the pushed ref.") end if
+function checkPush(repo,head,tip,action,prior)
+  if action == "force" then
+    if prior == "" or prior != tip then return error(9434,"Push refused. Origin differs from the reviewed commit. Fetch and review the remote changes.") end if
+    return true
+  end if
+  if action != "push" then return error(9434,"Expected a push operation.") end if
   if tip!="" and not timeline.merged(repo,head[1],tip) then return error(9434,"Non-fast-forward push refused. Fetch and integrate the remote changes first.") end if
+  return true
+end function
+
+/// @internal
+function update(repo,head,tip,caps,action = "push",prior = "")
+  if not s.contains(caps," report-status ") then return error(9434,"Server cannot confirm the pushed ref.") end if
+  checkPush(repo,head,tip,action,prior)
   old = tip
   if old=="" then old = by.toHex(bytes(graph.width(repo),0)) end if
   line = old+" "+head[1]+" "+head[2]+"\0 report-status"+_format(repo,caps)+"\n"
@@ -109,7 +123,7 @@ end function
 /// @internal
 function transfer(repo,url,head,action,prior)
   service = "git-upload-pack"
-  if action=="push" then service = "git-receive-pack" end if
+  if action!="fetch" then service = "git-receive-pack" end if
   refs = advertised(repo,service,head[2],http.request(url,service))
   tip = refs[0]
   if action=="fetch" then
@@ -117,7 +131,8 @@ function transfer(repo,url,head,action,prior)
     if tip==prior then return tip end if
     return fetched(repo,http.request(url,service,want(repo,tip,refs[1],prior)),tip,prior)
   end if
+  checkPush(repo,head,tip,action,prior)
   if tip==head[1] then return tip end if
-  accepted(http.request(url,service,update(repo,head,tip,refs[1])),head[2])
+  accepted(http.request(url,service,update(repo,head,tip,refs[1],action,prior)),head[2])
   return head[1]
 end function

@@ -79,18 +79,14 @@ function _atom(p, depth)
       p.groups = p.groups+1
       group = p.groups
     end if
+    inherited = p.groups
     tree = _parse(p,depth+1)
     if _take(p) != ")" then p.fault = "Missing closing parenthesis." end if
     if kind == "group" then
       if group > 0 and group < 10 then p.closed[group] = true end if
       return [kind,group,tree]
     end if
-    width = 0
-    if kind == "behind" then
-      width = _width(tree)
-      if width < 0 then p.fault = "Lookbehind requires a fixed length." end if
-    end if
-    return ["assert",group,tree,width]
+    return ["assert",group,tree,kind == "behind",inherited]
   end if
   if ch == "[" then
     p.pos = p.pos+1
@@ -162,44 +158,42 @@ function _parse(p, depth)
 end function
 
 /// @internal
-function _width(branches)
-  common = -1
+function _localRefs(branches,inherited)
   for each seq in branches
-    total = 0
     for each item in seq
       node = item[0]
-      kind = node[0]
-      if kind == "assert" or kind == "^" or kind == "$" then continue end if
-      if kind == "escape" and (node[1] == "b" or node[1] == "B") then continue end if
-      if item[1] != item[2] or kind == "ref" then return -1 end if
-      width = 1
-      if kind == "group" then width = _width(node[2]) end if
-      if width < 0 then return -1 end if
-      total = total+width*item[1]
-      if total > 2048 then return -1 end if
+      if node[0] == "ref" and node[1] > inherited*2 then return true end if
+      if node[0] == "group" or node[0] == "assert" then
+        if _localRefs(node[2],inherited) then return true end if
+      end if
     end for
-    if common >= 0 and common != total then return -1 end if
-    common = total
   end for
-  return common
+  return false
 end function
 
 /// @internal
-function _emit(p, node, rest)
+function _emit(p, node, rest, backward)
   p.steps = p.steps+1
   if p.steps > 2048 then p.fault = "Expanded pattern is too large."; return void end if
   if node[0] == "assert" then
-    sub = _compile(p,node[2],Op("end",0,void,void))
-    return Op("assert",[node[1],node[3]],rest,sub)
+    // Lookbehind normally consumes from right to left. A local backreference
+    // needs its capture first, so that assertion uses a forward end constraint.
+    retry = node[3] and _localRefs(node[2],node[4])
+    reverse = node[3] and not retry
+    sub = _compile(p,node[2],Op("end",0,void,void),reverse)
+    return Op("assert",[node[1],reverse,retry],rest,sub)
   end if
   if node[0] != "group" then return Op("test",node,rest,void) end if
   index = node[1]*2
-  if index == 0 then return _compile(p,node[2],rest) end if
-  return Op("save",index,_compile(p,node[2],Op("save",index+1,rest,void)),void)
+  if index == 0 then return _compile(p,node[2],rest,backward) end if
+  first = index
+  last = index+1
+  if backward then first = index+1; last = index end if
+  return Op("save",first,_compile(p,node[2],Op("save",last,rest,void),backward),void)
 end function
 
 /// @internal
-function _compile(p, branches, rest)
+function _compile(p, branches, rest, backward = false)
   result = void
   i = len(branches)
   while i > 0 and p.fault == ""
@@ -210,21 +204,22 @@ function _compile(p, branches, rest)
     while j > 0 and p.fault == ""
       j = j-1
       item = seq[j]
+      if backward then item = seq[len(seq)-1-j] end if
       n = item[2]
       if n < 0 then
         fork = Op("split",0,void,head)
-        repeatBody = _emit(p,item[0],fork)
+        repeatBody = _emit(p,item[0],fork,backward)
         if item[3] then fork.next = head; fork.other = repeatBody else fork.next = repeatBody end if
         head = fork
       end if
       while n > item[1] and p.fault == ""
-        take = _emit(p,item[0],head)
+        take = _emit(p,item[0],head,backward)
         if item[3] then head = Op("split",0,head,take) else head = Op("split",0,take,head) end if
         n = n-1
       end while
       n = item[1]
       while n > 0 and p.fault == ""
-        head = _emit(p,item[0],head)
+        head = _emit(p,item[0],head,backward)
         n = n-1
       end while
     end while
@@ -302,8 +297,10 @@ function find(p,text,start)
 end function
 
 /// @internal
-function _run(p,text,start,entry,inherited,anchored)
+function _run(p,text,start,entry,inherited,anchored,backward = false,finish = -1)
   stack = void
+  direction = 1
+  if backward then direction = -1 end if
   while start <= len(text)
     pc = entry
     at = start
@@ -314,6 +311,14 @@ function _run(p,text,start,entry,inherited,anchored)
       budget = budget+1
       if p.attempts > 5000000 or budget > 8192 then p.fault = "Pattern too expensive or empty repetition."; return void end if
       if pc.kind == "end" then
+        if finish >= 0 and at != finish then
+          if stack is void then break end if
+          pc = stack[0]
+          at = stack[1]
+          captures = stack[2]
+          stack = stack[3]
+          continue
+        end if
         return [start,at,captures]
       else if pc.kind == "split" then
         stack = [pc.other,at,captures,stack]
@@ -326,7 +331,15 @@ function _run(p,text,start,entry,inherited,anchored)
         if at < len(text) then ch = text[at] end if
         if pc.kind == "assert" then
           probe = void
-          if at >= test[1] then probe = _run(p,text,at-test[1],pc.other,captures,true) end if
+          if test[2] then
+            candidate = at
+            while candidate >= 0 and probe is void and p.fault == ""
+              probe = _run(p,text,candidate,pc.other,captures,true,false,at)
+              candidate = candidate-1
+            end while
+          else
+            probe = _run(p,text,at,pc.other,captures,true,test[1])
+          end if
           if p.fault != "" then return void end if
           if probe is void then
             ok = not test[0]
@@ -337,11 +350,13 @@ function _run(p,text,start,entry,inherited,anchored)
         else if test[0] == "ref" then
           left = _slot(p,captures,test[1])
           right = _slot(p,captures,test[1]+1)
-          if left >= 0 and right >= left and at+right-left <= len(text) then
-            size = right-left
+          size = right-left
+          offset = at
+          if backward then offset = at-size end if
+          if left >= 0 and size >= 0 and offset >= 0 and offset+size <= len(text) then
             p.attempts = p.attempts+size
-            ok = s.substr(text,left,size) == s.substr(text,at,size)
-            if ok and size > 0 then at = at+size; budget = 0 end if
+            ok = s.substr(text,left,size) == s.substr(text,offset,size)
+            if ok and size > 0 then at = at+size*direction; budget = 0 end if
           end if
         else if test[0] == "^" then
           ok = at == 0 or text[at-1] == "\n"
@@ -351,8 +366,12 @@ function _run(p,text,start,entry,inherited,anchored)
           boundary = (at > 0 and _word(text[at-1])) != _word(ch)
           ok = boundary == (test[1] == "b")
         else
+          if backward then
+            ch = ""
+            if at > 0 then ch = text[at-1] end if
+          end if
           ok = ch != "" and _accept(test,ch)
-          if ok then at = at+1; budget = 0 end if
+          if ok then at = at+direction; budget = 0 end if
         end if
         if not ok then
           if stack is void then break end if

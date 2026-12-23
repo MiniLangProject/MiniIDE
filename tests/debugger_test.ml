@@ -132,13 +132,14 @@ int main(dynamic args) {
   session.write(dir + "/breakpoints.txt","\n")
   watches = ["obj.items[1] + obj.left","len(obj.items)","unknown"]
   conditions = [[key1,"obj.left > 5"],[key2,"obj.items[1] == 20"]]
-  native = mode != "probe"
+  native = mode == "native" or mode == "gdb"
   if native then conditions = [[key1,"false"]] end if
   session.write(settings,json.stringify([watches,conditions]))
   job = child.start(root,runner,[mode,root,file,compiler,"--settings",settings])
   defer child.close(job)
   stream = Stream(job,"",dir+"/control.txt",name,offset)
   if mode == "native" then next(stream,"MINIIDE_DEBUG_START\tnative-dwarf") end if
+  if mode == "inspect" then next(stream,"MINIIDE_DEBUG_START\tnative-snapshots") end if
   first = resume(stream,"",5,6)
   if first == 5 then resume(stream,"step",6) end if
   resume(stream,"over",7)
@@ -182,14 +183,73 @@ function wrapper(root,runner,compiler)
   next(stream,"MINIIDE_DEBUG_EXIT\t1")
 end function
 
+// Five independent lines, all copies of an unrolled loop, then a worker.
+function locations(root,runner,compiler,mode)
+  source = "function add(a)
+  return a+1
+end function
+function worker()
+  y = 41
+  return add(y)
+end function
+function main(args)
+  a = len(args)
+  b = add(a)
+  c = add(b)
+  d = add(c)
+  e = add(d)
+  f = add(e)
+  for i = 1 to 5
+    f = add(f)
+  end for
+  task = Thread(worker)
+  task.Start()
+  task.Join()
+  if task.Result() != 42 then return 3 end if
+  return 0
+end function
+"
+  session.ensure(root)
+  file = root + "/routes.ml"
+  dir = root + "/build/miniide-debug"
+  session.write(file,source)
+  job = child.start(root,runner,[mode,root,file,compiler])
+  defer child.close(job)
+  stream = Stream(job,"",dir+"/control.txt","routes.ml",0)
+  resume(stream,"",8)
+  session.write(dir+"/breakpoints.txt","routes.ml:10\nroutes.ml:11\nroutes.ml:12\nroutes.ml:13\nroutes.ml:14\nroutes.ml:16\n")
+  for i = 10 to 14
+    resume(stream,"continue",i)
+  end for
+  for i = 1 to 5
+    resume(stream,"continue",16)
+  end for
+  session.write(dir+"/breakpoints.txt","routes.ml:5")
+  resume(stream,"continue",5)
+  resume(stream,"step",6)
+  if mode == "inspect" then
+    require(s.contains(session.read(dir+"/inspection.json"),"\"41\""),"Worker variable unavailable")
+    session.write(stream.control,"stop")
+    next(stream,"MINIIDE_DEBUG_EXIT\t1")
+  else
+    session.write(stream.control,"continue")
+    next(stream,"MINIIDE_DEBUG_EXIT\t0")
+  end if
+  require(fs.readAllText(file) == source,"Native debugger changed the program source")
+  print "Native breakpoint overflow, repeated locations and worker step OK"
+end function
+
 function main(args)
   require(len(args) >= 3, "Expected runner, compiler and scratch directory")
   expressions()
+  locations(args[2]+"/locations",args[0],args[1],"native")
+  locations(args[2]+"/snapshot-locations",args[0],args[1],"inspect")
   wrapper(args[2]+"/generated code",args[0],args[1])
   for each modern in [false,true]
     suffix = "classic"
     if modern then suffix = "modern" end if
     debug(args[2]+"/native-"+suffix,args[0],args[1],modern,"native")
+    debug(args[2]+"/inspect-"+suffix,args[0],args[1],modern,"inspect")
     debug(args[2]+"/"+suffix,args[0],args[1],modern,"probe")
     selected(args[2]+"/test case "+suffix,args[0],args[1],modern)
   end for

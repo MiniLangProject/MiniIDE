@@ -3,7 +3,7 @@
 # Keep all input on a disposable X display.
 set -euo pipefail
 if [[ ${1:-} != --inside-xvfb ]]; then
-  exec xvfb-run -a -s '-screen 0 1440x960x24' bash "$0" --inside-xvfb
+  exec xvfb-run -a -s '-screen 0 1440x960x24' bash "$0" --inside-xvfb "$@"
 fi
 cd "$(dirname "$0")/.."
 bin="${MINIIDE_OUT:-$PWD/build/linux}"
@@ -50,8 +50,16 @@ xdotool windowfocus "$dlg" type --delay 50 -- 'items[1] == 20'
 key Return
 grep -q 'main.ml2:3' "$root"/state/*/debug.json
 xdotool windowfocus "$win"
-key ctrl+F6
 log="$root/build/last_debug.log"
+if [[ ${2:-} == --native-locals ]]; then
+  key ctrl+shift+p
+  dlg=$(window 'Command Palette')
+  xdotool windowfocus "$dlg" sleep .3 type --delay 42 -- 'Debug: Start Native with Locals'
+  key Return
+  await_text $'MINIIDE_DEBUG_START\tnative-snapshots' "$log"
+else
+  key ctrl+F6
+fi
 await_text MINIIDE_DEBUG_BREAK "$log"
 sleep .7
 key ctrl+F5
@@ -70,4 +78,4 @@ sleep .7
 key ctrl+F5
 await_text $'MINIIDE_DEBUG_EXIT\t0' "$log"
 kill -0 "$pid"
-echo "GTK conditions, live watches and step over OK"
+echo "GTK conditions, live watches and step over OK (${2:-probe})"

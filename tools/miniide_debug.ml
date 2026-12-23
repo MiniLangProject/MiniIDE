@@ -10,6 +10,7 @@ import "debug/session.ml" as session
 import "debug/instrument.ml" as instrument
 import "debug/gdb.ml" as gdb
 import "debug/native.ml" as builtin
+import "debug/snapshots.ml" as snapshots
 #if TARGET_OS == "linux"
 import "debug/trace.ml" as trace
 #endif
@@ -135,10 +136,10 @@ function _run(args)
 #if TARGET_OS == "linux"
   if len(args) >= 2 and args[0] == "--trace-child" then return trace.launch(args) end if
 #endif
-  if len(args) < 4 then return error(7904,"Expected probe|native|gdb|test project entry [test-name] compiler") end if
+  if len(args) < 4 then return error(7904,"Expected probe|native|inspect|gdb|test project entry [test-name] compiler") end if
   mode = args[0]
   symbols = mode == "native" or mode == "gdb"
-  if mode != "probe" and not symbols and mode != "test" then return error(7904,"Invalid runner mode") end if
+  if mode != "probe" and mode != "inspect" and not symbols and mode != "test" then return error(7904,"Invalid runner mode") end if
   root = session.slash(args[1])
   entry = session.slash(args[2])
   file = session.relative(root,entry)
@@ -202,8 +203,12 @@ function _run(args)
     entry = mirror.dir + "/" + file
     if not fs.isFile(entry) then return error(7904,"Source unavailable in the debug mirror") end if
     dirs = ["-I",mirror.dir]
-    if mode == "probe" then
-      session.write(mirror.dir + "/miniide_debug_probe.ml",probe.source(dir,mirror.layouts))
+    if mode == "probe" or mode == "inspect" then
+      if mode == "inspect" then
+        flags = flags + ["--debug-info"]
+        output = dir + "/native-locals"
+      end if
+      session.write(mirror.dir + "/miniide_debug_probe.ml",probe.source(dir,mirror.layouts,mode == "inspect"))
       session.write(dir + "/probe-control.txt","step")
       session.write(dir + "/event.txt","")
       print "MINIIDE_DEBUG_BUILD\t" + mirror.files + " files\t" + mirror.probes + " probes"
@@ -234,6 +239,8 @@ function _run(args)
   result = 1
   if mode == "native" then
     result = builtin.run(state,output,userArgs)
+  else if mode == "inspect" then
+    result = snapshots.run(state,output,userArgs)
   else if mode == "gdb" then
     result = gdb.run(state,gdbPath,output,userArgs)
   else

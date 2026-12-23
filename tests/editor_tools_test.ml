@@ -22,11 +22,26 @@ function main(args)
     r = search.preview([test[0],"!",true,false,false,"all"],0,docs)
     if not r[0] or len(r[3]) != 1 or r[3][0][2] != test[1] then print test[0]; return 10 end if
   end for
-  for each bad in ["(?<=ab|c)d","(?<!a+)b","\\1","(x\\1)"]
+  for each bad in ["(?<ab)c","(?<=a","\\1","(x\\1)"]
     if search.preview([bad,"",true,true,false,"find"],0,docs)[0] then print bad; return 11 end if
   end for
   if search.preview(["(?!(a))b\\1","",true,true,false,"find"],0,docs)[1] != 0 then return 12 end if
   if search.preview(["(?<=(a))b","\\1",true,false,false,"all"],0,docs)[3][0][2] != "aac AAC" then return 13 end if
-  print "Native search and replacement previews OK"
+  for each sample in [
+    ["(?<=ab|c)d","abd cd d","!","ab! c! d"],
+    ["(?<!a+)b","b ab aaab xb","!","! ab aaab x!"],
+    ["(?<=x\\d{1,3})y","x2y x123y x1234y","!","x2! x123! x1234y"],
+    ["(?<=([a-z]+))\\d","abc3","<\\1>","abc<abc>"],
+    ["(?<=([a-z]+?))\\d","abc3","<\\1>","abc<c>"],
+    ["(?<=^a*(?=b))b","aaab\nb","!","aaa!\n!"],
+    ["(?<=^([ab]+)\\1)c","ababc abc","!","abab! abc"],
+    ["(?<=a*)b","b","!","!"],
+    ["(abc)(?<=\\1)\\d","abc2","!","!"],
+    ["(?<=\\bfoo\\s+)bar","foo  bar xfoo bar","!","foo  ! xfoo bar"]
+  ]
+    r = search.preview([sample[0],sample[2],true,true,false,"all"],0,[["t.ml",sample[1]]])
+    if not r[0] or len(r[3]) != 1 or r[3][0][2] != sample[3] then print sample[0]; return 14 end if
+  end for
+  print "Native search and variable lookbehind previews OK"
   return 0
 end function

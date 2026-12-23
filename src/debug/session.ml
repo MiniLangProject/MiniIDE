@@ -107,7 +107,8 @@ function pause(state, job, key, file, line, fn, stack, locals, stepping, note)
   write(state.control,"paused")
   state.sequence = state.sequence + 1
   print "MINIIDE_DEBUG_BREAK\t" + state.sequence + "\t" + file + "\t" + line + "\t" + fn + "\t" + stack + "\t" + values.details(locals,note)
-  while child.status(job) < 0
+  // The native debugger owns all child wait events, including worker stops.
+  while job is void or child.status(job) < 0
     cmd = s.trim(read(state.control))
     if cmd == "stop" then return "stop" end if
     if cmd == "over" or cmd == "out" or cmd == "step" or cmd == "continue" then

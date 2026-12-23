@@ -10,9 +10,19 @@ struct Target
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L12)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L13)
 
 ## Members
+
+<a id="field-field-debug-trace-target-active-active-src-debug-trace-ml-1916703873"></a>
+### active
+
+```ml
+active
+```
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L14)
 
 <a id="field-field-debug-trace-target-event-event-src-debug-trace-ml-296941129"></a>
 ### event
@@ -22,7 +32,7 @@ event
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L13)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L14)
 
 <a id="field-field-debug-trace-target-initial-initial-src-debug-trace-ml-1930134277"></a>
 ### initial
@@ -32,7 +42,7 @@ initial
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L13)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L14)
 
 <a id="field-field-debug-trace-target-job-job-src-debug-trace-ml-1319835273"></a>
 ### job
@@ -42,7 +52,7 @@ job
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L13)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L14)
 
 <a id="field-field-debug-trace-target-pc-pc-src-debug-trace-ml-647251655"></a>
 ### pc
@@ -52,7 +62,7 @@ pc
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L13)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L14)
 
 <a id="field-field-debug-trace-target-pid-pid-src-debug-trace-ml-1002652097"></a>
 ### pid
@@ -62,7 +72,7 @@ pid
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L13)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L14)
 
 <a id="field-field-debug-trace-target-poll-poll-src-debug-trace-ml-157170751"></a>
 ### poll
@@ -72,7 +82,7 @@ poll
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L13)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L14)
 
 <a id="field-field-debug-trace-target-regs-regs-src-debug-trace-ml-1485133627"></a>
 ### regs
@@ -82,7 +92,7 @@ regs
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L13)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L14)
 
 <a id="field-field-debug-trace-target-slide-slide-src-debug-trace-ml-703689245"></a>
 ### slide
@@ -92,7 +102,7 @@ slide
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L13)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L14)
 
 <a id="field-field-debug-trace-target-sp-sp-src-debug-trace-ml-363972823"></a>
 ### sp
@@ -102,17 +112,7 @@ sp
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L13)
-
-<a id="field-field-debug-trace-target-stepping-stepping-src-debug-trace-ml-859022145"></a>
-### stepping
-
-```ml
-stepping
-```
-
-
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L13)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L14)
 
 <a id="field-field-debug-trace-target-thread-thread-src-debug-trace-ml-1572398385"></a>
 ### thread
@@ -122,7 +122,7 @@ thread
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L13)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L14)
 
 <a id="field-field-debug-trace-target-tid-tid-src-debug-trace-ml-1900982361"></a>
 ### tid
@@ -132,4 +132,14 @@ tid
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L13)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L14)
+
+<a id="field-field-debug-trace-target-workers-workers-src-debug-trace-ml-1379187809"></a>
+### workers
+
+```ml
+workers
+```
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/trace.ml#L14)

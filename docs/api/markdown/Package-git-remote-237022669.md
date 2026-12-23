@@ -9,7 +9,7 @@
 ## Symbols
 
 - [`git.remote._address`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-address-function-address-repo-action-src-git-remote-ml-348043191) — function
-- [`git.remote._display`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-display-function-display-head-url-src-git-remote-ml-177299894) — function
+- [`git.remote._display`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-display-function-display-head-url-action-prior-src-git-remote-ml-1923830848) — function
 - [`git.remote._head`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-head-function-head-repo-src-git-remote-ml-1192846711) — function
 - [`git.remote._local`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-local-function-local-path-action-src-git-remote-ml-2050587470) — function
 - [`git.remote._publish`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-publish-function-publish-repo-name-old-tip-src-git-remote-ml-729076414) — function

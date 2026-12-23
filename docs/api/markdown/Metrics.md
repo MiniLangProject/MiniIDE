@@ -8,19 +8,19 @@ Static metrics are calculated from target-specific preprocessed MiniLang files i
 
 | Metric | Value |
 | --- | ---: |
-| Blank lines | 2990 |
-| Clone groups | 201 |
-| Cognitive complexity | 12462 (maximum per function: 218) |
-| Comment lines | 5641 |
-| Cyclomatic complexity | 9820 (average: 6.81, maximum: 148) |
-| Documentation coverage | 95.98% (4488 of 4676 documentation items) |
-| Duplicated lines | 1382 (5.62%) |
-| Files | 77 |
-| Functions | 1442 |
-| Maintainability index | 4.99 / 100 |
-| Physical lines | 33211 |
-| Source lines | 24582 |
-| Statements | 21254 |
+| Blank lines | 3102 |
+| Clone groups | 209 |
+| Cognitive complexity | 12709 (maximum per function: 218) |
+| Comment lines | 5690 |
+| Cyclomatic complexity | 9995 (average: 6.83, maximum: 150) |
+| Documentation coverage | 95.94% (4489 of 4679 documentation items) |
+| Duplicated lines | 1428 (5.7%) |
+| Files | 80 |
+| Functions | 1464 |
+| Maintainability index | 5.2 / 100 |
+| Physical lines | 33829 |
+| Source lines | 25039 |
+| Statements | 21659 |
 
 ## Documentation coverage
 
@@ -29,18 +29,18 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | Category | Documented | Total | Coverage |
 | --- | ---: | ---: | ---: |
 | API declarations | 1279 | 1279 | 100% |
-| Constants | 446 | 577 | 77.3% |
+| Constants | 446 | 579 | 77.03% |
 | Enum variants | 0 | 0 | 100% |
 | Fields | 384 | 400 | 96% |
 | Globals | 5 | 46 | 10.87% |
-| Overall | 4488 | 4676 | 95.98% |
-| Parameters | 2374 | 2374 | 100% |
+| Overall | 4489 | 4679 | 95.94% |
+| Parameters | 2375 | 2375 | 100% |
 
 ## Halstead metrics
 
 | Distinct operators | Distinct operands | Total operators | Total operands | Vocabulary | Length | Volume | Difficulty | Effort | Estimated defects |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 54 | 8379 | 128395 | 94768 | 8433 | 223163 | 2910453.96 | 305.37 | 888779487.77 | 970.15 |
+| 54 | 8519 | 130912 | 96691 | 8573 | 227603 | 2973766.21 | 306.45 | 911313954.6 | 991.26 |
 
 ## Files
 
@@ -53,17 +53,18 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | [`src/debug/dwarf.ml`](File-src-debug-dwarf-ml-79269401.md) | 164 | 9 | 45 / 5 / 13 | 51 / 18 | 0 (0%) | 12340.81 | 16.99 |
 | [`src/debug/gdb.ml`](File-src-debug-gdb-ml-1961696592.md) | 219 | 10 | 90 / 9 / 22 | 140 / 45 | 0 (0%) | 15228.77 | 7.55 |
 | [`src/debug/instrument.ml`](File-src-debug-instrument-ml-1009905042.md) | 201 | 9 | 90 / 10 / 37 | 135 / 62 | 0 (0%) | 15249.17 | 8.36 |
-| [`src/debug/native.ml`](File-src-debug-native-ml-1120378396.md) | 106 | 6 | 38 / 6.33 / 14 | 58 / 23 | 0 (0%) | 5544.65 | 24.49 |
-| [`src/debug/probe.ml`](File-src-debug-probe-ml-381761435.md) | 28 | 2 | 6 / 3 / 5 | 9 / 9 | 0 (0%) | 1454.9 | 45.48 |
-| [`src/debug/session.ml`](File-src-debug-session-ml-1698829509.md) | 113 | 11 | 45 / 4.09 / 11 | 45 / 18 | 0 (0%) | 7506.87 | 22.03 |
-| [`src/debug/trace.ml`](File-src-debug-trace-ml-1882382678.md) | 131 | 8 | 41 / 5.13 / 17 | 46 / 21 | 0 (0%) | 9092.84 | 20.58 |
+| [`src/debug/native.ml`](File-src-debug-native-ml-1120378396.md) | 149 | 8 | 60 / 7.5 / 20 | 78 / 34 | 8 (5.37%) | 9564.18 | 16.65 |
+| [`src/debug/probe.ml`](File-src-debug-probe-ml-381761435.md) | 44 | 2 | 9 / 4.5 / 5 | 12 / 9 | 0 (0%) | 1966.78 | 39.88 |
+| [`src/debug/session.ml`](File-src-debug-session-ml-1698829509.md) | 113 | 11 | 46 / 4.18 / 11 | 46 / 18 | 0 (0%) | 7545.08 | 21.88 |
+| [`src/debug/snapshots.ml`](File-src-debug-snapshots-ml-1357334614.md) | 71 | 3 | 25 / 8.33 / 16 | 42 / 32 | 8 (11.27%) | 4486.97 | 30.68 |
+| [`src/debug/trace.ml`](File-src-debug-trace-ml-1882382678.md) | 149 | 10 | 47 / 4.7 / 20 | 51 / 25 | 0 (0%) | 10711.47 | 18.06 |
 | [`src/debug/values.ml`](File-src-debug-values-ml-458686383.md) | 167 | 14 | 110 / 7.86 / 30 | 119 / 42 | 0 (0%) | 13546.74 | 7.79 |
 | [`src/designer/catalog.ml`](File-src-designer-catalog-ml-1832282030.md) | 103 | 13 | 67 / 5.15 / 15 | 59 / 17 | 0 (0%) | 8724.67 | 19.49 |
 | [`src/designer/form.ml`](File-src-designer-form-ml-1909357429.md) | 527 | 35 | 297 / 8.49 / 33 | 339 / 53 | 0 (0%) | 45799.43 | 0 |
 | [`src/diagnostics/logging.ml`](File-src-diagnostics-logging-ml-1029477099.md) | 66 | 6 | 32 / 5.33 / 8 | 27 / 7 | 0 (0%) | 5504.59 | 29.81 |
 | [`src/editor/actions.ml`](File-src-editor-actions-ml-1606765986.md) | 286 | 15 | 93 / 6.2 / 22 | 102 / 36 | 0 (0%) | 17376.29 | 4.22 |
 | [`src/editor/buffer.ml`](File-src-editor-buffer-ml-1966067569.md) | 279 | 26 | 101 / 3.88 / 15 | 80 / 14 | 12 (4.3%) | 15207.66 | 3.78 |
-| [`src/editor/pattern.ml`](File-src-editor-pattern-ml-301134793.md) | 352 | 17 | 165 / 9.71 / 32 | 303 / 93 | 0 (0%) | 23773.34 | 0 |
+| [`src/editor/pattern.ml`](File-src-editor-pattern-ml-301134793.md) | 369 | 17 | 168 / 9.88 / 40 | 324 / 129 | 14 (3.79%) | 24890.04 | 0 |
 | [`src/editor/search.ml`](File-src-editor-search-ml-1518446243.md) | 94 | 1 | 36 / 36 / 36 | 87 / 87 | 0 (0%) | 5431.31 | 25.96 |
 | [`src/editor/session.ml`](File-src-editor-session-ml-1737070667.md) | 149 | 11 | 77 / 7 / 22 | 82 / 28 | 0 (0%) | 11589.87 | 13.78 |
 | [`src/editor/tools.ml`](File-src-editor-tools-ml-1710468810.md) | 95 | 3 | 36 / 12 / 16 | 46 / 19 | 0 (0%) | 6588.91 | 25.28 |
@@ -80,11 +81,13 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | [`src/git/index.ml`](File-src-git-index-ml-1937934128.md) | 245 | 9 | 114 / 12.67 / 35 | 156 / 58 | 0 (0%) | 18270.75 | 2.71 |
 | [`src/git/integrate.ml`](File-src-git-integrate-ml-1573956501.md) | 274 | 15 | 111 / 7.4 / 16 | 136 / 24 | 6 (2.19%) | 22971.54 | 1.36 |
 | [`src/git/objects.ml`](File-src-git-objects-ml-412526168.md) | 271 | 14 | 139 / 9.93 / 28 | 175 / 45 | 0 (0%) | 21619.51 | 0 |
-| [`src/git/remote.ml`](File-src-git-remote-ml-1276268632.md) | 128 | 9 | 69 / 7.67 / 23 | 73 / 25 | 0 (0%) | 10356.63 | 16.64 |
+| [`src/git/remote.ml`](File-src-git-remote-ml-1276268632.md) | 147 | 9 | 79 / 8.78 / 25 | 86 / 27 | 0 (0%) | 12016.24 | 13.53 |
 | [`src/git/remote_graph.ml`](File-src-git-remote-graph-ml-424814521.md) | 95 | 6 | 45 / 7.5 / 15 | 62 / 26 | 0 (0%) | 6910.71 | 23.92 |
 | [`src/git/remote_http.ml`](File-src-git-remote-http-ml-1200311369.md) | 114 | 7 | 51 / 7.29 / 18 | 52 / 20 | 0 (0%) | 10970.91 | 19.98 |
 | [`src/git/remote_pack.ml`](File-src-git-remote-pack-ml-1573750810.md) | 144 | 7 | 44 / 6.29 / 15 | 49 / 21 | 0 (0%) | 9661.76 | 19.1 |
-| [`src/git/remote_wire.ml`](File-src-git-remote-wire-ml-1628816254.md) | 102 | 9 | 50 / 5.56 / 13 | 51 / 20 | 0 (0%) | 8201.11 | 22.05 |
+| [`src/git/remote_ssh.ml`](File-src-git-remote-ssh-ml-2021327367.md) | 98 | 7 | 45 / 6.43 / 22 | 48 / 28 | 0 (0%) | 7831.62 | 23.25 |
+| [`src/git/remote_ssh_pipe.ml`](File-src-git-remote-ssh-pipe-ml-1895203288.md) | 144 | 7 | 43 / 6.14 / 19 | 68 / 43 | 8 (5.56%) | 10012.29 | 19.12 |
+| [`src/git/remote_wire.ml`](File-src-git-remote-wire-ml-1628816254.md) | 115 | 10 | 57 / 5.7 / 14 | 59 / 22 | 0 (0%) | 9125.57 | 19.65 |
 | [`src/git/repository.ml`](File-src-git-repository-ml-1206298382.md) | 155 | 8 | 72 / 9 / 16 | 101 / 30 | 0 (0%) | 11617.92 | 14.07 |
 | [`src/git/status.ml`](File-src-git-status-ml-2032609028.md) | 252 | 10 | 111 / 11.1 / 28 | 184 / 67 | 0 (0%) | 17110.38 | 3.04 |
 | [`src/git/timeline.ml`](File-src-git-timeline-ml-983692023.md) | 105 | 5 | 36 / 7.2 / 11 | 61 / 22 | 0 (0%) | 6300.26 | 24.46 |
@@ -100,8 +103,8 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | [`src/lang/service.ml`](File-src-lang-service-ml-621944297.md) | 1156 | 56 | 619 / 11.05 / 32 | 857 / 64 | 94 (8.13%) | 92808.15 | 0 |
 | [`src/lang/symbols.ml`](File-src-lang-symbols-ml-2023047483.md) | 375 | 12 | 192 / 16 / 62 | 350 / 151 | 11 (2.93%) | 25236.17 | 0 |
 | [`src/lang/syntax.ml`](File-src-lang-syntax-ml-2103667443.md) | 180 | 10 | 69 / 6.9 / 55 | 124 / 118 | 0 (0%) | 9731.6 | 13.6 |
-| [`src/main.ml`](File-src-main-ml-186468670.md) | 7587 | 391 | 2857 / 7.31 / 148 | 3572 / 218 | 815 (10.74%) | 801619.64 | 0 |
-| [`src/platform/child.ml`](File-src-platform-child-ml-513694659.md) | 134 | 7 | 33 / 4.71 / 12 | 33 / 14 | 0 (0%) | 10290.12 | 21.07 |
+| [`src/main.ml`](File-src-main-ml-186468670.md) | 7605 | 391 | 2867 / 7.33 / 150 | 3590 / 218 | 815 (10.72%) | 804297.64 | 0 |
+| [`src/platform/child.ml`](File-src-platform-child-ml-513694659.md) | 134 | 7 | 33 / 4.71 / 12 | 33 / 14 | 8 (5.97%) | 10290.12 | 21.07 |
 | [`src/platform/gtk.ml`](File-src-platform-gtk-ml-1446483025.md) | 236 | 29 | 35 / 1.21 / 4 | 8 / 5 | 0 (0%) | 18132.6 | 13.71 |
 | [`src/platform/win32.ml`](File-src-platform-win32-ml-830830664.md) | 1026 | 110 | 263 / 2.39 / 14 | 156 / 13 | 102 (9.94%) | 74941.98 | 0 |
 | [`src/project/config.ml`](File-src-project-config-ml-1589199733.md) | 44 | 6 | 26 / 4.33 / 11 | 23 / 13 | 0 (0%) | 2635.62 | 36.7 |
@@ -110,7 +113,7 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | [`src/project/templates.ml`](File-src-project-templates-ml-1433524490.md) | 105 | 9 | 33 / 3.67 / 12 | 27 / 14 | 0 (0%) | 6355.32 | 24.84 |
 | [`src/ui/asset_preview.ml`](File-src-ui-asset-preview-ml-1162640623.md) | 198 | 8 | 67 / 8.38 / 32 | 107 / 69 | 14 (7.07%) | 13757.97 | 11.91 |
 | [`src/ui/choices.ml`](File-src-ui-choices-ml-1578822454.md) | 51 | 3 | 23 / 7.67 / 13 | 33 / 21 | 0 (0%) | 2994.06 | 35.32 |
-| [`src/ui/commands.ml`](File-src-ui-commands-ml-847810634.md) | 135 | 10 | 58 / 5.8 / 14 | 59 / 14 | 11 (8.15%) | 12296.39 | 17.09 |
+| [`src/ui/commands.ml`](File-src-ui-commands-ml-847810634.md) | 135 | 10 | 58 / 5.8 / 14 | 59 / 14 | 11 (8.15%) | 12387.04 | 17.07 |
 | [`src/ui/debug_inspector.ml`](File-src-ui-debug-inspector-ml-562643997.md) | 254 | 13 | 107 / 8.23 / 31 | 177 / 81 | 14 (5.51%) | 17536 | 3.43 |
 | [`src/ui/designer.ml`](File-src-ui-designer-ml-1278133811.md) | 866 | 36 | 299 / 8.31 / 58 | 373 / 66 | 0 (0%) | 89667.31 | 0 |
 | [`src/ui/desktop.ml`](File-src-ui-desktop-ml-905974026.md) | 215 | 20 | 69 / 3.45 / 22 | 75 / 26 | 0 (0%) | 14581.66 | 10.68 |
@@ -128,396 +131,396 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 
 | Function | Location | LOC | Statements | Cyclomatic | Cognitive | Max nesting | Halstead volume | MI |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [`_about`](File-src-main-ml-186468670.md#function-function-about-function-about-st-src-main-ml-595391558) | `src/main.ml:7495` | 4 | 2 | 1 | 0 | 0 | 46.51 | 75.06 |
-| [`_accept_autocomplete`](File-src-main-ml-186468670.md#function-function-accept-autocomplete-function-accept-autocomplete-st-src-main-ml-247667462) | `src/main.ml:5870` | 17 | 19 | 7 | 6 | 1 | 893.59 | 51.55 |
-| [`_activate_tab`](File-src-main-ml-186468670.md#function-function-activate-tab-function-activate-tab-st-idx-src-main-ml-437663059) | `src/main.ml:2836` | 31 | 36 | 10 | 11 | 2 | 1680.24 | 43.54 |
-| [`_active_dirty`](File-src-main-ml-186468670.md#function-function-active-dirty-function-active-dirty-st-src-main-ml-1132970574) | `src/main.ml:864` | 8 | 8 | 6 | 6 | 2 | 385.44 | 61.39 |
-| [`_active_folds`](File-src-main-ml-186468670.md#function-function-active-folds-function-active-folds-st-src-main-ml-540173886) | `src/main.ml:1933` | 3 | 1 | 1 | 0 | 0 | 31.7 | 78.95 |
-| [`_active_is_markdown`](File-src-main-ml-186468670.md#function-function-active-is-markdown-function-active-is-markdown-st-src-main-ml-1676987966) | `src/main.ml:2159` | 4 | 3 | 3 | 2 | 1 | 180.09 | 70.67 |
-| [`_active_live_diagnostics_text`](File-src-main-ml-186468670.md#function-function-active-live-diagnostics-text-function-active-live-diagnostics-text-st-src-main-ml-890238588) | `src/main.ml:8452` | 50 | 43 | 26 | 76 | 8 | 2639.27 | 35.48 |
-| [`_all_line_numbers_text`](File-src-main-ml-186468670.md#function-function-all-line-numbers-text-function-all-line-numbers-text-count-src-main-ml-1228934064) | `src/main.ml:8359` | 11 | 10 | 5 | 5 | 2 | 309.07 | 59.18 |
-| [`_alt_down`](File-src-main-ml-186468670.md#function-function-alt-down-function-alt-down-src-main-ml-509192441) | `src/main.ml:7647` | 3 | 1 | 1 | 0 | 0 | 49.83 | 77.57 |
-| [`_api_key_mode_combo_index`](File-src-main-ml-186468670.md#function-function-api-key-mode-combo-index-function-api-key-mode-combo-index-mode-src-main-ml-1018505324) | `src/main.ml:5022` | 5 | 4 | 2 | 1 | 1 | 106.27 | 70.29 |
-| [`_api_key_mode_from_combo`](File-src-main-ml-186468670.md#function-function-api-key-mode-from-combo-function-api-key-mode-from-combo-key-mode-combo-src-main-ml-1189444117) | `src/main.ml:5030` | 5 | 4 | 2 | 1 | 1 | 108.42 | 70.23 |
-| [`_apply_compile_settings`](File-src-main-ml-186468670.md#function-function-apply-compile-settings-function-apply-compile-settings-st-dlg-values-keep-going-subsystem-src-main-ml-172881274) | `src/main.ml:5262` | 50 | 47 | 11 | 10 | 1 | 2760.39 | 37.37 |
-| [`_apply_syntax_highlight`](File-src-main-ml-186468670.md#function-function-apply-syntax-highlight-function-apply-syntax-highlight-st-src-main-ml-1922084294) | `src/main.ml:2188` | 62 | 57 | 20 | 52 | 6 | 3501.19 | 33.39 |
-| [`_apply_theme`](File-src-main-ml-186468670.md#function-function-apply-theme-function-apply-theme-st-src-main-ml-8455698) | `src/main.ml:2477` | 30 | 28 | 1 | 0 | 0 | 1841.62 | 44.78 |
-| [`_assistant_append`](File-src-main-ml-186468670.md#function-function-assistant-append-function-assistant-append-st-role-text-src-main-ml-260957019) | `src/main.ml:1235` | 8 | 10 | 6 | 5 | 1 | 422.59 | 61.11 |
-| [`_assistant_diagnostics_text`](File-src-main-ml-186468670.md#function-function-assistant-diagnostics-text-function-assistant-diagnostics-text-st-src-main-ml-2071938194) | `src/main.ml:1375` | 28 | 26 | 9 | 14 | 3 | 1393.31 | 45.21 |
-| [`_assistant_execute_tool_call`](File-src-main-ml-186468670.md#function-function-assistant-execute-tool-call-function-assistant-execute-tool-call-st-call-src-main-ml-1969974418) | `src/main.ml:1480` | 48 | 38 | 17 | 19 | 2 | 2998.26 | 36.69 |
-| [`_assistant_execute_tool_calls`](File-src-main-ml-186468670.md#function-function-assistant-execute-tool-calls-function-assistant-execute-tool-calls-st-calls-src-main-ml-439741637) | `src/main.ml:1532` | 20 | 18 | 6 | 7 | 2 | 764.32 | 50.62 |
-| [`_assistant_json_arg`](File-src-main-ml-186468670.md#function-function-assistant-json-arg-function-assistant-json-arg-args-name-src-main-ml-963833491) | `src/main.ml:1253` | 3 | 1 | 1 | 0 | 0 | 64.53 | 76.79 |
-| [`_assistant_path_inside_project`](File-src-main-ml-186468670.md#function-function-assistant-path-inside-project-function-assistant-path-inside-project-st-path-src-main-ml-628246135) | `src/main.ml:1260` | 13 | 13 | 9 | 9 | 2 | 665.24 | 54.72 |
-| [`_assistant_references_text`](File-src-main-ml-186468670.md#function-function-assistant-references-text-function-assistant-references-text-st-word-src-main-ml-2065973894) | `src/main.ml:1426` | 19 | 18 | 8 | 8 | 2 | 1119.39 | 49.68 |
-| [`_assistant_replace_in_project_file`](File-src-main-ml-186468670.md#function-function-assistant-replace-in-project-file-function-assistant-replace-in-project-file-st-rel-path-old-text-new-text-src-main-ml-325833132) | `src/main.ml:1347` | 18 | 24 | 10 | 9 | 1 | 1689.37 | 48.67 |
-| [`_assistant_resolve_project_tool_path`](File-src-main-ml-186468670.md#function-function-assistant-resolve-project-tool-path-function-assistant-resolve-project-tool-path-st-rel-path-src-main-ml-1278915215) | `src/main.ml:1282` | 8 | 9 | 5 | 4 | 1 | 512.93 | 60.65 |
-| [`_assistant_selection_text`](File-src-main-ml-186468670.md#function-function-assistant-selection-text-function-assistant-selection-text-st-src-main-ml-848158542) | `src/main.ml:1448` | 28 | 32 | 11 | 10 | 1 | 1710.56 | 44.31 |
-| [`_assistant_send`](File-src-main-ml-186468670.md#function-function-assistant-send-function-assistant-send-st-src-main-ml-775016238) | `src/main.ml:1570` | 62 | 49 | 19 | 25 | 3 | 3046.05 | 33.95 |
-| [`_assistant_show_context`](File-src-main-ml-186468670.md#function-function-assistant-show-context-function-assistant-show-context-st-src-main-ml-2096636560) | `src/main.ml:1635` | 4 | 2 | 1 | 0 | 0 | 92.51 | 72.96 |
-| [`_assistant_symbols_text`](File-src-main-ml-186468670.md#function-function-assistant-symbols-text-function-assistant-symbols-text-st-query-src-main-ml-434226332) | `src/main.ml:1408` | 14 | 14 | 7 | 7 | 2 | 915.76 | 53.32 |
-| [`_assistant_sync_written_file`](File-src-main-ml-186468670.md#function-function-assistant-sync-written-file-function-assistant-sync-written-file-st-path-text-src-main-ml-1955420686) | `src/main.ml:1303` | 20 | 19 | 6 | 9 | 2 | 889.89 | 50.16 |
-| [`_assistant_tool_context`](File-src-main-ml-186468670.md#function-function-assistant-tool-context-function-assistant-tool-context-st-src-main-ml-1205491374) | `src/main.ml:1246` | 3 | 1 | 1 | 0 | 0 | 211.77 | 73.17 |
-| [`_assistant_write_project_file`](File-src-main-ml-186468670.md#function-function-assistant-write-project-file-function-assistant-write-project-file-st-rel-path-content-src-main-ml-1077274930) | `src/main.ml:1328` | 13 | 16 | 6 | 5 | 1 | 960.61 | 54.01 |
-| [`_assistant_write_tools_enabled`](File-src-main-ml-186468670.md#function-function-assistant-write-tools-enabled-function-assistant-write-tools-enabled-st-src-main-ml-1874810510) | `src/main.ml:1293` | 5 | 4 | 2 | 1 | 1 | 165 | 68.96 |
-| [`_autocomplete`](File-src-main-ml-186468670.md#function-function-autocomplete-function-autocomplete-st-src-main-ml-1355203952) | `src/main.ml:5941` | 40 | 36 | 14 | 23 | 4 | 2626.52 | 39.23 |
-| [`_basename`](File-src-main-ml-186468670.md#function-function-basename-function-basename-path-src-main-ml-1671612980) | `src/main.ml:817` | 3 | 1 | 1 | 0 | 0 | 46.51 | 77.78 |
-| [`_build_project`](File-src-main-ml-186468670.md#function-function-build-project-function-build-project-st-src-main-ml-817561290) | `src/main.ml:3759` | 10 | 9 | 4 | 3 | 1 | 413.64 | 59.33 |
-| [`_caret_status_text`](File-src-main-ml-186468670.md#function-function-caret-status-text-function-caret-status-text-st-src-main-ml-1924560030) | `src/main.ml:8426` | 12 | 13 | 5 | 4 | 1 | 582.52 | 56.42 |
-| [`_check_editor_dirty`](File-src-main-ml-186468670.md#function-function-check-editor-dirty-function-check-editor-dirty-st-src-main-ml-2093041946) | `src/main.ml:3047` | 42 | 37 | 13 | 17 | 3 | 1888.33 | 39.9 |
-| [`_clean_project`](File-src-main-ml-186468670.md#function-function-clean-project-function-clean-project-st-src-main-ml-1882043930) | `src/main.ml:4179` | 7 | 4 | 2 | 1 | 1 | 184.48 | 65.43 |
-| [`_close_all_tabs`](File-src-main-ml-186468670.md#function-function-close-all-tabs-function-close-all-tabs-st-src-main-ml-236750150) | `src/main.ml:7878` | 39 | 37 | 6 | 8 | 3 | 1662.11 | 41.93 |
-| [`_close_current_tab`](File-src-main-ml-186468670.md#function-function-close-current-tab-function-close-current-tab-st-src-main-ml-1932962966) | `src/main.ml:7811` | 3 | 1 | 1 | 0 | 0 | 55.35 | 77.25 |
-| [`_close_other_tabs`](File-src-main-ml-186468670.md#function-function-close-other-tabs-function-close-other-tabs-st-src-main-ml-2031262628) | `src/main.ml:7817` | 57 | 62 | 26 | 30 | 3 | 3422.97 | 33.45 |
-| [`_close_tab`](File-src-main-ml-186468670.md#function-function-close-tab-function-close-tab-st-idx-src-main-ml-1621358731) | `src/main.ml:7723` | 80 | 92 | 27 | 36 | 3 | 4984 | 28.96 |
-| [`_command_palette_ids`](File-src-main-ml-186468670.md#function-function-command-palette-ids-function-command-palette-ids-src-main-ml-1880811487) | `src/main.ml:5985` | 19 | 1 | 1 | 0 | 0 | 2294.9 | 48.44 |
-| [`_compile_source`](File-src-main-ml-186468670.md#function-function-compile-source-function-compile-source-st-mode-src-main-ml-836485343) | `src/main.ml:3614` | 25 | 20 | 4 | 3 | 1 | 982.57 | 48.01 |
-| [`_completion_display_text`](File-src-main-ml-186468670.md#function-function-completion-display-text-function-completion-display-text-st-item-src-main-ml-515642563) | `src/main.ml:5833` | 9 | 7 | 6 | 6 | 2 | 408.63 | 60.09 |
-| [`_completion_insert_text`](File-src-main-ml-186468670.md#function-function-completion-insert-text-function-completion-insert-text-item-prefix-src-main-ml-1807631268) | `src/main.ml:5846` | 10 | 10 | 9 | 8 | 1 | 568.38 | 57.69 |
-| [`_completion_item_label`](File-src-main-ml-186468670.md#function-function-completion-item-label-function-completion-item-label-item-src-main-ml-2080472914) | `src/main.ml:5820` | 9 | 9 | 6 | 7 | 2 | 301.6 | 61.02 |
-| [`_confirm_exit_with_dirty_tabs`](File-src-main-ml-186468670.md#function-function-confirm-exit-with-dirty-tabs-function-confirm-exit-with-dirty-tabs-st-src-main-ml-499743044) | `src/main.ml:3342` | 9 | 9 | 3 | 2 | 1 | 441.12 | 60.26 |
-| [`_copy_path_recursive`](File-src-main-ml-186468670.md#function-function-copy-path-recursive-function-copy-path-recursive-src-dest-src-main-ml-207467447) | `src/main.ml:8054` | 23 | 21 | 10 | 19 | 4 | 987.67 | 47.98 |
-| [`_copy_tree_item`](File-src-main-ml-186468670.md#function-function-copy-tree-item-function-copy-tree-item-st-src-main-ml-1550352320) | `src/main.ml:8249` | 7 | 7 | 4 | 3 | 1 | 317.29 | 63.51 |
-| [`_create_markdown_view`](File-src-main-ml-186468670.md#function-function-create-markdown-view-function-create-markdown-view-st-src-main-ml-1132134868) | `src/main.ml:979` | 9 | 8 | 2 | 1 | 1 | 340.06 | 61.19 |
-| [`_create_menus`](File-src-main-ml-186468670.md#function-function-create-menus-function-create-menus-src-main-ml-1273555695) | `src/main.ml:2535` | 172 | 170 | 1 | 0 | 0 | 19064.24 | 21.13 |
-| [`_create_state`](File-src-main-ml-186468670.md#function-function-create-state-function-create-state-root-src-main-ml-1123921625) | `src/main.ml:7502` | 101 | 97 | 14 | 13 | 1 | 12112.03 | 25.8 |
-| [`_ctrl_down`](File-src-main-ml-186468670.md#function-function-ctrl-down-function-ctrl-down-src-main-ml-976891319) | `src/main.ml:7637` | 3 | 1 | 1 | 0 | 0 | 49.83 | 77.57 |
-| [`_current_nav_location`](File-src-main-ml-186468670.md#function-function-current-nav-location-function-current-nav-location-st-src-main-ml-600292210) | `src/main.ml:1653` | 13 | 16 | 9 | 8 | 1 | 792.23 | 54.19 |
-| [`_debug_breakpoint_key`](File-src-main-ml-186468670.md#function-function-debug-breakpoint-key-function-debug-breakpoint-key-st-file-line-no-src-main-ml-277471536) | `src/main.ml:3834` | 3 | 1 | 1 | 0 | 0 | 129.27 | 74.67 |
-| [`_debug_condition`](File-src-main-ml-186468670.md#function-function-debug-condition-function-debug-condition-st-src-main-ml-414647558) | `src/main.ml:3815` | 14 | 18 | 7 | 6 | 1 | 1248.58 | 52.38 |
-| [`_debug_dir`](File-src-main-ml-186468670.md#function-function-debug-dir-function-debug-dir-st-src-main-ml-256246982) | `src/main.ml:3788` | 3 | 1 | 1 | 0 | 0 | 76.15 | 76.28 |
-| [`_debug_inspect`](File-src-main-ml-186468670.md#function-function-debug-inspect-function-debug-inspect-st-src-main-ml-32082962) | `src/main.ml:3801` | 11 | 11 | 8 | 9 | 2 | 875.89 | 55.6 |
-| [`_debug_line_numbers_text`](File-src-main-ml-186468670.md#function-function-debug-line-numbers-text-function-debug-line-numbers-text-st-count-src-main-ml-769759375) | `src/main.ml:8374` | 21 | 21 | 11 | 18 | 4 | 1183.5 | 48.16 |
-| [`_debug_poll_break`](File-src-main-ml-186468670.md#function-function-debug-poll-break-function-debug-poll-break-st-log-text-src-main-ml-23145374) | `src/main.ml:4331` | 24 | 28 | 12 | 12 | 2 | 1476 | 46.09 |
-| [`_debug_resume`](File-src-main-ml-186468670.md#function-function-debug-resume-function-debug-resume-st-command-src-main-ml-338838361) | `src/main.ml:3957` | 9 | 9 | 5 | 4 | 1 | 517.97 | 59.51 |
-| [`_debug_runner`](File-src-main-ml-186468670.md#function-function-debug-runner-function-debug-runner-src-main-ml-1127295133) | `src/main.ml:3888` | 5 | 3 | 1 | 0 | 0 | 133.44 | 69.74 |
-| [`_debug_settings`](File-src-main-ml-186468670.md#function-function-debug-settings-function-debug-settings-st-src-main-ml-848055558) | `src/main.ml:3794` | 4 | 2 | 1 | 0 | 0 | 79.95 | 73.41 |
-| [`_debug_show_breakpoints`](File-src-main-ml-186468670.md#function-function-debug-show-breakpoints-function-debug-show-breakpoints-st-src-main-ml-680379680) | `src/main.ml:4027` | 23 | 24 | 6 | 8 | 2 | 1294.61 | 47.7 |
-| [`_debug_show_stack`](File-src-main-ml-186468670.md#function-function-debug-show-stack-function-debug-show-stack-st-src-main-ml-1611878760) | `src/main.ml:3969` | 35 | 33 | 12 | 20 | 4 | 1844.5 | 41.84 |
-| [`_debug_show_variables`](File-src-main-ml-186468670.md#function-function-debug-show-variables-function-debug-show-variables-st-src-main-ml-1902089318) | `src/main.ml:4008` | 16 | 15 | 4 | 3 | 1 | 716.27 | 53.2 |
-| [`_debug_source_path`](File-src-main-ml-186468670.md#function-function-debug-source-path-function-debug-source-path-st-path-src-main-ml-1544807559) | `src/main.ml:3841` | 6 | 7 | 7 | 6 | 1 | 407 | 63.81 |
-| [`_debug_start`](File-src-main-ml-186468670.md#function-function-debug-start-function-debug-start-st-native-false-generated-false-src-main-ml-1867578090) | `src/main.ml:3900` | 47 | 50 | 19 | 24 | 3 | 3430.98 | 36.21 |
-| [`_debug_toggle_breakpoint`](File-src-main-ml-186468670.md#function-function-debug-toggle-breakpoint-function-debug-toggle-breakpoint-st-src-main-ml-599367134) | `src/main.ml:3865` | 21 | 21 | 9 | 11 | 3 | 1318.05 | 48.1 |
-| [`_default_root`](File-src-main-ml-186468670.md#function-function-default-root-function-default-root-args-src-main-ml-312573278) | `src/main.ml:9602` | 8 | 7 | 7 | 6 | 1 | 383.78 | 61.26 |
-| [`_delete_path_recursive`](File-src-main-ml-186468670.md#function-function-delete-path-recursive-function-delete-path-recursive-path-src-main-ml-2062469630) | `src/main.ml:8081` | 17 | 16 | 9 | 16 | 4 | 730.42 | 51.9 |
-| [`_delete_tree_item`](File-src-main-ml-186468670.md#function-function-delete-tree-item-function-delete-tree-item-st-src-main-ml-778002360) | `src/main.ml:8234` | 12 | 14 | 6 | 5 | 1 | 678.28 | 55.83 |
-| [`_design_form`](File-src-main-ml-186468670.md#function-function-design-form-function-design-form-st-path-src-main-ml-1520914519) | `src/main.ml:2887` | 20 | 17 | 6 | 7 | 2 | 1144.05 | 49.4 |
-| [`_destroy_all_markdown_views`](File-src-main-ml-186468670.md#function-function-destroy-all-markdown-views-function-destroy-all-markdown-views-st-src-main-ml-559407690) | `src/main.ml:999` | 7 | 5 | 3 | 2 | 1 | 218.26 | 64.78 |
-| [`_destroy_markdown_view`](File-src-main-ml-186468670.md#function-function-destroy-markdown-view-function-destroy-markdown-view-view-src-main-ml-706470744) | `src/main.ml:993` | 3 | 2 | 2 | 1 | 1 | 75.28 | 76.18 |
-| [`_diagnostic_near_log_line`](File-src-main-ml-186468670.md#function-function-diagnostic-near-log-line-function-diagnostic-near-log-line-lines-line-idx-src-main-ml-321296060) | `src/main.ml:1869` | 15 | 18 | 10 | 10 | 2 | 743.4 | 52.9 |
-| [`_dirty_tab_names`](File-src-main-ml-186468670.md#function-function-dirty-tab-names-function-dirty-tab-names-st-src-main-ml-1958523406) | `src/main.ml:3309` | 12 | 11 | 8 | 12 | 3 | 553.96 | 56.17 |
-| [`_display_to_source_line`](File-src-main-ml-186468670.md#function-function-display-to-source-line-function-display-to-source-line-text-folds-display-line-src-main-ml-578233489) | `src/main.ml:2032` | 19 | 17 | 6 | 7 | 2 | 559.62 | 52.06 |
-| [`_edit_copy`](File-src-main-ml-186468670.md#function-function-edit-copy-function-edit-copy-st-src-main-ml-933702714) | `src/main.ml:7378` | 5 | 3 | 1 | 0 | 0 | 89.62 | 70.95 |
-| [`_edit_cut`](File-src-main-ml-186468670.md#function-function-edit-cut-function-edit-cut-st-src-main-ml-1319391898) | `src/main.ml:7369` | 6 | 4 | 1 | 0 | 0 | 118.03 | 68.38 |
-| [`_edit_paste`](File-src-main-ml-186468670.md#function-function-edit-paste-function-edit-paste-st-src-main-ml-1669736348) | `src/main.ml:7386` | 6 | 4 | 1 | 0 | 0 | 118.03 | 68.38 |
-| [`_edit_redo`](File-src-main-ml-186468670.md#function-function-edit-redo-function-edit-redo-st-src-main-ml-79510078) | `src/main.ml:7447` | 16 | 19 | 8 | 7 | 1 | 1077.59 | 51.42 |
-| [`_edit_select_all`](File-src-main-ml-186468670.md#function-function-edit-select-all-function-edit-select-all-st-src-main-ml-2037089086) | `src/main.ml:7395` | 5 | 3 | 1 | 0 | 0 | 89.62 | 70.95 |
-| [`_edit_undo`](File-src-main-ml-186468670.md#function-function-edit-undo-function-edit-undo-st-src-main-ml-2128150322) | `src/main.ml:7428` | 16 | 19 | 8 | 7 | 1 | 1077.59 | 51.42 |
-| [`_editor_command`](File-src-main-ml-186468670.md#function-function-editor-command-function-editor-command-st-id-src-main-ml-724408305) | `src/main.ml:5707` | 22 | 23 | 10 | 9 | 1 | 1364.4 | 47.42 |
-| [`_editor_display_text`](File-src-main-ml-186468670.md#function-function-editor-display-text-function-editor-display-text-text-src-main-ml-1839864682) | `src/main.ml:1926` | 4 | 2 | 1 | 0 | 0 | 93.77 | 72.92 |
-| [`_editor_replace`](File-src-main-ml-186468670.md#function-function-editor-replace-function-editor-replace-st-value-caret-src-main-ml-1383489208) | `src/main.ml:5618` | 10 | 9 | 2 | 1 | 1 | 456.65 | 59.29 |
-| [`_editor_search`](File-src-main-ml-186468670.md#function-function-editor-search-function-editor-search-st-id-src-main-ml-1763221053) | `src/main.ml:5645` | 31 | 33 | 12 | 13 | 2 | 2448.02 | 42.12 |
-| [`_effective_compiler`](File-src-main-ml-186468670.md#function-function-effective-compiler-function-effective-compiler-st-src-main-ml-1703856018) | `src/main.ml:2470` | 4 | 3 | 3 | 2 | 1 | 164.23 | 70.95 |
-| [`_ensure_markdown_view_slots`](File-src-main-ml-186468670.md#function-function-ensure-markdown-view-slots-function-ensure-markdown-view-slots-st-src-main-ml-1258654872) | `src/main.ml:1009` | 17 | 16 | 8 | 7 | 1 | 730.72 | 52.03 |
-| [`_entry_file`](File-src-main-ml-186468670.md#function-function-entry-file-function-entry-file-p-src-main-ml-1659885693) | `src/main.ml:2733` | 9 | 8 | 5 | 5 | 2 | 331.71 | 60.86 |
-| [`_find_fold_end`](File-src-main-ml-186468670.md#function-function-find-fold-end-function-find-fold-end-lines-start-line-src-main-ml-1195746453) | `src/main.ml:1986` | 18 | 18 | 9 | 12 | 3 | 656.55 | 51.68 |
-| [`_find_next`](File-src-main-ml-186468670.md#function-function-find-next-function-find-next-st-src-main-ml-1072890150) | `src/main.ml:7294` | 4 | 3 | 3 | 2 | 1 | 168.56 | 70.87 |
-| [`_find_next_in_editor`](File-src-main-ml-186468670.md#function-function-find-next-in-editor-function-find-next-in-editor-st-query-src-main-ml-1321585178) | `src/main.ml:7191` | 25 | 29 | 11 | 10 | 1 | 1376.34 | 46.05 |
-| [`_find_references`](File-src-main-ml-186468670.md#function-function-find-references-function-find-references-st-src-main-ml-1292080110) | `src/main.ml:6926` | 27 | 29 | 9 | 9 | 2 | 1726.96 | 44.9 |
-| [`_find_symbol`](File-src-main-ml-186468670.md#function-function-find-symbol-function-find-symbol-index-name-src-main-ml-1841440104) | `src/main.ml:7314` | 18 | 20 | 10 | 13 | 2 | 865.91 | 50.7 |
-| [`_find_workspace_tool`](File-src-main-ml-186468670.md#function-function-find-workspace-tool-function-find-workspace-tool-st-relative-path-src-main-ml-634076952) | `src/main.ml:3395` | 27 | 23 | 11 | 17 | 3 | 1135.8 | 45.9 |
-| [`_first_project_file`](File-src-main-ml-186468670.md#function-function-first-project-file-function-first-project-file-p-src-main-ml-377292685) | `src/main.ml:2718` | 11 | 9 | 8 | 8 | 2 | 496.31 | 57.33 |
-| [`_fold_end_at`](File-src-main-ml-186468670.md#function-function-fold-end-at-function-fold-end-at-folds-source-line-src-main-ml-126617131) | `src/main.ml:1953` | 5 | 4 | 2 | 1 | 1 | 151.62 | 69.21 |
-| [`_fold_end_kind`](File-src-main-ml-186468670.md#function-function-fold-end-kind-function-fold-end-kind-line-src-main-ml-1508690901) | `src/main.ml:1973` | 9 | 12 | 6 | 5 | 1 | 332.84 | 60.72 |
-| [`_fold_index_at`](File-src-main-ml-186468670.md#function-function-fold-index-at-function-fold-index-at-folds-source-line-src-main-ml-732935307) | `src/main.ml:1940` | 8 | 7 | 6 | 6 | 2 | 345 | 61.72 |
-| [`_fold_start_kind`](File-src-main-ml-186468670.md#function-function-fold-start-kind-function-fold-start-kind-line-src-main-ml-267904513) | `src/main.ml:1961` | 9 | 12 | 7 | 6 | 1 | 544.79 | 59.08 |
-| [`_follow_markdown_link`](File-src-main-ml-186468670.md#function-function-follow-markdown-link-function-follow-markdown-link-st-x-y-src-main-ml-687350089) | `src/main.ml:2972` | 31 | 34 | 16 | 16 | 2 | 1982.56 | 42.23 |
-| [`_format_build_log`](File-src-main-ml-186468670.md#function-function-format-build-log-function-format-build-log-st-log-text-running-exit-code-src-main-ml-1097486985) | `src/main.ml:4254` | 72 | 59 | 29 | 32 | 2 | 3195.35 | 31.04 |
-| [`_format_current`](File-src-main-ml-186468670.md#function-function-format-current-function-format-current-st-src-main-ml-1359701830) | `src/main.ml:5631` | 10 | 11 | 6 | 5 | 1 | 744.7 | 57.27 |
-| [`_generate_minidoc`](File-src-main-ml-186468670.md#function-function-generate-minidoc-function-generate-minidoc-st-src-main-ml-842647414) | `src/main.ml:3502` | 46 | 41 | 14 | 23 | 3 | 2974.74 | 37.52 |
-| [`_generate_pixels_catalog`](File-src-main-ml-186468670.md#function-function-generate-pixels-catalog-function-generate-pixels-catalog-st-preview-src-main-ml-1824888726) | `src/main.ml:3485` | 14 | 16 | 5 | 4 | 1 | 853.44 | 53.8 |
-| [`_git_commit_dialog`](File-src-main-ml-186468670.md#function-function-git-commit-dialog-function-git-commit-dialog-st-src-main-ml-961948934) | `src/main.ml:8969` | 50 | 62 | 22 | 47 | 4 | 3485.62 | 35.18 |
-| [`_git_selected_file`](File-src-main-ml-186468670.md#function-function-git-selected-file-function-git-selected-file-st-src-main-ml-302998110) | `src/main.ml:8777` | 8 | 7 | 6 | 6 | 2 | 380 | 61.43 |
-| [`_git_show_diff`](File-src-main-ml-186468670.md#function-function-git-show-diff-function-git-show-diff-st-staged-src-main-ml-172459936) | `src/main.ml:8887` | 19 | 24 | 9 | 9 | 2 | 1220.04 | 49.28 |
-| [`_git_show_history`](File-src-main-ml-186468670.md#function-function-git-show-history-function-git-show-history-st-src-main-ml-1097244222) | `src/main.ml:8941` | 25 | 22 | 5 | 5 | 2 | 1236.03 | 47.18 |
-| [`_git_show_status`](File-src-main-ml-186468670.md#function-function-git-show-status-function-git-show-status-st-src-main-ml-691273686) | `src/main.ml:8788` | 31 | 32 | 9 | 15 | 3 | 1793.18 | 43.48 |
-| [`_git_stage_selected`](File-src-main-ml-186468670.md#function-function-git-stage-selected-function-git-stage-selected-st-src-main-ml-877826566) | `src/main.ml:8909` | 15 | 20 | 7 | 6 | 1 | 1049.4 | 52.25 |
-| [`_git_unstage_selected`](File-src-main-ml-186468670.md#function-function-git-unstage-selected-function-git-unstage-selected-st-src-main-ml-1955988232) | `src/main.ml:8927` | 11 | 13 | 5 | 4 | 1 | 661.24 | 56.86 |
-| [`_git_workbench`](File-src-main-ml-186468670.md#function-function-git-workbench-function-git-workbench-st-id-src-main-ml-587881509) | `src/main.ml:8823` | 58 | 69 | 28 | 41 | 2 | 4216.82 | 32.38 |
-| [`_goto_bookmark`](File-src-main-ml-186468670.md#function-function-goto-bookmark-function-goto-bookmark-st-step-src-main-ml-531822804) | `src/main.ml:1795` | 27 | 28 | 14 | 20 | 3 | 1520.5 | 44.61 |
-| [`_goto_definition`](File-src-main-ml-186468670.md#function-function-goto-definition-function-goto-definition-st-src-main-ml-1142371270) | `src/main.ml:7336` | 30 | 27 | 9 | 14 | 4 | 2300.46 | 43.03 |
-| [`_goto_line_col`](File-src-main-ml-186468670.md#function-function-goto-line-col-function-goto-line-col-st-line-no-col-no-src-main-ml-896558158) | `src/main.ml:7052` | 5 | 3 | 1 | 0 | 0 | 175.14 | 68.91 |
-| [`_goto_line_number`](File-src-main-ml-186468670.md#function-function-goto-line-number-function-goto-line-number-st-line-no-src-main-ml-889140700) | `src/main.ml:7061` | 3 | 1 | 1 | 0 | 0 | 62.27 | 76.89 |
-| [`_guard_no_dirty`](File-src-main-ml-186468670.md#function-function-guard-no-dirty-function-guard-no-dirty-st-action-name-src-main-ml-1943146140) | `src/main.ml:3332` | 7 | 6 | 2 | 1 | 1 | 263.22 | 64.35 |
-| [`_handle_command`](File-src-main-ml-186468670.md#function-function-handle-command-function-handle-command-st-msg-src-main-ml-1588832023) | `src/main.ml:9194` | 21 | 19 | 15 | 14 | 1 | 1110.92 | 47.81 |
-| [`_handle_context_menu`](File-src-main-ml-186468670.md#function-function-handle-context-menu-function-handle-context-menu-st-src-main-ml-281597994) | `src/main.ml:8760` | 4 | 2 | 1 | 0 | 0 | 135.93 | 71.79 |
-| [`_handle_context_menu_at`](File-src-main-ml-186468670.md#function-function-handle-context-menu-at-function-handle-context-menu-at-st-mx-my-src-main-ml-1767988033) | `src/main.ml:8754` | 3 | 1 | 1 | 0 | 0 | 78.87 | 76.18 |
-| [`_handle_context_menu_at_force`](File-src-main-ml-186468670.md#function-function-handle-context-menu-at-force-function-handle-context-menu-at-force-st-mx-my-force-src-main-ml-1819419538) | `src/main.ml:8730` | 18 | 19 | 15 | 16 | 2 | 1197.22 | 49.05 |
-| [`_handle_hotkeys`](File-src-main-ml-186468670.md#function-function-handle-hotkeys-function-handle-hotkeys-st-src-main-ml-24960216) | `src/main.ml:9338` | 51 | 90 | 88 | 88 | 2 | 5636.73 | 24.65 |
-| [`_handle_set_cursor`](File-src-main-ml-186468670.md#function-function-handle-set-cursor-function-handle-set-cursor-st-msg-src-main-ml-1525399997) | `src/main.ml:9251` | 30 | 20 | 10 | 11 | 2 | 972.06 | 45.51 |
-| [`_handle_syscommand`](File-src-main-ml-186468670.md#function-function-handle-syscommand-function-handle-syscommand-st-msg-src-main-ml-635825021) | `src/main.ml:9309` | 24 | 18 | 5 | 4 | 1 | 640.64 | 49.57 |
-| [`_handle_tab_selection`](File-src-main-ml-186468670.md#function-function-handle-tab-selection-function-handle-tab-selection-st-src-main-ml-1548112314) | `src/main.ml:7679` | 8 | 9 | 5 | 4 | 1 | 390 | 61.48 |
-| [`_handle_window_button`](File-src-main-ml-186468670.md#function-function-handle-window-button-function-handle-window-button-st-hit-src-main-ml-1023682507) | `src/main.ml:9285` | 20 | 13 | 5 | 5 | 2 | 514.95 | 51.96 |
-| [`_has_dirty_tabs`](File-src-main-ml-186468670.md#function-function-has-dirty-tabs-function-has-dirty-tabs-st-src-main-ml-1928797524) | `src/main.ml:3325` | 3 | 1 | 1 | 0 | 0 | 46.51 | 77.78 |
-| [`_has_disabled_phase`](File-src-main-ml-186468670.md#function-function-has-disabled-phase-function-has-disabled-phase-phases-name-src-main-ml-800134386) | `src/main.ml:1164` | 7 | 6 | 5 | 5 | 2 | 264.4 | 63.93 |
-| [`_has_open_path_under`](File-src-main-ml-186468670.md#function-function-has-open-path-under-function-has-open-path-under-st-path-src-main-ml-1207731887) | `src/main.ml:8013` | 8 | 7 | 5 | 5 | 2 | 320 | 62.09 |
-| [`_hide_autocomplete`](File-src-main-ml-186468670.md#function-function-hide-autocomplete-function-hide-autocomplete-st-src-main-ml-350476678) | `src/main.ml:5773` | 7 | 5 | 1 | 0 | 0 | 153.73 | 66.12 |
-| [`_hide_markdown_views_except`](File-src-main-ml-186468670.md#function-function-hide-markdown-views-except-function-hide-markdown-views-except-st-keep-idx-src-main-ml-25152705) | `src/main.ml:1030` | 8 | 7 | 5 | 5 | 2 | 340 | 61.9 |
-| [`_initial_find_text`](File-src-main-ml-186468670.md#function-function-initial-find-text-function-initial-find-text-st-src-main-ml-1869683366) | `src/main.ml:7177` | 10 | 11 | 6 | 5 | 1 | 552.2 | 58.18 |
-| [`_initial_symbol_search_text`](File-src-main-ml-186468670.md#function-function-initial-symbol-search-text-function-initial-symbol-search-text-st-src-main-ml-142189424) | `src/main.ml:6434` | 8 | 8 | 4 | 3 | 1 | 351.75 | 61.93 |
-| [`_inline_action`](File-src-main-ml-186468670.md#function-function-inline-action-function-inline-action-st-fix-mode-src-main-ml-402249915) | `src/main.ml:5735` | 35 | 38 | 10 | 10 | 2 | 2583.36 | 41.08 |
-| [`_invalidate_highlight`](File-src-main-ml-186468670.md#function-function-invalidate-highlight-function-invalidate-highlight-st-src-main-ml-2127992256) | `src/main.ml:929` | 6 | 4 | 1 | 0 | 0 | 100 | 68.89 |
-| [`_invalidate_markdown_view`](File-src-main-ml-186468670.md#function-function-invalidate-markdown-view-function-invalidate-markdown-view-st-idx-src-main-ml-1398792731) | `src/main.ml:1042` | 7 | 8 | 4 | 3 | 1 | 294.32 | 63.74 |
-| [`_is_abs`](File-src-main-ml-186468670.md#function-function-is-abs-function-is-abs-path-src-main-ml-1295470934) | `src/main.ml:800` | 6 | 7 | 6 | 5 | 1 | 309.13 | 64.78 |
-| [`_is_generated_editor_path`](File-src-main-ml-186468670.md#function-function-is-generated-editor-path-function-is-generated-editor-path-path-src-main-ml-1104378632) | `src/main.ml:857` | 4 | 3 | 2 | 1 | 1 | 78.87 | 73.32 |
-| [`_is_markdown_path`](File-src-main-ml-186468670.md#function-function-is-markdown-path-function-is-markdown-path-path-src-main-ml-386481376) | `src/main.ml:843` | 5 | 4 | 2 | 1 | 1 | 203.56 | 68.32 |
-| [`_is_readonly_tab_path`](File-src-main-ml-186468670.md#function-function-is-readonly-tab-path-function-is-readonly-tab-path-path-src-main-ml-610721950) | `src/main.ml:851` | 3 | 1 | 1 | 0 | 0 | 36 | 78.56 |
-| [`_is_test_file_path`](File-src-main-ml-186468670.md#function-function-is-test-file-path-function-is-test-file-path-path-src-main-ml-287009850) | `src/main.ml:4065` | 3 | 1 | 1 | 0 | 0 | 46.51 | 77.78 |
-| [`_is_virtual_doc_path`](File-src-main-ml-186468670.md#function-function-is-virtual-doc-path-function-is-virtual-doc-path-path-src-main-ml-1200992914) | `src/main.ml:837` | 3 | 1 | 1 | 0 | 0 | 92 | 75.71 |
-| [`_is_word_char`](File-src-main-ml-186468670.md#function-function-is-word-char-function-is-word-char-ch-src-main-ml-1018606672) | `src/main.ml:5567` | 8 | 9 | 6 | 5 | 1 | 465.29 | 60.81 |
-| [`_join_imports`](File-src-main-ml-186468670.md#function-function-join-imports-function-join-imports-imports-src-main-ml-530298815) | `src/main.ml:2523` | 9 | 8 | 5 | 5 | 2 | 314.04 | 61.03 |
-| [`_jump_to_line_col`](File-src-main-ml-186468670.md#function-function-jump-to-line-col-function-jump-to-line-col-st-line-no-col-no-src-main-ml-1027528648) | `src/main.ml:7029` | 18 | 24 | 11 | 10 | 1 | 1008.36 | 50.11 |
-| [`_key_pressed`](File-src-main-ml-186468670.md#function-function-key-pressed-function-key-pressed-st-vk-src-main-ml-744012791) | `src/main.ml:7624` | 7 | 8 | 3 | 2 | 1 | 302.86 | 63.79 |
-| [`_language_help_path`](File-src-main-ml-186468670.md#function-function-language-help-path-function-language-help-path-st-src-main-ml-1596887068) | `src/main.ml:5461` | 5 | 4 | 2 | 1 | 1 | 180.09 | 68.69 |
-| [`_language_snapshot`](File-src-main-ml-186468670.md#function-function-language-snapshot-function-language-snapshot-st-src-main-ml-503559694) | `src/main.ml:1368` | 4 | 2 | 1 | 0 | 0 | 120 | 72.17 |
-| [`_layout`](File-src-main-ml-186468670.md#function-function-layout-function-layout-st-src-main-ml-191920880) | `src/main.ml:7614` | 6 | 4 | 1 | 0 | 0 | 241.58 | 66.2 |
-| [`_line_label`](File-src-main-ml-186468670.md#function-function-line-label-function-line-label-line-no-marker-src-main-ml-1249255787) | `src/main.ml:8331` | 7 | 4 | 2 | 1 | 1 | 133.44 | 66.41 |
-| [`_live_diagnostics_key`](File-src-main-ml-186468670.md#function-function-live-diagnostics-key-function-live-diagnostics-key-st-src-main-ml-1122687862) | `src/main.ml:8441` | 8 | 9 | 5 | 4 | 1 | 456.65 | 61.01 |
-| [`_load_assistant_allow_insecure_tls`](File-src-main-ml-186468670.md#function-function-load-assistant-allow-insecure-tls-function-load-assistant-allow-insecure-tls-p-src-main-ml-858354285) | `src/main.ml:2380` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
-| [`_load_assistant_api_key`](File-src-main-ml-186468670.md#function-function-load-assistant-api-key-function-load-assistant-api-key-p-src-main-ml-1526661587) | `src/main.ml:2362` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
-| [`_load_assistant_api_key_env`](File-src-main-ml-186468670.md#function-function-load-assistant-api-key-env-function-load-assistant-api-key-env-p-src-main-ml-1049790111) | `src/main.ml:2356` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
-| [`_load_assistant_api_key_mode`](File-src-main-ml-186468670.md#function-function-load-assistant-api-key-mode-function-load-assistant-api-key-mode-p-src-main-ml-1414728929) | `src/main.ml:2350` | 3 | 1 | 1 | 0 | 0 | 89.86 | 75.78 |
-| [`_load_assistant_base_url`](File-src-main-ml-186468670.md#function-function-load-assistant-base-url-function-load-assistant-base-url-p-src-main-ml-508941741) | `src/main.ml:2344` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
-| [`_load_assistant_model`](File-src-main-ml-186468670.md#function-function-load-assistant-model-function-load-assistant-model-p-src-main-ml-9244233) | `src/main.ml:2368` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
-| [`_load_assistant_provider`](File-src-main-ml-186468670.md#function-function-load-assistant-provider-function-load-assistant-provider-p-src-main-ml-966527369) | `src/main.ml:2338` | 3 | 1 | 1 | 0 | 0 | 89.86 | 75.78 |
-| [`_load_assistant_tool_mode`](File-src-main-ml-186468670.md#function-function-load-assistant-tool-mode-function-load-assistant-tool-mode-p-src-main-ml-415087275) | `src/main.ml:2374` | 3 | 1 | 1 | 0 | 0 | 89.86 | 75.78 |
-| [`_load_build_config`](File-src-main-ml-186468670.md#function-function-load-build-config-function-load-build-config-st-src-main-ml-1579889566) | `src/main.ml:2386` | 34 | 19 | 6 | 5 | 1 | 2001.81 | 42.67 |
-| [`_load_build_extra_args`](File-src-main-ml-186468670.md#function-function-load-build-extra-args-function-load-build-extra-args-p-src-main-ml-1647935005) | `src/main.ml:2332` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
-| [`_load_build_keep_going`](File-src-main-ml-186468670.md#function-function-load-build-keep-going-function-load-build-keep-going-p-src-main-ml-1384310777) | `src/main.ml:2310` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
-| [`_load_build_max_errors`](File-src-main-ml-186468670.md#function-function-load-build-max-errors-function-load-build-max-errors-p-src-main-ml-1558007649) | `src/main.ml:2316` | 5 | 4 | 2 | 1 | 1 | 131.69 | 69.64 |
-| [`_load_build_profile`](File-src-main-ml-186468670.md#function-function-load-build-profile-function-load-build-profile-p-src-main-ml-868623209) | `src/main.ml:2270` | 5 | 4 | 2 | 1 | 1 | 153.73 | 69.17 |
-| [`_load_build_subsystem`](File-src-main-ml-186468670.md#function-function-load-build-subsystem-function-load-build-subsystem-p-src-main-ml-1499050301) | `src/main.ml:2324` | 5 | 4 | 3 | 2 | 1 | 176.42 | 68.62 |
-| [`_load_compiler_path`](File-src-main-ml-186468670.md#function-function-load-compiler-path-function-load-compiler-path-p-src-main-ml-844049375) | `src/main.ml:2298` | 5 | 4 | 2 | 1 | 1 | 151.27 | 69.22 |
-| [`_load_theme_mode`](File-src-main-ml-186468670.md#function-function-load-theme-mode-function-load-theme-mode-p-src-main-ml-2139519421) | `src/main.ml:2278` | 5 | 4 | 2 | 1 | 1 | 153.73 | 69.17 |
-| [`_log_clear`](File-src-main-ml-186468670.md#function-function-log-clear-function-log-clear-st-src-main-ml-1544598422) | `src/main.ml:7486` | 6 | 5 | 2 | 1 | 1 | 171.3 | 67.12 |
-| [`_log_copy`](File-src-main-ml-186468670.md#function-function-log-copy-function-log-copy-st-src-main-ml-235302320) | `src/main.ml:7466` | 7 | 6 | 2 | 1 | 1 | 193.26 | 65.29 |
-| [`_log_diagnostic_at`](File-src-main-ml-186468670.md#function-function-log-diagnostic-at-function-log-diagnostic-at-st-x-y-src-main-ml-39743723) | `src/main.ml:1900` | 6 | 5 | 3 | 2 | 1 | 288.44 | 65.4 |
-| [`_log_lines`](File-src-main-ml-186468670.md#function-function-log-lines-function-log-lines-text-src-main-ml-714716210) | `src/main.ml:1859` | 6 | 5 | 2 | 1 | 1 | 236.35 | 66.14 |
-| [`_log_select_all`](File-src-main-ml-186468670.md#function-function-log-select-all-function-log-select-all-st-src-main-ml-1438328266) | `src/main.ml:7476` | 7 | 6 | 2 | 1 | 1 | 193.26 | 65.29 |
-| [`_mark_active_dirty_pending`](File-src-main-ml-186468670.md#function-function-mark-active-dirty-pending-function-mark-active-dirty-pending-st-src-main-ml-40573402) | `src/main.ml:1052` | 19 | 16 | 6 | 5 | 1 | 682.44 | 51.45 |
-| [`_markdown_view_is_live`](File-src-main-ml-186468670.md#function-function-markdown-view-is-live-function-markdown-view-is-live-view-src-main-ml-1243441284) | `src/main.ml:972` | 4 | 3 | 2 | 1 | 1 | 104 | 72.47 |
-| [`_mask_secret`](File-src-main-ml-186468670.md#function-function-mask-secret-function-mask-secret-text-src-main-ml-221373266) | `src/main.ml:4864` | 5 | 5 | 4 | 3 | 1 | 249.12 | 67.43 |
-| [`_minidoc_is_stale`](File-src-main-ml-186468670.md#function-function-minidoc-is-stale-function-minidoc-is-stale-st-path-src-main-ml-1614238197) | `src/main.ml:3556` | 21 | 22 | 15 | 22 | 4 | 1283.24 | 47.38 |
-| [`_module_source`](File-src-main-ml-186468670.md#function-function-module-source-function-module-source-path-src-main-ml-680738110) | `src/main.ml:8038` | 5 | 4 | 2 | 1 | 1 | 166.91 | 68.92 |
-| [`_mouse_over_log_diagnostic`](File-src-main-ml-186468670.md#function-function-mouse-over-log-diagnostic-function-mouse-over-log-diagnostic-st-x-y-src-main-ml-33962299) | `src/main.ml:1911` | 3 | 1 | 1 | 0 | 0 | 95.18 | 75.6 |
-| [`_move_command_palette_selection`](File-src-main-ml-186468670.md#function-function-move-command-palette-selection-function-move-command-palette-selection-command-list-visible-ids-delta-src-main-ml-1530093710) | `src/main.ml:6049` | 8 | 11 | 6 | 5 | 1 | 440.92 | 60.98 |
-| [`_navigate_back`](File-src-main-ml-186468670.md#function-function-navigate-back-function-navigate-back-st-src-main-ml-884770530) | `src/main.ml:1723` | 9 | 9 | 4 | 3 | 1 | 668.65 | 58.86 |
-| [`_navigate_forward`](File-src-main-ml-186468670.md#function-function-navigate-forward-function-navigate-forward-st-src-main-ml-1880854766) | `src/main.ml:1735` | 9 | 9 | 4 | 3 | 1 | 668.65 | 58.86 |
-| [`_new_project_create_from_dialog`](File-src-main-ml-186468670.md#function-function-new-project-create-from-dialog-function-new-project-create-from-dialog-dlg-name-edit-parent-edit-kind-combo-default-parent-src-main-ml-151921598) | `src/main.ml:4626` | 21 | 18 | 6 | 5 | 1 | 1005.38 | 49.33 |
-| [`_new_standard_project`](File-src-main-ml-186468670.md#function-function-new-standard-project-function-new-standard-project-st-src-main-ml-2134624164) | `src/main.ml:4659` | 89 | 79 | 32 | 70 | 5 | 5068.69 | 27.23 |
-| [`_new_tree_file`](File-src-main-ml-186468670.md#function-function-new-tree-file-function-new-tree-file-st-ext-ml-src-main-ml-792874741) | `src/main.ml:8103` | 9 | 8 | 2 | 1 | 1 | 423.73 | 60.52 |
-| [`_new_tree_folder`](File-src-main-ml-186468670.md#function-function-new-tree-folder-function-new-tree-folder-st-src-main-ml-1977349258) | `src/main.ml:8128` | 8 | 7 | 2 | 1 | 1 | 298.06 | 62.71 |
-| [`_new_tree_test_file`](File-src-main-ml-186468670.md#function-function-new-tree-test-file-function-new-tree-test-file-st-ext-ml-src-main-ml-2099472185) | `src/main.ml:8116` | 9 | 8 | 2 | 1 | 1 | 423.73 | 60.52 |
-| [`_norm_path_key`](File-src-main-ml-186468670.md#function-function-norm-path-key-function-norm-path-key-path-src-main-ml-1469665026) | `src/main.ml:7988` | 5 | 4 | 2 | 1 | 1 | 169.46 | 68.88 |
-| [`_normalize_editor_text`](File-src-main-ml-186468670.md#function-function-normalize-editor-text-function-normalize-editor-text-text-src-main-ml-1899146826) | `src/main.ml:1917` | 6 | 5 | 2 | 1 | 1 | 197.65 | 66.68 |
-| [`_normalize_project_kind`](File-src-main-ml-186468670.md#function-function-normalize-project-kind-function-normalize-project-kind-value-src-main-ml-591124080) | `src/main.ml:4604` | 6 | 6 | 3 | 2 | 1 | 185.84 | 66.73 |
-| [`_on_off`](File-src-main-ml-186468670.md#function-function-on-off-function-on-off-value-src-main-ml-946182698) | `src/main.ml:4980` | 4 | 3 | 2 | 1 | 1 | 55.35 | 74.39 |
-| [`_open_assistant_settings_window`](File-src-main-ml-186468670.md#function-function-open-assistant-settings-window-function-open-assistant-settings-window-st-src-main-ml-303035896) | `src/main.ml:5095` | 99 | 89 | 31 | 75 | 4 | 8068.29 | 24.94 |
-| [`_open_command_palette`](File-src-main-ml-186468670.md#function-function-open-command-palette-function-open-command-palette-st-src-main-ml-729060748) | `src/main.ml:6071` | 104 | 87 | 40 | 103 | 5 | 5779.41 | 24.28 |
-| [`_open_compile_settings_window`](File-src-main-ml-186468670.md#function-function-open-compile-settings-window-function-open-compile-settings-window-st-src-main-ml-1999713518) | `src/main.ml:5319` | 124 | 108 | 41 | 104 | 5 | 9215.73 | 21.06 |
-| [`_open_designer`](File-src-main-ml-186468670.md#function-function-open-designer-function-open-designer-st-src-main-ml-1404666314) | `src/main.ml:2870` | 13 | 14 | 6 | 6 | 2 | 675.88 | 55.08 |
-| [`_open_file`](File-src-main-ml-186468670.md#function-function-open-file-function-open-file-st-path-restore-text-false-src-main-ml-1961348491) | `src/main.ml:2912` | 52 | 48 | 30 | 42 | 5 | 3898.17 | 33.39 |
-| [`_open_file_structure_window`](File-src-main-ml-186468670.md#function-function-open-file-structure-window-function-open-file-structure-window-st-src-main-ml-1715576376) | `src/main.ml:6523` | 3 | 1 | 1 | 0 | 0 | 36 | 78.56 |
-| [`_open_find_window`](File-src-main-ml-186468670.md#function-function-open-find-window-function-open-find-window-st-src-main-ml-1508121906) | `src/main.ml:7219` | 67 | 58 | 28 | 57 | 4 | 3282.83 | 31.78 |
-| [`_open_goto_line_window`](File-src-main-ml-186468670.md#function-function-open-goto-line-window-function-open-goto-line-window-st-src-main-ml-1249447094) | `src/main.ml:7080` | 77 | 67 | 32 | 69 | 5 | 4026.72 | 29.3 |
-| [`_open_goto_symbol_window`](File-src-main-ml-186468670.md#function-function-open-goto-symbol-window-function-open-goto-symbol-window-st-src-main-ml-1726160226) | `src/main.ml:6445` | 70 | 60 | 26 | 55 | 4 | 3329.11 | 31.59 |
-| [`_open_language_help`](File-src-main-ml-186468670.md#function-function-open-language-help-function-open-language-help-st-src-main-ml-824251998) | `src/main.ml:5469` | 7 | 7 | 3 | 2 | 1 | 366.61 | 63.21 |
-| [`_open_language_help_search`](File-src-main-ml-186468670.md#function-function-open-language-help-search-function-open-language-help-search-st-src-main-ml-1552731006) | `src/main.ml:5493` | 66 | 56 | 26 | 55 | 4 | 3062.01 | 32.4 |
-| [`_open_log_diagnostic_at`](File-src-main-ml-186468670.md#function-function-open-log-diagnostic-at-function-open-log-diagnostic-at-st-x-y-src-main-ml-2002806539) | `src/main.ml:1890` | 5 | 4 | 2 | 1 | 1 | 226.18 | 68 |
-| [`_open_nav_location`](File-src-main-ml-186468670.md#function-function-open-nav-location-function-open-nav-location-st-loc-src-main-ml-1124933600) | `src/main.ml:1715` | 5 | 4 | 2 | 1 | 1 | 193.26 | 68.48 |
-| [`_open_problem_location`](File-src-main-ml-186468670.md#function-function-open-problem-location-function-open-problem-location-st-file-line-no-col-no-src-main-ml-223425820) | `src/main.ml:1830` | 11 | 14 | 7 | 6 | 1 | 504.02 | 57.42 |
-| [`_open_project_dialog`](File-src-main-ml-186468670.md#function-function-open-project-dialog-function-open-project-dialog-st-src-main-ml-508812574) | `src/main.ml:4596` | 5 | 4 | 3 | 2 | 1 | 180.94 | 68.54 |
-| [`_open_project_file`](File-src-main-ml-186468670.md#function-function-open-project-file-function-open-project-file-st-path-src-main-ml-1162812783) | `src/main.ml:4512` | 81 | 81 | 10 | 10 | 2 | 4598.55 | 31.38 |
-| [`_open_quick_open_window`](File-src-main-ml-186468670.md#function-function-open-quick-open-window-function-open-quick-open-window-st-src-main-ml-202808096) | `src/main.ml:6252` | 68 | 58 | 26 | 55 | 4 | 3275.42 | 31.91 |
-| [`_open_result_selection`](File-src-main-ml-186468670.md#function-function-open-result-selection-function-open-result-selection-st-src-main-ml-725046766) | `src/main.ml:1844` | 12 | 15 | 11 | 10 | 1 | 819.24 | 54.58 |
-| [`_open_selected_tree_file`](File-src-main-ml-186468670.md#function-function-open-selected-tree-file-function-open-selected-tree-file-st-src-main-ml-333962654) | `src/main.ml:7690` | 9 | 7 | 4 | 3 | 1 | 332.84 | 60.99 |
-| [`_open_tree_file_at`](File-src-main-ml-186468670.md#function-function-open-tree-file-at-function-open-tree-file-at-st-mx-my-src-main-ml-429161815) | `src/main.ml:7667` | 9 | 10 | 4 | 3 | 1 | 485 | 59.84 |
-| [`_open_tree_file_index`](File-src-main-ml-186468670.md#function-function-open-tree-file-index-function-open-tree-file-index-st-idx-src-main-ml-1187143927) | `src/main.ml:7654` | 8 | 9 | 5 | 4 | 1 | 347.83 | 61.83 |
-| [`_open_virtual_tab`](File-src-main-ml-186468670.md#function-function-open-virtual-tab-function-open-virtual-tab-st-path-text-src-main-ml-2044004648) | `src/main.ml:3008` | 34 | 32 | 6 | 5 | 1 | 1815.75 | 42.97 |
-| [`_panel_activate`](File-src-main-ml-186468670.md#function-function-panel-activate-function-panel-activate-st-tab-src-main-ml-1791944665) | `src/main.ml:1091` | 44 | 37 | 11 | 14 | 3 | 2486.27 | 38.89 |
-| [`_paste_tree_item`](File-src-main-ml-186468670.md#function-function-paste-tree-item-function-paste-tree-item-st-src-main-ml-661176362) | `src/main.ml:8259` | 17 | 16 | 9 | 8 | 1 | 900.81 | 51.26 |
-| [`_path_index`](File-src-main-ml-186468670.md#function-function-path-index-function-path-index-paths-path-src-main-ml-175101182) | `src/main.ml:824` | 9 | 10 | 6 | 6 | 2 | 361.37 | 60.47 |
-| [`_perform_command`](File-src-main-ml-186468670.md#function-function-perform-command-function-perform-command-st-id-src-main-ml-1331466893) | `src/main.ml:9023` | 166 | 300 | 148 | 148 | 2 | 16147.06 | 2.2 |
-| [`_perform_palette_command`](File-src-main-ml-186468670.md#function-function-perform-palette-command-function-perform-palette-command-st-id-src-main-ml-907337497) | `src/main.ml:6008` | 3 | 1 | 1 | 0 | 0 | 53.15 | 77.38 |
-| [`_phase_disabled`](File-src-main-ml-186468670.md#function-function-phase-disabled-function-phase-disabled-st-phase-src-main-ml-1786171641) | `src/main.ml:1204` | 3 | 1 | 1 | 0 | 0 | 74.01 | 76.37 |
-| [`_pixels_sdk`](File-src-main-ml-186468670.md#function-function-pixels-sdk-function-pixels-sdk-src-main-ml-1434160513) | `src/main.ml:3449` | 11 | 10 | 5 | 5 | 2 | 489.69 | 57.78 |
-| [`_pixels_tool`](File-src-main-ml-186468670.md#function-function-pixels-tool-function-pixels-tool-src-main-ml-1021076463) | `src/main.ml:3440` | 5 | 3 | 1 | 0 | 0 | 133.44 | 69.74 |
-| [`_poll_build`](File-src-main-ml-186468670.md#function-function-poll-build-function-poll-build-st-src-main-ml-2014312196) | `src/main.ml:4358` | 94 | 89 | 44 | 81 | 5 | 6073.96 | 24.55 |
-| [`_pop_nav_stack`](File-src-main-ml-186468670.md#function-function-pop-nav-stack-function-pop-nav-stack-stack-src-main-ml-134556125) | `src/main.ml:1693` | 8 | 6 | 4 | 3 | 1 | 263.22 | 62.81 |
-| [`_pop_snapshot`](File-src-main-ml-186468670.md#function-function-pop-snapshot-function-pop-snapshot-stack-src-main-ml-206123363) | `src/main.ml:917` | 8 | 6 | 4 | 3 | 1 | 263.22 | 62.81 |
-| [`_populate_api_key_mode_combo`](File-src-main-ml-186468670.md#function-function-populate-api-key-mode-combo-function-populate-api-key-mode-combo-key-mode-combo-mode-src-main-ml-1222477224) | `src/main.ml:5039` | 5 | 3 | 1 | 0 | 0 | 140.65 | 69.58 |
-| [`_populate_project_tree`](File-src-main-ml-186468670.md#function-function-populate-project-tree-function-populate-project-tree-st-src-main-ml-1662014862) | `src/main.ml:3114` | 45 | 38 | 15 | 24 | 3 | 2317.25 | 38.36 |
-| [`_populate_provider_combo`](File-src-main-ml-186468670.md#function-function-populate-provider-combo-function-populate-provider-combo-provider-combo-provider-src-main-ml-348447080) | `src/main.ml:5014` | 5 | 3 | 1 | 0 | 0 | 140.65 | 69.58 |
-| [`_popup_command`](File-src-main-ml-186468670.md#function-function-popup-command-function-popup-command-st-menu-mx-my-src-main-ml-812835082) | `src/main.ml:8586` | 9 | 8 | 2 | 1 | 1 | 334.36 | 61.24 |
-| [`_popup_existing_command`](File-src-main-ml-186468670.md#function-function-popup-existing-command-function-popup-existing-command-st-menu-mx-my-src-main-ml-1971134428) | `src/main.ml:8601` | 8 | 7 | 2 | 1 | 1 | 302.61 | 62.66 |
-| [`_profile_compile_args`](File-src-main-ml-186468670.md#function-function-profile-compile-args-function-profile-compile-args-st-src-main-ml-2116709654) | `src/main.ml:3588` | 8 | 10 | 6 | 5 | 1 | 552.2 | 60.29 |
-| [`_profile_config_value`](File-src-main-ml-186468670.md#function-function-profile-config-value-function-profile-config-value-p-profile-key-default-value-src-main-ml-1756069804) | `src/main.ml:2289` | 6 | 6 | 4 | 3 | 1 | 263.22 | 65.54 |
-| [`_project_index_summary`](File-src-main-ml-186468670.md#function-function-project-index-summary-function-project-index-summary-st-src-main-ml-274498982) | `src/main.ml:4650` | 6 | 6 | 3 | 2 | 1 | 267.93 | 65.62 |
-| [`_project_relative_path`](File-src-main-ml-186468670.md#function-function-project-relative-path-function-project-relative-path-st-path-src-main-ml-1906652167) | `src/main.ml:5210` | 15 | 12 | 7 | 7 | 2 | 776.69 | 53.17 |
-| [`_provider_combo_index`](File-src-main-ml-186468670.md#function-function-provider-combo-index-function-provider-combo-index-provider-src-main-ml-432410792) | `src/main.ml:4997` | 5 | 4 | 2 | 1 | 1 | 106.27 | 70.29 |
-| [`_provider_from_combo`](File-src-main-ml-186468670.md#function-function-provider-from-combo-function-provider-from-combo-provider-combo-src-main-ml-1839556667) | `src/main.ml:5005` | 5 | 4 | 2 | 1 | 1 | 108.42 | 70.23 |
-| [`_pump_messages`](File-src-main-ml-186468670.md#function-function-pump-messages-function-pump-messages-st-src-main-ml-859811970) | `src/main.ml:9392` | 195 | 132 | 112 | 218 | 4 | 13918.86 | 5.97 |
-| [`_push_nav_stack`](File-src-main-ml-186468670.md#function-function-push-nav-stack-function-push-nav-stack-stack-loc-src-main-ml-760002081) | `src/main.ml:1678` | 12 | 13 | 7 | 6 | 1 | 575 | 56.19 |
-| [`_push_snapshot`](File-src-main-ml-186468670.md#function-function-push-snapshot-function-push-snapshot-stack-text-src-main-ml-1119687064) | `src/main.ml:900` | 13 | 14 | 7 | 6 | 1 | 590.15 | 55.36 |
-| [`_quick_open_query`](File-src-main-ml-186468670.md#function-function-quick-open-query-function-quick-open-query-st-query-src-main-ml-621466438) | `src/main.ml:6185` | 28 | 31 | 12 | 13 | 2 | 1662.21 | 44.27 |
-| [`_read_assistant_dialog_config`](File-src-main-ml-186468670.md#function-function-read-assistant-dialog-config-function-read-assistant-dialog-config-provider-combo-base-url-edit-key-mode-combo-key-env-edit-api-key-edit-model-edit-tool-mode-edit-enabled-allow-insecure-tls-include-tabs-include-project-include-help-src-main-ml-138291923) | `src/main.ml:5077` | 15 | 1 | 1 | 0 | 0 | 553.81 | 55 |
-| [`_read_compile_settings_values`](File-src-main-ml-186468670.md#function-function-read-compile-settings-values-function-read-compile-settings-values-st-controls-entry-value-output-value-compiler-value-src-main-ml-1364637042) | `src/main.ml:5232` | 23 | 23 | 10 | 9 | 1 | 1396.24 | 46.93 |
-| [`_read_editor`](File-src-main-ml-186468670.md#function-function-read-editor-function-read-editor-st-src-main-ml-840975866) | `src/main.ml:2077` | 3 | 1 | 1 | 0 | 0 | 68.11 | 76.62 |
-| [`_read_goto_line`](File-src-main-ml-186468670.md#function-function-read-goto-line-function-read-goto-line-dlg-edit-src-main-ml-1884011250) | `src/main.ml:7068` | 9 | 6 | 3 | 2 | 1 | 292.3 | 61.51 |
-| [`_read_rename_name`](File-src-main-ml-186468670.md#function-function-read-rename-name-function-read-rename-name-dlg-edit-src-main-ml-760783678) | `src/main.ml:8140` | 12 | 8 | 4 | 3 | 1 | 431.81 | 57.47 |
-| [`_rebuild_project`](File-src-main-ml-186468670.md#function-function-rebuild-project-function-rebuild-project-st-src-main-ml-296939974) | `src/main.ml:4189` | 13 | 12 | 4 | 3 | 1 | 584.2 | 55.79 |
-| [`_record_edit_activity`](File-src-main-ml-186468670.md#function-function-record-edit-activity-function-record-edit-activity-st-src-main-ml-1305677580) | `src/main.ml:938` | 8 | 6 | 1 | 0 | 0 | 150.12 | 64.93 |
-| [`_record_event`](File-src-main-ml-186468670.md#function-function-record-event-function-record-event-st-level-component-message-src-main-ml-1229376512) | `src/main.ml:1150` | 10 | 9 | 5 | 5 | 2 | 594.54 | 58.09 |
-| [`_record_navigation`](File-src-main-ml-186468670.md#function-function-record-navigation-function-record-navigation-st-src-main-ml-881007626) | `src/main.ml:1704` | 7 | 6 | 2 | 1 | 1 | 200.67 | 65.17 |
-| [`_record_undo_snapshot`](File-src-main-ml-186468670.md#function-function-record-undo-snapshot-function-record-undo-snapshot-st-idx-src-main-ml-394977715) | `src/main.ml:950` | 19 | 13 | 9 | 8 | 1 | 692.77 | 51 |
-| [`_recover_error`](File-src-main-ml-186468670.md#function-function-recover-error-function-recover-error-st-phase-err-src-main-ml-1143188940) | `src/main.ml:1176` | 24 | 19 | 10 | 10 | 2 | 1335.49 | 46.66 |
-| [`_refactor`](File-src-main-ml-186468670.md#function-function-refactor-function-refactor-st-mode-src-main-ml-1767492837) | `src/main.ml:6914` | 9 | 10 | 6 | 5 | 1 | 674.04 | 58.57 |
-| [`_refresh_active_markdown_view`](File-src-main-ml-186468670.md#function-function-refresh-active-markdown-view-function-refresh-active-markdown-view-st-preserve-view-src-main-ml-908576804) | `src/main.ml:2167` | 18 | 13 | 6 | 9 | 3 | 558.67 | 52.57 |
-| [`_refresh_assistant_settings_buttons`](File-src-main-ml-186468670.md#function-function-refresh-assistant-settings-buttons-function-refresh-assistant-settings-buttons-enabled-btn-tls-btn-tabs-btn-project-btn-help-btn-enabled-allow-insecure-tls-include-tabs-include-project-include-help-src-main-ml-218617612) | `src/main.ml:5056` | 7 | 5 | 1 | 0 | 0 | 423.04 | 63.04 |
-| [`_refresh_command_palette_list`](File-src-main-ml-186468670.md#function-function-refresh-command-palette-list-function-refresh-command-palette-list-command-list-ids-labels-search-texts-query-src-main-ml-603283361) | `src/main.ml:6018` | 18 | 15 | 7 | 9 | 3 | 745.07 | 51.56 |
-| [`_refresh_settings_buttons`](File-src-main-ml-186468670.md#function-function-refresh-settings-buttons-function-refresh-settings-buttons-keep-btn-subsystem-btn-keep-going-subsystem-src-main-ml-1793651784) | `src/main.ml:4990` | 4 | 2 | 1 | 0 | 0 | 147.15 | 71.55 |
-| [`_refresh_tabs`](File-src-main-ml-186468670.md#function-function-refresh-tabs-function-refresh-tabs-st-src-main-ml-2099618008) | `src/main.ml:2762` | 11 | 8 | 5 | 5 | 2 | 626.83 | 57.02 |
-| [`_reload_config`](File-src-main-ml-186468670.md#function-function-reload-config-function-reload-config-st-src-main-ml-2111335322) | `src/main.ml:4824` | 5 | 3 | 1 | 0 | 0 | 145.95 | 69.46 |
-| [`_reload_project`](File-src-main-ml-186468670.md#function-function-reload-project-function-reload-project-st-src-main-ml-1259745494) | `src/main.ml:4455` | 53 | 54 | 4 | 3 | 1 | 2288.64 | 38.32 |
-| [`_reload_tree_only`](File-src-main-ml-186468670.md#function-function-reload-tree-only-function-reload-tree-only-st-src-main-ml-1911749854) | `src/main.ml:7945` | 9 | 8 | 2 | 1 | 1 | 254.19 | 62.07 |
-| [`_remember_caret`](File-src-main-ml-186468670.md#function-function-remember-caret-function-remember-caret-st-src-main-ml-704951458) | `src/main.ml:3170` | 6 | 6 | 6 | 5 | 1 | 401.91 | 63.98 |
-| [`_remove_fold_at`](File-src-main-ml-186468670.md#function-function-remove-fold-at-function-remove-fold-at-folds-source-line-src-main-ml-207729265) | `src/main.ml:8286` | 11 | 11 | 6 | 6 | 2 | 417.17 | 58.13 |
-| [`_rename_tree_item`](File-src-main-ml-186468670.md#function-function-rename-tree-item-function-rename-tree-item-st-src-main-ml-1181556206) | `src/main.ml:8155` | 72 | 65 | 26 | 59 | 5 | 3681.37 | 31.02 |
-| [`_replace_active_text`](File-src-main-ml-186468670.md#function-function-replace-active-text-function-replace-active-text-st-text-src-main-ml-632287759) | `src/main.ml:7404` | 21 | 20 | 3 | 2 | 1 | 774.35 | 50.53 |
-| [`_replace_pin`](File-src-main-ml-186468670.md#function-function-replace-pin-function-replace-pin-st-idx-text-src-main-ml-1591424778) | `src/main.ml:2790` | 8 | 7 | 2 | 1 | 1 | 289.51 | 62.79 |
-| [`_request_exit`](File-src-main-ml-186468670.md#function-function-request-exit-function-request-exit-st-src-main-ml-75301100) | `src/main.ml:8767` | 7 | 6 | 2 | 1 | 1 | 164.23 | 65.78 |
-| [`_rerun_failed_test_case`](File-src-main-ml-186468670.md#function-function-rerun-failed-test-case-function-rerun-failed-test-case-st-src-main-ml-522775700) | `src/main.ml:4168` | 8 | 8 | 3 | 2 | 1 | 310.23 | 62.45 |
-| [`_reset_compiler`](File-src-main-ml-186468670.md#function-function-reset-compiler-function-reset-compiler-st-src-main-ml-22958510) | `src/main.ml:4816` | 5 | 3 | 1 | 0 | 0 | 144.43 | 69.5 |
-| [`_resolve`](File-src-main-ml-186468670.md#function-function-resolve-function-resolve-root-path-src-main-ml-416104222) | `src/main.ml:810` | 4 | 3 | 2 | 1 | 1 | 109.39 | 72.32 |
-| [`_resolve_result_file`](File-src-main-ml-186468670.md#function-function-resolve-result-file-function-resolve-result-file-st-file-src-main-ml-1690335952) | `src/main.ml:1643` | 7 | 5 | 5 | 4 | 1 | 264.7 | 63.93 |
-| [`_restore_session`](File-src-main-ml-186468670.md#function-function-restore-session-function-restore-session-st-src-main-ml-961930502) | `src/main.ml:3179` | 27 | 27 | 10 | 11 | 2 | 1608 | 44.98 |
-| [`_restore_version`](File-src-main-ml-186468670.md#function-function-restore-version-function-restore-version-st-from-history-src-main-ml-1278882091) | `src/main.ml:3239` | 28 | 26 | 9 | 9 | 2 | 1385.14 | 45.22 |
-| [`_reveal_active_file`](File-src-main-ml-186468670.md#function-function-reveal-active-file-function-reveal-active-file-st-src-main-ml-299051750) | `src/main.ml:7702` | 17 | 17 | 9 | 11 | 2 | 999.42 | 50.94 |
-| [`_run`](File-src-main-ml-186468670.md#function-function-run-function-run-root-src-main-ml-2131536183) | `src/main.ml:9613` | 44 | 46 | 17 | 36 | 3 | 2366.79 | 38.24 |
-| [`_run_current_test_file`](File-src-main-ml-186468670.md#function-function-run-current-test-file-function-run-current-test-file-st-src-main-ml-37558098) | `src/main.ml:4071` | 11 | 11 | 6 | 5 | 1 | 568.69 | 57.19 |
-| [`_run_next_queued_test`](File-src-main-ml-186468670.md#function-function-run-next-queued-test-function-run-next-queued-test-st-src-main-ml-724925508) | `src/main.ml:4145` | 20 | 17 | 4 | 4 | 2 | 742.77 | 50.98 |
-| [`_run_pixels_command`](File-src-main-ml-186468670.md#function-function-run-pixels-command-function-run-pixels-command-st-action-src-main-ml-200642512) | `src/main.ml:3464` | 17 | 18 | 8 | 8 | 2 | 1133.71 | 50.7 |
-| [`_run_project`](File-src-main-ml-186468670.md#function-function-run-project-function-run-project-st-src-main-ml-831703146) | `src/main.ml:3772` | 13 | 11 | 5 | 4 | 1 | 511.82 | 56.06 |
-| [`_run_related_test_file`](File-src-main-ml-186468670.md#function-function-run-related-test-file-function-run-related-test-file-st-src-main-ml-2035078646) | `src/main.ml:4085` | 13 | 13 | 7 | 6 | 1 | 733.98 | 54.69 |
-| [`_run_selected_test_case`](File-src-main-ml-186468670.md#function-function-run-selected-test-case-function-run-selected-test-case-st-src-main-ml-538912838) | `src/main.ml:4129` | 13 | 16 | 7 | 6 | 1 | 922.2 | 54 |
-| [`_run_test_case`](File-src-main-ml-186468670.md#function-function-run-test-case-function-run-test-case-st-file-name-line-no-src-main-ml-296711935) | `src/main.ml:4104` | 22 | 22 | 11 | 11 | 2 | 1667.96 | 46.68 |
-| [`_run_tests`](File-src-main-ml-186468670.md#function-function-run-tests-function-run-tests-st-src-main-ml-1674662298) | `src/main.ml:4053` | 9 | 7 | 3 | 2 | 1 | 294.8 | 61.49 |
-| [`_safe_identifier`](File-src-main-ml-186468670.md#function-function-safe-identifier-function-safe-identifier-name-src-main-ml-356882274) | `src/main.ml:8025` | 10 | 10 | 4 | 3 | 1 | 451.71 | 59.06 |
-| [`_same_nav_location`](File-src-main-ml-186468670.md#function-function-same-nav-location-function-same-nav-location-a-b-src-main-ml-1555975602) | `src/main.ml:1670` | 4 | 3 | 3 | 2 | 1 | 231.89 | 69.9 |
-| [`_same_or_child_path`](File-src-main-ml-186468670.md#function-function-same-or-child-path-function-same-or-child-path-parent-child-src-main-ml-906080627) | `src/main.ml:8001` | 8 | 9 | 5 | 4 | 1 | 333.73 | 61.96 |
-| [`_save_all`](File-src-main-ml-186468670.md#function-function-save-all-function-save-all-st-src-main-ml-586890774) | `src/main.ml:3383` | 8 | 8 | 3 | 2 | 1 | 336.51 | 62.2 |
-| [`_save_all_open`](File-src-main-ml-186468670.md#function-function-save-all-open-function-save-all-open-st-only-1-src-main-ml-542146373) | `src/main.ml:3356` | 23 | 27 | 12 | 19 | 2 | 1462.68 | 46.52 |
-| [`_save_compiler_path`](File-src-main-ml-186468670.md#function-function-save-compiler-path-function-save-compiler-path-st-src-main-ml-2706318) | `src/main.ml:2464` | 3 | 1 | 1 | 0 | 0 | 36 | 78.56 |
-| [`_save_config`](File-src-main-ml-186468670.md#function-function-save-config-function-save-config-st-src-main-ml-5561254) | `src/main.ml:2423` | 38 | 36 | 3 | 2 | 1 | 2326.89 | 41.56 |
-| [`_save_current`](File-src-main-ml-186468670.md#function-function-save-current-function-save-current-st-src-main-ml-1688176070) | `src/main.ml:3270` | 36 | 30 | 15 | 15 | 2 | 1752.51 | 41.32 |
-| [`_saved_text_at`](File-src-main-ml-186468670.md#function-function-saved-text-at-function-saved-text-at-st-idx-src-main-ml-28914891) | `src/main.ml:876` | 5 | 5 | 4 | 3 | 1 | 220.08 | 67.81 |
-| [`_search_current_word`](File-src-main-ml-186468670.md#function-function-search-current-word-function-search-current-word-st-src-main-ml-450950174) | `src/main.ml:6870` | 38 | 42 | 19 | 38 | 5 | 2569.71 | 39.11 |
-| [`_search_language_help`](File-src-main-ml-186468670.md#function-function-search-language-help-function-search-language-help-st-query-src-main-ml-404659562) | `src/main.ml:5480` | 10 | 11 | 4 | 3 | 1 | 562.62 | 58.39 |
-| [`_select_build_profile`](File-src-main-ml-186468670.md#function-function-select-build-profile-function-select-build-profile-st-profile-src-main-ml-1223256805) | `src/main.ml:4233` | 15 | 13 | 4 | 3 | 1 | 400 | 55.59 |
-| [`_select_compiler`](File-src-main-ml-186468670.md#function-function-select-compiler-function-select-compiler-st-src-main-ml-2115275034) | `src/main.ml:4794` | 8 | 8 | 4 | 3 | 1 | 356.7 | 61.89 |
-| [`_select_completion_prefix`](File-src-main-ml-186468670.md#function-function-select-completion-prefix-function-select-completion-prefix-editor-prefix-src-main-ml-1467221710) | `src/main.ml:5860` | 7 | 8 | 6 | 5 | 1 | 421.11 | 62.38 |
-| [`_select_theme`](File-src-main-ml-186468670.md#function-function-select-theme-function-select-theme-st-mode-src-main-ml-1323079537) | `src/main.ml:2512` | 8 | 8 | 3 | 2 | 1 | 283.28 | 62.73 |
-| [`_select_tree_item_at`](File-src-main-ml-186468670.md#function-function-select-tree-item-at-function-select-tree-item-at-st-mx-my-src-main-ml-1889650983) | `src/main.ml:8644` | 10 | 11 | 4 | 3 | 1 | 485 | 58.84 |
-| [`_select_workspace_compiler`](File-src-main-ml-186468670.md#function-function-select-workspace-compiler-function-select-workspace-compiler-st-kind-src-main-ml-87640796) | `src/main.ml:4806` | 7 | 6 | 2 | 1 | 1 | 335.2 | 63.61 |
-| [`_selected_command_palette_id`](File-src-main-ml-186468670.md#function-function-selected-command-palette-id-function-selected-command-palette-id-visible-ids-selected-src-main-ml-1119301027) | `src/main.ml:6040` | 4 | 3 | 4 | 3 | 1 | 162.52 | 70.85 |
-| [`_selected_editor_text`](File-src-main-ml-186468670.md#function-function-selected-editor-text-function-selected-editor-text-st-src-main-ml-1220796106) | `src/main.ml:7166` | 8 | 9 | 6 | 5 | 1 | 549.45 | 60.31 |
-| [`_selected_project_kind`](File-src-main-ml-186468670.md#function-function-selected-project-kind-function-selected-project-kind-kind-combo-src-main-ml-190537982) | `src/main.ml:4613` | 6 | 6 | 4 | 3 | 1 | 173.92 | 66.8 |
-| [`_selected_tree_index`](File-src-main-ml-186468670.md#function-function-selected-tree-index-function-selected-tree-index-st-src-main-ml-1655432118) | `src/main.ml:7921` | 8 | 9 | 5 | 4 | 1 | 324.33 | 62.05 |
-| [`_semantic_members`](File-src-main-ml-186468670.md#function-function-semantic-members-function-semantic-members-st-source-cursor-receiver-src-main-ml-717676878) | `src/main.ml:5893` | 45 | 48 | 21 | 25 | 3 | 3975.5 | 35.91 |
-| [`_session_tick`](File-src-main-ml-186468670.md#function-function-session-tick-function-session-tick-st-force-discard-src-main-ml-938213677) | `src/main.ml:3211` | 24 | 23 | 13 | 15 | 2 | 1302 | 46.34 |
-| [`_set_command_palette_selection`](File-src-main-ml-186468670.md#function-function-set-command-palette-selection-function-set-command-palette-selection-command-list-visible-ids-selected-src-main-ml-1583443797) | `src/main.ml:6062` | 6 | 7 | 5 | 4 | 1 | 309.07 | 64.92 |
-| [`_set_dirty_from_saved`](File-src-main-ml-186468670.md#function-function-set-dirty-from-saved-function-set-dirty-from-saved-st-idx-src-main-ml-536614333) | `src/main.ml:885` | 11 | 8 | 6 | 6 | 2 | 442.2 | 57.95 |
-| [`_set_log`](File-src-main-ml-186468670.md#function-function-set-log-function-set-log-st-text-src-main-ml-57992207) | `src/main.ml:1140` | 4 | 2 | 1 | 0 | 0 | 88.81 | 73.09 |
-| [`_set_title`](File-src-main-ml-186468670.md#function-function-set-title-function-set-title-st-src-main-ml-1241015966) | `src/main.ml:2256` | 11 | 9 | 5 | 4 | 1 | 402.37 | 58.37 |
-| [`_settings_button`](File-src-main-ml-186468670.md#function-function-settings-button-function-settings-button-parent-font-text-x-y-w-h-control-id-src-main-ml-1280737976) | `src/main.ml:4974` | 3 | 1 | 1 | 0 | 0 | 186.91 | 73.55 |
-| [`_settings_combo_id`](File-src-main-ml-186468670.md#function-function-settings-combo-id-function-settings-combo-id-parent-font-x-y-w-h-control-id-src-main-ml-1109912017) | `src/main.ml:4961` | 3 | 1 | 1 | 0 | 0 | 178.41 | 73.69 |
-| [`_settings_edit`](File-src-main-ml-186468670.md#function-function-settings-edit-function-settings-edit-parent-font-text-x-y-w-h-src-main-ml-924790037) | `src/main.ml:4923` | 3 | 1 | 1 | 0 | 0 | 178.41 | 73.69 |
-| [`_settings_edit_id`](File-src-main-ml-186468670.md#function-function-settings-edit-id-function-settings-edit-id-parent-font-text-x-y-w-h-control-id-src-main-ml-1720279534) | `src/main.ml:4936` | 3 | 1 | 1 | 0 | 0 | 186.91 | 73.55 |
-| [`_settings_label`](File-src-main-ml-186468670.md#function-function-settings-label-function-settings-label-parent-font-text-x-y-w-h-src-main-ml-1054364343) | `src/main.ml:4911` | 3 | 1 | 1 | 0 | 0 | 178.41 | 73.69 |
-| [`_settings_password_id`](File-src-main-ml-186468670.md#function-function-settings-password-id-function-settings-password-id-parent-font-text-x-y-w-h-control-id-src-main-ml-1393772476) | `src/main.ml:4949` | 3 | 1 | 1 | 0 | 0 | 186.91 | 73.55 |
-| [`_shift_down`](File-src-main-ml-186468670.md#function-function-shift-down-function-shift-down-src-main-ml-388012879) | `src/main.ml:7642` | 3 | 1 | 1 | 0 | 0 | 49.83 | 77.57 |
-| [`_short_symbol_name`](File-src-main-ml-186468670.md#function-function-short-symbol-name-function-short-symbol-name-name-src-main-ml-627778598) | `src/main.ml:7301` | 9 | 8 | 4 | 4 | 2 | 343.48 | 60.89 |
-| [`_show_assistant_panel`](File-src-main-ml-186468670.md#function-function-show-assistant-panel-function-show-assistant-panel-st-src-main-ml-1906043522) | `src/main.ml:1555` | 12 | 9 | 3 | 2 | 1 | 564.97 | 56.79 |
-| [`_show_autocomplete_popup`](File-src-main-ml-186468670.md#function-function-show-autocomplete-popup-function-show-autocomplete-popup-st-items-prefix-automatic-false-src-main-ml-2050120179) | `src/main.ml:5786` | 30 | 33 | 11 | 12 | 2 | 2130.71 | 42.99 |
-| [`_show_bookmarks`](File-src-main-ml-186468670.md#function-function-show-bookmarks-function-show-bookmarks-st-src-main-ml-1569385422) | `src/main.ml:1772` | 17 | 17 | 6 | 6 | 2 | 944.6 | 51.52 |
-| [`_show_call_hierarchy`](File-src-main-ml-186468670.md#function-function-show-call-hierarchy-function-show-call-hierarchy-st-src-main-ml-445555762) | `src/main.ml:6960` | 29 | 33 | 11 | 13 | 2 | 1979.9 | 43.54 |
-| [`_show_code_inspections`](File-src-main-ml-186468670.md#function-function-show-code-inspections-function-show-code-inspections-st-src-main-ml-1259593906) | `src/main.ml:6838` | 26 | 29 | 9 | 12 | 2 | 1547.36 | 45.59 |
-| [`_show_config`](File-src-main-ml-186468670.md#function-function-show-config-function-show-config-st-src-main-ml-1958844490) | `src/main.ml:4872` | 30 | 28 | 1 | 0 | 0 | 2105 | 44.37 |
-| [`_show_editor_context`](File-src-main-ml-186468670.md#function-function-show-editor-context-function-show-editor-context-st-mx-my-src-main-ml-191270407) | `src/main.ml:8684` | 25 | 23 | 1 | 0 | 0 | 1867.38 | 46.47 |
-| [`_show_import_graph`](File-src-main-ml-186468670.md#function-function-show-import-graph-function-show-import-graph-st-src-main-ml-1050117070) | `src/main.ml:6671` | 33 | 32 | 8 | 10 | 2 | 1582.11 | 43.4 |
-| [`_show_log_context`](File-src-main-ml-186468670.md#function-function-show-log-context-function-show-log-context-st-mx-my-src-main-ml-979710041) | `src/main.ml:8714` | 10 | 7 | 2 | 1 | 1 | 480 | 59.14 |
-| [`_show_outline`](File-src-main-ml-186468670.md#function-function-show-outline-function-show-outline-st-src-main-ml-1561230168) | `src/main.ml:6328` | 39 | 45 | 22 | 29 | 2 | 2679.13 | 38.33 |
-| [`_show_problems`](File-src-main-ml-186468670.md#function-function-show-problems-function-show-problems-st-src-main-ml-2033388970) | `src/main.ml:6771` | 59 | 63 | 26 | 54 | 3 | 3886.33 | 32.74 |
-| [`_show_project_index`](File-src-main-ml-186468670.md#function-function-show-project-index-function-show-project-index-st-src-main-ml-420009088) | `src/main.ml:6710` | 52 | 49 | 15 | 23 | 3 | 3177.51 | 36.03 |
-| [`_show_project_symbols`](File-src-main-ml-186468670.md#function-function-show-project-symbols-function-show-project-symbols-st-src-main-ml-1586098206) | `src/main.ml:6428` | 3 | 1 | 1 | 0 | 0 | 46.51 | 77.78 |
-| [`_show_project_symbols_query`](File-src-main-ml-186468670.md#function-function-show-project-symbols-query-function-show-project-symbols-query-st-query-src-main-ml-670133024) | `src/main.ml:6397` | 25 | 26 | 9 | 10 | 2 | 1399.65 | 46.27 |
-| [`_show_recent_files`](File-src-main-ml-186468670.md#function-function-show-recent-files-function-show-recent-files-st-src-main-ml-499337446) | `src/main.ml:6219` | 28 | 30 | 11 | 17 | 3 | 1346.64 | 45.04 |
-| [`_show_related_tests`](File-src-main-ml-186468670.md#function-function-show-related-tests-function-show-related-tests-st-src-main-ml-1926171626) | `src/main.ml:6640` | 25 | 28 | 11 | 13 | 2 | 1752.97 | 45.31 |
-| [`_show_result_panel`](File-src-main-ml-186468670.md#function-function-show-result-panel-function-show-result-panel-st-mode-title-rows-files-lines-cols-src-main-ml-1473942255) | `src/main.ml:1216` | 13 | 19 | 9 | 8 | 1 | 840.38 | 54.01 |
-| [`_show_symbol_info`](File-src-main-ml-186468670.md#function-function-show-symbol-info-function-show-symbol-info-st-src-main-ml-1222166910) | `src/main.ml:6996` | 24 | 25 | 8 | 8 | 2 | 1635.83 | 46.31 |
-| [`_show_tab_context`](File-src-main-ml-186468670.md#function-function-show-tab-context-function-show-tab-context-st-mx-my-src-main-ml-1023893991) | `src/main.ml:8623` | 16 | 14 | 5 | 4 | 1 | 879.05 | 52.45 |
-| [`_show_test_explorer`](File-src-main-ml-186468670.md#function-function-show-test-explorer-function-show-test-explorer-st-src-main-ml-1793345884) | `src/main.ml:6608` | 26 | 29 | 9 | 12 | 2 | 1535.28 | 45.61 |
-| [`_show_todos`](File-src-main-ml-186468670.md#function-function-show-todos-function-show-todos-st-src-main-ml-579652630) | `src/main.ml:6578` | 24 | 26 | 8 | 10 | 2 | 1351.6 | 46.89 |
-| [`_show_top_menu`](File-src-main-ml-186468670.md#function-function-show-top-menu-function-show-top-menu-st-idx-src-main-ml-301257907) | `src/main.ml:8613` | 5 | 3 | 1 | 0 | 0 | 377.83 | 66.57 |
-| [`_show_tree_context`](File-src-main-ml-186468670.md#function-function-show-tree-context-function-show-tree-context-st-mx-my-src-main-ml-439959619) | `src/main.ml:8659` | 20 | 18 | 1 | 0 | 0 | 1359.4 | 49.55 |
-| [`_show_variables`](File-src-main-ml-186468670.md#function-function-show-variables-function-show-variables-st-src-main-ml-500162114) | `src/main.ml:6372` | 21 | 18 | 6 | 5 | 1 | 1310.69 | 48.52 |
-| [`_show_welcome`](File-src-main-ml-186468670.md#function-function-show-welcome-function-show-welcome-st-src-main-ml-97178664) | `src/main.ml:4761` | 30 | 27 | 2 | 1 | 1 | 883.18 | 46.88 |
-| [`_show_workspace_health`](File-src-main-ml-186468670.md#function-function-show-workspace-health-function-show-workspace-health-st-src-main-ml-1374051326) | `src/main.ml:6529` | 41 | 35 | 8 | 11 | 3 | 1913.83 | 40.76 |
-| [`_simple_line_numbers_text`](File-src-main-ml-186468670.md#function-function-simple-line-numbers-text-function-simple-line-numbers-text-first-visible-count-src-main-ml-1154241615) | `src/main.ml:8342` | 14 | 14 | 7 | 7 | 2 | 455 | 55.45 |
-| [`_source_line_to_display_line`](File-src-main-ml-186468670.md#function-function-source-line-to-display-line-function-source-line-to-display-line-text-folds-source-line-src-main-ml-964933066) | `src/main.ml:2056` | 18 | 15 | 5 | 8 | 3 | 469.13 | 53.24 |
-| [`_stage_edits`](File-src-main-ml-186468670.md#function-function-stage-edits-function-stage-edits-st-patches-summary-keep-active-src-main-ml-98781416) | `src/main.ml:5682` | 20 | 21 | 12 | 15 | 2 | 1325.07 | 48.14 |
-| [`_start_compile_job`](File-src-main-ml-186468670.md#function-function-start-compile-job-function-start-compile-job-st-mode-src-main-ml-588347787) | `src/main.ml:3602` | 8 | 6 | 3 | 3 | 2 | 387.64 | 61.77 |
-| [`_start_current_test_compile_job`](File-src-main-ml-186468670.md#function-function-start-current-test-compile-job-function-start-current-test-compile-job-st-test-file-src-main-ml-1621032623) | `src/main.ml:3718` | 3 | 1 | 1 | 0 | 0 | 71.7 | 76.47 |
-| [`_start_integration_job`](File-src-main-ml-186468670.md#function-function-start-integration-job-function-start-integration-job-st-mode-tool-args-src-main-ml-1399535302) | `src/main.ml:3428` | 10 | 9 | 2 | 1 | 1 | 593.88 | 58.5 |
-| [`_start_related_test_compile_job`](File-src-main-ml-186468670.md#function-function-start-related-test-compile-job-function-start-related-test-compile-job-st-test-file-src-main-ml-1627473399) | `src/main.ml:3725` | 3 | 1 | 1 | 0 | 0 | 71.7 | 76.47 |
-| [`_start_run_job`](File-src-main-ml-186468670.md#function-function-start-run-job-function-start-run-job-st-src-main-ml-1996813534) | `src/main.ml:3665` | 3 | 1 | 1 | 0 | 0 | 46.51 | 77.78 |
-| [`_start_run_job_with_prefix`](File-src-main-ml-186468670.md#function-function-start-run-job-with-prefix-function-start-run-job-with-prefix-st-prefix-src-main-ml-1410858130) | `src/main.ml:3643` | 18 | 16 | 3 | 2 | 1 | 676.53 | 52.4 |
-| [`_start_test_compile_job`](File-src-main-ml-186468670.md#function-function-start-test-compile-job-function-start-test-compile-job-st-src-main-ml-521785102) | `src/main.ml:3671` | 16 | 13 | 2 | 1 | 1 | 686.53 | 53.6 |
-| [`_start_test_file_compile_job`](File-src-main-ml-186468670.md#function-function-start-test-file-compile-job-function-start-test-file-compile-job-st-test-file-mode-label-src-main-ml-826145728) | `src/main.ml:3694` | 19 | 18 | 6 | 5 | 1 | 1077.38 | 50.07 |
-| [`_start_test_run_job`](File-src-main-ml-186468670.md#function-function-start-test-run-job-function-start-test-run-job-st-src-main-ml-1079048694) | `src/main.ml:3753` | 3 | 1 | 1 | 0 | 0 | 46.51 | 77.78 |
-| [`_start_test_run_job_with_prefix`](File-src-main-ml-186468670.md#function-function-start-test-run-job-with-prefix-function-start-test-run-job-with-prefix-st-prefix-src-main-ml-790358222) | `src/main.ml:3732` | 17 | 15 | 3 | 2 | 1 | 660.68 | 53.01 |
-| [`_stop_build_job`](File-src-main-ml-186468670.md#function-function-stop-build-job-function-stop-build-job-st-src-main-ml-2060677274) | `src/main.ml:4205` | 23 | 22 | 7 | 10 | 3 | 1190.84 | 47.82 |
-| [`_strip_cr`](File-src-main-ml-186468670.md#function-function-strip-cr-function-strip-cr-line-src-main-ml-1460663231) | `src/main.ml:2149` | 7 | 5 | 4 | 3 | 1 | 280.54 | 63.89 |
-| [`_sync_active_tab`](File-src-main-ml-186468670.md#function-function-sync-active-tab-function-sync-active-tab-st-src-main-ml-1351469566) | `src/main.ml:2801` | 31 | 30 | 10 | 11 | 2 | 1401.09 | 44.09 |
-| [`_sync_line_numbers`](File-src-main-ml-186468670.md#function-function-sync-line-numbers-function-sync-line-numbers-st-src-main-ml-1573643406) | `src/main.ml:8398` | 25 | 21 | 9 | 9 | 2 | 1196.5 | 46.74 |
-| [`_sync_pin`](File-src-main-ml-186468670.md#function-function-sync-pin-function-sync-pin-st-src-main-ml-513231710) | `src/main.ml:2777` | 8 | 7 | 2 | 1 | 1 | 291.43 | 62.77 |
-| [`_tab_at`](File-src-main-ml-186468670.md#function-function-tab-at-function-tab-at-st-mx-my-src-main-ml-841649383) | `src/main.ml:8572` | 8 | 10 | 9 | 8 | 1 | 687.48 | 59.22 |
-| [`_tab_label`](File-src-main-ml-186468670.md#function-function-tab-label-function-tab-label-st-idx-src-main-ml-736461399) | `src/main.ml:2746` | 13 | 12 | 9 | 9 | 2 | 599.71 | 55.04 |
-| [`_test_file_source`](File-src-main-ml-186468670.md#function-function-test-file-source-function-test-file-source-path-src-main-ml-581848130) | `src/main.ml:8046` | 4 | 3 | 2 | 1 | 1 | 145.95 | 71.44 |
-| [`_toggle_bookmark`](File-src-main-ml-186468670.md#function-function-toggle-bookmark-function-toggle-bookmark-st-src-main-ml-2118430486) | `src/main.ml:1747` | 22 | 18 | 8 | 8 | 2 | 939.01 | 48.83 |
-| [`_toggle_fold_at_caret`](File-src-main-ml-186468670.md#function-function-toggle-fold-at-caret-function-toggle-fold-at-caret-st-src-main-ml-132541872) | `src/main.ml:8308` | 7 | 6 | 3 | 2 | 1 | 401.29 | 62.93 |
-| [`_toggle_fold_from_y`](File-src-main-ml-186468670.md#function-function-toggle-fold-from-y-function-toggle-fold-from-y-st-my-src-main-ml-1984466220) | `src/main.ml:8319` | 8 | 8 | 4 | 3 | 1 | 498.55 | 60.87 |
-| [`_toggle_fold_line`](File-src-main-ml-186468670.md#function-function-toggle-fold-line-function-toggle-fold-line-st-source-line-src-main-ml-1125220762) | `src/main.ml:8302` | 3 | 1 | 1 | 0 | 0 | 34.87 | 78.66 |
-| [`_toggle_keep_going`](File-src-main-ml-186468670.md#function-function-toggle-keep-going-function-toggle-keep-going-st-src-main-ml-444939158) | `src/main.ml:4832` | 5 | 3 | 1 | 0 | 0 | 134.89 | 69.7 |
-| [`_toggle_max_errors`](File-src-main-ml-186468670.md#function-function-toggle-max-errors-function-toggle-max-errors-st-src-main-ml-1496391742) | `src/main.ml:4852` | 9 | 5 | 2 | 1 | 1 | 193.26 | 62.91 |
-| [`_toggle_subsystem`](File-src-main-ml-186468670.md#function-function-toggle-subsystem-function-toggle-subsystem-st-src-main-ml-1796767288) | `src/main.ml:4840` | 9 | 5 | 2 | 1 | 1 | 193.26 | 62.91 |
-| [`_tree_handle_index`](File-src-main-ml-186468670.md#function-function-tree-handle-index-function-tree-handle-index-st-handle-src-main-ml-1076516332) | `src/main.ml:3093` | 8 | 8 | 5 | 5 | 2 | 341.32 | 61.89 |
-| [`_tree_icon`](File-src-main-ml-186468670.md#function-function-tree-icon-function-tree-icon-path-is-dir-src-main-ml-989646790) | `src/main.ml:3106` | 5 | 5 | 3 | 2 | 1 | 157.17 | 68.97 |
-| [`_tree_target_dir`](File-src-main-ml-186468670.md#function-function-tree-target-dir-function-tree-target-dir-st-src-main-ml-367805610) | `src/main.ml:7932` | 10 | 12 | 7 | 6 | 1 | 504.44 | 58.32 |
-| [`_unfold_all`](File-src-main-ml-186468670.md#function-function-unfold-all-function-unfold-all-st-src-main-ml-578469848) | `src/main.ml:8279` | 3 | 1 | 1 | 0 | 0 | 25.27 | 79.64 |
-| [`_unique_file_path`](File-src-main-ml-186468670.md#function-function-unique-file-path-function-unique-file-path-dir-stem-ext-src-main-ml-283577682) | `src/main.ml:7959` | 11 | 10 | 4 | 4 | 2 | 495.42 | 57.87 |
-| [`_unique_named_path`](File-src-main-ml-186468670.md#function-function-unique-named-path-function-unique-named-path-dir-name-src-main-ml-1357012997) | `src/main.ml:7974` | 11 | 10 | 4 | 4 | 2 | 475.6 | 58 |
-| [`_update_console`](File-src-main-ml-186468670.md#function-function-update-console-function-update-console-st-value-src-main-ml-109694541) | `src/main.ml:1075` | 12 | 10 | 3 | 2 | 1 | 544.79 | 56.9 |
-| [`_update_cursor_for_mouse`](File-src-main-ml-186468670.md#function-function-update-cursor-for-mouse-function-update-cursor-for-mouse-st-msg-src-main-ml-81221917) | `src/main.ml:9219` | 27 | 15 | 13 | 14 | 2 | 1306.36 | 45.21 |
-| [`_update_editor_aux`](File-src-main-ml-186468670.md#function-function-update-editor-aux-function-update-editor-aux-st-src-main-ml-637552906) | `src/main.ml:8527` | 40 | 36 | 18 | 20 | 2 | 2275.33 | 39.13 |
-| [`_update_live_diagnostics`](File-src-main-ml-186468670.md#function-function-update-live-diagnostics-function-update-live-diagnostics-st-now-src-main-ml-766187670) | `src/main.ml:8510` | 14 | 13 | 5 | 4 | 1 | 408.63 | 56.04 |
-| [`_view_minidoc`](File-src-main-ml-186468670.md#function-function-view-minidoc-function-view-minidoc-st-src-main-ml-767372302) | `src/main.ml:3580` | 5 | 4 | 2 | 1 | 1 | 203.56 | 68.32 |
-| [`_visible_text_from_source`](File-src-main-ml-186468670.md#function-function-visible-text-from-source-function-visible-text-from-source-text-folds-src-main-ml-1353164778) | `src/main.ml:2008` | 19 | 16 | 6 | 7 | 2 | 618.39 | 51.75 |
-| [`_word_at_pos`](File-src-main-ml-186468670.md#function-function-word-at-pos-function-word-at-pos-text-pos-src-main-ml-772395396) | `src/main.ml:5596` | 17 | 18 | 10 | 9 | 1 | 708.49 | 51.86 |
-| [`_word_prefix_before`](File-src-main-ml-186468670.md#function-function-word-prefix-before-function-word-prefix-before-text-pos-src-main-ml-386316244) | `src/main.ml:5579` | 13 | 15 | 8 | 7 | 1 | 579.61 | 55.28 |
-| [`_write_active_editor`](File-src-main-ml-186468670.md#function-function-write-active-editor-function-write-active-editor-st-text-src-main-ml-237693171) | `src/main.ml:2137` | 9 | 8 | 2 | 1 | 1 | 406.24 | 60.65 |
-| [`_write_debug_breakpoints`](File-src-main-ml-186468670.md#function-function-write-debug-breakpoints-function-write-debug-breakpoints-st-src-main-ml-2090758982) | `src/main.ml:3850` | 12 | 9 | 4 | 4 | 2 | 596.89 | 56.48 |
-| [`_write_editor`](File-src-main-ml-186468670.md#function-function-write-editor-function-write-editor-st-text-src-main-ml-233319079) | `src/main.ml:2084` | 10 | 8 | 1 | 0 | 0 | 436.52 | 59.57 |
-| [`_write_markdown_active_editor`](File-src-main-ml-186468670.md#function-function-write-markdown-active-editor-function-write-markdown-active-editor-st-text-preserve-view-src-main-ml-1189793531) | `src/main.ml:2099` | 30 | 26 | 7 | 7 | 2 | 1304.66 | 45.02 |
+| [`_about`](File-src-main-ml-186468670.md#function-function-about-function-about-st-src-main-ml-595391558) | `src/main.ml:7505` | 4 | 2 | 1 | 0 | 0 | 46.51 | 75.06 |
+| [`_accept_autocomplete`](File-src-main-ml-186468670.md#function-function-accept-autocomplete-function-accept-autocomplete-st-src-main-ml-247667462) | `src/main.ml:5880` | 17 | 19 | 7 | 6 | 1 | 893.59 | 51.55 |
+| [`_activate_tab`](File-src-main-ml-186468670.md#function-function-activate-tab-function-activate-tab-st-idx-src-main-ml-437663059) | `src/main.ml:2841` | 31 | 36 | 10 | 11 | 2 | 1680.24 | 43.54 |
+| [`_active_dirty`](File-src-main-ml-186468670.md#function-function-active-dirty-function-active-dirty-st-src-main-ml-1132970574) | `src/main.ml:866` | 8 | 8 | 6 | 6 | 2 | 385.44 | 61.39 |
+| [`_active_folds`](File-src-main-ml-186468670.md#function-function-active-folds-function-active-folds-st-src-main-ml-540173886) | `src/main.ml:1935` | 3 | 1 | 1 | 0 | 0 | 31.7 | 78.95 |
+| [`_active_is_markdown`](File-src-main-ml-186468670.md#function-function-active-is-markdown-function-active-is-markdown-st-src-main-ml-1676987966) | `src/main.ml:2161` | 4 | 3 | 3 | 2 | 1 | 180.09 | 70.67 |
+| [`_active_live_diagnostics_text`](File-src-main-ml-186468670.md#function-function-active-live-diagnostics-text-function-active-live-diagnostics-text-st-src-main-ml-890238588) | `src/main.ml:8462` | 50 | 43 | 26 | 76 | 8 | 2639.27 | 35.48 |
+| [`_all_line_numbers_text`](File-src-main-ml-186468670.md#function-function-all-line-numbers-text-function-all-line-numbers-text-count-src-main-ml-1228934064) | `src/main.ml:8369` | 11 | 10 | 5 | 5 | 2 | 309.07 | 59.18 |
+| [`_alt_down`](File-src-main-ml-186468670.md#function-function-alt-down-function-alt-down-src-main-ml-509192441) | `src/main.ml:7657` | 3 | 1 | 1 | 0 | 0 | 49.83 | 77.57 |
+| [`_api_key_mode_combo_index`](File-src-main-ml-186468670.md#function-function-api-key-mode-combo-index-function-api-key-mode-combo-index-mode-src-main-ml-1018505324) | `src/main.ml:5032` | 5 | 4 | 2 | 1 | 1 | 106.27 | 70.29 |
+| [`_api_key_mode_from_combo`](File-src-main-ml-186468670.md#function-function-api-key-mode-from-combo-function-api-key-mode-from-combo-key-mode-combo-src-main-ml-1189444117) | `src/main.ml:5040` | 5 | 4 | 2 | 1 | 1 | 108.42 | 70.23 |
+| [`_apply_compile_settings`](File-src-main-ml-186468670.md#function-function-apply-compile-settings-function-apply-compile-settings-st-dlg-values-keep-going-subsystem-src-main-ml-172881274) | `src/main.ml:5272` | 50 | 47 | 11 | 10 | 1 | 2760.39 | 37.37 |
+| [`_apply_syntax_highlight`](File-src-main-ml-186468670.md#function-function-apply-syntax-highlight-function-apply-syntax-highlight-st-src-main-ml-1922084294) | `src/main.ml:2190` | 62 | 57 | 20 | 52 | 6 | 3501.19 | 33.39 |
+| [`_apply_theme`](File-src-main-ml-186468670.md#function-function-apply-theme-function-apply-theme-st-src-main-ml-8455698) | `src/main.ml:2479` | 30 | 28 | 1 | 0 | 0 | 1841.62 | 44.78 |
+| [`_assistant_append`](File-src-main-ml-186468670.md#function-function-assistant-append-function-assistant-append-st-role-text-src-main-ml-260957019) | `src/main.ml:1237` | 8 | 10 | 6 | 5 | 1 | 422.59 | 61.11 |
+| [`_assistant_diagnostics_text`](File-src-main-ml-186468670.md#function-function-assistant-diagnostics-text-function-assistant-diagnostics-text-st-src-main-ml-2071938194) | `src/main.ml:1377` | 28 | 26 | 9 | 14 | 3 | 1393.31 | 45.21 |
+| [`_assistant_execute_tool_call`](File-src-main-ml-186468670.md#function-function-assistant-execute-tool-call-function-assistant-execute-tool-call-st-call-src-main-ml-1969974418) | `src/main.ml:1482` | 48 | 38 | 17 | 19 | 2 | 2998.26 | 36.69 |
+| [`_assistant_execute_tool_calls`](File-src-main-ml-186468670.md#function-function-assistant-execute-tool-calls-function-assistant-execute-tool-calls-st-calls-src-main-ml-439741637) | `src/main.ml:1534` | 20 | 18 | 6 | 7 | 2 | 764.32 | 50.62 |
+| [`_assistant_json_arg`](File-src-main-ml-186468670.md#function-function-assistant-json-arg-function-assistant-json-arg-args-name-src-main-ml-963833491) | `src/main.ml:1255` | 3 | 1 | 1 | 0 | 0 | 64.53 | 76.79 |
+| [`_assistant_path_inside_project`](File-src-main-ml-186468670.md#function-function-assistant-path-inside-project-function-assistant-path-inside-project-st-path-src-main-ml-628246135) | `src/main.ml:1262` | 13 | 13 | 9 | 9 | 2 | 665.24 | 54.72 |
+| [`_assistant_references_text`](File-src-main-ml-186468670.md#function-function-assistant-references-text-function-assistant-references-text-st-word-src-main-ml-2065973894) | `src/main.ml:1428` | 19 | 18 | 8 | 8 | 2 | 1119.39 | 49.68 |
+| [`_assistant_replace_in_project_file`](File-src-main-ml-186468670.md#function-function-assistant-replace-in-project-file-function-assistant-replace-in-project-file-st-rel-path-old-text-new-text-src-main-ml-325833132) | `src/main.ml:1349` | 18 | 24 | 10 | 9 | 1 | 1689.37 | 48.67 |
+| [`_assistant_resolve_project_tool_path`](File-src-main-ml-186468670.md#function-function-assistant-resolve-project-tool-path-function-assistant-resolve-project-tool-path-st-rel-path-src-main-ml-1278915215) | `src/main.ml:1284` | 8 | 9 | 5 | 4 | 1 | 512.93 | 60.65 |
+| [`_assistant_selection_text`](File-src-main-ml-186468670.md#function-function-assistant-selection-text-function-assistant-selection-text-st-src-main-ml-848158542) | `src/main.ml:1450` | 28 | 32 | 11 | 10 | 1 | 1710.56 | 44.31 |
+| [`_assistant_send`](File-src-main-ml-186468670.md#function-function-assistant-send-function-assistant-send-st-src-main-ml-775016238) | `src/main.ml:1572` | 62 | 49 | 19 | 25 | 3 | 3046.05 | 33.95 |
+| [`_assistant_show_context`](File-src-main-ml-186468670.md#function-function-assistant-show-context-function-assistant-show-context-st-src-main-ml-2096636560) | `src/main.ml:1637` | 4 | 2 | 1 | 0 | 0 | 92.51 | 72.96 |
+| [`_assistant_symbols_text`](File-src-main-ml-186468670.md#function-function-assistant-symbols-text-function-assistant-symbols-text-st-query-src-main-ml-434226332) | `src/main.ml:1410` | 14 | 14 | 7 | 7 | 2 | 915.76 | 53.32 |
+| [`_assistant_sync_written_file`](File-src-main-ml-186468670.md#function-function-assistant-sync-written-file-function-assistant-sync-written-file-st-path-text-src-main-ml-1955420686) | `src/main.ml:1305` | 20 | 19 | 6 | 9 | 2 | 889.89 | 50.16 |
+| [`_assistant_tool_context`](File-src-main-ml-186468670.md#function-function-assistant-tool-context-function-assistant-tool-context-st-src-main-ml-1205491374) | `src/main.ml:1248` | 3 | 1 | 1 | 0 | 0 | 211.77 | 73.17 |
+| [`_assistant_write_project_file`](File-src-main-ml-186468670.md#function-function-assistant-write-project-file-function-assistant-write-project-file-st-rel-path-content-src-main-ml-1077274930) | `src/main.ml:1330` | 13 | 16 | 6 | 5 | 1 | 960.61 | 54.01 |
+| [`_assistant_write_tools_enabled`](File-src-main-ml-186468670.md#function-function-assistant-write-tools-enabled-function-assistant-write-tools-enabled-st-src-main-ml-1874810510) | `src/main.ml:1295` | 5 | 4 | 2 | 1 | 1 | 165 | 68.96 |
+| [`_autocomplete`](File-src-main-ml-186468670.md#function-function-autocomplete-function-autocomplete-st-src-main-ml-1355203952) | `src/main.ml:5951` | 40 | 36 | 14 | 23 | 4 | 2626.52 | 39.23 |
+| [`_basename`](File-src-main-ml-186468670.md#function-function-basename-function-basename-path-src-main-ml-1671612980) | `src/main.ml:819` | 3 | 1 | 1 | 0 | 0 | 46.51 | 77.78 |
+| [`_build_project`](File-src-main-ml-186468670.md#function-function-build-project-function-build-project-st-src-main-ml-817561290) | `src/main.ml:3764` | 10 | 9 | 4 | 3 | 1 | 413.64 | 59.33 |
+| [`_caret_status_text`](File-src-main-ml-186468670.md#function-function-caret-status-text-function-caret-status-text-st-src-main-ml-1924560030) | `src/main.ml:8436` | 12 | 13 | 5 | 4 | 1 | 582.52 | 56.42 |
+| [`_check_editor_dirty`](File-src-main-ml-186468670.md#function-function-check-editor-dirty-function-check-editor-dirty-st-src-main-ml-2093041946) | `src/main.ml:3052` | 42 | 37 | 13 | 17 | 3 | 1888.33 | 39.9 |
+| [`_clean_project`](File-src-main-ml-186468670.md#function-function-clean-project-function-clean-project-st-src-main-ml-1882043930) | `src/main.ml:4188` | 7 | 4 | 2 | 1 | 1 | 184.48 | 65.43 |
+| [`_close_all_tabs`](File-src-main-ml-186468670.md#function-function-close-all-tabs-function-close-all-tabs-st-src-main-ml-236750150) | `src/main.ml:7888` | 39 | 37 | 6 | 8 | 3 | 1662.11 | 41.93 |
+| [`_close_current_tab`](File-src-main-ml-186468670.md#function-function-close-current-tab-function-close-current-tab-st-src-main-ml-1932962966) | `src/main.ml:7821` | 3 | 1 | 1 | 0 | 0 | 55.35 | 77.25 |
+| [`_close_other_tabs`](File-src-main-ml-186468670.md#function-function-close-other-tabs-function-close-other-tabs-st-src-main-ml-2031262628) | `src/main.ml:7827` | 57 | 62 | 26 | 30 | 3 | 3422.97 | 33.45 |
+| [`_close_tab`](File-src-main-ml-186468670.md#function-function-close-tab-function-close-tab-st-idx-src-main-ml-1621358731) | `src/main.ml:7733` | 80 | 92 | 27 | 36 | 3 | 4984 | 28.96 |
+| [`_command_palette_ids`](File-src-main-ml-186468670.md#function-function-command-palette-ids-function-command-palette-ids-src-main-ml-1880811487) | `src/main.ml:5995` | 19 | 1 | 1 | 0 | 0 | 2329.91 | 48.39 |
+| [`_compile_source`](File-src-main-ml-186468670.md#function-function-compile-source-function-compile-source-st-mode-src-main-ml-836485343) | `src/main.ml:3619` | 25 | 20 | 4 | 3 | 1 | 982.57 | 48.01 |
+| [`_completion_display_text`](File-src-main-ml-186468670.md#function-function-completion-display-text-function-completion-display-text-st-item-src-main-ml-515642563) | `src/main.ml:5843` | 9 | 7 | 6 | 6 | 2 | 408.63 | 60.09 |
+| [`_completion_insert_text`](File-src-main-ml-186468670.md#function-function-completion-insert-text-function-completion-insert-text-item-prefix-src-main-ml-1807631268) | `src/main.ml:5856` | 10 | 10 | 9 | 8 | 1 | 568.38 | 57.69 |
+| [`_completion_item_label`](File-src-main-ml-186468670.md#function-function-completion-item-label-function-completion-item-label-item-src-main-ml-2080472914) | `src/main.ml:5830` | 9 | 9 | 6 | 7 | 2 | 301.6 | 61.02 |
+| [`_confirm_exit_with_dirty_tabs`](File-src-main-ml-186468670.md#function-function-confirm-exit-with-dirty-tabs-function-confirm-exit-with-dirty-tabs-st-src-main-ml-499743044) | `src/main.ml:3347` | 9 | 9 | 3 | 2 | 1 | 441.12 | 60.26 |
+| [`_copy_path_recursive`](File-src-main-ml-186468670.md#function-function-copy-path-recursive-function-copy-path-recursive-src-dest-src-main-ml-207467447) | `src/main.ml:8064` | 23 | 21 | 10 | 19 | 4 | 987.67 | 47.98 |
+| [`_copy_tree_item`](File-src-main-ml-186468670.md#function-function-copy-tree-item-function-copy-tree-item-st-src-main-ml-1550352320) | `src/main.ml:8259` | 7 | 7 | 4 | 3 | 1 | 317.29 | 63.51 |
+| [`_create_markdown_view`](File-src-main-ml-186468670.md#function-function-create-markdown-view-function-create-markdown-view-st-src-main-ml-1132134868) | `src/main.ml:981` | 9 | 8 | 2 | 1 | 1 | 340.06 | 61.19 |
+| [`_create_menus`](File-src-main-ml-186468670.md#function-function-create-menus-function-create-menus-src-main-ml-1273555695) | `src/main.ml:2537` | 175 | 173 | 1 | 0 | 0 | 19454.77 | 20.9 |
+| [`_create_state`](File-src-main-ml-186468670.md#function-function-create-state-function-create-state-root-src-main-ml-1123921625) | `src/main.ml:7512` | 101 | 97 | 14 | 13 | 1 | 12112.03 | 25.8 |
+| [`_ctrl_down`](File-src-main-ml-186468670.md#function-function-ctrl-down-function-ctrl-down-src-main-ml-976891319) | `src/main.ml:7647` | 3 | 1 | 1 | 0 | 0 | 49.83 | 77.57 |
+| [`_current_nav_location`](File-src-main-ml-186468670.md#function-function-current-nav-location-function-current-nav-location-st-src-main-ml-600292210) | `src/main.ml:1655` | 13 | 16 | 9 | 8 | 1 | 792.23 | 54.19 |
+| [`_debug_breakpoint_key`](File-src-main-ml-186468670.md#function-function-debug-breakpoint-key-function-debug-breakpoint-key-st-file-line-no-src-main-ml-277471536) | `src/main.ml:3839` | 3 | 1 | 1 | 0 | 0 | 129.27 | 74.67 |
+| [`_debug_condition`](File-src-main-ml-186468670.md#function-function-debug-condition-function-debug-condition-st-src-main-ml-414647558) | `src/main.ml:3820` | 14 | 18 | 7 | 6 | 1 | 1248.58 | 52.38 |
+| [`_debug_dir`](File-src-main-ml-186468670.md#function-function-debug-dir-function-debug-dir-st-src-main-ml-256246982) | `src/main.ml:3793` | 3 | 1 | 1 | 0 | 0 | 76.15 | 76.28 |
+| [`_debug_inspect`](File-src-main-ml-186468670.md#function-function-debug-inspect-function-debug-inspect-st-src-main-ml-32082962) | `src/main.ml:3806` | 11 | 11 | 8 | 9 | 2 | 875.89 | 55.6 |
+| [`_debug_line_numbers_text`](File-src-main-ml-186468670.md#function-function-debug-line-numbers-text-function-debug-line-numbers-text-st-count-src-main-ml-769759375) | `src/main.ml:8384` | 21 | 21 | 11 | 18 | 4 | 1183.5 | 48.16 |
+| [`_debug_poll_break`](File-src-main-ml-186468670.md#function-function-debug-poll-break-function-debug-poll-break-st-log-text-src-main-ml-23145374) | `src/main.ml:4340` | 24 | 28 | 12 | 12 | 2 | 1476 | 46.09 |
+| [`_debug_resume`](File-src-main-ml-186468670.md#function-function-debug-resume-function-debug-resume-st-command-src-main-ml-338838361) | `src/main.ml:3966` | 9 | 9 | 5 | 4 | 1 | 517.97 | 59.51 |
+| [`_debug_runner`](File-src-main-ml-186468670.md#function-function-debug-runner-function-debug-runner-src-main-ml-1127295133) | `src/main.ml:3893` | 5 | 3 | 1 | 0 | 0 | 133.44 | 69.74 |
+| [`_debug_settings`](File-src-main-ml-186468670.md#function-function-debug-settings-function-debug-settings-st-src-main-ml-848055558) | `src/main.ml:3799` | 4 | 2 | 1 | 0 | 0 | 79.95 | 73.41 |
+| [`_debug_show_breakpoints`](File-src-main-ml-186468670.md#function-function-debug-show-breakpoints-function-debug-show-breakpoints-st-src-main-ml-680379680) | `src/main.ml:4036` | 23 | 24 | 6 | 8 | 2 | 1294.61 | 47.7 |
+| [`_debug_show_stack`](File-src-main-ml-186468670.md#function-function-debug-show-stack-function-debug-show-stack-st-src-main-ml-1611878760) | `src/main.ml:3978` | 35 | 33 | 12 | 20 | 4 | 1844.5 | 41.84 |
+| [`_debug_show_variables`](File-src-main-ml-186468670.md#function-function-debug-show-variables-function-debug-show-variables-st-src-main-ml-1902089318) | `src/main.ml:4017` | 16 | 15 | 4 | 3 | 1 | 716.27 | 53.2 |
+| [`_debug_source_path`](File-src-main-ml-186468670.md#function-function-debug-source-path-function-debug-source-path-st-path-src-main-ml-1544807559) | `src/main.ml:3846` | 6 | 7 | 7 | 6 | 1 | 407 | 63.81 |
+| [`_debug_start`](File-src-main-ml-186468670.md#function-function-debug-start-function-debug-start-st-native-false-generated-false-snapshots-false-src-main-ml-42025605) | `src/main.ml:3906` | 50 | 56 | 22 | 29 | 3 | 3648.05 | 35.04 |
+| [`_debug_toggle_breakpoint`](File-src-main-ml-186468670.md#function-function-debug-toggle-breakpoint-function-debug-toggle-breakpoint-st-src-main-ml-599367134) | `src/main.ml:3870` | 21 | 21 | 9 | 11 | 3 | 1318.05 | 48.1 |
+| [`_default_root`](File-src-main-ml-186468670.md#function-function-default-root-function-default-root-args-src-main-ml-312573278) | `src/main.ml:9621` | 8 | 7 | 7 | 6 | 1 | 383.78 | 61.26 |
+| [`_delete_path_recursive`](File-src-main-ml-186468670.md#function-function-delete-path-recursive-function-delete-path-recursive-path-src-main-ml-2062469630) | `src/main.ml:8091` | 17 | 16 | 9 | 16 | 4 | 730.42 | 51.9 |
+| [`_delete_tree_item`](File-src-main-ml-186468670.md#function-function-delete-tree-item-function-delete-tree-item-st-src-main-ml-778002360) | `src/main.ml:8244` | 12 | 14 | 6 | 5 | 1 | 678.28 | 55.83 |
+| [`_design_form`](File-src-main-ml-186468670.md#function-function-design-form-function-design-form-st-path-src-main-ml-1520914519) | `src/main.ml:2892` | 20 | 17 | 6 | 7 | 2 | 1144.05 | 49.4 |
+| [`_destroy_all_markdown_views`](File-src-main-ml-186468670.md#function-function-destroy-all-markdown-views-function-destroy-all-markdown-views-st-src-main-ml-559407690) | `src/main.ml:1001` | 7 | 5 | 3 | 2 | 1 | 218.26 | 64.78 |
+| [`_destroy_markdown_view`](File-src-main-ml-186468670.md#function-function-destroy-markdown-view-function-destroy-markdown-view-view-src-main-ml-706470744) | `src/main.ml:995` | 3 | 2 | 2 | 1 | 1 | 75.28 | 76.18 |
+| [`_diagnostic_near_log_line`](File-src-main-ml-186468670.md#function-function-diagnostic-near-log-line-function-diagnostic-near-log-line-lines-line-idx-src-main-ml-321296060) | `src/main.ml:1871` | 15 | 18 | 10 | 10 | 2 | 743.4 | 52.9 |
+| [`_dirty_tab_names`](File-src-main-ml-186468670.md#function-function-dirty-tab-names-function-dirty-tab-names-st-src-main-ml-1958523406) | `src/main.ml:3314` | 12 | 11 | 8 | 12 | 3 | 553.96 | 56.17 |
+| [`_display_to_source_line`](File-src-main-ml-186468670.md#function-function-display-to-source-line-function-display-to-source-line-text-folds-display-line-src-main-ml-578233489) | `src/main.ml:2034` | 19 | 17 | 6 | 7 | 2 | 559.62 | 52.06 |
+| [`_edit_copy`](File-src-main-ml-186468670.md#function-function-edit-copy-function-edit-copy-st-src-main-ml-933702714) | `src/main.ml:7388` | 5 | 3 | 1 | 0 | 0 | 89.62 | 70.95 |
+| [`_edit_cut`](File-src-main-ml-186468670.md#function-function-edit-cut-function-edit-cut-st-src-main-ml-1319391898) | `src/main.ml:7379` | 6 | 4 | 1 | 0 | 0 | 118.03 | 68.38 |
+| [`_edit_paste`](File-src-main-ml-186468670.md#function-function-edit-paste-function-edit-paste-st-src-main-ml-1669736348) | `src/main.ml:7396` | 6 | 4 | 1 | 0 | 0 | 118.03 | 68.38 |
+| [`_edit_redo`](File-src-main-ml-186468670.md#function-function-edit-redo-function-edit-redo-st-src-main-ml-79510078) | `src/main.ml:7457` | 16 | 19 | 8 | 7 | 1 | 1077.59 | 51.42 |
+| [`_edit_select_all`](File-src-main-ml-186468670.md#function-function-edit-select-all-function-edit-select-all-st-src-main-ml-2037089086) | `src/main.ml:7405` | 5 | 3 | 1 | 0 | 0 | 89.62 | 70.95 |
+| [`_edit_undo`](File-src-main-ml-186468670.md#function-function-edit-undo-function-edit-undo-st-src-main-ml-2128150322) | `src/main.ml:7438` | 16 | 19 | 8 | 7 | 1 | 1077.59 | 51.42 |
+| [`_editor_command`](File-src-main-ml-186468670.md#function-function-editor-command-function-editor-command-st-id-src-main-ml-724408305) | `src/main.ml:5717` | 22 | 23 | 10 | 9 | 1 | 1364.4 | 47.42 |
+| [`_editor_display_text`](File-src-main-ml-186468670.md#function-function-editor-display-text-function-editor-display-text-text-src-main-ml-1839864682) | `src/main.ml:1928` | 4 | 2 | 1 | 0 | 0 | 93.77 | 72.92 |
+| [`_editor_replace`](File-src-main-ml-186468670.md#function-function-editor-replace-function-editor-replace-st-value-caret-src-main-ml-1383489208) | `src/main.ml:5628` | 10 | 9 | 2 | 1 | 1 | 456.65 | 59.29 |
+| [`_editor_search`](File-src-main-ml-186468670.md#function-function-editor-search-function-editor-search-st-id-src-main-ml-1763221053) | `src/main.ml:5655` | 31 | 33 | 12 | 13 | 2 | 2448.02 | 42.12 |
+| [`_effective_compiler`](File-src-main-ml-186468670.md#function-function-effective-compiler-function-effective-compiler-st-src-main-ml-1703856018) | `src/main.ml:2472` | 4 | 3 | 3 | 2 | 1 | 164.23 | 70.95 |
+| [`_ensure_markdown_view_slots`](File-src-main-ml-186468670.md#function-function-ensure-markdown-view-slots-function-ensure-markdown-view-slots-st-src-main-ml-1258654872) | `src/main.ml:1011` | 17 | 16 | 8 | 7 | 1 | 730.72 | 52.03 |
+| [`_entry_file`](File-src-main-ml-186468670.md#function-function-entry-file-function-entry-file-p-src-main-ml-1659885693) | `src/main.ml:2738` | 9 | 8 | 5 | 5 | 2 | 331.71 | 60.86 |
+| [`_find_fold_end`](File-src-main-ml-186468670.md#function-function-find-fold-end-function-find-fold-end-lines-start-line-src-main-ml-1195746453) | `src/main.ml:1988` | 18 | 18 | 9 | 12 | 3 | 656.55 | 51.68 |
+| [`_find_next`](File-src-main-ml-186468670.md#function-function-find-next-function-find-next-st-src-main-ml-1072890150) | `src/main.ml:7304` | 4 | 3 | 3 | 2 | 1 | 168.56 | 70.87 |
+| [`_find_next_in_editor`](File-src-main-ml-186468670.md#function-function-find-next-in-editor-function-find-next-in-editor-st-query-src-main-ml-1321585178) | `src/main.ml:7201` | 25 | 29 | 11 | 10 | 1 | 1376.34 | 46.05 |
+| [`_find_references`](File-src-main-ml-186468670.md#function-function-find-references-function-find-references-st-src-main-ml-1292080110) | `src/main.ml:6936` | 27 | 29 | 9 | 9 | 2 | 1726.96 | 44.9 |
+| [`_find_symbol`](File-src-main-ml-186468670.md#function-function-find-symbol-function-find-symbol-index-name-src-main-ml-1841440104) | `src/main.ml:7324` | 18 | 20 | 10 | 13 | 2 | 865.91 | 50.7 |
+| [`_find_workspace_tool`](File-src-main-ml-186468670.md#function-function-find-workspace-tool-function-find-workspace-tool-st-relative-path-src-main-ml-634076952) | `src/main.ml:3400` | 27 | 23 | 11 | 17 | 3 | 1135.8 | 45.9 |
+| [`_first_project_file`](File-src-main-ml-186468670.md#function-function-first-project-file-function-first-project-file-p-src-main-ml-377292685) | `src/main.ml:2723` | 11 | 9 | 8 | 8 | 2 | 496.31 | 57.33 |
+| [`_fold_end_at`](File-src-main-ml-186468670.md#function-function-fold-end-at-function-fold-end-at-folds-source-line-src-main-ml-126617131) | `src/main.ml:1955` | 5 | 4 | 2 | 1 | 1 | 151.62 | 69.21 |
+| [`_fold_end_kind`](File-src-main-ml-186468670.md#function-function-fold-end-kind-function-fold-end-kind-line-src-main-ml-1508690901) | `src/main.ml:1975` | 9 | 12 | 6 | 5 | 1 | 332.84 | 60.72 |
+| [`_fold_index_at`](File-src-main-ml-186468670.md#function-function-fold-index-at-function-fold-index-at-folds-source-line-src-main-ml-732935307) | `src/main.ml:1942` | 8 | 7 | 6 | 6 | 2 | 345 | 61.72 |
+| [`_fold_start_kind`](File-src-main-ml-186468670.md#function-function-fold-start-kind-function-fold-start-kind-line-src-main-ml-267904513) | `src/main.ml:1963` | 9 | 12 | 7 | 6 | 1 | 544.79 | 59.08 |
+| [`_follow_markdown_link`](File-src-main-ml-186468670.md#function-function-follow-markdown-link-function-follow-markdown-link-st-x-y-src-main-ml-687350089) | `src/main.ml:2977` | 31 | 34 | 16 | 16 | 2 | 1982.56 | 42.23 |
+| [`_format_build_log`](File-src-main-ml-186468670.md#function-function-format-build-log-function-format-build-log-st-log-text-running-exit-code-src-main-ml-1097486985) | `src/main.ml:4263` | 72 | 59 | 29 | 32 | 2 | 3195.35 | 31.04 |
+| [`_format_current`](File-src-main-ml-186468670.md#function-function-format-current-function-format-current-st-src-main-ml-1359701830) | `src/main.ml:5641` | 10 | 11 | 6 | 5 | 1 | 744.7 | 57.27 |
+| [`_generate_minidoc`](File-src-main-ml-186468670.md#function-function-generate-minidoc-function-generate-minidoc-st-src-main-ml-842647414) | `src/main.ml:3507` | 46 | 41 | 14 | 23 | 3 | 2974.74 | 37.52 |
+| [`_generate_pixels_catalog`](File-src-main-ml-186468670.md#function-function-generate-pixels-catalog-function-generate-pixels-catalog-st-preview-src-main-ml-1824888726) | `src/main.ml:3490` | 14 | 16 | 5 | 4 | 1 | 853.44 | 53.8 |
+| [`_git_commit_dialog`](File-src-main-ml-186468670.md#function-function-git-commit-dialog-function-git-commit-dialog-st-src-main-ml-961948934) | `src/main.ml:8987` | 50 | 62 | 22 | 47 | 4 | 3485.62 | 35.18 |
+| [`_git_selected_file`](File-src-main-ml-186468670.md#function-function-git-selected-file-function-git-selected-file-st-src-main-ml-302998110) | `src/main.ml:8787` | 8 | 7 | 6 | 6 | 2 | 380 | 61.43 |
+| [`_git_show_diff`](File-src-main-ml-186468670.md#function-function-git-show-diff-function-git-show-diff-st-staged-src-main-ml-172459936) | `src/main.ml:8905` | 19 | 24 | 9 | 9 | 2 | 1220.04 | 49.28 |
+| [`_git_show_history`](File-src-main-ml-186468670.md#function-function-git-show-history-function-git-show-history-st-src-main-ml-1097244222) | `src/main.ml:8959` | 25 | 22 | 5 | 5 | 2 | 1236.03 | 47.18 |
+| [`_git_show_status`](File-src-main-ml-186468670.md#function-function-git-show-status-function-git-show-status-st-src-main-ml-691273686) | `src/main.ml:8798` | 31 | 32 | 9 | 15 | 3 | 1793.18 | 43.48 |
+| [`_git_stage_selected`](File-src-main-ml-186468670.md#function-function-git-stage-selected-function-git-stage-selected-st-src-main-ml-877826566) | `src/main.ml:8927` | 15 | 20 | 7 | 6 | 1 | 1049.4 | 52.25 |
+| [`_git_unstage_selected`](File-src-main-ml-186468670.md#function-function-git-unstage-selected-function-git-unstage-selected-st-src-main-ml-1955988232) | `src/main.ml:8945` | 11 | 13 | 5 | 4 | 1 | 661.24 | 56.86 |
+| [`_git_workbench`](File-src-main-ml-186468670.md#function-function-git-workbench-function-git-workbench-st-id-src-main-ml-587881509) | `src/main.ml:8833` | 66 | 76 | 32 | 49 | 3 | 4717.36 | 30.28 |
+| [`_goto_bookmark`](File-src-main-ml-186468670.md#function-function-goto-bookmark-function-goto-bookmark-st-step-src-main-ml-531822804) | `src/main.ml:1797` | 27 | 28 | 14 | 20 | 3 | 1520.5 | 44.61 |
+| [`_goto_definition`](File-src-main-ml-186468670.md#function-function-goto-definition-function-goto-definition-st-src-main-ml-1142371270) | `src/main.ml:7346` | 30 | 27 | 9 | 14 | 4 | 2300.46 | 43.03 |
+| [`_goto_line_col`](File-src-main-ml-186468670.md#function-function-goto-line-col-function-goto-line-col-st-line-no-col-no-src-main-ml-896558158) | `src/main.ml:7062` | 5 | 3 | 1 | 0 | 0 | 175.14 | 68.91 |
+| [`_goto_line_number`](File-src-main-ml-186468670.md#function-function-goto-line-number-function-goto-line-number-st-line-no-src-main-ml-889140700) | `src/main.ml:7071` | 3 | 1 | 1 | 0 | 0 | 62.27 | 76.89 |
+| [`_guard_no_dirty`](File-src-main-ml-186468670.md#function-function-guard-no-dirty-function-guard-no-dirty-st-action-name-src-main-ml-1943146140) | `src/main.ml:3337` | 7 | 6 | 2 | 1 | 1 | 263.22 | 64.35 |
+| [`_handle_command`](File-src-main-ml-186468670.md#function-function-handle-command-function-handle-command-st-msg-src-main-ml-1588832023) | `src/main.ml:9213` | 21 | 19 | 15 | 14 | 1 | 1110.92 | 47.81 |
+| [`_handle_context_menu`](File-src-main-ml-186468670.md#function-function-handle-context-menu-function-handle-context-menu-st-src-main-ml-281597994) | `src/main.ml:8770` | 4 | 2 | 1 | 0 | 0 | 135.93 | 71.79 |
+| [`_handle_context_menu_at`](File-src-main-ml-186468670.md#function-function-handle-context-menu-at-function-handle-context-menu-at-st-mx-my-src-main-ml-1767988033) | `src/main.ml:8764` | 3 | 1 | 1 | 0 | 0 | 78.87 | 76.18 |
+| [`_handle_context_menu_at_force`](File-src-main-ml-186468670.md#function-function-handle-context-menu-at-force-function-handle-context-menu-at-force-st-mx-my-force-src-main-ml-1819419538) | `src/main.ml:8740` | 18 | 19 | 15 | 16 | 2 | 1197.22 | 49.05 |
+| [`_handle_hotkeys`](File-src-main-ml-186468670.md#function-function-handle-hotkeys-function-handle-hotkeys-st-src-main-ml-24960216) | `src/main.ml:9357` | 51 | 90 | 88 | 88 | 2 | 5636.73 | 24.65 |
+| [`_handle_set_cursor`](File-src-main-ml-186468670.md#function-function-handle-set-cursor-function-handle-set-cursor-st-msg-src-main-ml-1525399997) | `src/main.ml:9270` | 30 | 20 | 10 | 11 | 2 | 972.06 | 45.51 |
+| [`_handle_syscommand`](File-src-main-ml-186468670.md#function-function-handle-syscommand-function-handle-syscommand-st-msg-src-main-ml-635825021) | `src/main.ml:9328` | 24 | 18 | 5 | 4 | 1 | 640.64 | 49.57 |
+| [`_handle_tab_selection`](File-src-main-ml-186468670.md#function-function-handle-tab-selection-function-handle-tab-selection-st-src-main-ml-1548112314) | `src/main.ml:7689` | 8 | 9 | 5 | 4 | 1 | 390 | 61.48 |
+| [`_handle_window_button`](File-src-main-ml-186468670.md#function-function-handle-window-button-function-handle-window-button-st-hit-src-main-ml-1023682507) | `src/main.ml:9304` | 20 | 13 | 5 | 5 | 2 | 514.95 | 51.96 |
+| [`_has_dirty_tabs`](File-src-main-ml-186468670.md#function-function-has-dirty-tabs-function-has-dirty-tabs-st-src-main-ml-1928797524) | `src/main.ml:3330` | 3 | 1 | 1 | 0 | 0 | 46.51 | 77.78 |
+| [`_has_disabled_phase`](File-src-main-ml-186468670.md#function-function-has-disabled-phase-function-has-disabled-phase-phases-name-src-main-ml-800134386) | `src/main.ml:1166` | 7 | 6 | 5 | 5 | 2 | 264.4 | 63.93 |
+| [`_has_open_path_under`](File-src-main-ml-186468670.md#function-function-has-open-path-under-function-has-open-path-under-st-path-src-main-ml-1207731887) | `src/main.ml:8023` | 8 | 7 | 5 | 5 | 2 | 320 | 62.09 |
+| [`_hide_autocomplete`](File-src-main-ml-186468670.md#function-function-hide-autocomplete-function-hide-autocomplete-st-src-main-ml-350476678) | `src/main.ml:5783` | 7 | 5 | 1 | 0 | 0 | 153.73 | 66.12 |
+| [`_hide_markdown_views_except`](File-src-main-ml-186468670.md#function-function-hide-markdown-views-except-function-hide-markdown-views-except-st-keep-idx-src-main-ml-25152705) | `src/main.ml:1032` | 8 | 7 | 5 | 5 | 2 | 340 | 61.9 |
+| [`_initial_find_text`](File-src-main-ml-186468670.md#function-function-initial-find-text-function-initial-find-text-st-src-main-ml-1869683366) | `src/main.ml:7187` | 10 | 11 | 6 | 5 | 1 | 552.2 | 58.18 |
+| [`_initial_symbol_search_text`](File-src-main-ml-186468670.md#function-function-initial-symbol-search-text-function-initial-symbol-search-text-st-src-main-ml-142189424) | `src/main.ml:6444` | 8 | 8 | 4 | 3 | 1 | 351.75 | 61.93 |
+| [`_inline_action`](File-src-main-ml-186468670.md#function-function-inline-action-function-inline-action-st-fix-mode-src-main-ml-402249915) | `src/main.ml:5745` | 35 | 38 | 10 | 10 | 2 | 2583.36 | 41.08 |
+| [`_invalidate_highlight`](File-src-main-ml-186468670.md#function-function-invalidate-highlight-function-invalidate-highlight-st-src-main-ml-2127992256) | `src/main.ml:931` | 6 | 4 | 1 | 0 | 0 | 100 | 68.89 |
+| [`_invalidate_markdown_view`](File-src-main-ml-186468670.md#function-function-invalidate-markdown-view-function-invalidate-markdown-view-st-idx-src-main-ml-1398792731) | `src/main.ml:1044` | 7 | 8 | 4 | 3 | 1 | 294.32 | 63.74 |
+| [`_is_abs`](File-src-main-ml-186468670.md#function-function-is-abs-function-is-abs-path-src-main-ml-1295470934) | `src/main.ml:802` | 6 | 7 | 6 | 5 | 1 | 309.13 | 64.78 |
+| [`_is_generated_editor_path`](File-src-main-ml-186468670.md#function-function-is-generated-editor-path-function-is-generated-editor-path-path-src-main-ml-1104378632) | `src/main.ml:859` | 4 | 3 | 2 | 1 | 1 | 78.87 | 73.32 |
+| [`_is_markdown_path`](File-src-main-ml-186468670.md#function-function-is-markdown-path-function-is-markdown-path-path-src-main-ml-386481376) | `src/main.ml:845` | 5 | 4 | 2 | 1 | 1 | 203.56 | 68.32 |
+| [`_is_readonly_tab_path`](File-src-main-ml-186468670.md#function-function-is-readonly-tab-path-function-is-readonly-tab-path-path-src-main-ml-610721950) | `src/main.ml:853` | 3 | 1 | 1 | 0 | 0 | 36 | 78.56 |
+| [`_is_test_file_path`](File-src-main-ml-186468670.md#function-function-is-test-file-path-function-is-test-file-path-path-src-main-ml-287009850) | `src/main.ml:4074` | 3 | 1 | 1 | 0 | 0 | 46.51 | 77.78 |
+| [`_is_virtual_doc_path`](File-src-main-ml-186468670.md#function-function-is-virtual-doc-path-function-is-virtual-doc-path-path-src-main-ml-1200992914) | `src/main.ml:839` | 3 | 1 | 1 | 0 | 0 | 92 | 75.71 |
+| [`_is_word_char`](File-src-main-ml-186468670.md#function-function-is-word-char-function-is-word-char-ch-src-main-ml-1018606672) | `src/main.ml:5577` | 8 | 9 | 6 | 5 | 1 | 465.29 | 60.81 |
+| [`_join_imports`](File-src-main-ml-186468670.md#function-function-join-imports-function-join-imports-imports-src-main-ml-530298815) | `src/main.ml:2525` | 9 | 8 | 5 | 5 | 2 | 314.04 | 61.03 |
+| [`_jump_to_line_col`](File-src-main-ml-186468670.md#function-function-jump-to-line-col-function-jump-to-line-col-st-line-no-col-no-src-main-ml-1027528648) | `src/main.ml:7039` | 18 | 24 | 11 | 10 | 1 | 1008.36 | 50.11 |
+| [`_key_pressed`](File-src-main-ml-186468670.md#function-function-key-pressed-function-key-pressed-st-vk-src-main-ml-744012791) | `src/main.ml:7634` | 7 | 8 | 3 | 2 | 1 | 302.86 | 63.79 |
+| [`_language_help_path`](File-src-main-ml-186468670.md#function-function-language-help-path-function-language-help-path-st-src-main-ml-1596887068) | `src/main.ml:5471` | 5 | 4 | 2 | 1 | 1 | 180.09 | 68.69 |
+| [`_language_snapshot`](File-src-main-ml-186468670.md#function-function-language-snapshot-function-language-snapshot-st-src-main-ml-503559694) | `src/main.ml:1370` | 4 | 2 | 1 | 0 | 0 | 120 | 72.17 |
+| [`_layout`](File-src-main-ml-186468670.md#function-function-layout-function-layout-st-src-main-ml-191920880) | `src/main.ml:7624` | 6 | 4 | 1 | 0 | 0 | 241.58 | 66.2 |
+| [`_line_label`](File-src-main-ml-186468670.md#function-function-line-label-function-line-label-line-no-marker-src-main-ml-1249255787) | `src/main.ml:8341` | 7 | 4 | 2 | 1 | 1 | 133.44 | 66.41 |
+| [`_live_diagnostics_key`](File-src-main-ml-186468670.md#function-function-live-diagnostics-key-function-live-diagnostics-key-st-src-main-ml-1122687862) | `src/main.ml:8451` | 8 | 9 | 5 | 4 | 1 | 456.65 | 61.01 |
+| [`_load_assistant_allow_insecure_tls`](File-src-main-ml-186468670.md#function-function-load-assistant-allow-insecure-tls-function-load-assistant-allow-insecure-tls-p-src-main-ml-858354285) | `src/main.ml:2382` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
+| [`_load_assistant_api_key`](File-src-main-ml-186468670.md#function-function-load-assistant-api-key-function-load-assistant-api-key-p-src-main-ml-1526661587) | `src/main.ml:2364` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
+| [`_load_assistant_api_key_env`](File-src-main-ml-186468670.md#function-function-load-assistant-api-key-env-function-load-assistant-api-key-env-p-src-main-ml-1049790111) | `src/main.ml:2358` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
+| [`_load_assistant_api_key_mode`](File-src-main-ml-186468670.md#function-function-load-assistant-api-key-mode-function-load-assistant-api-key-mode-p-src-main-ml-1414728929) | `src/main.ml:2352` | 3 | 1 | 1 | 0 | 0 | 89.86 | 75.78 |
+| [`_load_assistant_base_url`](File-src-main-ml-186468670.md#function-function-load-assistant-base-url-function-load-assistant-base-url-p-src-main-ml-508941741) | `src/main.ml:2346` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
+| [`_load_assistant_model`](File-src-main-ml-186468670.md#function-function-load-assistant-model-function-load-assistant-model-p-src-main-ml-9244233) | `src/main.ml:2370` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
+| [`_load_assistant_provider`](File-src-main-ml-186468670.md#function-function-load-assistant-provider-function-load-assistant-provider-p-src-main-ml-966527369) | `src/main.ml:2340` | 3 | 1 | 1 | 0 | 0 | 89.86 | 75.78 |
+| [`_load_assistant_tool_mode`](File-src-main-ml-186468670.md#function-function-load-assistant-tool-mode-function-load-assistant-tool-mode-p-src-main-ml-415087275) | `src/main.ml:2376` | 3 | 1 | 1 | 0 | 0 | 89.86 | 75.78 |
+| [`_load_build_config`](File-src-main-ml-186468670.md#function-function-load-build-config-function-load-build-config-st-src-main-ml-1579889566) | `src/main.ml:2388` | 34 | 19 | 6 | 5 | 1 | 2001.81 | 42.67 |
+| [`_load_build_extra_args`](File-src-main-ml-186468670.md#function-function-load-build-extra-args-function-load-build-extra-args-p-src-main-ml-1647935005) | `src/main.ml:2334` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
+| [`_load_build_keep_going`](File-src-main-ml-186468670.md#function-function-load-build-keep-going-function-load-build-keep-going-p-src-main-ml-1384310777) | `src/main.ml:2312` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
+| [`_load_build_max_errors`](File-src-main-ml-186468670.md#function-function-load-build-max-errors-function-load-build-max-errors-p-src-main-ml-1558007649) | `src/main.ml:2318` | 5 | 4 | 2 | 1 | 1 | 131.69 | 69.64 |
+| [`_load_build_profile`](File-src-main-ml-186468670.md#function-function-load-build-profile-function-load-build-profile-p-src-main-ml-868623209) | `src/main.ml:2272` | 5 | 4 | 2 | 1 | 1 | 153.73 | 69.17 |
+| [`_load_build_subsystem`](File-src-main-ml-186468670.md#function-function-load-build-subsystem-function-load-build-subsystem-p-src-main-ml-1499050301) | `src/main.ml:2326` | 5 | 4 | 3 | 2 | 1 | 176.42 | 68.62 |
+| [`_load_compiler_path`](File-src-main-ml-186468670.md#function-function-load-compiler-path-function-load-compiler-path-p-src-main-ml-844049375) | `src/main.ml:2300` | 5 | 4 | 2 | 1 | 1 | 151.27 | 69.22 |
+| [`_load_theme_mode`](File-src-main-ml-186468670.md#function-function-load-theme-mode-function-load-theme-mode-p-src-main-ml-2139519421) | `src/main.ml:2280` | 5 | 4 | 2 | 1 | 1 | 153.73 | 69.17 |
+| [`_log_clear`](File-src-main-ml-186468670.md#function-function-log-clear-function-log-clear-st-src-main-ml-1544598422) | `src/main.ml:7496` | 6 | 5 | 2 | 1 | 1 | 171.3 | 67.12 |
+| [`_log_copy`](File-src-main-ml-186468670.md#function-function-log-copy-function-log-copy-st-src-main-ml-235302320) | `src/main.ml:7476` | 7 | 6 | 2 | 1 | 1 | 193.26 | 65.29 |
+| [`_log_diagnostic_at`](File-src-main-ml-186468670.md#function-function-log-diagnostic-at-function-log-diagnostic-at-st-x-y-src-main-ml-39743723) | `src/main.ml:1902` | 6 | 5 | 3 | 2 | 1 | 288.44 | 65.4 |
+| [`_log_lines`](File-src-main-ml-186468670.md#function-function-log-lines-function-log-lines-text-src-main-ml-714716210) | `src/main.ml:1861` | 6 | 5 | 2 | 1 | 1 | 236.35 | 66.14 |
+| [`_log_select_all`](File-src-main-ml-186468670.md#function-function-log-select-all-function-log-select-all-st-src-main-ml-1438328266) | `src/main.ml:7486` | 7 | 6 | 2 | 1 | 1 | 193.26 | 65.29 |
+| [`_mark_active_dirty_pending`](File-src-main-ml-186468670.md#function-function-mark-active-dirty-pending-function-mark-active-dirty-pending-st-src-main-ml-40573402) | `src/main.ml:1054` | 19 | 16 | 6 | 5 | 1 | 682.44 | 51.45 |
+| [`_markdown_view_is_live`](File-src-main-ml-186468670.md#function-function-markdown-view-is-live-function-markdown-view-is-live-view-src-main-ml-1243441284) | `src/main.ml:974` | 4 | 3 | 2 | 1 | 1 | 104 | 72.47 |
+| [`_mask_secret`](File-src-main-ml-186468670.md#function-function-mask-secret-function-mask-secret-text-src-main-ml-221373266) | `src/main.ml:4874` | 5 | 5 | 4 | 3 | 1 | 249.12 | 67.43 |
+| [`_minidoc_is_stale`](File-src-main-ml-186468670.md#function-function-minidoc-is-stale-function-minidoc-is-stale-st-path-src-main-ml-1614238197) | `src/main.ml:3561` | 21 | 22 | 15 | 22 | 4 | 1283.24 | 47.38 |
+| [`_module_source`](File-src-main-ml-186468670.md#function-function-module-source-function-module-source-path-src-main-ml-680738110) | `src/main.ml:8048` | 5 | 4 | 2 | 1 | 1 | 166.91 | 68.92 |
+| [`_mouse_over_log_diagnostic`](File-src-main-ml-186468670.md#function-function-mouse-over-log-diagnostic-function-mouse-over-log-diagnostic-st-x-y-src-main-ml-33962299) | `src/main.ml:1913` | 3 | 1 | 1 | 0 | 0 | 95.18 | 75.6 |
+| [`_move_command_palette_selection`](File-src-main-ml-186468670.md#function-function-move-command-palette-selection-function-move-command-palette-selection-command-list-visible-ids-delta-src-main-ml-1530093710) | `src/main.ml:6059` | 8 | 11 | 6 | 5 | 1 | 440.92 | 60.98 |
+| [`_navigate_back`](File-src-main-ml-186468670.md#function-function-navigate-back-function-navigate-back-st-src-main-ml-884770530) | `src/main.ml:1725` | 9 | 9 | 4 | 3 | 1 | 668.65 | 58.86 |
+| [`_navigate_forward`](File-src-main-ml-186468670.md#function-function-navigate-forward-function-navigate-forward-st-src-main-ml-1880854766) | `src/main.ml:1737` | 9 | 9 | 4 | 3 | 1 | 668.65 | 58.86 |
+| [`_new_project_create_from_dialog`](File-src-main-ml-186468670.md#function-function-new-project-create-from-dialog-function-new-project-create-from-dialog-dlg-name-edit-parent-edit-kind-combo-default-parent-src-main-ml-151921598) | `src/main.ml:4636` | 21 | 18 | 6 | 5 | 1 | 1005.38 | 49.33 |
+| [`_new_standard_project`](File-src-main-ml-186468670.md#function-function-new-standard-project-function-new-standard-project-st-src-main-ml-2134624164) | `src/main.ml:4669` | 89 | 79 | 32 | 70 | 5 | 5068.69 | 27.23 |
+| [`_new_tree_file`](File-src-main-ml-186468670.md#function-function-new-tree-file-function-new-tree-file-st-ext-ml-src-main-ml-792874741) | `src/main.ml:8113` | 9 | 8 | 2 | 1 | 1 | 423.73 | 60.52 |
+| [`_new_tree_folder`](File-src-main-ml-186468670.md#function-function-new-tree-folder-function-new-tree-folder-st-src-main-ml-1977349258) | `src/main.ml:8138` | 8 | 7 | 2 | 1 | 1 | 298.06 | 62.71 |
+| [`_new_tree_test_file`](File-src-main-ml-186468670.md#function-function-new-tree-test-file-function-new-tree-test-file-st-ext-ml-src-main-ml-2099472185) | `src/main.ml:8126` | 9 | 8 | 2 | 1 | 1 | 423.73 | 60.52 |
+| [`_norm_path_key`](File-src-main-ml-186468670.md#function-function-norm-path-key-function-norm-path-key-path-src-main-ml-1469665026) | `src/main.ml:7998` | 5 | 4 | 2 | 1 | 1 | 169.46 | 68.88 |
+| [`_normalize_editor_text`](File-src-main-ml-186468670.md#function-function-normalize-editor-text-function-normalize-editor-text-text-src-main-ml-1899146826) | `src/main.ml:1919` | 6 | 5 | 2 | 1 | 1 | 197.65 | 66.68 |
+| [`_normalize_project_kind`](File-src-main-ml-186468670.md#function-function-normalize-project-kind-function-normalize-project-kind-value-src-main-ml-591124080) | `src/main.ml:4614` | 6 | 6 | 3 | 2 | 1 | 185.84 | 66.73 |
+| [`_on_off`](File-src-main-ml-186468670.md#function-function-on-off-function-on-off-value-src-main-ml-946182698) | `src/main.ml:4990` | 4 | 3 | 2 | 1 | 1 | 55.35 | 74.39 |
+| [`_open_assistant_settings_window`](File-src-main-ml-186468670.md#function-function-open-assistant-settings-window-function-open-assistant-settings-window-st-src-main-ml-303035896) | `src/main.ml:5105` | 99 | 89 | 31 | 75 | 4 | 8068.29 | 24.94 |
+| [`_open_command_palette`](File-src-main-ml-186468670.md#function-function-open-command-palette-function-open-command-palette-st-src-main-ml-729060748) | `src/main.ml:6081` | 104 | 87 | 40 | 103 | 5 | 5779.41 | 24.28 |
+| [`_open_compile_settings_window`](File-src-main-ml-186468670.md#function-function-open-compile-settings-window-function-open-compile-settings-window-st-src-main-ml-1999713518) | `src/main.ml:5329` | 124 | 108 | 41 | 104 | 5 | 9215.73 | 21.06 |
+| [`_open_designer`](File-src-main-ml-186468670.md#function-function-open-designer-function-open-designer-st-src-main-ml-1404666314) | `src/main.ml:2875` | 13 | 14 | 6 | 6 | 2 | 675.88 | 55.08 |
+| [`_open_file`](File-src-main-ml-186468670.md#function-function-open-file-function-open-file-st-path-restore-text-false-src-main-ml-1961348491) | `src/main.ml:2917` | 52 | 48 | 30 | 42 | 5 | 3898.17 | 33.39 |
+| [`_open_file_structure_window`](File-src-main-ml-186468670.md#function-function-open-file-structure-window-function-open-file-structure-window-st-src-main-ml-1715576376) | `src/main.ml:6533` | 3 | 1 | 1 | 0 | 0 | 36 | 78.56 |
+| [`_open_find_window`](File-src-main-ml-186468670.md#function-function-open-find-window-function-open-find-window-st-src-main-ml-1508121906) | `src/main.ml:7229` | 67 | 58 | 28 | 57 | 4 | 3282.83 | 31.78 |
+| [`_open_goto_line_window`](File-src-main-ml-186468670.md#function-function-open-goto-line-window-function-open-goto-line-window-st-src-main-ml-1249447094) | `src/main.ml:7090` | 77 | 67 | 32 | 69 | 5 | 4026.72 | 29.3 |
+| [`_open_goto_symbol_window`](File-src-main-ml-186468670.md#function-function-open-goto-symbol-window-function-open-goto-symbol-window-st-src-main-ml-1726160226) | `src/main.ml:6455` | 70 | 60 | 26 | 55 | 4 | 3329.11 | 31.59 |
+| [`_open_language_help`](File-src-main-ml-186468670.md#function-function-open-language-help-function-open-language-help-st-src-main-ml-824251998) | `src/main.ml:5479` | 7 | 7 | 3 | 2 | 1 | 366.61 | 63.21 |
+| [`_open_language_help_search`](File-src-main-ml-186468670.md#function-function-open-language-help-search-function-open-language-help-search-st-src-main-ml-1552731006) | `src/main.ml:5503` | 66 | 56 | 26 | 55 | 4 | 3062.01 | 32.4 |
+| [`_open_log_diagnostic_at`](File-src-main-ml-186468670.md#function-function-open-log-diagnostic-at-function-open-log-diagnostic-at-st-x-y-src-main-ml-2002806539) | `src/main.ml:1892` | 5 | 4 | 2 | 1 | 1 | 226.18 | 68 |
+| [`_open_nav_location`](File-src-main-ml-186468670.md#function-function-open-nav-location-function-open-nav-location-st-loc-src-main-ml-1124933600) | `src/main.ml:1717` | 5 | 4 | 2 | 1 | 1 | 193.26 | 68.48 |
+| [`_open_problem_location`](File-src-main-ml-186468670.md#function-function-open-problem-location-function-open-problem-location-st-file-line-no-col-no-src-main-ml-223425820) | `src/main.ml:1832` | 11 | 14 | 7 | 6 | 1 | 504.02 | 57.42 |
+| [`_open_project_dialog`](File-src-main-ml-186468670.md#function-function-open-project-dialog-function-open-project-dialog-st-src-main-ml-508812574) | `src/main.ml:4606` | 5 | 4 | 3 | 2 | 1 | 180.94 | 68.54 |
+| [`_open_project_file`](File-src-main-ml-186468670.md#function-function-open-project-file-function-open-project-file-st-path-src-main-ml-1162812783) | `src/main.ml:4522` | 81 | 81 | 10 | 10 | 2 | 4598.55 | 31.38 |
+| [`_open_quick_open_window`](File-src-main-ml-186468670.md#function-function-open-quick-open-window-function-open-quick-open-window-st-src-main-ml-202808096) | `src/main.ml:6262` | 68 | 58 | 26 | 55 | 4 | 3275.42 | 31.91 |
+| [`_open_result_selection`](File-src-main-ml-186468670.md#function-function-open-result-selection-function-open-result-selection-st-src-main-ml-725046766) | `src/main.ml:1846` | 12 | 15 | 11 | 10 | 1 | 819.24 | 54.58 |
+| [`_open_selected_tree_file`](File-src-main-ml-186468670.md#function-function-open-selected-tree-file-function-open-selected-tree-file-st-src-main-ml-333962654) | `src/main.ml:7700` | 9 | 7 | 4 | 3 | 1 | 332.84 | 60.99 |
+| [`_open_tree_file_at`](File-src-main-ml-186468670.md#function-function-open-tree-file-at-function-open-tree-file-at-st-mx-my-src-main-ml-429161815) | `src/main.ml:7677` | 9 | 10 | 4 | 3 | 1 | 485 | 59.84 |
+| [`_open_tree_file_index`](File-src-main-ml-186468670.md#function-function-open-tree-file-index-function-open-tree-file-index-st-idx-src-main-ml-1187143927) | `src/main.ml:7664` | 8 | 9 | 5 | 4 | 1 | 347.83 | 61.83 |
+| [`_open_virtual_tab`](File-src-main-ml-186468670.md#function-function-open-virtual-tab-function-open-virtual-tab-st-path-text-src-main-ml-2044004648) | `src/main.ml:3013` | 34 | 32 | 6 | 5 | 1 | 1815.75 | 42.97 |
+| [`_panel_activate`](File-src-main-ml-186468670.md#function-function-panel-activate-function-panel-activate-st-tab-src-main-ml-1791944665) | `src/main.ml:1093` | 44 | 37 | 11 | 14 | 3 | 2486.27 | 38.89 |
+| [`_paste_tree_item`](File-src-main-ml-186468670.md#function-function-paste-tree-item-function-paste-tree-item-st-src-main-ml-661176362) | `src/main.ml:8269` | 17 | 16 | 9 | 8 | 1 | 900.81 | 51.26 |
+| [`_path_index`](File-src-main-ml-186468670.md#function-function-path-index-function-path-index-paths-path-src-main-ml-175101182) | `src/main.ml:826` | 9 | 10 | 6 | 6 | 2 | 361.37 | 60.47 |
+| [`_perform_command`](File-src-main-ml-186468670.md#function-function-perform-command-function-perform-command-st-id-src-main-ml-1331466893) | `src/main.ml:9041` | 167 | 302 | 150 | 150 | 2 | 16365.02 | 1.83 |
+| [`_perform_palette_command`](File-src-main-ml-186468670.md#function-function-perform-palette-command-function-perform-palette-command-st-id-src-main-ml-907337497) | `src/main.ml:6018` | 3 | 1 | 1 | 0 | 0 | 53.15 | 77.38 |
+| [`_phase_disabled`](File-src-main-ml-186468670.md#function-function-phase-disabled-function-phase-disabled-st-phase-src-main-ml-1786171641) | `src/main.ml:1206` | 3 | 1 | 1 | 0 | 0 | 74.01 | 76.37 |
+| [`_pixels_sdk`](File-src-main-ml-186468670.md#function-function-pixels-sdk-function-pixels-sdk-src-main-ml-1434160513) | `src/main.ml:3454` | 11 | 10 | 5 | 5 | 2 | 489.69 | 57.78 |
+| [`_pixels_tool`](File-src-main-ml-186468670.md#function-function-pixels-tool-function-pixels-tool-src-main-ml-1021076463) | `src/main.ml:3445` | 5 | 3 | 1 | 0 | 0 | 133.44 | 69.74 |
+| [`_poll_build`](File-src-main-ml-186468670.md#function-function-poll-build-function-poll-build-st-src-main-ml-2014312196) | `src/main.ml:4367` | 95 | 91 | 45 | 84 | 5 | 6210.78 | 24.25 |
+| [`_pop_nav_stack`](File-src-main-ml-186468670.md#function-function-pop-nav-stack-function-pop-nav-stack-stack-src-main-ml-134556125) | `src/main.ml:1695` | 8 | 6 | 4 | 3 | 1 | 263.22 | 62.81 |
+| [`_pop_snapshot`](File-src-main-ml-186468670.md#function-function-pop-snapshot-function-pop-snapshot-stack-src-main-ml-206123363) | `src/main.ml:919` | 8 | 6 | 4 | 3 | 1 | 263.22 | 62.81 |
+| [`_populate_api_key_mode_combo`](File-src-main-ml-186468670.md#function-function-populate-api-key-mode-combo-function-populate-api-key-mode-combo-key-mode-combo-mode-src-main-ml-1222477224) | `src/main.ml:5049` | 5 | 3 | 1 | 0 | 0 | 140.65 | 69.58 |
+| [`_populate_project_tree`](File-src-main-ml-186468670.md#function-function-populate-project-tree-function-populate-project-tree-st-src-main-ml-1662014862) | `src/main.ml:3119` | 45 | 38 | 15 | 24 | 3 | 2317.25 | 38.36 |
+| [`_populate_provider_combo`](File-src-main-ml-186468670.md#function-function-populate-provider-combo-function-populate-provider-combo-provider-combo-provider-src-main-ml-348447080) | `src/main.ml:5024` | 5 | 3 | 1 | 0 | 0 | 140.65 | 69.58 |
+| [`_popup_command`](File-src-main-ml-186468670.md#function-function-popup-command-function-popup-command-st-menu-mx-my-src-main-ml-812835082) | `src/main.ml:8596` | 9 | 8 | 2 | 1 | 1 | 334.36 | 61.24 |
+| [`_popup_existing_command`](File-src-main-ml-186468670.md#function-function-popup-existing-command-function-popup-existing-command-st-menu-mx-my-src-main-ml-1971134428) | `src/main.ml:8611` | 8 | 7 | 2 | 1 | 1 | 302.61 | 62.66 |
+| [`_profile_compile_args`](File-src-main-ml-186468670.md#function-function-profile-compile-args-function-profile-compile-args-st-src-main-ml-2116709654) | `src/main.ml:3593` | 8 | 10 | 6 | 5 | 1 | 552.2 | 60.29 |
+| [`_profile_config_value`](File-src-main-ml-186468670.md#function-function-profile-config-value-function-profile-config-value-p-profile-key-default-value-src-main-ml-1756069804) | `src/main.ml:2291` | 6 | 6 | 4 | 3 | 1 | 263.22 | 65.54 |
+| [`_project_index_summary`](File-src-main-ml-186468670.md#function-function-project-index-summary-function-project-index-summary-st-src-main-ml-274498982) | `src/main.ml:4660` | 6 | 6 | 3 | 2 | 1 | 267.93 | 65.62 |
+| [`_project_relative_path`](File-src-main-ml-186468670.md#function-function-project-relative-path-function-project-relative-path-st-path-src-main-ml-1906652167) | `src/main.ml:5220` | 15 | 12 | 7 | 7 | 2 | 776.69 | 53.17 |
+| [`_provider_combo_index`](File-src-main-ml-186468670.md#function-function-provider-combo-index-function-provider-combo-index-provider-src-main-ml-432410792) | `src/main.ml:5007` | 5 | 4 | 2 | 1 | 1 | 106.27 | 70.29 |
+| [`_provider_from_combo`](File-src-main-ml-186468670.md#function-function-provider-from-combo-function-provider-from-combo-provider-combo-src-main-ml-1839556667) | `src/main.ml:5015` | 5 | 4 | 2 | 1 | 1 | 108.42 | 70.23 |
+| [`_pump_messages`](File-src-main-ml-186468670.md#function-function-pump-messages-function-pump-messages-st-src-main-ml-859811970) | `src/main.ml:9411` | 195 | 132 | 112 | 218 | 4 | 13918.86 | 5.97 |
+| [`_push_nav_stack`](File-src-main-ml-186468670.md#function-function-push-nav-stack-function-push-nav-stack-stack-loc-src-main-ml-760002081) | `src/main.ml:1680` | 12 | 13 | 7 | 6 | 1 | 575 | 56.19 |
+| [`_push_snapshot`](File-src-main-ml-186468670.md#function-function-push-snapshot-function-push-snapshot-stack-text-src-main-ml-1119687064) | `src/main.ml:902` | 13 | 14 | 7 | 6 | 1 | 590.15 | 55.36 |
+| [`_quick_open_query`](File-src-main-ml-186468670.md#function-function-quick-open-query-function-quick-open-query-st-query-src-main-ml-621466438) | `src/main.ml:6195` | 28 | 31 | 12 | 13 | 2 | 1662.21 | 44.27 |
+| [`_read_assistant_dialog_config`](File-src-main-ml-186468670.md#function-function-read-assistant-dialog-config-function-read-assistant-dialog-config-provider-combo-base-url-edit-key-mode-combo-key-env-edit-api-key-edit-model-edit-tool-mode-edit-enabled-allow-insecure-tls-include-tabs-include-project-include-help-src-main-ml-138291923) | `src/main.ml:5087` | 15 | 1 | 1 | 0 | 0 | 553.81 | 55 |
+| [`_read_compile_settings_values`](File-src-main-ml-186468670.md#function-function-read-compile-settings-values-function-read-compile-settings-values-st-controls-entry-value-output-value-compiler-value-src-main-ml-1364637042) | `src/main.ml:5242` | 23 | 23 | 10 | 9 | 1 | 1396.24 | 46.93 |
+| [`_read_editor`](File-src-main-ml-186468670.md#function-function-read-editor-function-read-editor-st-src-main-ml-840975866) | `src/main.ml:2079` | 3 | 1 | 1 | 0 | 0 | 68.11 | 76.62 |
+| [`_read_goto_line`](File-src-main-ml-186468670.md#function-function-read-goto-line-function-read-goto-line-dlg-edit-src-main-ml-1884011250) | `src/main.ml:7078` | 9 | 6 | 3 | 2 | 1 | 292.3 | 61.51 |
+| [`_read_rename_name`](File-src-main-ml-186468670.md#function-function-read-rename-name-function-read-rename-name-dlg-edit-src-main-ml-760783678) | `src/main.ml:8150` | 12 | 8 | 4 | 3 | 1 | 431.81 | 57.47 |
+| [`_rebuild_project`](File-src-main-ml-186468670.md#function-function-rebuild-project-function-rebuild-project-st-src-main-ml-296939974) | `src/main.ml:4198` | 13 | 12 | 4 | 3 | 1 | 584.2 | 55.79 |
+| [`_record_edit_activity`](File-src-main-ml-186468670.md#function-function-record-edit-activity-function-record-edit-activity-st-src-main-ml-1305677580) | `src/main.ml:940` | 8 | 6 | 1 | 0 | 0 | 150.12 | 64.93 |
+| [`_record_event`](File-src-main-ml-186468670.md#function-function-record-event-function-record-event-st-level-component-message-src-main-ml-1229376512) | `src/main.ml:1152` | 10 | 9 | 5 | 5 | 2 | 594.54 | 58.09 |
+| [`_record_navigation`](File-src-main-ml-186468670.md#function-function-record-navigation-function-record-navigation-st-src-main-ml-881007626) | `src/main.ml:1706` | 7 | 6 | 2 | 1 | 1 | 200.67 | 65.17 |
+| [`_record_undo_snapshot`](File-src-main-ml-186468670.md#function-function-record-undo-snapshot-function-record-undo-snapshot-st-idx-src-main-ml-394977715) | `src/main.ml:952` | 19 | 13 | 9 | 8 | 1 | 692.77 | 51 |
+| [`_recover_error`](File-src-main-ml-186468670.md#function-function-recover-error-function-recover-error-st-phase-err-src-main-ml-1143188940) | `src/main.ml:1178` | 24 | 19 | 10 | 10 | 2 | 1335.49 | 46.66 |
+| [`_refactor`](File-src-main-ml-186468670.md#function-function-refactor-function-refactor-st-mode-src-main-ml-1767492837) | `src/main.ml:6924` | 9 | 10 | 6 | 5 | 1 | 674.04 | 58.57 |
+| [`_refresh_active_markdown_view`](File-src-main-ml-186468670.md#function-function-refresh-active-markdown-view-function-refresh-active-markdown-view-st-preserve-view-src-main-ml-908576804) | `src/main.ml:2169` | 18 | 13 | 6 | 9 | 3 | 558.67 | 52.57 |
+| [`_refresh_assistant_settings_buttons`](File-src-main-ml-186468670.md#function-function-refresh-assistant-settings-buttons-function-refresh-assistant-settings-buttons-enabled-btn-tls-btn-tabs-btn-project-btn-help-btn-enabled-allow-insecure-tls-include-tabs-include-project-include-help-src-main-ml-218617612) | `src/main.ml:5066` | 7 | 5 | 1 | 0 | 0 | 423.04 | 63.04 |
+| [`_refresh_command_palette_list`](File-src-main-ml-186468670.md#function-function-refresh-command-palette-list-function-refresh-command-palette-list-command-list-ids-labels-search-texts-query-src-main-ml-603283361) | `src/main.ml:6028` | 18 | 15 | 7 | 9 | 3 | 745.07 | 51.56 |
+| [`_refresh_settings_buttons`](File-src-main-ml-186468670.md#function-function-refresh-settings-buttons-function-refresh-settings-buttons-keep-btn-subsystem-btn-keep-going-subsystem-src-main-ml-1793651784) | `src/main.ml:5000` | 4 | 2 | 1 | 0 | 0 | 147.15 | 71.55 |
+| [`_refresh_tabs`](File-src-main-ml-186468670.md#function-function-refresh-tabs-function-refresh-tabs-st-src-main-ml-2099618008) | `src/main.ml:2767` | 11 | 8 | 5 | 5 | 2 | 626.83 | 57.02 |
+| [`_reload_config`](File-src-main-ml-186468670.md#function-function-reload-config-function-reload-config-st-src-main-ml-2111335322) | `src/main.ml:4834` | 5 | 3 | 1 | 0 | 0 | 145.95 | 69.46 |
+| [`_reload_project`](File-src-main-ml-186468670.md#function-function-reload-project-function-reload-project-st-src-main-ml-1259745494) | `src/main.ml:4465` | 53 | 54 | 4 | 3 | 1 | 2288.64 | 38.32 |
+| [`_reload_tree_only`](File-src-main-ml-186468670.md#function-function-reload-tree-only-function-reload-tree-only-st-src-main-ml-1911749854) | `src/main.ml:7955` | 9 | 8 | 2 | 1 | 1 | 254.19 | 62.07 |
+| [`_remember_caret`](File-src-main-ml-186468670.md#function-function-remember-caret-function-remember-caret-st-src-main-ml-704951458) | `src/main.ml:3175` | 6 | 6 | 6 | 5 | 1 | 401.91 | 63.98 |
+| [`_remove_fold_at`](File-src-main-ml-186468670.md#function-function-remove-fold-at-function-remove-fold-at-folds-source-line-src-main-ml-207729265) | `src/main.ml:8296` | 11 | 11 | 6 | 6 | 2 | 417.17 | 58.13 |
+| [`_rename_tree_item`](File-src-main-ml-186468670.md#function-function-rename-tree-item-function-rename-tree-item-st-src-main-ml-1181556206) | `src/main.ml:8165` | 72 | 65 | 26 | 59 | 5 | 3681.37 | 31.02 |
+| [`_replace_active_text`](File-src-main-ml-186468670.md#function-function-replace-active-text-function-replace-active-text-st-text-src-main-ml-632287759) | `src/main.ml:7414` | 21 | 20 | 3 | 2 | 1 | 774.35 | 50.53 |
+| [`_replace_pin`](File-src-main-ml-186468670.md#function-function-replace-pin-function-replace-pin-st-idx-text-src-main-ml-1591424778) | `src/main.ml:2795` | 8 | 7 | 2 | 1 | 1 | 289.51 | 62.79 |
+| [`_request_exit`](File-src-main-ml-186468670.md#function-function-request-exit-function-request-exit-st-src-main-ml-75301100) | `src/main.ml:8777` | 7 | 6 | 2 | 1 | 1 | 164.23 | 65.78 |
+| [`_rerun_failed_test_case`](File-src-main-ml-186468670.md#function-function-rerun-failed-test-case-function-rerun-failed-test-case-st-src-main-ml-522775700) | `src/main.ml:4177` | 8 | 8 | 3 | 2 | 1 | 310.23 | 62.45 |
+| [`_reset_compiler`](File-src-main-ml-186468670.md#function-function-reset-compiler-function-reset-compiler-st-src-main-ml-22958510) | `src/main.ml:4826` | 5 | 3 | 1 | 0 | 0 | 144.43 | 69.5 |
+| [`_resolve`](File-src-main-ml-186468670.md#function-function-resolve-function-resolve-root-path-src-main-ml-416104222) | `src/main.ml:812` | 4 | 3 | 2 | 1 | 1 | 109.39 | 72.32 |
+| [`_resolve_result_file`](File-src-main-ml-186468670.md#function-function-resolve-result-file-function-resolve-result-file-st-file-src-main-ml-1690335952) | `src/main.ml:1645` | 7 | 5 | 5 | 4 | 1 | 264.7 | 63.93 |
+| [`_restore_session`](File-src-main-ml-186468670.md#function-function-restore-session-function-restore-session-st-src-main-ml-961930502) | `src/main.ml:3184` | 27 | 27 | 10 | 11 | 2 | 1608 | 44.98 |
+| [`_restore_version`](File-src-main-ml-186468670.md#function-function-restore-version-function-restore-version-st-from-history-src-main-ml-1278882091) | `src/main.ml:3244` | 28 | 26 | 9 | 9 | 2 | 1385.14 | 45.22 |
+| [`_reveal_active_file`](File-src-main-ml-186468670.md#function-function-reveal-active-file-function-reveal-active-file-st-src-main-ml-299051750) | `src/main.ml:7712` | 17 | 17 | 9 | 11 | 2 | 999.42 | 50.94 |
+| [`_run`](File-src-main-ml-186468670.md#function-function-run-function-run-root-src-main-ml-2131536183) | `src/main.ml:9632` | 44 | 46 | 17 | 36 | 3 | 2366.79 | 38.24 |
+| [`_run_current_test_file`](File-src-main-ml-186468670.md#function-function-run-current-test-file-function-run-current-test-file-st-src-main-ml-37558098) | `src/main.ml:4080` | 11 | 11 | 6 | 5 | 1 | 568.69 | 57.19 |
+| [`_run_next_queued_test`](File-src-main-ml-186468670.md#function-function-run-next-queued-test-function-run-next-queued-test-st-src-main-ml-724925508) | `src/main.ml:4154` | 20 | 17 | 4 | 4 | 2 | 742.77 | 50.98 |
+| [`_run_pixels_command`](File-src-main-ml-186468670.md#function-function-run-pixels-command-function-run-pixels-command-st-action-src-main-ml-200642512) | `src/main.ml:3469` | 17 | 18 | 8 | 8 | 2 | 1133.71 | 50.7 |
+| [`_run_project`](File-src-main-ml-186468670.md#function-function-run-project-function-run-project-st-src-main-ml-831703146) | `src/main.ml:3777` | 13 | 11 | 5 | 4 | 1 | 511.82 | 56.06 |
+| [`_run_related_test_file`](File-src-main-ml-186468670.md#function-function-run-related-test-file-function-run-related-test-file-st-src-main-ml-2035078646) | `src/main.ml:4094` | 13 | 13 | 7 | 6 | 1 | 733.98 | 54.69 |
+| [`_run_selected_test_case`](File-src-main-ml-186468670.md#function-function-run-selected-test-case-function-run-selected-test-case-st-src-main-ml-538912838) | `src/main.ml:4138` | 13 | 16 | 7 | 6 | 1 | 922.2 | 54 |
+| [`_run_test_case`](File-src-main-ml-186468670.md#function-function-run-test-case-function-run-test-case-st-file-name-line-no-src-main-ml-296711935) | `src/main.ml:4113` | 22 | 22 | 11 | 11 | 2 | 1667.96 | 46.68 |
+| [`_run_tests`](File-src-main-ml-186468670.md#function-function-run-tests-function-run-tests-st-src-main-ml-1674662298) | `src/main.ml:4062` | 9 | 7 | 3 | 2 | 1 | 294.8 | 61.49 |
+| [`_safe_identifier`](File-src-main-ml-186468670.md#function-function-safe-identifier-function-safe-identifier-name-src-main-ml-356882274) | `src/main.ml:8035` | 10 | 10 | 4 | 3 | 1 | 451.71 | 59.06 |
+| [`_same_nav_location`](File-src-main-ml-186468670.md#function-function-same-nav-location-function-same-nav-location-a-b-src-main-ml-1555975602) | `src/main.ml:1672` | 4 | 3 | 3 | 2 | 1 | 231.89 | 69.9 |
+| [`_same_or_child_path`](File-src-main-ml-186468670.md#function-function-same-or-child-path-function-same-or-child-path-parent-child-src-main-ml-906080627) | `src/main.ml:8011` | 8 | 9 | 5 | 4 | 1 | 333.73 | 61.96 |
+| [`_save_all`](File-src-main-ml-186468670.md#function-function-save-all-function-save-all-st-src-main-ml-586890774) | `src/main.ml:3388` | 8 | 8 | 3 | 2 | 1 | 336.51 | 62.2 |
+| [`_save_all_open`](File-src-main-ml-186468670.md#function-function-save-all-open-function-save-all-open-st-only-1-src-main-ml-542146373) | `src/main.ml:3361` | 23 | 27 | 12 | 19 | 2 | 1462.68 | 46.52 |
+| [`_save_compiler_path`](File-src-main-ml-186468670.md#function-function-save-compiler-path-function-save-compiler-path-st-src-main-ml-2706318) | `src/main.ml:2466` | 3 | 1 | 1 | 0 | 0 | 36 | 78.56 |
+| [`_save_config`](File-src-main-ml-186468670.md#function-function-save-config-function-save-config-st-src-main-ml-5561254) | `src/main.ml:2425` | 38 | 36 | 3 | 2 | 1 | 2326.89 | 41.56 |
+| [`_save_current`](File-src-main-ml-186468670.md#function-function-save-current-function-save-current-st-src-main-ml-1688176070) | `src/main.ml:3275` | 36 | 30 | 15 | 15 | 2 | 1752.51 | 41.32 |
+| [`_saved_text_at`](File-src-main-ml-186468670.md#function-function-saved-text-at-function-saved-text-at-st-idx-src-main-ml-28914891) | `src/main.ml:878` | 5 | 5 | 4 | 3 | 1 | 220.08 | 67.81 |
+| [`_search_current_word`](File-src-main-ml-186468670.md#function-function-search-current-word-function-search-current-word-st-src-main-ml-450950174) | `src/main.ml:6880` | 38 | 42 | 19 | 38 | 5 | 2569.71 | 39.11 |
+| [`_search_language_help`](File-src-main-ml-186468670.md#function-function-search-language-help-function-search-language-help-st-query-src-main-ml-404659562) | `src/main.ml:5490` | 10 | 11 | 4 | 3 | 1 | 562.62 | 58.39 |
+| [`_select_build_profile`](File-src-main-ml-186468670.md#function-function-select-build-profile-function-select-build-profile-st-profile-src-main-ml-1223256805) | `src/main.ml:4242` | 15 | 13 | 4 | 3 | 1 | 400 | 55.59 |
+| [`_select_compiler`](File-src-main-ml-186468670.md#function-function-select-compiler-function-select-compiler-st-src-main-ml-2115275034) | `src/main.ml:4804` | 8 | 8 | 4 | 3 | 1 | 356.7 | 61.89 |
+| [`_select_completion_prefix`](File-src-main-ml-186468670.md#function-function-select-completion-prefix-function-select-completion-prefix-editor-prefix-src-main-ml-1467221710) | `src/main.ml:5870` | 7 | 8 | 6 | 5 | 1 | 421.11 | 62.38 |
+| [`_select_theme`](File-src-main-ml-186468670.md#function-function-select-theme-function-select-theme-st-mode-src-main-ml-1323079537) | `src/main.ml:2514` | 8 | 8 | 3 | 2 | 1 | 283.28 | 62.73 |
+| [`_select_tree_item_at`](File-src-main-ml-186468670.md#function-function-select-tree-item-at-function-select-tree-item-at-st-mx-my-src-main-ml-1889650983) | `src/main.ml:8654` | 10 | 11 | 4 | 3 | 1 | 485 | 58.84 |
+| [`_select_workspace_compiler`](File-src-main-ml-186468670.md#function-function-select-workspace-compiler-function-select-workspace-compiler-st-kind-src-main-ml-87640796) | `src/main.ml:4816` | 7 | 6 | 2 | 1 | 1 | 335.2 | 63.61 |
+| [`_selected_command_palette_id`](File-src-main-ml-186468670.md#function-function-selected-command-palette-id-function-selected-command-palette-id-visible-ids-selected-src-main-ml-1119301027) | `src/main.ml:6050` | 4 | 3 | 4 | 3 | 1 | 162.52 | 70.85 |
+| [`_selected_editor_text`](File-src-main-ml-186468670.md#function-function-selected-editor-text-function-selected-editor-text-st-src-main-ml-1220796106) | `src/main.ml:7176` | 8 | 9 | 6 | 5 | 1 | 549.45 | 60.31 |
+| [`_selected_project_kind`](File-src-main-ml-186468670.md#function-function-selected-project-kind-function-selected-project-kind-kind-combo-src-main-ml-190537982) | `src/main.ml:4623` | 6 | 6 | 4 | 3 | 1 | 173.92 | 66.8 |
+| [`_selected_tree_index`](File-src-main-ml-186468670.md#function-function-selected-tree-index-function-selected-tree-index-st-src-main-ml-1655432118) | `src/main.ml:7931` | 8 | 9 | 5 | 4 | 1 | 324.33 | 62.05 |
+| [`_semantic_members`](File-src-main-ml-186468670.md#function-function-semantic-members-function-semantic-members-st-source-cursor-receiver-src-main-ml-717676878) | `src/main.ml:5903` | 45 | 48 | 21 | 25 | 3 | 3975.5 | 35.91 |
+| [`_session_tick`](File-src-main-ml-186468670.md#function-function-session-tick-function-session-tick-st-force-discard-src-main-ml-938213677) | `src/main.ml:3216` | 24 | 23 | 13 | 15 | 2 | 1302 | 46.34 |
+| [`_set_command_palette_selection`](File-src-main-ml-186468670.md#function-function-set-command-palette-selection-function-set-command-palette-selection-command-list-visible-ids-selected-src-main-ml-1583443797) | `src/main.ml:6072` | 6 | 7 | 5 | 4 | 1 | 309.07 | 64.92 |
+| [`_set_dirty_from_saved`](File-src-main-ml-186468670.md#function-function-set-dirty-from-saved-function-set-dirty-from-saved-st-idx-src-main-ml-536614333) | `src/main.ml:887` | 11 | 8 | 6 | 6 | 2 | 442.2 | 57.95 |
+| [`_set_log`](File-src-main-ml-186468670.md#function-function-set-log-function-set-log-st-text-src-main-ml-57992207) | `src/main.ml:1142` | 4 | 2 | 1 | 0 | 0 | 88.81 | 73.09 |
+| [`_set_title`](File-src-main-ml-186468670.md#function-function-set-title-function-set-title-st-src-main-ml-1241015966) | `src/main.ml:2258` | 11 | 9 | 5 | 4 | 1 | 402.37 | 58.37 |
+| [`_settings_button`](File-src-main-ml-186468670.md#function-function-settings-button-function-settings-button-parent-font-text-x-y-w-h-control-id-src-main-ml-1280737976) | `src/main.ml:4984` | 3 | 1 | 1 | 0 | 0 | 186.91 | 73.55 |
+| [`_settings_combo_id`](File-src-main-ml-186468670.md#function-function-settings-combo-id-function-settings-combo-id-parent-font-x-y-w-h-control-id-src-main-ml-1109912017) | `src/main.ml:4971` | 3 | 1 | 1 | 0 | 0 | 178.41 | 73.69 |
+| [`_settings_edit`](File-src-main-ml-186468670.md#function-function-settings-edit-function-settings-edit-parent-font-text-x-y-w-h-src-main-ml-924790037) | `src/main.ml:4933` | 3 | 1 | 1 | 0 | 0 | 178.41 | 73.69 |
+| [`_settings_edit_id`](File-src-main-ml-186468670.md#function-function-settings-edit-id-function-settings-edit-id-parent-font-text-x-y-w-h-control-id-src-main-ml-1720279534) | `src/main.ml:4946` | 3 | 1 | 1 | 0 | 0 | 186.91 | 73.55 |
+| [`_settings_label`](File-src-main-ml-186468670.md#function-function-settings-label-function-settings-label-parent-font-text-x-y-w-h-src-main-ml-1054364343) | `src/main.ml:4921` | 3 | 1 | 1 | 0 | 0 | 178.41 | 73.69 |
+| [`_settings_password_id`](File-src-main-ml-186468670.md#function-function-settings-password-id-function-settings-password-id-parent-font-text-x-y-w-h-control-id-src-main-ml-1393772476) | `src/main.ml:4959` | 3 | 1 | 1 | 0 | 0 | 186.91 | 73.55 |
+| [`_shift_down`](File-src-main-ml-186468670.md#function-function-shift-down-function-shift-down-src-main-ml-388012879) | `src/main.ml:7652` | 3 | 1 | 1 | 0 | 0 | 49.83 | 77.57 |
+| [`_short_symbol_name`](File-src-main-ml-186468670.md#function-function-short-symbol-name-function-short-symbol-name-name-src-main-ml-627778598) | `src/main.ml:7311` | 9 | 8 | 4 | 4 | 2 | 343.48 | 60.89 |
+| [`_show_assistant_panel`](File-src-main-ml-186468670.md#function-function-show-assistant-panel-function-show-assistant-panel-st-src-main-ml-1906043522) | `src/main.ml:1557` | 12 | 9 | 3 | 2 | 1 | 564.97 | 56.79 |
+| [`_show_autocomplete_popup`](File-src-main-ml-186468670.md#function-function-show-autocomplete-popup-function-show-autocomplete-popup-st-items-prefix-automatic-false-src-main-ml-2050120179) | `src/main.ml:5796` | 30 | 33 | 11 | 12 | 2 | 2130.71 | 42.99 |
+| [`_show_bookmarks`](File-src-main-ml-186468670.md#function-function-show-bookmarks-function-show-bookmarks-st-src-main-ml-1569385422) | `src/main.ml:1774` | 17 | 17 | 6 | 6 | 2 | 944.6 | 51.52 |
+| [`_show_call_hierarchy`](File-src-main-ml-186468670.md#function-function-show-call-hierarchy-function-show-call-hierarchy-st-src-main-ml-445555762) | `src/main.ml:6970` | 29 | 33 | 11 | 13 | 2 | 1979.9 | 43.54 |
+| [`_show_code_inspections`](File-src-main-ml-186468670.md#function-function-show-code-inspections-function-show-code-inspections-st-src-main-ml-1259593906) | `src/main.ml:6848` | 26 | 29 | 9 | 12 | 2 | 1547.36 | 45.59 |
+| [`_show_config`](File-src-main-ml-186468670.md#function-function-show-config-function-show-config-st-src-main-ml-1958844490) | `src/main.ml:4882` | 30 | 28 | 1 | 0 | 0 | 2105 | 44.37 |
+| [`_show_editor_context`](File-src-main-ml-186468670.md#function-function-show-editor-context-function-show-editor-context-st-mx-my-src-main-ml-191270407) | `src/main.ml:8694` | 25 | 23 | 1 | 0 | 0 | 1867.38 | 46.47 |
+| [`_show_import_graph`](File-src-main-ml-186468670.md#function-function-show-import-graph-function-show-import-graph-st-src-main-ml-1050117070) | `src/main.ml:6681` | 33 | 32 | 8 | 10 | 2 | 1582.11 | 43.4 |
+| [`_show_log_context`](File-src-main-ml-186468670.md#function-function-show-log-context-function-show-log-context-st-mx-my-src-main-ml-979710041) | `src/main.ml:8724` | 10 | 7 | 2 | 1 | 1 | 480 | 59.14 |
+| [`_show_outline`](File-src-main-ml-186468670.md#function-function-show-outline-function-show-outline-st-src-main-ml-1561230168) | `src/main.ml:6338` | 39 | 45 | 22 | 29 | 2 | 2679.13 | 38.33 |
+| [`_show_problems`](File-src-main-ml-186468670.md#function-function-show-problems-function-show-problems-st-src-main-ml-2033388970) | `src/main.ml:6781` | 59 | 63 | 26 | 54 | 3 | 3886.33 | 32.74 |
+| [`_show_project_index`](File-src-main-ml-186468670.md#function-function-show-project-index-function-show-project-index-st-src-main-ml-420009088) | `src/main.ml:6720` | 52 | 49 | 15 | 23 | 3 | 3177.51 | 36.03 |
+| [`_show_project_symbols`](File-src-main-ml-186468670.md#function-function-show-project-symbols-function-show-project-symbols-st-src-main-ml-1586098206) | `src/main.ml:6438` | 3 | 1 | 1 | 0 | 0 | 46.51 | 77.78 |
+| [`_show_project_symbols_query`](File-src-main-ml-186468670.md#function-function-show-project-symbols-query-function-show-project-symbols-query-st-query-src-main-ml-670133024) | `src/main.ml:6407` | 25 | 26 | 9 | 10 | 2 | 1399.65 | 46.27 |
+| [`_show_recent_files`](File-src-main-ml-186468670.md#function-function-show-recent-files-function-show-recent-files-st-src-main-ml-499337446) | `src/main.ml:6229` | 28 | 30 | 11 | 17 | 3 | 1346.64 | 45.04 |
+| [`_show_related_tests`](File-src-main-ml-186468670.md#function-function-show-related-tests-function-show-related-tests-st-src-main-ml-1926171626) | `src/main.ml:6650` | 25 | 28 | 11 | 13 | 2 | 1752.97 | 45.31 |
+| [`_show_result_panel`](File-src-main-ml-186468670.md#function-function-show-result-panel-function-show-result-panel-st-mode-title-rows-files-lines-cols-src-main-ml-1473942255) | `src/main.ml:1218` | 13 | 19 | 9 | 8 | 1 | 840.38 | 54.01 |
+| [`_show_symbol_info`](File-src-main-ml-186468670.md#function-function-show-symbol-info-function-show-symbol-info-st-src-main-ml-1222166910) | `src/main.ml:7006` | 24 | 25 | 8 | 8 | 2 | 1635.83 | 46.31 |
+| [`_show_tab_context`](File-src-main-ml-186468670.md#function-function-show-tab-context-function-show-tab-context-st-mx-my-src-main-ml-1023893991) | `src/main.ml:8633` | 16 | 14 | 5 | 4 | 1 | 879.05 | 52.45 |
+| [`_show_test_explorer`](File-src-main-ml-186468670.md#function-function-show-test-explorer-function-show-test-explorer-st-src-main-ml-1793345884) | `src/main.ml:6618` | 26 | 29 | 9 | 12 | 2 | 1535.28 | 45.61 |
+| [`_show_todos`](File-src-main-ml-186468670.md#function-function-show-todos-function-show-todos-st-src-main-ml-579652630) | `src/main.ml:6588` | 24 | 26 | 8 | 10 | 2 | 1351.6 | 46.89 |
+| [`_show_top_menu`](File-src-main-ml-186468670.md#function-function-show-top-menu-function-show-top-menu-st-idx-src-main-ml-301257907) | `src/main.ml:8623` | 5 | 3 | 1 | 0 | 0 | 377.83 | 66.57 |
+| [`_show_tree_context`](File-src-main-ml-186468670.md#function-function-show-tree-context-function-show-tree-context-st-mx-my-src-main-ml-439959619) | `src/main.ml:8669` | 20 | 18 | 1 | 0 | 0 | 1359.4 | 49.55 |
+| [`_show_variables`](File-src-main-ml-186468670.md#function-function-show-variables-function-show-variables-st-src-main-ml-500162114) | `src/main.ml:6382` | 21 | 18 | 6 | 5 | 1 | 1310.69 | 48.52 |
+| [`_show_welcome`](File-src-main-ml-186468670.md#function-function-show-welcome-function-show-welcome-st-src-main-ml-97178664) | `src/main.ml:4771` | 30 | 27 | 2 | 1 | 1 | 883.18 | 46.88 |
+| [`_show_workspace_health`](File-src-main-ml-186468670.md#function-function-show-workspace-health-function-show-workspace-health-st-src-main-ml-1374051326) | `src/main.ml:6539` | 41 | 35 | 8 | 11 | 3 | 1913.83 | 40.76 |
+| [`_simple_line_numbers_text`](File-src-main-ml-186468670.md#function-function-simple-line-numbers-text-function-simple-line-numbers-text-first-visible-count-src-main-ml-1154241615) | `src/main.ml:8352` | 14 | 14 | 7 | 7 | 2 | 455 | 55.45 |
+| [`_source_line_to_display_line`](File-src-main-ml-186468670.md#function-function-source-line-to-display-line-function-source-line-to-display-line-text-folds-source-line-src-main-ml-964933066) | `src/main.ml:2058` | 18 | 15 | 5 | 8 | 3 | 469.13 | 53.24 |
+| [`_stage_edits`](File-src-main-ml-186468670.md#function-function-stage-edits-function-stage-edits-st-patches-summary-keep-active-src-main-ml-98781416) | `src/main.ml:5692` | 20 | 21 | 12 | 15 | 2 | 1325.07 | 48.14 |
+| [`_start_compile_job`](File-src-main-ml-186468670.md#function-function-start-compile-job-function-start-compile-job-st-mode-src-main-ml-588347787) | `src/main.ml:3607` | 8 | 6 | 3 | 3 | 2 | 387.64 | 61.77 |
+| [`_start_current_test_compile_job`](File-src-main-ml-186468670.md#function-function-start-current-test-compile-job-function-start-current-test-compile-job-st-test-file-src-main-ml-1621032623) | `src/main.ml:3723` | 3 | 1 | 1 | 0 | 0 | 71.7 | 76.47 |
+| [`_start_integration_job`](File-src-main-ml-186468670.md#function-function-start-integration-job-function-start-integration-job-st-mode-tool-args-src-main-ml-1399535302) | `src/main.ml:3433` | 10 | 9 | 2 | 1 | 1 | 593.88 | 58.5 |
+| [`_start_related_test_compile_job`](File-src-main-ml-186468670.md#function-function-start-related-test-compile-job-function-start-related-test-compile-job-st-test-file-src-main-ml-1627473399) | `src/main.ml:3730` | 3 | 1 | 1 | 0 | 0 | 71.7 | 76.47 |
+| [`_start_run_job`](File-src-main-ml-186468670.md#function-function-start-run-job-function-start-run-job-st-src-main-ml-1996813534) | `src/main.ml:3670` | 3 | 1 | 1 | 0 | 0 | 46.51 | 77.78 |
+| [`_start_run_job_with_prefix`](File-src-main-ml-186468670.md#function-function-start-run-job-with-prefix-function-start-run-job-with-prefix-st-prefix-src-main-ml-1410858130) | `src/main.ml:3648` | 18 | 16 | 3 | 2 | 1 | 676.53 | 52.4 |
+| [`_start_test_compile_job`](File-src-main-ml-186468670.md#function-function-start-test-compile-job-function-start-test-compile-job-st-src-main-ml-521785102) | `src/main.ml:3676` | 16 | 13 | 2 | 1 | 1 | 686.53 | 53.6 |
+| [`_start_test_file_compile_job`](File-src-main-ml-186468670.md#function-function-start-test-file-compile-job-function-start-test-file-compile-job-st-test-file-mode-label-src-main-ml-826145728) | `src/main.ml:3699` | 19 | 18 | 6 | 5 | 1 | 1077.38 | 50.07 |
+| [`_start_test_run_job`](File-src-main-ml-186468670.md#function-function-start-test-run-job-function-start-test-run-job-st-src-main-ml-1079048694) | `src/main.ml:3758` | 3 | 1 | 1 | 0 | 0 | 46.51 | 77.78 |
+| [`_start_test_run_job_with_prefix`](File-src-main-ml-186468670.md#function-function-start-test-run-job-with-prefix-function-start-test-run-job-with-prefix-st-prefix-src-main-ml-790358222) | `src/main.ml:3737` | 17 | 15 | 3 | 2 | 1 | 660.68 | 53.01 |
+| [`_stop_build_job`](File-src-main-ml-186468670.md#function-function-stop-build-job-function-stop-build-job-st-src-main-ml-2060677274) | `src/main.ml:4214` | 23 | 22 | 7 | 10 | 3 | 1190.84 | 47.82 |
+| [`_strip_cr`](File-src-main-ml-186468670.md#function-function-strip-cr-function-strip-cr-line-src-main-ml-1460663231) | `src/main.ml:2151` | 7 | 5 | 4 | 3 | 1 | 280.54 | 63.89 |
+| [`_sync_active_tab`](File-src-main-ml-186468670.md#function-function-sync-active-tab-function-sync-active-tab-st-src-main-ml-1351469566) | `src/main.ml:2806` | 31 | 30 | 10 | 11 | 2 | 1401.09 | 44.09 |
+| [`_sync_line_numbers`](File-src-main-ml-186468670.md#function-function-sync-line-numbers-function-sync-line-numbers-st-src-main-ml-1573643406) | `src/main.ml:8408` | 25 | 21 | 9 | 9 | 2 | 1196.5 | 46.74 |
+| [`_sync_pin`](File-src-main-ml-186468670.md#function-function-sync-pin-function-sync-pin-st-src-main-ml-513231710) | `src/main.ml:2782` | 8 | 7 | 2 | 1 | 1 | 291.43 | 62.77 |
+| [`_tab_at`](File-src-main-ml-186468670.md#function-function-tab-at-function-tab-at-st-mx-my-src-main-ml-841649383) | `src/main.ml:8582` | 8 | 10 | 9 | 8 | 1 | 687.48 | 59.22 |
+| [`_tab_label`](File-src-main-ml-186468670.md#function-function-tab-label-function-tab-label-st-idx-src-main-ml-736461399) | `src/main.ml:2751` | 13 | 12 | 9 | 9 | 2 | 599.71 | 55.04 |
+| [`_test_file_source`](File-src-main-ml-186468670.md#function-function-test-file-source-function-test-file-source-path-src-main-ml-581848130) | `src/main.ml:8056` | 4 | 3 | 2 | 1 | 1 | 145.95 | 71.44 |
+| [`_toggle_bookmark`](File-src-main-ml-186468670.md#function-function-toggle-bookmark-function-toggle-bookmark-st-src-main-ml-2118430486) | `src/main.ml:1749` | 22 | 18 | 8 | 8 | 2 | 939.01 | 48.83 |
+| [`_toggle_fold_at_caret`](File-src-main-ml-186468670.md#function-function-toggle-fold-at-caret-function-toggle-fold-at-caret-st-src-main-ml-132541872) | `src/main.ml:8318` | 7 | 6 | 3 | 2 | 1 | 401.29 | 62.93 |
+| [`_toggle_fold_from_y`](File-src-main-ml-186468670.md#function-function-toggle-fold-from-y-function-toggle-fold-from-y-st-my-src-main-ml-1984466220) | `src/main.ml:8329` | 8 | 8 | 4 | 3 | 1 | 498.55 | 60.87 |
+| [`_toggle_fold_line`](File-src-main-ml-186468670.md#function-function-toggle-fold-line-function-toggle-fold-line-st-source-line-src-main-ml-1125220762) | `src/main.ml:8312` | 3 | 1 | 1 | 0 | 0 | 34.87 | 78.66 |
+| [`_toggle_keep_going`](File-src-main-ml-186468670.md#function-function-toggle-keep-going-function-toggle-keep-going-st-src-main-ml-444939158) | `src/main.ml:4842` | 5 | 3 | 1 | 0 | 0 | 134.89 | 69.7 |
+| [`_toggle_max_errors`](File-src-main-ml-186468670.md#function-function-toggle-max-errors-function-toggle-max-errors-st-src-main-ml-1496391742) | `src/main.ml:4862` | 9 | 5 | 2 | 1 | 1 | 193.26 | 62.91 |
+| [`_toggle_subsystem`](File-src-main-ml-186468670.md#function-function-toggle-subsystem-function-toggle-subsystem-st-src-main-ml-1796767288) | `src/main.ml:4850` | 9 | 5 | 2 | 1 | 1 | 193.26 | 62.91 |
+| [`_tree_handle_index`](File-src-main-ml-186468670.md#function-function-tree-handle-index-function-tree-handle-index-st-handle-src-main-ml-1076516332) | `src/main.ml:3098` | 8 | 8 | 5 | 5 | 2 | 341.32 | 61.89 |
+| [`_tree_icon`](File-src-main-ml-186468670.md#function-function-tree-icon-function-tree-icon-path-is-dir-src-main-ml-989646790) | `src/main.ml:3111` | 5 | 5 | 3 | 2 | 1 | 157.17 | 68.97 |
+| [`_tree_target_dir`](File-src-main-ml-186468670.md#function-function-tree-target-dir-function-tree-target-dir-st-src-main-ml-367805610) | `src/main.ml:7942` | 10 | 12 | 7 | 6 | 1 | 504.44 | 58.32 |
+| [`_unfold_all`](File-src-main-ml-186468670.md#function-function-unfold-all-function-unfold-all-st-src-main-ml-578469848) | `src/main.ml:8289` | 3 | 1 | 1 | 0 | 0 | 25.27 | 79.64 |
+| [`_unique_file_path`](File-src-main-ml-186468670.md#function-function-unique-file-path-function-unique-file-path-dir-stem-ext-src-main-ml-283577682) | `src/main.ml:7969` | 11 | 10 | 4 | 4 | 2 | 495.42 | 57.87 |
+| [`_unique_named_path`](File-src-main-ml-186468670.md#function-function-unique-named-path-function-unique-named-path-dir-name-src-main-ml-1357012997) | `src/main.ml:7984` | 11 | 10 | 4 | 4 | 2 | 475.6 | 58 |
+| [`_update_console`](File-src-main-ml-186468670.md#function-function-update-console-function-update-console-st-value-src-main-ml-109694541) | `src/main.ml:1077` | 12 | 10 | 3 | 2 | 1 | 544.79 | 56.9 |
+| [`_update_cursor_for_mouse`](File-src-main-ml-186468670.md#function-function-update-cursor-for-mouse-function-update-cursor-for-mouse-st-msg-src-main-ml-81221917) | `src/main.ml:9238` | 27 | 15 | 13 | 14 | 2 | 1306.36 | 45.21 |
+| [`_update_editor_aux`](File-src-main-ml-186468670.md#function-function-update-editor-aux-function-update-editor-aux-st-src-main-ml-637552906) | `src/main.ml:8537` | 40 | 36 | 18 | 20 | 2 | 2275.33 | 39.13 |
+| [`_update_live_diagnostics`](File-src-main-ml-186468670.md#function-function-update-live-diagnostics-function-update-live-diagnostics-st-now-src-main-ml-766187670) | `src/main.ml:8520` | 14 | 13 | 5 | 4 | 1 | 408.63 | 56.04 |
+| [`_view_minidoc`](File-src-main-ml-186468670.md#function-function-view-minidoc-function-view-minidoc-st-src-main-ml-767372302) | `src/main.ml:3585` | 5 | 4 | 2 | 1 | 1 | 203.56 | 68.32 |
+| [`_visible_text_from_source`](File-src-main-ml-186468670.md#function-function-visible-text-from-source-function-visible-text-from-source-text-folds-src-main-ml-1353164778) | `src/main.ml:2010` | 19 | 16 | 6 | 7 | 2 | 618.39 | 51.75 |
+| [`_word_at_pos`](File-src-main-ml-186468670.md#function-function-word-at-pos-function-word-at-pos-text-pos-src-main-ml-772395396) | `src/main.ml:5606` | 17 | 18 | 10 | 9 | 1 | 708.49 | 51.86 |
+| [`_word_prefix_before`](File-src-main-ml-186468670.md#function-function-word-prefix-before-function-word-prefix-before-text-pos-src-main-ml-386316244) | `src/main.ml:5589` | 13 | 15 | 8 | 7 | 1 | 579.61 | 55.28 |
+| [`_write_active_editor`](File-src-main-ml-186468670.md#function-function-write-active-editor-function-write-active-editor-st-text-src-main-ml-237693171) | `src/main.ml:2139` | 9 | 8 | 2 | 1 | 1 | 406.24 | 60.65 |
+| [`_write_debug_breakpoints`](File-src-main-ml-186468670.md#function-function-write-debug-breakpoints-function-write-debug-breakpoints-st-src-main-ml-2090758982) | `src/main.ml:3855` | 12 | 9 | 4 | 4 | 2 | 596.89 | 56.48 |
+| [`_write_editor`](File-src-main-ml-186468670.md#function-function-write-editor-function-write-editor-st-text-src-main-ml-233319079) | `src/main.ml:2086` | 10 | 8 | 1 | 0 | 0 | 436.52 | 59.57 |
+| [`_write_markdown_active_editor`](File-src-main-ml-186468670.md#function-function-write-markdown-active-editor-function-write-markdown-active-editor-st-text-preserve-view-src-main-ml-1189793531) | `src/main.ml:2101` | 30 | 26 | 7 | 7 | 2 | 1304.66 | 45.02 |
 | [`ai.assistant.active_file_text`](File-src-ai-assistant-ml-1857925730.md#function-function-ai-assistant-active-file-text-function-active-file-text-root-current-file-active-tab-open-texts-src-ai-assistant-ml-613298016) | `src/ai/assistant.ml:125` | 12 | 11 | 7 | 6 | 1 | 573.26 | 56.2 |
 | [`ai.assistant.build_log_text`](File-src-ai-assistant-ml-1857925730.md#function-function-ai-assistant-build-log-text-function-build-log-text-log-text-src-ai-assistant-ml-1963398539) | `src/ai/assistant.ml:185` | 5 | 4 | 3 | 2 | 1 | 178.81 | 68.58 |
 | [`ai.assistant.excerpt`](File-src-ai-assistant-ml-1857925730.md#function-function-ai-assistant-excerpt-function-excerpt-text-limit-src-ai-assistant-ml-1565308137) | `src/ai/assistant.ml:80` | 6 | 7 | 5 | 4 | 1 | 336.51 | 64.66 |
@@ -651,33 +654,40 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | [`debug.instrument._scan`](File-src-debug-instrument-ml-1009905042.md#function-function-debug-instrument-scan-function-scan-file-pos-wanted-src-debug-instrument-ml-2092119178) | `src/debug/instrument.ml:38` | 10 | 9 | 5 | 6 | 2 | 341.84 | 59.77 |
 | [`debug.instrument._token`](File-src-debug-instrument-ml-1009905042.md#function-function-debug-instrument-token-function-token-file-pos-src-debug-instrument-ml-2077571615) | `src/debug/instrument.ml:27` | 9 | 8 | 3 | 3 | 2 | 261.52 | 61.85 |
 | [`debug.instrument.prepare`](File-src-debug-instrument-ml-1009905042.md#function-function-debug-instrument-prepare-function-prepare-source-relative-selected-layouts-src-debug-instrument-ml-1591813496) | `src/debug/instrument.ml:151` | 73 | 82 | 37 | 62 | 4 | 5255.49 | 28.33 |
-| [`debug.native._breakpoints`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-breakpoints-function-breakpoints-state-image-src-debug-native-ml-2030596147) | `src/debug/native.ml:36` | 22 | 18 | 8 | 17 | 4 | 828.7 | 49.21 |
-| [`debug.native._cfa`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-cfa-function-cfa-t-row-src-debug-native-ml-1103309177) | `src/debug/native.ml:68` | 4 | 3 | 2 | 1 | 1 | 164.23 | 71.09 |
-| [`debug.native._has`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-has-function-has-sites-pc-src-debug-native-ml-2128730036) | `src/debug/native.ml:60` | 6 | 4 | 3 | 3 | 2 | 112.59 | 68.26 |
-| [`debug.native._key`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-key-function-key-row-src-debug-native-ml-1342041575) | `src/debug/native.ml:31` | 3 | 1 | 1 | 0 | 0 | 60.94 | 76.96 |
-| [`debug.native._stack`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-stack-function-stack-image-t-row-src-debug-native-ml-1301177376) | `src/debug/native.ml:11` | 18 | 20 | 10 | 14 | 2 | 950.83 | 50.42 |
-| [`debug.native.run`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-run-function-run-state-output-args-src-debug-native-ml-111146706) | `src/debug/native.ml:74` | 48 | 42 | 14 | 23 | 3 | 2352.01 | 37.84 |
+| [`debug.native._breakpoints`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-breakpoints-function-breakpoints-state-image-prior-src-debug-native-ml-1303012473) | `src/debug/native.ml:44` | 25 | 26 | 13 | 17 | 2 | 1862.84 | 44.86 |
+| [`debug.native._cfa`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-cfa-function-cfa-t-row-src-debug-native-ml-1103309177) | `src/debug/native.ml:81` | 4 | 3 | 2 | 1 | 1 | 164.23 | 71.09 |
+| [`debug.native._external`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-external-function-external-t-image-plan-src-debug-native-ml-1724705231) | `src/debug/native.ml:89` | 12 | 14 | 8 | 7 | 1 | 794.31 | 55.08 |
+| [`debug.native._has`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-has-function-has-sites-pc-src-debug-native-ml-2128730036) | `src/debug/native.ml:73` | 6 | 4 | 3 | 3 | 2 | 112.59 | 68.26 |
+| [`debug.native._key`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-key-function-key-row-src-debug-native-ml-1342041575) | `src/debug/native.ml:32` | 3 | 1 | 1 | 0 | 0 | 60.94 | 76.96 |
+| [`debug.native._resume`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-resume-function-resume-t-plan-stepping-src-debug-native-ml-989237456) | `src/debug/native.ml:103` | 9 | 6 | 3 | 2 | 1 | 315.78 | 61.28 |
+| [`debug.native._stack`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-stack-function-stack-image-t-row-src-debug-native-ml-1301177376) | `src/debug/native.ml:12` | 18 | 20 | 10 | 14 | 2 | 950.83 | 50.42 |
+| [`debug.native.run`](File-src-debug-native-ml-1120378396.md#function-function-debug-native-run-function-run-state-output-args-src-debug-native-ml-111146706) | `src/debug/native.ml:114` | 63 | 55 | 20 | 34 | 3 | 3235.9 | 33.48 |
 | [`debug.probe._readers`](File-src-debug-probe-ml-381761435.md#function-function-debug-probe-readers-function-readers-layouts-src-debug-probe-ml-1037226190) | `src/debug/probe.ml:8` | 18 | 17 | 5 | 9 | 3 | 786.06 | 51.67 |
-| [`debug.probe.source`](File-src-debug-probe-ml-381761435.md#function-function-debug-probe-source-function-source-dir-layouts-src-debug-probe-ml-1455938835) | `src/debug/probe.ml:28` | 0 | 5 | 1 | 0 | 0 | 0 | 100. |
+| [`debug.probe.source`](File-src-debug-probe-ml-381761435.md#function-function-debug-probe-source-function-source-dir-layouts-snapshots-false-src-debug-probe-ml-1647978434) | `src/debug/probe.ml:28` | 0 | 16 | 4 | 3 | 1 | 0 | 100. |
 | [`debug.session.clear`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-clear-function-clear-state-src-debug-session-ml-325532106) | `src/debug/session.ml:96` | 3 | 1 | 1 | 0 | 0 | 49.83 | 77.57 |
 | [`debug.session.create`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-create-function-create-root-dir-settings-src-debug-session-ml-1972057667) | `src/debug/session.ml:84` | 10 | 10 | 3 | 2 | 1 | 496.31 | 58.91 |
-| [`debug.session.drain`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-drain-function-drain-job-src-debug-session-ml-2136468690) | `src/debug/session.ml:125` | 7 | 7 | 3 | 2 | 1 | 274.02 | 64.09 |
+| [`debug.session.drain`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-drain-function-drain-job-src-debug-session-ml-2136468690) | `src/debug/session.ml:126` | 7 | 7 | 3 | 2 | 1 | 274.02 | 64.09 |
 | [`debug.session.ensure`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-ensure-function-ensure-name-src-debug-session-ml-339976542) | `src/debug/session.ml:51` | 9 | 12 | 7 | 6 | 1 | 455.79 | 59.63 |
-| [`debug.session.execute`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-execute-function-execute-state-exe-args-monitor-src-debug-session-ml-734187027) | `src/debug/session.ml:134` | 24 | 22 | 11 | 18 | 4 | 1367.08 | 46.46 |
+| [`debug.session.execute`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-execute-function-execute-state-exe-args-monitor-src-debug-session-ml-734187027) | `src/debug/session.ml:135` | 24 | 22 | 11 | 18 | 4 | 1367.08 | 46.46 |
 | [`debug.session.link`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-link-function-link-name-src-debug-session-ml-1016187506) | `src/debug/session.ml:41` | 4 | 2 | 1 | 0 | 0 | 100 | 72.73 |
-| [`debug.session.pause`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-pause-function-pause-state-job-key-file-line-fn-stack-locals-stepping-note-src-debug-session-ml-1848504998) | `src/debug/session.ml:101` | 22 | 21 | 10 | 11 | 2 | 1509.69 | 47.11 |
+| [`debug.session.pause`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-pause-function-pause-state-job-key-file-line-fn-stack-locals-stepping-note-src-debug-session-ml-1848504998) | `src/debug/session.ml:101` | 22 | 21 | 11 | 12 | 2 | 1544.58 | 46.91 |
 | [`debug.session.read`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-read-function-read-name-src-debug-session-ml-1148064454) | `src/debug/session.ml:77` | 5 | 4 | 2 | 1 | 1 | 135.93 | 69.55 |
 | [`debug.session.relative`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-relative-function-relative-root-name-src-debug-session-ml-707656690) | `src/debug/session.ml:35` | 4 | 3 | 2 | 1 | 1 | 186.91 | 70.69 |
 | [`debug.session.slash`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-slash-function-slash-name-src-debug-session-ml-1158577268) | `src/debug/session.ml:30` | 3 | 1 | 1 | 0 | 0 | 66.61 | 76.69 |
 | [`debug.session.write`](File-src-debug-session-ml-1698829509.md#function-function-debug-session-write-function-write-name-text-src-debug-session-ml-2127278927) | `src/debug/session.ml:66` | 9 | 8 | 4 | 4 | 2 | 353.11 | 60.81 |
-| [`debug.trace._context`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-context-function-context-t-write-src-debug-trace-ml-359553640) | `src/debug/trace.ml:132` | 12 | 10 | 4 | 5 | 2 | 548.01 | 56.74 |
-| [`debug.trace._require`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-require-function-require-ok-src-debug-trace-ml-1854731233) | `src/debug/trace.ml:17` | 3 | 2 | 2 | 1 | 1 | 76.15 | 76.15 |
-| [`debug.trace._wait`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-wait-function-wait-t-src-debug-trace-ml-633335825) | `src/debug/trace.ml:152` | 49 | 43 | 17 | 21 | 2 | 2534.12 | 37.01 |
-| [`debug.trace.close`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-close-function-close-t-src-debug-trace-ml-1436261513) | `src/debug/trace.ml:235` | 7 | 5 | 3 | 3 | 2 | 263.11 | 64.22 |
-| [`debug.trace.resume`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-resume-function-resume-t-sites-stepping-src-debug-trace-ml-918043585) | `src/debug/trace.ml:204` | 19 | 17 | 5 | 5 | 2 | 1025.15 | 50.35 |
-| [`debug.trace.returnPC`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-returnpc-function-returnpc-t-address-src-debug-trace-ml-1564241763) | `src/debug/trace.ml:226` | 7 | 7 | 3 | 2 | 1 | 333.67 | 63.49 |
-| [`debug.trace.start`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-start-function-start-state-output-args-image-src-debug-trace-ml-645232205) | `src/debug/trace.ml:146` | 4 | 2 | 1 | 0 | 0 | 333.73 | 69.06 |
-| [`debug.trace.wait`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-wait-function-wait-t-state-src-debug-trace-ml-1662708742) | `src/debug/trace.ml:245` | 11 | 9 | 6 | 9 | 3 | 405.21 | 58.22 |
+| [`debug.snapshots._gate`](File-src-debug-snapshots-ml-1357334614.md#function-function-debug-snapshots-gate-function-gate-image-src-debug-snapshots-ml-1762035144) | `src/debug/snapshots.ml:30` | 6 | 4 | 4 | 4 | 2 | 247.25 | 65.73 |
+| [`debug.snapshots._stack`](File-src-debug-snapshots-ml-1357334614.md#function-function-debug-snapshots-stack-function-stack-image-target-row-item-src-debug-snapshots-ml-799785896) | `src/debug/snapshots.ml:13` | 13 | 13 | 5 | 6 | 2 | 769.78 | 54.82 |
+| [`debug.snapshots.run`](File-src-debug-snapshots-ml-1357334614.md#function-function-debug-snapshots-run-function-run-state-output-args-src-debug-snapshots-ml-228097322) | `src/debug/snapshots.ml:38` | 44 | 43 | 16 | 32 | 4 | 2666.36 | 38.01 |
+| [`debug.trace._add`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-add-function-add-t-tid-handle-src-debug-trace-ml-205492956) | `src/debug/trace.ml:31` | 4 | 2 | 1 | 0 | 0 | 151.24 | 71.47 |
+| [`debug.trace._context`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-context-function-context-t-write-src-debug-trace-ml-359553640) | `src/debug/trace.ml:181` | 12 | 10 | 4 | 5 | 2 | 548.01 | 56.74 |
+| [`debug.trace._require`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-require-function-require-ok-src-debug-trace-ml-1854731233) | `src/debug/trace.ml:37` | 3 | 2 | 2 | 1 | 1 | 76.15 | 76.15 |
+| [`debug.trace._select`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-select-function-select-t-tid-src-debug-trace-ml-1143309748) | `src/debug/trace.ml:23` | 6 | 4 | 1 | 0 | 0 | 195.4 | 66.85 |
+| [`debug.trace._wait`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-wait-function-wait-t-src-debug-trace-ml-633335825) | `src/debug/trace.ml:201` | 52 | 49 | 20 | 25 | 2 | 2916.27 | 35.62 |
+| [`debug.trace.close`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-close-function-close-t-src-debug-trace-ml-1436261513) | `src/debug/trace.ml:288` | 7 | 5 | 3 | 3 | 2 | 263.11 | 64.22 |
+| [`debug.trace.resume`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-resume-function-resume-t-sites-stepping-src-debug-trace-ml-918043585) | `src/debug/trace.ml:256` | 20 | 18 | 5 | 5 | 2 | 1111.77 | 49.62 |
+| [`debug.trace.returnPC`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-returnpc-function-returnpc-t-address-src-debug-trace-ml-1564241763) | `src/debug/trace.ml:279` | 7 | 7 | 3 | 2 | 1 | 333.67 | 63.49 |
+| [`debug.trace.start`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-start-function-start-state-output-args-image-src-debug-trace-ml-645232205) | `src/debug/trace.ml:195` | 4 | 2 | 1 | 0 | 0 | 383.78 | 68.64 |
+| [`debug.trace.wait`](File-src-debug-trace-ml-1882382678.md#function-function-debug-trace-wait-function-wait-t-state-src-debug-trace-ml-1662708742) | `src/debug/trace.ml:298` | 11 | 9 | 7 | 10 | 3 | 456.57 | 57.72 |
 | [`debug.values._append`](File-src-debug-values-ml-458686383.md#function-function-debug-values-append-function-append-rows-depth-key-item-watch-src-debug-values-ml-1930400612) | `src/debug/values.ml:130` | 11 | 11 | 8 | 8 | 2 | 838.74 | 55.74 |
 | [`debug.values._binary`](File-src-debug-values-ml-458686383.md#function-function-debug-values-binary-function-binary-a-op-b-src-debug-values-ml-1963146491) | `src/debug/values.ml:49` | 18 | 31 | 19 | 18 | 1 | 1167.86 | 48.58 |
 | [`debug.values._eval`](File-src-debug-values-ml-458686383.md#function-function-debug-values-eval-function-eval-expr-locals-depth-src-debug-values-ml-806447463) | `src/debug/values.ml:69` | 38 | 45 | 30 | 42 | 3 | 3233.32 | 36.93 |
@@ -787,23 +797,23 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | [`editor.buffer.scroll`](File-src-editor-buffer-ml-1966067569.md#function-function-editor-buffer-scroll-function-scroll-buf-delta-src-editor-buffer-ml-434266126) | `src/editor/buffer.ml:344` | 9 | 11 | 5 | 4 | 1 | 362.22 | 60.59 |
 | [`editor.buffer.set_cursor`](File-src-editor-buffer-ml-1966067569.md#function-function-editor-buffer-set-cursor-function-set-cursor-buf-line-col-src-editor-buffer-ml-657061884) | `src/editor/buffer.ml:374` | 6 | 5 | 2 | 1 | 1 | 164.23 | 67.24 |
 | [`editor.buffer.word_prefix`](File-src-editor-buffer-ml-1966067569.md#function-function-editor-buffer-word-prefix-function-word-prefix-buf-src-editor-buffer-ml-363684940) | `src/editor/buffer.ml:383` | 17 | 17 | 5 | 6 | 2 | 797.29 | 52.17 |
-| [`editor.pattern._accept`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-accept-function-accept-node-ch-src-editor-pattern-ml-888544792) | `src/editor/pattern.ml:254` | 19 | 24 | 12 | 14 | 3 | 1150.5 | 49.06 |
-| [`editor.pattern._atom`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-atom-function-atom-p-depth-src-editor-pattern-ml-353785152) | `src/editor/pattern.ml:53` | 64 | 61 | 32 | 57 | 4 | 3700.36 | 31.31 |
-| [`editor.pattern._compile`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-compile-function-compile-p-branches-rest-src-editor-pattern-ml-1150581213) | `src/editor/pattern.ml:202` | 33 | 33 | 13 | 26 | 4 | 1496.77 | 42.89 |
-| [`editor.pattern._emit`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-emit-function-emit-p-node-rest-src-editor-pattern-ml-813651205) | `src/editor/pattern.ml:188` | 12 | 13 | 5 | 4 | 1 | 904.73 | 55.08 |
+| [`editor.pattern._accept`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-accept-function-accept-node-ch-src-editor-pattern-ml-888544792) | `src/editor/pattern.ml:249` | 19 | 24 | 12 | 14 | 3 | 1150.5 | 49.06 |
+| [`editor.pattern._atom`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-atom-function-atom-p-depth-src-editor-pattern-ml-353785152) | `src/editor/pattern.ml:53` | 60 | 57 | 30 | 52 | 4 | 3559.15 | 32.31 |
+| [`editor.pattern._compile`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-compile-function-compile-p-branches-rest-backward-false-src-editor-pattern-ml-951137150) | `src/editor/pattern.ml:196` | 34 | 35 | 14 | 29 | 4 | 1670.58 | 42.14 |
+| [`editor.pattern._emit`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-emit-function-emit-p-node-rest-backward-src-editor-pattern-ml-287984578) | `src/editor/pattern.ml:175` | 17 | 20 | 6 | 5 | 1 | 1263.31 | 50.64 |
 | [`editor.pattern._escape`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-escape-function-escape-ch-src-editor-pattern-ml-245744754) | `src/editor/pattern.ml:32` | 6 | 7 | 4 | 3 | 1 | 144 | 67.37 |
-| [`editor.pattern._number`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-number-function-number-p-src-editor-pattern-ml-1771469171) | `src/editor/pattern.ml:119` | 10 | 10 | 5 | 5 | 2 | 428.12 | 59.09 |
-| [`editor.pattern._parse`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-parse-function-parse-p-depth-src-editor-pattern-ml-195597288) | `src/editor/pattern.ml:131` | 32 | 35 | 19 | 34 | 4 | 1672.47 | 42.04 |
+| [`editor.pattern._localRefs`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-localrefs-function-localrefs-branches-inherited-src-editor-pattern-ml-947893701) | `src/editor/pattern.ml:161` | 12 | 9 | 8 | 15 | 4 | 423.73 | 56.99 |
+| [`editor.pattern._number`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-number-function-number-p-src-editor-pattern-ml-1771469171) | `src/editor/pattern.ml:115` | 10 | 10 | 5 | 5 | 2 | 428.12 | 59.09 |
+| [`editor.pattern._parse`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-parse-function-parse-p-depth-src-editor-pattern-ml-195597288) | `src/editor/pattern.ml:127` | 32 | 35 | 19 | 34 | 4 | 1672.47 | 42.04 |
 | [`editor.pattern._peek`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-peek-function-peek-p-src-editor-pattern-ml-768921427) | `src/editor/pattern.ml:18` | 4 | 3 | 2 | 1 | 1 | 130.8 | 71.78 |
-| [`editor.pattern._run`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-run-function-run-p-text-start-entry-inherited-anchored-src-editor-pattern-ml-1697248510) | `src/editor/pattern.ml:305` | 68 | 62 | 29 | 93 | 6 | 3519.02 | 31.29 |
-| [`editor.pattern._slot`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-slot-function-slot-p-chain-index-src-editor-pattern-ml-400463412) | `src/editor/pattern.ml:275` | 9 | 9 | 4 | 5 | 2 | 350 | 60.83 |
+| [`editor.pattern._run`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-run-function-run-p-text-start-entry-inherited-anchored-backward-false-finish-1-src-editor-pattern-ml-643668903) | `src/editor/pattern.ml:300` | 92 | 84 | 40 | 129 | 6 | 4545.96 | 26.17 |
+| [`editor.pattern._slot`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-slot-function-slot-p-chain-index-src-editor-pattern-ml-400463412) | `src/editor/pattern.ml:270` | 9 | 9 | 4 | 5 | 2 | 350 | 60.83 |
 | [`editor.pattern._take`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-take-function-take-p-src-editor-pattern-ml-1009246243) | `src/editor/pattern.ml:24` | 6 | 6 | 2 | 1 | 1 | 171.3 | 67.12 |
 | [`editor.pattern._unit`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-unit-function-unit-p-src-editor-pattern-ml-1355207617) | `src/editor/pattern.ml:40` | 11 | 11 | 5 | 6 | 2 | 436.71 | 58.12 |
-| [`editor.pattern._width`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-width-function-width-branches-src-editor-pattern-ml-516245407) | `src/editor/pattern.ml:165` | 21 | 24 | 16 | 29 | 3 | 922.63 | 48.24 |
-| [`editor.pattern._word`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-word-function-word-ch-src-editor-pattern-ml-2042497124) | `src/editor/pattern.ml:249` | 3 | 1 | 1 | 0 | 0 | 108.42 | 75.21 |
-| [`editor.pattern.expand`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-expand-function-expand-text-slots-replacement-src-editor-pattern-ml-609037663) | `src/editor/pattern.ml:378` | 23 | 20 | 7 | 17 | 4 | 878.97 | 48.74 |
-| [`editor.pattern.find`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-find-function-find-p-text-start-src-editor-pattern-ml-1100444800) | `src/editor/pattern.ml:289` | 14 | 13 | 4 | 4 | 2 | 635.9 | 54.83 |
-| [`editor.pattern.prepare`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-prepare-function-prepare-query-sensitive-src-editor-pattern-ml-103440441) | `src/editor/pattern.ml:239` | 8 | 10 | 5 | 4 | 1 | 614.01 | 60.1 |
+| [`editor.pattern._word`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-word-function-word-ch-src-editor-pattern-ml-2042497124) | `src/editor/pattern.ml:244` | 3 | 1 | 1 | 0 | 0 | 108.42 | 75.21 |
+| [`editor.pattern.expand`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-expand-function-expand-text-slots-replacement-src-editor-pattern-ml-609037663) | `src/editor/pattern.ml:397` | 23 | 20 | 7 | 17 | 4 | 878.97 | 48.74 |
+| [`editor.pattern.find`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-find-function-find-p-text-start-src-editor-pattern-ml-1100444800) | `src/editor/pattern.ml:284` | 14 | 13 | 4 | 4 | 2 | 635.9 | 54.83 |
+| [`editor.pattern.prepare`](File-src-editor-pattern-ml-301134793.md#function-function-editor-pattern-prepare-function-prepare-query-sensitive-src-editor-pattern-ml-103440441) | `src/editor/pattern.ml:234` | 8 | 10 | 5 | 4 | 1 | 614.01 | 60.1 |
 | [`editor.search.preview`](File-src-editor-search-ml-1518446243.md#function-function-editor-search-preview-function-preview-opts-cursor-docs-src-editor-search-ml-212682356) | `src/editor/search.ml:13` | 89 | 100 | 36 | 87 | 5 | 5166.78 | 26.63 |
 | [`editor.session._allowed`](File-src-editor-session-ml-1737070667.md#function-function-editor-session-allowed-function-allowed-ws-path-src-editor-session-ml-1346603596) | `src/editor/session.ml:147` | 10 | 11 | 8 | 7 | 1 | 734.43 | 57.04 |
 | [`editor.session._history_path`](File-src-editor-session-ml-1737070667.md#function-function-editor-session-history-path-function-history-path-ws-path-src-editor-session-ml-549532802) | `src/editor/session.ml:113` | 3 | 1 | 1 | 0 | 0 | 100 | 75.45 |
@@ -931,15 +941,15 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | [`git.objects.readPackEntry`](File-src-git-objects-ml-412526168.md#function-function-git-objects-readpackentry-function-readpackentry-repo-pack-offset-depth-src-git-objects-ml-726666368) | `src/git/objects.ml:209` | 57 | 68 | 28 | 37 | 3 | 3262.01 | 33.33 |
 | [`git.objects.readU64`](File-src-git-objects-ml-412526168.md#function-function-git-objects-readu64-function-readu64-data-offset-src-git-objects-ml-245578306) | `src/git/objects.ml:49` | 7 | 8 | 6 | 5 | 1 | 363.2 | 62.83 |
 | [`git.objects.write`](File-src-git-objects-ml-412526168.md#function-function-git-objects-write-function-write-repo-kind-data-src-git-objects-ml-1642037515) | `src/git/objects.ml:311` | 33 | 36 | 12 | 13 | 2 | 2113.55 | 41.98 |
-| [`git.remote._address`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-address-function-address-repo-action-src-git-remote-ml-348043191) | `src/git/remote.ml:17` | 27 | 28 | 23 | 25 | 2 | 2361.72 | 42.06 |
-| [`git.remote._display`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-display-function-display-head-url-src-git-remote-ml-177299894) | `src/git/remote.ml:56` | 5 | 4 | 2 | 1 | 1 | 171.9 | 68.83 |
-| [`git.remote._head`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-head-function-head-repo-src-git-remote-ml-1192846711) | `src/git/remote.ml:48` | 6 | 6 | 4 | 3 | 1 | 355 | 64.63 |
-| [`git.remote._local`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-local-function-local-path-action-src-git-remote-ml-2050587470) | `src/git/remote.ml:70` | 22 | 19 | 14 | 18 | 3 | 1716.5 | 46.18 |
-| [`git.remote._publish`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-publish-function-publish-repo-name-old-tip-src-git-remote-ml-729076414) | `src/git/remote.ml:103` | 5 | 3 | 1 | 0 | 0 | 162.63 | 69.14 |
-| [`git.remote._ref`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-ref-function-ref-repo-name-src-git-remote-ml-2124580620) | `src/git/remote.ml:94` | 7 | 6 | 2 | 1 | 1 | 256.76 | 64.42 |
-| [`git.remote._transfer`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-transfer-function-transfer-repo-url-head-action-prior-src-git-remote-ml-169364856) | `src/git/remote.ml:110` | 17 | 20 | 9 | 9 | 2 | 1229.62 | 50.31 |
-| [`git.remote.destination`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-destination-function-destination-repo-action-src-git-remote-ml-2053358639) | `src/git/remote.ml:65` | 3 | 1 | 1 | 0 | 0 | 86.04 | 75.91 |
-| [`git.remote.sync`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-sync-function-sync-repo-action-confirmed-src-git-remote-ml-94370617) | `src/git/remote.ml:132` | 25 | 24 | 13 | 16 | 3 | 1306.57 | 45.94 |
+| [`git.remote._address`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-address-function-address-repo-action-src-git-remote-ml-348043191) | `src/git/remote.ml:18` | 31 | 31 | 25 | 27 | 2 | 2521.51 | 40.29 |
+| [`git.remote._display`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-display-function-display-head-url-action-prior-src-git-remote-ml-1923830848) | `src/git/remote.ml:61` | 10 | 10 | 5 | 6 | 2 | 503.66 | 58.59 |
+| [`git.remote._head`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-head-function-head-repo-src-git-remote-ml-1192846711) | `src/git/remote.ml:53` | 6 | 6 | 4 | 3 | 1 | 355 | 64.63 |
+| [`git.remote._local`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-local-function-local-path-action-src-git-remote-ml-2050587470) | `src/git/remote.ml:83` | 26 | 22 | 17 | 22 | 3 | 2093.04 | 43.6 |
+| [`git.remote._publish`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-publish-function-publish-repo-name-old-tip-src-git-remote-ml-729076414) | `src/git/remote.ml:120` | 5 | 3 | 1 | 0 | 0 | 162.63 | 69.14 |
+| [`git.remote._ref`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-ref-function-ref-repo-name-src-git-remote-ml-2124580620) | `src/git/remote.ml:111` | 7 | 6 | 2 | 1 | 1 | 256.76 | 64.42 |
+| [`git.remote._transfer`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-transfer-function-transfer-repo-url-head-action-prior-src-git-remote-ml-169364856) | `src/git/remote.ml:127` | 18 | 21 | 8 | 8 | 2 | 1272 | 49.8 |
+| [`git.remote.destination`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-destination-function-destination-repo-action-src-git-remote-ml-2053358639) | `src/git/remote.ml:75` | 6 | 5 | 2 | 1 | 1 | 253.82 | 65.92 |
+| [`git.remote.sync`](File-src-git-remote-ml-1276268632.md#function-function-git-remote-sync-function-sync-repo-action-confirmed-src-git-remote-ml-94370617) | `src/git/remote.ml:150` | 26 | 26 | 15 | 18 | 3 | 1423.6 | 45.04 |
 | [`git.remote_graph._commit`](File-src-git-remote-graph-ml-424814521.md#function-function-git-remote-graph-commit-function-commit-data-pending-src-git-remote-graph-ml-551338392) | `src/git/remote_graph.ml:52` | 10 | 11 | 7 | 8 | 2 | 848.91 | 56.74 |
 | [`git.remote_graph._tree`](File-src-git-remote-graph-ml-424814521.md#function-function-git-remote-graph-tree-function-tree-data-size-pending-src-git-remote-graph-ml-2071387027) | `src/git/remote_graph.ml:28` | 22 | 20 | 13 | 19 | 2 | 1524 | 46.68 |
 | [`git.remote_graph.checkId`](File-src-git-remote-graph-ml-424814521.md#function-function-git-remote-graph-checkid-function-checkid-repo-oid-src-git-remote-graph-ml-1956881183) | `src/git/remote_graph.ml:20` | 6 | 3 | 4 | 3 | 1 | 259.6 | 65.58 |
@@ -960,15 +970,30 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | [`git.remote_pack._next`](File-src-git-remote-pack-ml-1573750810.md#function-function-git-remote-pack-next-function-next-r-src-git-remote-pack-ml-627138607) | `src/git/remote_pack.ml:62` | 5 | 4 | 2 | 1 | 1 | 220.08 | 68.08 |
 | [`git.remote_pack.encode`](File-src-git-remote-pack-ml-1573750810.md#function-function-git-remote-pack-encode-function-encode-repo-selected-src-git-remote-pack-ml-1230990418) | `src/git/remote_pack.ml:33` | 22 | 18 | 3 | 2 | 1 | 1077.76 | 49.08 |
 | [`git.remote_pack.unpack`](File-src-git-remote-pack-ml-1573750810.md#function-function-git-remote-pack-unpack-function-unpack-repo-raw-src-git-remote-pack-ml-75579075) | `src/git/remote_pack.ml:138` | 26 | 28 | 14 | 18 | 3 | 1948.47 | 44.22 |
-| [`git.remote_wire._format`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-format-function-format-repo-caps-src-git-remote-wire-ml-14301694) | `src/git/remote_wire.ml:65` | 4 | 3 | 2 | 1 | 1 | 148.68 | 71.39 |
+| [`git.remote_ssh._done`](File-src-git-remote-ssh-ml-2021327367.md#function-function-git-remote-ssh-done-function-done-job-tip-src-git-remote-ssh-ml-764996915) | `src/git/remote_ssh.ml:86` | 5 | 3 | 1 | 0 | 0 | 120 | 70.06 |
+| [`git.remote_ssh._valid`](File-src-git-remote-ssh-ml-2021327367.md#function-function-git-remote-ssh-valid-function-valid-part-extra-src-git-remote-ssh-ml-793196078) | `src/git/remote_ssh.ml:20` | 8 | 7 | 7 | 7 | 2 | 367.06 | 61.4 |
+| [`git.remote_ssh.arguments`](File-src-git-remote-ssh-ml-2021327367.md#function-function-git-remote-ssh-arguments-function-arguments-url-action-src-git-remote-ssh-ml-1359775816) | `src/git/remote_ssh.ml:72` | 11 | 7 | 4 | 3 | 1 | 701.15 | 56.82 |
+| [`git.remote_ssh.exchange`](File-src-git-remote-ssh-ml-2021327367.md#function-function-git-remote-ssh-exchange-function-exchange-job-repo-head-action-prior-src-git-remote-ssh-ml-965210414) | `src/git/remote_ssh.ml:93` | 15 | 15 | 5 | 6 | 2 | 1089.25 | 52.41 |
+| [`git.remote_ssh.matches`](File-src-git-remote-ssh-ml-2021327367.md#function-function-git-remote-ssh-matches-function-matches-url-src-git-remote-ssh-ml-1004335500) | `src/git/remote_ssh.ml:11` | 7 | 7 | 4 | 3 | 1 | 415 | 62.7 |
+| [`git.remote_ssh.parse`](File-src-git-remote-ssh-ml-2021327367.md#function-function-git-remote-ssh-parse-function-parse-url-src-git-remote-ssh-ml-1351954408) | `src/git/remote_ssh.ml:30` | 39 | 43 | 22 | 28 | 3 | 2809.57 | 38.19 |
+| [`git.remote_ssh.transfer`](File-src-git-remote-ssh-ml-2021327367.md#function-function-git-remote-ssh-transfer-function-transfer-repo-url-head-action-prior-src-git-remote-ssh-ml-1646454444) | `src/git/remote_ssh.ml:110` | 8 | 7 | 2 | 1 | 1 | 442.61 | 61.5 |
+| [`git.remote_ssh_pipe._read`](File-src-git-remote-ssh-pipe-ml-1895203288.md#function-function-git-remote-ssh-pipe-read-function-read-job-buf-src-git-remote-ssh-pipe-ml-1969632289) | `src/git/remote_ssh_pipe.ml:154` | 9 | 11 | 5 | 4 | 1 | 524 | 59.47 |
+| [`git.remote_ssh_pipe._write`](File-src-git-remote-ssh-pipe-ml-1895203288.md#function-function-git-remote-ssh-pipe-write-function-write-job-data-src-git-remote-ssh-pipe-ml-1797839442) | `src/git/remote_ssh_pipe.ml:118` | 5 | 4 | 2 | 1 | 1 | 249.12 | 67.7 |
+| [`git.remote_ssh_pipe.close`](File-src-git-remote-ssh-pipe-ml-1895203288.md#function-function-git-remote-ssh-pipe-close-function-close-job-src-git-remote-ssh-pipe-ml-561059766) | `src/git/remote_ssh_pipe.ml:217` | 3 | 1 | 1 | 0 | 0 | 39 | 78.32 |
+| [`git.remote_ssh_pipe.receive`](File-src-git-remote-ssh-pipe-ml-1895203288.md#function-function-git-remote-ssh-pipe-receive-function-receive-job-advertisement-src-git-remote-ssh-pipe-ml-575061329) | `src/git/remote_ssh_pipe.ml:169` | 45 | 42 | 19 | 43 | 5 | 2114.6 | 38.1 |
+| [`git.remote_ssh_pipe.send`](File-src-git-remote-ssh-pipe-ml-1895203288.md#function-function-git-remote-ssh-pipe-send-function-send-job-payload-src-git-remote-ssh-pipe-ml-1385465360) | `src/git/remote_ssh_pipe.ml:129` | 19 | 17 | 6 | 11 | 3 | 765.1 | 51.11 |
+| [`git.remote_ssh_pipe.start`](File-src-git-remote-ssh-pipe-ml-1895203288.md#function-function-git-remote-ssh-pipe-start-function-start-exe-args-src-git-remote-ssh-pipe-ml-1648665080) | `src/git/remote_ssh_pipe.ml:64` | 50 | 48 | 7 | 7 | 2 | 3468.65 | 37.21 |
+| [`git.remote_ssh_pipe.systemDir`](File-src-git-remote-ssh-pipe-ml-1895203288.md#function-function-git-remote-ssh-pipe-systemdir-function-systemdir-src-git-remote-ssh-pipe-ml-661641743) | `src/git/remote_ssh_pipe.ml:56` | 6 | 5 | 3 | 2 | 1 | 208.97 | 66.38 |
+| [`git.remote_wire._format`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-format-function-format-repo-caps-src-git-remote-wire-ml-14301694) | `src/git/remote_wire.ml:67` | 4 | 3 | 2 | 1 | 1 | 148.68 | 71.39 |
 | [`git.remote_wire._line`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-line-function-line-data-pos-src-git-remote-wire-ml-1943874097) | `src/git/remote_wire.ml:20` | 14 | 19 | 11 | 10 | 1 | 1231.55 | 51.88 |
-| [`git.remote_wire.accepted`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-accepted-function-accepted-data-name-src-git-remote-wire-ml-100526820) | `src/git/remote_wire.ml:101` | 7 | 4 | 5 | 4 | 1 | 312.48 | 63.42 |
-| [`git.remote_wire.advertised`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-advertised-function-advertised-repo-service-name-data-src-git-remote-wire-ml-422719337) | `src/git/remote_wire.ml:36` | 27 | 29 | 13 | 20 | 3 | 1411.77 | 44.97 |
-| [`git.remote_wire.fetched`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-fetched-function-fetched-repo-data-tip-prior-src-git-remote-wire-ml-707324090) | `src/git/remote_wire.ml:80` | 9 | 8 | 4 | 3 | 1 | 560.8 | 59.4 |
+| [`git.remote_wire.accepted`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-accepted-function-accepted-data-name-src-git-remote-wire-ml-100526820) | `src/git/remote_wire.ml:115` | 7 | 4 | 5 | 4 | 1 | 312.48 | 63.42 |
+| [`git.remote_wire.advertised`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-advertised-function-advertised-repo-service-name-data-src-git-remote-wire-ml-422719337) | `src/git/remote_wire.ml:36` | 29 | 30 | 14 | 22 | 3 | 1452.78 | 44.07 |
+| [`git.remote_wire.checkPush`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-checkpush-function-checkpush-repo-head-tip-action-prior-src-git-remote-wire-ml-1994263152) | `src/git/remote_wire.ml:94` | 9 | 9 | 7 | 7 | 2 | 442.61 | 59.72 |
+| [`git.remote_wire.fetched`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-fetched-function-fetched-repo-data-tip-prior-src-git-remote-wire-ml-707324090) | `src/git/remote_wire.ml:83` | 9 | 8 | 4 | 3 | 1 | 560.8 | 59.4 |
 | [`git.remote_wire.pkt`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-pkt-function-pkt-line-src-git-remote-wire-ml-246256359) | `src/git/remote_wire.ml:13` | 5 | 3 | 1 | 0 | 0 | 181.52 | 68.8 |
-| [`git.remote_wire.transfer`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-transfer-function-transfer-repo-url-head-action-prior-src-git-remote-wire-ml-732212456) | `src/git/remote_wire.ml:110` | 14 | 15 | 6 | 7 | 2 | 878.12 | 53.58 |
-| [`git.remote_wire.update`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-update-function-update-repo-head-tip-caps-src-git-remote-wire-ml-293108399) | `src/git/remote_wire.ml:91` | 8 | 9 | 5 | 4 | 1 | 877.87 | 59.02 |
-| [`git.remote_wire.want`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-want-function-want-repo-tip-caps-prior-src-git-remote-wire-ml-1846573235) | `src/git/remote_wire.ml:71` | 7 | 7 | 3 | 2 | 1 | 405 | 62.9 |
+| [`git.remote_wire.transfer`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-transfer-function-transfer-repo-url-head-action-prior-src-git-remote-wire-ml-732212456) | `src/git/remote_wire.ml:124` | 15 | 16 | 6 | 7 | 2 | 969.72 | 52.63 |
+| [`git.remote_wire.update`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-update-function-update-repo-head-tip-caps-action-push-prior-src-git-remote-wire-ml-498631111) | `src/git/remote_wire.ml:105` | 8 | 8 | 3 | 2 | 1 | 822.5 | 59.48 |
+| [`git.remote_wire.want`](File-src-git-remote-wire-ml-1628816254.md#function-function-git-remote-wire-want-function-want-repo-tip-caps-prior-src-git-remote-wire-ml-1846573235) | `src/git/remote_wire.ml:73` | 8 | 9 | 4 | 3 | 1 | 498.57 | 60.87 |
 | [`git.repository.absolute`](File-src-git-repository-ml-1206298382.md#function-function-git-repository-absolute-function-absolute-path-src-git-repository-ml-588579700) | `src/git/repository.ml:37` | 7 | 7 | 5 | 4 | 1 | 290.05 | 63.65 |
 | [`git.repository.configFileValue`](File-src-git-repository-ml-1206298382.md#function-function-git-repository-configfilevalue-function-configfilevalue-path-requestedsection-requestedkey-src-git-repository-ml-1348717078) | `src/git/repository.ml:86` | 20 | 16 | 8 | 11 | 3 | 1213.74 | 48.95 |
 | [`git.repository.configValue`](File-src-git-repository-ml-1206298382.md#function-function-git-repository-configvalue-function-configvalue-repo-section-key-src-git-repository-ml-1329447109) | `src/git/repository.ml:111` | 19 | 20 | 9 | 10 | 2 | 1053.74 | 49.73 |
@@ -1177,7 +1202,7 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | [`lang.syntax.keywords`](File-src-lang-syntax-ml-2103667443.md#function-function-lang-syntax-keywords-function-keywords-modern-false-src-lang-syntax-ml-548507944) | `src/lang/syntax.ml:55` | 4 | 3 | 2 | 1 | 1 | 66.61 | 73.83 |
 | [`lang.syntax.line_segments`](File-src-lang-syntax-ml-2103667443.md#function-function-lang-syntax-line-segments-function-line-segments-line-modern-false-src-lang-syntax-ml-1757083348) | `src/lang/syntax.ml:252` | 3 | 1 | 1 | 0 | 0 | 89.86 | 75.78 |
 | [`lang.syntax.line_segments_with_state`](File-src-lang-syntax-ml-2103667443.md#function-function-lang-syntax-line-segments-with-state-function-line-segments-with-state-line-in-block-modern-false-src-lang-syntax-ml-140131055) | `src/lang/syntax.ml:117` | 121 | 97 | 55 | 118 | 6 | 4948.18 | 21.3 |
-| [`main`](File-src-main-ml-186468670.md#function-function-main-function-main-args-src-main-ml-776500952) | `src/main.ml:9663` | 19 | 19 | 5 | 6 | 2 | 1011.74 | 50.39 |
+| [`main`](File-src-main-ml-186468670.md#function-function-main-function-main-args-src-main-ml-776500952) | `src/main.ml:9682` | 19 | 19 | 5 | 6 | 2 | 1011.74 | 50.39 |
 | [`platform.child._quote`](File-src-platform-child-ml-513694659.md#function-function-platform-child-quote-function-quote-arg-src-platform-child-ml-938914267) | `src/platform/child.ml:121` | 16 | 13 | 5 | 7 | 3 | 417.79 | 54.71 |
 | [`platform.child._start`](File-src-platform-child-ml-513694659.md#function-function-platform-child-start-function-start-dir-exe-args-sharedgroup-debugchild-false-src-platform-child-ml-1404433126) | `src/platform/child.ml:139` | 47 | 45 | 6 | 6 | 2 | 2946.86 | 38.43 |
 | [`platform.child.close`](File-src-platform-child-ml-513694659.md#function-function-platform-child-close-function-close-job-src-platform-child-ml-1509066138) | `src/platform/child.ml:267` | 9 | 9 | 3 | 2 | 1 | 263.54 | 61.83 |
@@ -1385,12 +1410,12 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 | [`ui.commands._compact`](File-src-ui-commands-ml-847810634.md#function-function-ui-commands-compact-function-compact-text-src-ui-commands-ml-118218442) | `src/ui/commands.ml:53` | 9 | 8 | 4 | 4 | 2 | 299.32 | 61.31 |
 | [`ui.commands._is_subsequence`](File-src-ui-commands-ml-847810634.md#function-function-ui-commands-is-subsequence-function-is-subsequence-haystack-needle-src-ui-commands-ml-1968023642) | `src/ui/commands.ml:66` | 12 | 11 | 7 | 9 | 3 | 425 | 57.11 |
 | [`ui.commands._is_word_char`](File-src-ui-commands-ml-847810634.md#function-function-ui-commands-is-word-char-function-is-word-char-ch-src-ui-commands-ml-413860972) | `src/ui/commands.ml:25` | 7 | 7 | 4 | 3 | 1 | 388.42 | 62.9 |
-| [`ui.commands.labels`](File-src-ui-commands-ml-847810634.md#function-function-ui-commands-labels-function-labels-src-ui-commands-ml-1507719021) | `src/ui/commands.ml:80` | 19 | 1 | 1 | 0 | 0 | 2138.14 | 48.65 |
+| [`ui.commands.labels`](File-src-ui-commands-ml-847810634.md#function-function-ui-commands-labels-function-labels-src-ui-commands-ml-1507719021) | `src/ui/commands.ml:80` | 19 | 1 | 1 | 0 | 0 | 2172.77 | 48.6 |
 | [`ui.commands.match_score`](File-src-ui-commands-ml-847810634.md#function-function-ui-commands-match-score-function-match-score-labels-search-texts-idx-query-src-ui-commands-ml-593927956) | `src/ui/commands.ml:126` | 14 | 20 | 13 | 12 | 1 | 1080.97 | 52.01 |
 | [`ui.commands.matches`](File-src-ui-commands-ml-847810634.md#function-function-ui-commands-matches-function-matches-labels-search-texts-idx-query-src-ui-commands-ml-1135746806) | `src/ui/commands.ml:146` | 3 | 1 | 1 | 0 | 0 | 98.99 | 75.48 |
 | [`ui.commands.pick`](File-src-ui-commands-ml-847810634.md#function-function-ui-commands-pick-function-pick-ids-labels-search-texts-query-selected-src-ui-commands-ml-186237094) | `src/ui/commands.ml:176` | 20 | 22 | 14 | 14 | 2 | 988.16 | 48.77 |
 | [`ui.commands.ranked_indices`](File-src-ui-commands-ml-847810634.md#function-function-ui-commands-ranked-indices-function-ranked-indices-labels-search-texts-query-src-ui-commands-ml-108402627) | `src/ui/commands.ml:154` | 15 | 14 | 8 | 10 | 2 | 670 | 53.48 |
-| [`ui.commands.search_texts`](File-src-ui-commands-ml-847810634.md#function-function-ui-commands-search-texts-function-search-texts-src-ui-commands-ml-811353021) | `src/ui/commands.ml:101` | 19 | 1 | 1 | 0 | 0 | 2138.14 | 48.65 |
+| [`ui.commands.search_texts`](File-src-ui-commands-ml-847810634.md#function-function-ui-commands-search-texts-function-search-texts-src-ui-commands-ml-811353021) | `src/ui/commands.ml:101` | 19 | 1 | 1 | 0 | 0 | 2172.77 | 48.6 |
 | [`ui.debug_inspector._branch`](File-src-ui-debug-inspector-ml-562643997.md#function-function-ui-debug-inspector-branch-function-branch-rows-i-src-ui-debug-inspector-ml-700869589) | `src/ui/debug_inspector.ml:148` | 3 | 1 | 1 | 0 | 0 | 150.12 | 74.22 |
 | [`ui.debug_inspector._contains`](File-src-ui-debug-inspector-ml-562643997.md#function-function-ui-debug-inspector-contains-function-contains-items-target-src-ui-debug-inspector-ml-1236221584) | `src/ui/debug_inspector.ml:153` | 6 | 4 | 3 | 3 | 2 | 112.59 | 68.26 |
 | [`ui.debug_inspector._event`](File-src-ui-debug-inspector-ml-562643997.md#function-function-ui-debug-inspector-event-function-event-dlg-msg-primary-cancel-src-ui-debug-inspector-ml-1741972053) | `src/ui/debug_inspector.ml:70` | 16 | 16 | 11 | 13 | 2 | 755.7 | 52.1 |
@@ -1575,7 +1600,7 @@ Coverage is split by documentation contract so strong API summaries cannot hide 
 
 A clone group is an exact sequence of 6 normalized, contiguous code lines found more than once. Comments and formatting whitespace are ignored. Duplicated-line totals count overlapping windows only once.
 
-Found 201 clone group(s). At most 200 groups are shown.
+Found 209 clone group(s). At most 200 groups are shown.
 
 <details>
 <summary>Clone 1 — 3 occurrences</summary>
@@ -1986,7 +2011,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 
 - [`src/build/build_service.ml:317`](File-src-build-build-service-ml-412506232.md)
 - [`src/lang/index.ml:71`](File-src-lang-index-ml-680000828.md)
-- [`src/main.ml:800`](File-src-main-ml-186468670.md)
+- [`src/main.ml:802`](File-src-main-ml-186468670.md)
 
 </details>
 
@@ -2113,6 +2138,51 @@ Found 201 clone group(s). At most 200 groups are shown.
 <details>
 <summary>Clone 36 — 2 occurrences</summary>
 
+    while true
+    event = trace . wait ( target , state )
+    if event == "stop" then return 1 end if
+    if event == "exit" then
+    while session . drain ( target . job )
+    end while
+
+- [`src/debug/native.ml:124`](File-src-debug-native-ml-1120378396.md)
+- [`src/debug/snapshots.ml:47`](File-src-debug-snapshots-ml-1357334614.md)
+
+</details>
+
+<details>
+<summary>Clone 37 — 2 occurrences</summary>
+
+    event = trace . wait ( target , state )
+    if event == "stop" then return 1 end if
+    if event == "exit" then
+    while session . drain ( target . job )
+    end while
+    return target . job . code
+
+- [`src/debug/native.ml:125`](File-src-debug-native-ml-1120378396.md)
+- [`src/debug/snapshots.ml:48`](File-src-debug-snapshots-ml-1357334614.md)
+
+</details>
+
+<details>
+<summary>Clone 38 — 2 occurrences</summary>
+
+    if event == "stop" then return 1 end if
+    if event == "exit" then
+    while session . drain ( target . job )
+    end while
+    return target . job . code
+    end if
+
+- [`src/debug/native.ml:126`](File-src-debug-native-ml-1120378396.md)
+- [`src/debug/snapshots.ml:49`](File-src-debug-snapshots-ml-1357334614.md)
+
+</details>
+
+<details>
+<summary>Clone 39 — 2 occurrences</summary>
+
     i = i + 1
     end while
     buf . lines = result_lines
@@ -2126,7 +2196,37 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 37 — 3 occurrences</summary>
+<summary>Clone 40 — 2 occurrences</summary>
+
+    if stack is void then break end if
+    pc = stack [ 0 ]
+    at = stack [ 1 ]
+    captures = stack [ 2 ]
+    stack = stack [ 3 ]
+    continue
+
+- [`src/editor/pattern.ml:315`](File-src-editor-pattern-ml-301134793.md)
+- [`src/editor/pattern.ml:377`](File-src-editor-pattern-ml-301134793.md)
+
+</details>
+
+<details>
+<summary>Clone 41 — 2 occurrences</summary>
+
+    pc = stack [ 0 ]
+    at = stack [ 1 ]
+    captures = stack [ 2 ]
+    stack = stack [ 3 ]
+    continue
+    end if
+
+- [`src/editor/pattern.ml:316`](File-src-editor-pattern-ml-301134793.md)
+- [`src/editor/pattern.ml:378`](File-src-editor-pattern-ml-301134793.md)
+
+</details>
+
+<details>
+<summary>Clone 42 — 3 occurrences</summary>
 
     import "index.ml" as idx
     import "objects.ml" as objects
@@ -2142,7 +2242,52 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 38 — 2 occurrences</summary>
+<summary>Clone 43 — 2 occurrences</summary>
+
+    end for
+    sa = bytes ( 24 , 0 )
+    by . writeU32LE ( sa , 0 , 24 )
+    by . writeU32LE ( sa , 16 , 1 )
+    a = bytes ( 8 , 0 )
+    b = bytes ( 8 , 0 )
+
+- [`src/git/remote_ssh_pipe.ml:69`](File-src-git-remote-ssh-pipe-ml-1895203288.md)
+- [`src/platform/child.ml:143`](File-src-platform-child-ml-513694659.md)
+
+</details>
+
+<details>
+<summary>Clone 44 — 2 occurrences</summary>
+
+    sa = bytes ( 24 , 0 )
+    by . writeU32LE ( sa , 0 , 24 )
+    by . writeU32LE ( sa , 16 , 1 )
+    a = bytes ( 8 , 0 )
+    b = bytes ( 8 , 0 )
+    c = bytes ( 8 , 0 )
+
+- [`src/git/remote_ssh_pipe.ml:70`](File-src-git-remote-ssh-pipe-ml-1895203288.md)
+- [`src/platform/child.ml:144`](File-src-platform-child-ml-513694659.md)
+
+</details>
+
+<details>
+<summary>Clone 45 — 2 occurrences</summary>
+
+    by . writeU32LE ( sa , 0 , 24 )
+    by . writeU32LE ( sa , 16 , 1 )
+    a = bytes ( 8 , 0 )
+    b = bytes ( 8 , 0 )
+    c = bytes ( 8 , 0 )
+    d = bytes ( 8 , 0 )
+
+- [`src/git/remote_ssh_pipe.ml:71`](File-src-git-remote-ssh-pipe-ml-1895203288.md)
+- [`src/platform/child.ml:145`](File-src-platform-child-ml-513694659.md)
+
+</details>
+
+<details>
+<summary>Clone 46 — 2 occurrences</summary>
 
     function _strip_line_comment ( line )
     if typeof ( line ) != "string" then return "" end if
@@ -2157,7 +2302,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 39 — 2 occurrences</summary>
+<summary>Clone 47 — 2 occurrences</summary>
 
     file_count = 0
     symbol_count = 0
@@ -2172,7 +2317,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 40 — 2 occurrences</summary>
+<summary>Clone 48 — 2 occurrences</summary>
 
     symbol_count = 0
     import_count = 0
@@ -2187,7 +2332,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 41 — 2 occurrences</summary>
+<summary>Clone 49 — 2 occurrences</summary>
 
     import_count = 0
     unresolved_count = 0
@@ -2202,7 +2347,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 42 — 2 occurrences</summary>
+<summary>Clone 50 — 2 occurrences</summary>
 
     for fi = 0 to len ( idx . files ) - 1
     file_info = idx . files [ fi ]
@@ -2217,7 +2362,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 43 — 2 occurrences</summary>
+<summary>Clone 51 — 2 occurrences</summary>
 
     file_info = idx . files [ fi ]
     if typeof ( file_info ) != "struct" then continue end if
@@ -2232,7 +2377,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 44 — 2 occurrences</summary>
+<summary>Clone 52 — 2 occurrences</summary>
 
     if typeof ( file_info ) != "struct" then continue end if
     text = _source_text ( snapshot , file_info . path )
@@ -2247,7 +2392,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 45 — 2 occurrences</summary>
+<summary>Clone 53 — 2 occurrences</summary>
 
     text = _source_text ( snapshot , file_info . path )
     if typeof ( text ) != "string" then continue end if
@@ -2262,7 +2407,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 46 — 2 occurrences</summary>
+<summary>Clone 54 — 2 occurrences</summary>
 
     function _is_word_char ( ch )
     if typeof ( ch ) != "string" or ch == "" then return false end if
@@ -2272,12 +2417,12 @@ Found 201 clone group(s). At most 200 groups are shown.
     c = b [ 0 ]
 
 - [`src/lang/service.ml:233`](File-src-lang-service-ml-621944297.md)
-- [`src/main.ml:5567`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5577`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 47 — 2 occurrences</summary>
+<summary>Clone 55 — 2 occurrences</summary>
 
     if typeof ( ch ) != "string" or ch == "" then return false end if
     if ch == "_" or ch == "." then return true end if
@@ -2287,12 +2432,12 @@ Found 201 clone group(s). At most 200 groups are shown.
     return ( c >= 65 and c <= 90 ) or ( c >= 97 and c <= 122 ) or ( c >= 48 and c <= 57 )
 
 - [`src/lang/service.ml:234`](File-src-lang-service-ml-621944297.md)
-- [`src/main.ml:5568`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5578`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 48 — 2 occurrences</summary>
+<summary>Clone 56 — 2 occurrences</summary>
 
     if ch == "_" or ch == "." then return true end if
     b = bytes ( ch )
@@ -2302,12 +2447,12 @@ Found 201 clone group(s). At most 200 groups are shown.
     end function
 
 - [`src/lang/service.ml:235`](File-src-lang-service-ml-621944297.md)
-- [`src/main.ml:5569`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5579`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 49 — 2 occurrences</summary>
+<summary>Clone 57 — 2 occurrences</summary>
 
     i = start
     while i < len ( text ) and ( text [ i ] == " " or text [ i ] == "\t" )
@@ -2322,7 +2467,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 50 — 2 occurrences</summary>
+<summary>Clone 58 — 2 occurrences</summary>
 
     while i < len ( text ) and ( text [ i ] == " " or text [ i ] == "\t" )
     i = i + 1
@@ -2337,7 +2482,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 51 — 2 occurrences</summary>
+<summary>Clone 59 — 2 occurrences</summary>
 
     i = i + 1
     end while
@@ -2352,7 +2497,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 52 — 2 occurrences</summary>
+<summary>Clone 60 — 2 occurrences</summary>
 
     end while
     begin = i
@@ -2367,7 +2512,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 53 — 2 occurrences</summary>
+<summary>Clone 61 — 2 occurrences</summary>
 
     begin = i
     while i < len ( text ) and _is_word_char ( text [ i ] )
@@ -2382,7 +2527,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 54 — 2 occurrences</summary>
+<summary>Clone 62 — 2 occurrences</summary>
 
     while i < len ( text ) and _is_word_char ( text [ i ] )
     i = i + 1
@@ -2397,7 +2542,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 55 — 2 occurrences</summary>
+<summary>Clone 63 — 2 occurrences</summary>
 
     if typeof ( haystack ) != "string" or typeof ( needle ) != "string" then return false end if
     if needle == "" then return true end if
@@ -2412,7 +2557,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 56 — 2 occurrences</summary>
+<summary>Clone 64 — 2 occurrences</summary>
 
     if needle == "" then return true end if
     pos = 0
@@ -2427,7 +2572,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 57 — 2 occurrences</summary>
+<summary>Clone 65 — 2 occurrences</summary>
 
     pos = 0
     for i = 0 to len ( haystack ) - 1
@@ -2442,7 +2587,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 58 — 2 occurrences</summary>
+<summary>Clone 66 — 2 occurrences</summary>
 
     for i = 0 to len ( haystack ) - 1
     if haystack [ i ] == needle [ pos ] then
@@ -2457,7 +2602,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 59 — 2 occurrences</summary>
+<summary>Clone 67 — 2 occurrences</summary>
 
     if haystack [ i ] == needle [ pos ] then
     pos = pos + 1
@@ -2472,7 +2617,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 60 — 2 occurrences</summary>
+<summary>Clone 68 — 2 occurrences</summary>
 
     pos = pos + 1
     if pos >= len ( needle ) then return true end if
@@ -2487,7 +2632,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 61 — 2 occurrences</summary>
+<summary>Clone 69 — 2 occurrences</summary>
 
     items = items + [ SymbolItem ( sym . name , sym . kind , sym . file , sym . line ) ]
     if len ( items ) >= limit then return items end if
@@ -2502,7 +2647,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 62 — 2 occurrences</summary>
+<summary>Clone 70 — 2 occurrences</summary>
 
     items = items + [ FileItem ( file_info . path , rel , file_info . line_count ) ]
     if len ( items ) >= limit then return items end if
@@ -2517,7 +2662,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 63 — 2 occurrences</summary>
+<summary>Clone 71 — 2 occurrences</summary>
 
     if len ( items ) >= limit then return items end if
     end for
@@ -2532,7 +2677,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 64 — 2 occurrences</summary>
+<summary>Clone 72 — 2 occurrences</summary>
 
     if len ( items ) <= 0 then return false end if
     for i = 0 to len ( items ) - 1
@@ -2547,7 +2692,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 65 — 2 occurrences</summary>
+<summary>Clone 73 — 2 occurrences</summary>
 
     function _normalize_editor_text ( text )
     if typeof ( text ) != "string" then return "" end if
@@ -2556,13 +2701,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     return text
     end function
 
-- [`src/main.ml:1917`](File-src-main-ml-186468670.md)
+- [`src/main.ml:1919`](File-src-main-ml-186468670.md)
 - [`src/ui/markdown.ml:89`](File-src-ui-markdown-ml-707379131.md)
 
 </details>
 
 <details>
-<summary>Clone 66 — 2 occurrences</summary>
+<summary>Clone 74 — 2 occurrences</summary>
 
     i = end_line + 1
     else
@@ -2571,13 +2716,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     visible = visible + 1
     end while
 
-- [`src/main.ml:2042`](File-src-main-ml-186468670.md)
-- [`src/main.ml:2066`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2044`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2068`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 67 — 2 occurrences</summary>
+<summary>Clone 75 — 2 occurrences</summary>
 
     function _strip_cr ( line )
     if typeof ( line ) != "string" then return "" end if
@@ -2586,13 +2731,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     end if
     return line
 
-- [`src/main.ml:2149`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2151`](File-src-main-ml-186468670.md)
 - [`src/ui/markdown.ml:130`](File-src-ui-markdown-ml-707379131.md)
 
 </details>
 
 <details>
-<summary>Clone 68 — 2 occurrences</summary>
+<summary>Clone 76 — 2 occurrences</summary>
 
     if typeof ( line ) != "string" then return "" end if
     if len ( line ) > 0 and line [ len ( line ) - 1 ] == "\r" then
@@ -2601,13 +2746,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     return line
     end function
 
-- [`src/main.ml:2150`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2152`](File-src-main-ml-186468670.md)
 - [`src/ui/markdown.ml:131`](File-src-ui-markdown-ml-707379131.md)
 
 </details>
 
 <details>
-<summary>Clone 69 — 2 occurrences</summary>
+<summary>Clone 77 — 2 occurrences</summary>
 
     st = _refresh_tabs ( st )
     _set_title ( st )
@@ -2616,13 +2761,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     win . edit_set_modified ( st . editor , false )
     return st
 
-- [`src/main.ml:2825`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3082`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2830`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3087`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 70 — 2 occurrences</summary>
+<summary>Clone 78 — 2 occurrences</summary>
 
     _set_title ( st )
     end if
@@ -2631,13 +2776,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     return st
     end function
 
-- [`src/main.ml:2826`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3083`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2831`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3088`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 71 — 2 occurrences</summary>
+<summary>Clone 79 — 2 occurrences</summary>
 
     st . open_files = st . open_files + [ path ]
     st . open_texts = st . open_texts + [ text ]
@@ -2646,13 +2791,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_undo = st . open_undo + [ [ ] ]
     st . open_redo = st . open_redo + [ [ ] ]
 
-- [`src/main.ml:2953`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3030`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2958`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3035`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 72 — 2 occurrences</summary>
+<summary>Clone 80 — 2 occurrences</summary>
 
     st . open_texts = st . open_texts + [ text ]
     st . open_saved_texts = st . open_saved_texts + [ text ]
@@ -2661,13 +2806,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_redo = st . open_redo + [ [ ] ]
     st . open_folds = st . open_folds + [ [ ] ]
 
-- [`src/main.ml:2954`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3031`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2959`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3036`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 73 — 2 occurrences</summary>
+<summary>Clone 81 — 2 occurrences</summary>
 
     st . open_saved_texts = st . open_saved_texts + [ text ]
     st . open_dirty = st . open_dirty + [ false ]
@@ -2676,13 +2821,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_folds = st . open_folds + [ [ ] ]
     st . open_markdown_sources = st . open_markdown_sources + [ "" ]
 
-- [`src/main.ml:2955`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3032`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2960`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3037`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 74 — 2 occurrences</summary>
+<summary>Clone 82 — 2 occurrences</summary>
 
     st . open_dirty = st . open_dirty + [ false ]
     st . open_undo = st . open_undo + [ [ ] ]
@@ -2691,13 +2836,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_markdown_sources = st . open_markdown_sources + [ "" ]
     st . open_markdown_docs = st . open_markdown_docs + [ markdown . empty_doc ( ) ]
 
-- [`src/main.ml:2956`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3033`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2961`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3038`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 75 — 2 occurrences</summary>
+<summary>Clone 83 — 2 occurrences</summary>
 
     st . open_undo = st . open_undo + [ [ ] ]
     st . open_redo = st . open_redo + [ [ ] ]
@@ -2706,13 +2851,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_markdown_docs = st . open_markdown_docs + [ markdown . empty_doc ( ) ]
     st . open_markdown_views = st . open_markdown_views + [ 0 ]
 
-- [`src/main.ml:2957`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3034`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2962`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3039`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 76 — 2 occurrences</summary>
+<summary>Clone 84 — 2 occurrences</summary>
 
     st . open_redo = st . open_redo + [ [ ] ]
     st . open_folds = st . open_folds + [ [ ] ]
@@ -2721,13 +2866,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_markdown_views = st . open_markdown_views + [ 0 ]
     st . open_markdown_view_sources = st . open_markdown_view_sources + [ "" ]
 
-- [`src/main.ml:2958`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3035`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2963`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3040`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 77 — 2 occurrences</summary>
+<summary>Clone 85 — 2 occurrences</summary>
 
     st . open_folds = st . open_folds + [ [ ] ]
     st . open_markdown_sources = st . open_markdown_sources + [ "" ]
@@ -2736,13 +2881,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_markdown_view_sources = st . open_markdown_view_sources + [ "" ]
     st . open_markdown_view_themes = st . open_markdown_view_themes + [ "" ]
 
-- [`src/main.ml:2959`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3036`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2964`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3041`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 78 — 2 occurrences</summary>
+<summary>Clone 86 — 2 occurrences</summary>
 
     st . open_markdown_sources = st . open_markdown_sources + [ "" ]
     st . open_markdown_docs = st . open_markdown_docs + [ markdown . empty_doc ( ) ]
@@ -2751,13 +2896,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_markdown_view_themes = st . open_markdown_view_themes + [ "" ]
     return _activate_tab ( st , len ( st . open_files ) - 1 )
 
-- [`src/main.ml:2960`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3037`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2965`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3042`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 79 — 2 occurrences</summary>
+<summary>Clone 87 — 2 occurrences</summary>
 
     st . open_markdown_docs = st . open_markdown_docs + [ markdown . empty_doc ( ) ]
     st . open_markdown_views = st . open_markdown_views + [ 0 ]
@@ -2766,13 +2911,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     return _activate_tab ( st , len ( st . open_files ) - 1 )
     end function
 
-- [`src/main.ml:2961`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3038`](File-src-main-ml-186468670.md)
+- [`src/main.ml:2966`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3043`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 80 — 2 occurrences</summary>
+<summary>Clone 88 — 2 occurrences</summary>
 
     for i = 0 to 5
     candidate = project_model . path_join ( base , relative_path )
@@ -2781,13 +2926,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     end for
     end if
 
-- [`src/main.ml:3405`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3414`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3410`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3419`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 81 — 4 occurrences</summary>
+<summary>Clone 89 — 4 occurrences</summary>
 
     if st . build_running == false then
     log = _format_build_log ( st , job . log_text , false , job . exit_code )
@@ -2796,15 +2941,15 @@ Found 201 clone group(s). At most 200 groups are shown.
     end if
     log = _format_build_log ( st , "" , true , build_service . STILL_ACTIVE )
 
-- [`src/main.ml:3626`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3652`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3679`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3741`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3631`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3657`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3684`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3746`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 82 — 2 occurrences</summary>
+<summary>Clone 90 — 2 occurrences</summary>
 
     st . build_running = build_service . job_started ( job )
     st . build_last_poll_ms = 0
@@ -2813,13 +2958,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     if st . build_running == false then
     log = _format_build_log ( st , job . log_text , false , job . exit_code )
 
-- [`src/main.ml:3648`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3737`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3653`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3742`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 83 — 2 occurrences</summary>
+<summary>Clone 91 — 2 occurrences</summary>
 
     st . build_last_poll_ms = 0
     if typeof ( prefix ) != "string" then prefix = "" end if
@@ -2828,13 +2973,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     log = _format_build_log ( st , job . log_text , false , job . exit_code )
     st . build_last_log = log
 
-- [`src/main.ml:3649`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3738`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3654`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3743`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 84 — 2 occurrences</summary>
+<summary>Clone 92 — 2 occurrences</summary>
 
     if typeof ( prefix ) != "string" then prefix = "" end if
     st . build_log_prefix = prefix
@@ -2843,13 +2988,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . build_last_log = log
     return _set_log ( st , log )
 
-- [`src/main.ml:3650`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3739`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3655`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3744`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 85 — 2 occurrences</summary>
+<summary>Clone 93 — 2 occurrences</summary>
 
     st . build_log_prefix = prefix
     if st . build_running == false then
@@ -2858,13 +3003,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     return _set_log ( st , log )
     end if
 
-- [`src/main.ml:3651`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3740`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3656`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3745`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 86 — 3 occurrences</summary>
+<summary>Clone 94 — 3 occurrences</summary>
 
     log = _format_build_log ( st , job . log_text , false , job . exit_code )
     st . build_last_log = log
@@ -2873,14 +3018,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     log = _format_build_log ( st , "" , true , build_service . STILL_ACTIVE )
     st . build_last_log = log
 
-- [`src/main.ml:3653`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3680`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3742`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3658`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3685`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3747`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 87 — 2 occurrences</summary>
+<summary>Clone 95 — 2 occurrences</summary>
 
     st . build_log_prefix = ""
     if st . build_running == false then
@@ -2889,13 +3034,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     return _set_log ( st , log )
     end if
 
-- [`src/main.ml:3678`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3704`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3683`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3709`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 88 — 2 occurrences</summary>
+<summary>Clone 96 — 2 occurrences</summary>
 
     st . build_last_log = log
     return _set_log ( st , log )
@@ -2904,13 +3049,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . build_last_log = log
     return _set_log ( st , log )
 
-- [`src/main.ml:3681`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3743`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3686`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3748`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 89 — 2 occurrences</summary>
+<summary>Clone 97 — 2 occurrences</summary>
 
     return _set_log ( st , log )
     end if
@@ -2919,13 +3064,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     return _set_log ( st , log )
     end function
 
-- [`src/main.ml:3682`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3744`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3687`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3749`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 90 — 3 occurrences</summary>
+<summary>Clone 98 — 3 occurrences</summary>
 
     if st . build_running then
     return _set_log ( st , st . build_last_log + "\r\n\r\nA background process is already running." )
@@ -2934,14 +3079,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     st = save_result [ 0 ]
     if save_result [ 1 ] == false then return _set_log ( st , save_result [ 2 ] ) end if
 
-- [`src/main.ml:3761`](File-src-main-ml-186468670.md)
-- [`src/main.ml:3774`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4054`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3766`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3779`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4063`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 91 — 2 occurrences</summary>
+<summary>Clone 99 — 2 occurrences</summary>
 
     if typeof ( st . project . import_paths ) == "array" and len ( st . project . import_paths ) > 0 then
     for i = 0 to len ( st . project . import_paths ) - 1
@@ -2950,13 +3095,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     end for
     end if
 
-- [`src/main.ml:3925`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4114`](File-src-main-ml-186468670.md)
+- [`src/main.ml:3933`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4123`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 92 — 2 occurrences</summary>
+<summary>Clone 100 — 2 occurrences</summary>
 
     st = guard [ 0 ]
     if guard [ 1 ] == false then return st end if
@@ -2965,13 +3110,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st = _destroy_all_markdown_views ( st )
     st . editor = st . code_editor
 
-- [`src/main.ml:4458`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4516`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4468`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4526`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 93 — 2 occurrences</summary>
+<summary>Clone 101 — 2 occurrences</summary>
 
     if guard [ 1 ] == false then return st end if
     st = _sync_active_tab ( st )
@@ -2980,13 +3125,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . editor = st . code_editor
     desktop . visible ( st . code_editor , true )
 
-- [`src/main.ml:4459`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4517`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4469`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4527`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 94 — 2 occurrences</summary>
+<summary>Clone 102 — 2 occurrences</summary>
 
     st . test_result_rows = [ ]
     st . test_result_files = [ ]
@@ -2995,13 +3140,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . test_failed_files = [ ]
     st . test_failed_names = [ ]
 
-- [`src/main.ml:4469`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4537`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4479`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4547`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 95 — 2 occurrences</summary>
+<summary>Clone 103 — 2 occurrences</summary>
 
     st . test_result_files = [ ]
     st . test_result_lines = [ ]
@@ -3010,13 +3155,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . test_failed_names = [ ]
     st . test_failed_lines = [ ]
 
-- [`src/main.ml:4470`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4538`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4480`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4548`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 96 — 2 occurrences</summary>
+<summary>Clone 104 — 2 occurrences</summary>
 
     st . test_result_lines = [ ]
     st . test_result_cols = [ ]
@@ -3025,13 +3170,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . test_failed_lines = [ ]
     st . test_rerun_files = [ ]
 
-- [`src/main.ml:4471`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4539`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4481`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4549`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 97 — 2 occurrences</summary>
+<summary>Clone 105 — 2 occurrences</summary>
 
     st . test_result_cols = [ ]
     st . test_failed_files = [ ]
@@ -3040,13 +3185,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . test_rerun_files = [ ]
     st . test_rerun_names = [ ]
 
-- [`src/main.ml:4472`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4540`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4482`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4550`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 98 — 2 occurrences</summary>
+<summary>Clone 106 — 2 occurrences</summary>
 
     st . test_failed_files = [ ]
     st . test_failed_names = [ ]
@@ -3055,13 +3200,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . test_rerun_names = [ ]
     st . test_rerun_lines = [ ]
 
-- [`src/main.ml:4473`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4541`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4483`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4551`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 99 — 3 occurrences</summary>
+<summary>Clone 107 — 3 occurrences</summary>
 
     st . open_files = [ ]
     st . open_texts = [ ]
@@ -3070,14 +3215,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_undo = [ ]
     st . open_redo = [ ]
 
-- [`src/main.ml:4479`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4556`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7893`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4489`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4566`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7903`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 100 — 3 occurrences</summary>
+<summary>Clone 108 — 3 occurrences</summary>
 
     st . open_texts = [ ]
     st . open_saved_texts = [ ]
@@ -3086,14 +3231,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_redo = [ ]
     st . open_folds = [ ]
 
-- [`src/main.ml:4480`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4557`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7894`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4490`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4567`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7904`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 101 — 3 occurrences</summary>
+<summary>Clone 109 — 3 occurrences</summary>
 
     st . open_saved_texts = [ ]
     st . open_dirty = [ ]
@@ -3102,14 +3247,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_folds = [ ]
     st . open_markdown_sources = [ ]
 
-- [`src/main.ml:4481`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4558`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7895`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4491`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4568`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7905`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 102 — 3 occurrences</summary>
+<summary>Clone 110 — 3 occurrences</summary>
 
     st . open_dirty = [ ]
     st . open_undo = [ ]
@@ -3118,14 +3263,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_markdown_sources = [ ]
     st . open_markdown_docs = [ ]
 
-- [`src/main.ml:4482`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4559`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7896`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4492`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4569`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7906`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 103 — 3 occurrences</summary>
+<summary>Clone 111 — 3 occurrences</summary>
 
     st . open_undo = [ ]
     st . open_redo = [ ]
@@ -3134,14 +3279,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_markdown_docs = [ ]
     st . open_markdown_views = [ ]
 
-- [`src/main.ml:4483`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4560`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7897`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4493`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4570`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7907`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 104 — 3 occurrences</summary>
+<summary>Clone 112 — 3 occurrences</summary>
 
     st . open_redo = [ ]
     st . open_folds = [ ]
@@ -3150,14 +3295,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_markdown_views = [ ]
     st . open_markdown_view_sources = [ ]
 
-- [`src/main.ml:4484`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4561`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7898`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4494`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4571`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7908`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 105 — 3 occurrences</summary>
+<summary>Clone 113 — 3 occurrences</summary>
 
     st . open_folds = [ ]
     st . open_markdown_sources = [ ]
@@ -3166,14 +3311,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_markdown_view_sources = [ ]
     st . open_markdown_view_themes = [ ]
 
-- [`src/main.ml:4485`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4562`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7899`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4495`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4572`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7909`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 106 — 3 occurrences</summary>
+<summary>Clone 114 — 3 occurrences</summary>
 
     st . open_markdown_sources = [ ]
     st . open_markdown_docs = [ ]
@@ -3182,14 +3327,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . open_markdown_view_themes = [ ]
     st . active_tab = - 1
 
-- [`src/main.ml:4486`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4563`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7900`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4496`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4573`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7910`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 107 — 3 occurrences</summary>
+<summary>Clone 115 — 3 occurrences</summary>
 
     st . open_markdown_docs = [ ]
     st . open_markdown_views = [ ]
@@ -3198,14 +3343,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . active_tab = - 1
     st . current_file = ""
 
-- [`src/main.ml:4487`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4564`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7901`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4497`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4574`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7911`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 108 — 2 occurrences</summary>
+<summary>Clone 116 — 2 occurrences</summary>
 
     st . nav_back = [ ]
     st . nav_forward = [ ]
@@ -3214,13 +3359,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st = _invalidate_highlight ( st )
     st . last_line_numbers_text = ""
 
-- [`src/main.ml:4493`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4571`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4503`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4581`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 109 — 2 occurrences</summary>
+<summary>Clone 117 — 2 occurrences</summary>
 
     st . nav_forward = [ ]
     st . bookmarks = [ ]
@@ -3229,13 +3374,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . last_line_numbers_text = ""
     st . last_status_text = ""
 
-- [`src/main.ml:4494`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4572`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4504`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4582`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 110 — 2 occurrences</summary>
+<summary>Clone 118 — 2 occurrences</summary>
 
     st . bookmarks = [ ]
     st . last_editor_text = ""
@@ -3244,13 +3389,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . last_status_text = ""
     st . last_first_visible_line = - 1
 
-- [`src/main.ml:4495`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4573`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4505`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4583`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 111 — 3 occurrences</summary>
+<summary>Clone 119 — 3 occurrences</summary>
 
     st . last_editor_text = ""
     st = _invalidate_highlight ( st )
@@ -3259,14 +3404,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . last_first_visible_line = - 1
     st = _write_editor ( st , "" )
 
-- [`src/main.ml:4574`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7789`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7908`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4584`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7799`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7918`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 112 — 3 occurrences</summary>
+<summary>Clone 120 — 3 occurrences</summary>
 
     done = false
     desktop . show ( dlg )
@@ -3275,14 +3420,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     while win . next_event ( msg )
     code = win . msg_message ( msg )
 
-- [`src/main.ml:4690`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5142`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5367`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4700`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5152`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5377`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 113 — 3 occurrences</summary>
+<summary>Clone 121 — 3 occurrences</summary>
 
     desktop . show ( dlg )
     while done == false and win . is_alive ( dlg )
@@ -3291,14 +3436,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     code = win . msg_message ( msg )
     hwnd = win . msg_hwnd ( msg )
 
-- [`src/main.ml:4691`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5143`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5368`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4701`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5153`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5378`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 114 — 12 occurrences</summary>
+<summary>Clone 122 — 12 occurrences</summary>
 
     while done == false and win . is_alive ( dlg )
     msg = bytes ( 48 , 0 )
@@ -3306,101 +3451,6 @@ Found 201 clone group(s). At most 200 groups are shown.
     code = win . msg_message ( msg )
     hwnd = win . msg_hwnd ( msg )
     handled = false
-
-- [`src/main.ml:4692`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5144`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5369`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5508`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6090`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6267`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6462`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7101`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7235`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8174`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8983`](File-src-main-ml-186468670.md)
-- [`src/ui/asset_preview.ml:185`](File-src-ui-asset-preview-ml-1162640623.md)
-
-</details>
-
-<details>
-<summary>Clone 115 — 11 occurrences</summary>
-
-    if code == win . WM_QUIT then
-    st . running = false
-    done = true
-    handled = true
-    else if code == win . WM_CLOSE and hwnd == dlg then
-    done = true
-
-- [`src/main.ml:4699`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5151`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5376`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5515`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6097`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6274`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6469`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7108`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7242`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8180`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8989`](File-src-main-ml-186468670.md)
-
-</details>
-
-<details>
-<summary>Clone 116 — 11 occurrences</summary>
-
-    st . running = false
-    done = true
-    handled = true
-    else if code == win . WM_CLOSE and hwnd == dlg then
-    done = true
-    handled = true
-
-- [`src/main.ml:4700`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5152`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5377`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5516`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6098`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6275`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6470`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7109`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7243`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8181`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8990`](File-src-main-ml-186468670.md)
-
-</details>
-
-<details>
-<summary>Clone 117 — 9 occurrences</summary>
-
-    done = true
-    handled = true
-    else if code == win . WM_CLOSE and hwnd == dlg then
-    done = true
-    handled = true
-    else if code == win . WM_CLOSE and hwnd == st . hwnd then
-
-- [`src/main.ml:4701`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5153`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5378`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5517`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6099`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6276`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6471`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7110`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7244`](File-src-main-ml-186468670.md)
-
-</details>
-
-<details>
-<summary>Clone 118 — 9 occurrences</summary>
-
-    handled = true
-    else if code == win . WM_CLOSE and hwnd == dlg then
-    done = true
-    handled = true
-    else if code == win . WM_CLOSE and hwnd == st . hwnd then
-    st = _request_exit ( st )
 
 - [`src/main.ml:4702`](File-src-main-ml-186468670.md)
 - [`src/main.ml:5154`](File-src-main-ml-186468670.md)
@@ -3411,11 +3461,106 @@ Found 201 clone group(s). At most 200 groups are shown.
 - [`src/main.ml:6472`](File-src-main-ml-186468670.md)
 - [`src/main.ml:7111`](File-src-main-ml-186468670.md)
 - [`src/main.ml:7245`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8184`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9001`](File-src-main-ml-186468670.md)
+- [`src/ui/asset_preview.ml:185`](File-src-ui-asset-preview-ml-1162640623.md)
 
 </details>
 
 <details>
-<summary>Clone 119 — 9 occurrences</summary>
+<summary>Clone 123 — 11 occurrences</summary>
+
+    if code == win . WM_QUIT then
+    st . running = false
+    done = true
+    handled = true
+    else if code == win . WM_CLOSE and hwnd == dlg then
+    done = true
+
+- [`src/main.ml:4709`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5161`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5386`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5525`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6107`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6284`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6479`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7118`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7252`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8190`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9007`](File-src-main-ml-186468670.md)
+
+</details>
+
+<details>
+<summary>Clone 124 — 11 occurrences</summary>
+
+    st . running = false
+    done = true
+    handled = true
+    else if code == win . WM_CLOSE and hwnd == dlg then
+    done = true
+    handled = true
+
+- [`src/main.ml:4710`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5162`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5387`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5526`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6108`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6285`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6480`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7119`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7253`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8191`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9008`](File-src-main-ml-186468670.md)
+
+</details>
+
+<details>
+<summary>Clone 125 — 9 occurrences</summary>
+
+    done = true
+    handled = true
+    else if code == win . WM_CLOSE and hwnd == dlg then
+    done = true
+    handled = true
+    else if code == win . WM_CLOSE and hwnd == st . hwnd then
+
+- [`src/main.ml:4711`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5163`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5388`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5527`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6109`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6286`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6481`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7120`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7254`](File-src-main-ml-186468670.md)
+
+</details>
+
+<details>
+<summary>Clone 126 — 9 occurrences</summary>
+
+    handled = true
+    else if code == win . WM_CLOSE and hwnd == dlg then
+    done = true
+    handled = true
+    else if code == win . WM_CLOSE and hwnd == st . hwnd then
+    st = _request_exit ( st )
+
+- [`src/main.ml:4712`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5164`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5389`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5528`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6110`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6287`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6482`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7121`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7255`](File-src-main-ml-186468670.md)
+
+</details>
+
+<details>
+<summary>Clone 127 — 9 occurrences</summary>
 
     else if code == win . WM_CLOSE and hwnd == dlg then
     done = true
@@ -3424,20 +3569,20 @@ Found 201 clone group(s). At most 200 groups are shown.
     st = _request_exit ( st )
     done = true
 
-- [`src/main.ml:4703`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5155`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5380`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5519`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6101`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6278`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6473`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7112`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7246`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4713`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5165`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5390`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5529`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6111`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6288`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6483`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7122`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7256`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 120 — 9 occurrences</summary>
+<summary>Clone 128 — 9 occurrences</summary>
 
     done = true
     handled = true
@@ -3446,195 +3591,195 @@ Found 201 clone group(s). At most 200 groups are shown.
     done = true
     handled = true
 
-- [`src/main.ml:4704`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5156`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5381`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5520`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6102`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6279`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6474`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7113`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7247`](File-src-main-ml-186468670.md)
-
-</details>
-
-<details>
-<summary>Clone 121 — 9 occurrences</summary>
-
-    handled = true
-    else if code == win . WM_CLOSE and hwnd == st . hwnd then
-    st = _request_exit ( st )
-    done = true
-    handled = true
-    else if ( code == win . WM_DESTROY or code == win . WM_NCDESTROY ) and hwnd == dlg then
-
-- [`src/main.ml:4705`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5157`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5382`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5521`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6103`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6280`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6475`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7114`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7248`](File-src-main-ml-186468670.md)
-
-</details>
-
-<details>
-<summary>Clone 122 — 9 occurrences</summary>
-
-    else if code == win . WM_CLOSE and hwnd == st . hwnd then
-    st = _request_exit ( st )
-    done = true
-    handled = true
-    else if ( code == win . WM_DESTROY or code == win . WM_NCDESTROY ) and hwnd == dlg then
-    done = true
-
-- [`src/main.ml:4706`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5158`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5383`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5522`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6104`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6281`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6476`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7115`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7249`](File-src-main-ml-186468670.md)
-
-</details>
-
-<details>
-<summary>Clone 123 — 9 occurrences</summary>
-
-    st = _request_exit ( st )
-    done = true
-    handled = true
-    else if ( code == win . WM_DESTROY or code == win . WM_NCDESTROY ) and hwnd == dlg then
-    done = true
-    handled = true
-
-- [`src/main.ml:4707`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5159`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5384`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5523`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6105`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6282`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6477`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7116`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7250`](File-src-main-ml-186468670.md)
-
-</details>
-
-<details>
-<summary>Clone 124 — 8 occurrences</summary>
-
-    done = true
-    handled = true
-    else if ( code == win . WM_DESTROY or code == win . WM_NCDESTROY ) and hwnd == dlg then
-    done = true
-    handled = true
-    else if code == win . WM_KEYDOWN then
-
-- [`src/main.ml:4708`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5160`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5524`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6106`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6283`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6478`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7117`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7251`](File-src-main-ml-186468670.md)
-
-</details>
-
-<details>
-<summary>Clone 125 — 8 occurrences</summary>
-
-    handled = true
-    else if ( code == win . WM_DESTROY or code == win . WM_NCDESTROY ) and hwnd == dlg then
-    done = true
-    handled = true
-    else if code == win . WM_KEYDOWN then
-    key = win . msg_wparam_u32 ( msg )
-
-- [`src/main.ml:4709`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5161`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5525`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6107`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6284`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6479`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7118`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7252`](File-src-main-ml-186468670.md)
-
-</details>
-
-<details>
-<summary>Clone 126 — 8 occurrences</summary>
-
-    else if ( code == win . WM_DESTROY or code == win . WM_NCDESTROY ) and hwnd == dlg then
-    done = true
-    handled = true
-    else if code == win . WM_KEYDOWN then
-    key = win . msg_wparam_u32 ( msg )
-    if key == win . VK_ESCAPE then
-
-- [`src/main.ml:4710`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5162`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5526`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6108`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6285`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6480`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7119`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7253`](File-src-main-ml-186468670.md)
-
-</details>
-
-<details>
-<summary>Clone 127 — 10 occurrences</summary>
-
-    done = true
-    handled = true
-    else if code == win . WM_KEYDOWN then
-    key = win . msg_wparam_u32 ( msg )
-    if key == win . VK_ESCAPE then
-    done = true
-
-- [`src/main.ml:4711`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5163`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5392`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5527`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6109`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6286`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6481`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7120`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7254`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8185`](File-src-main-ml-186468670.md)
-
-</details>
-
-<details>
-<summary>Clone 128 — 10 occurrences</summary>
-
-    handled = true
-    else if code == win . WM_KEYDOWN then
-    key = win . msg_wparam_u32 ( msg )
-    if key == win . VK_ESCAPE then
-    done = true
-    handled = true
-
-- [`src/main.ml:4712`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5164`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5393`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5528`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6110`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6287`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6482`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7121`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7255`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8186`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4714`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5166`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5391`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5530`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6112`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6289`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6484`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7123`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7257`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
 <summary>Clone 129 — 9 occurrences</summary>
+
+    handled = true
+    else if code == win . WM_CLOSE and hwnd == st . hwnd then
+    st = _request_exit ( st )
+    done = true
+    handled = true
+    else if ( code == win . WM_DESTROY or code == win . WM_NCDESTROY ) and hwnd == dlg then
+
+- [`src/main.ml:4715`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5167`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5392`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5531`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6113`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6290`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6485`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7124`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7258`](File-src-main-ml-186468670.md)
+
+</details>
+
+<details>
+<summary>Clone 130 — 9 occurrences</summary>
+
+    else if code == win . WM_CLOSE and hwnd == st . hwnd then
+    st = _request_exit ( st )
+    done = true
+    handled = true
+    else if ( code == win . WM_DESTROY or code == win . WM_NCDESTROY ) and hwnd == dlg then
+    done = true
+
+- [`src/main.ml:4716`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5168`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5393`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5532`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6114`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6291`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6486`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7125`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7259`](File-src-main-ml-186468670.md)
+
+</details>
+
+<details>
+<summary>Clone 131 — 9 occurrences</summary>
+
+    st = _request_exit ( st )
+    done = true
+    handled = true
+    else if ( code == win . WM_DESTROY or code == win . WM_NCDESTROY ) and hwnd == dlg then
+    done = true
+    handled = true
+
+- [`src/main.ml:4717`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5169`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5394`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5533`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6115`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6292`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6487`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7126`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7260`](File-src-main-ml-186468670.md)
+
+</details>
+
+<details>
+<summary>Clone 132 — 8 occurrences</summary>
+
+    done = true
+    handled = true
+    else if ( code == win . WM_DESTROY or code == win . WM_NCDESTROY ) and hwnd == dlg then
+    done = true
+    handled = true
+    else if code == win . WM_KEYDOWN then
+
+- [`src/main.ml:4718`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5170`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5534`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6116`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6293`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6488`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7127`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7261`](File-src-main-ml-186468670.md)
+
+</details>
+
+<details>
+<summary>Clone 133 — 8 occurrences</summary>
+
+    handled = true
+    else if ( code == win . WM_DESTROY or code == win . WM_NCDESTROY ) and hwnd == dlg then
+    done = true
+    handled = true
+    else if code == win . WM_KEYDOWN then
+    key = win . msg_wparam_u32 ( msg )
+
+- [`src/main.ml:4719`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5171`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5535`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6117`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6294`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6489`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7128`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7262`](File-src-main-ml-186468670.md)
+
+</details>
+
+<details>
+<summary>Clone 134 — 8 occurrences</summary>
+
+    else if ( code == win . WM_DESTROY or code == win . WM_NCDESTROY ) and hwnd == dlg then
+    done = true
+    handled = true
+    else if code == win . WM_KEYDOWN then
+    key = win . msg_wparam_u32 ( msg )
+    if key == win . VK_ESCAPE then
+
+- [`src/main.ml:4720`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5172`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5536`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6118`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6295`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6490`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7129`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7263`](File-src-main-ml-186468670.md)
+
+</details>
+
+<details>
+<summary>Clone 135 — 10 occurrences</summary>
+
+    done = true
+    handled = true
+    else if code == win . WM_KEYDOWN then
+    key = win . msg_wparam_u32 ( msg )
+    if key == win . VK_ESCAPE then
+    done = true
+
+- [`src/main.ml:4721`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5173`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5402`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5537`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6119`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6296`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6491`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7130`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7264`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8195`](File-src-main-ml-186468670.md)
+
+</details>
+
+<details>
+<summary>Clone 136 — 10 occurrences</summary>
+
+    handled = true
+    else if code == win . WM_KEYDOWN then
+    key = win . msg_wparam_u32 ( msg )
+    if key == win . VK_ESCAPE then
+    done = true
+    handled = true
+
+- [`src/main.ml:4722`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5174`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5403`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5538`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6120`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6297`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6492`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7131`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7265`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8196`](File-src-main-ml-186468670.md)
+
+</details>
+
+<details>
+<summary>Clone 137 — 9 occurrences</summary>
 
     else if code == win . WM_KEYDOWN then
     key = win . msg_wparam_u32 ( msg )
@@ -3643,20 +3788,20 @@ Found 201 clone group(s). At most 200 groups are shown.
     handled = true
     else if key == win . VK_RETURN then
 
-- [`src/main.ml:4713`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5165`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5394`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5529`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6288`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6483`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7122`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7256`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8187`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4723`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5175`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5404`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5539`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6298`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6493`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7132`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7266`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8197`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 130 — 2 occurrences</summary>
+<summary>Clone 138 — 2 occurrences</summary>
 
     created = _new_project_create_from_dialog ( dlg , name_edit , parent_edit , kind_combo , parent )
     if created != "" then
@@ -3665,13 +3810,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     end if
     handled = true
 
-- [`src/main.ml:4719`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4732`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4729`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4742`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 131 — 2 occurrences</summary>
+<summary>Clone 139 — 2 occurrences</summary>
 
     if created != "" then
     created_root = created
@@ -3680,13 +3825,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     handled = true
     end if
 
-- [`src/main.ml:4720`](File-src-main-ml-186468670.md)
-- [`src/main.ml:4733`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4730`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4743`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 132 — 4 occurrences</summary>
+<summary>Clone 140 — 4 occurrences</summary>
 
     done = true
     end if
@@ -3695,15 +3840,15 @@ Found 201 clone group(s). At most 200 groups are shown.
     else if code == win . WM_COMMAND and hwnd == dlg then
     cid = win . msg_command_id ( msg )
 
-- [`src/main.ml:4722`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5404`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7131`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8196`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4732`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5414`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7141`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8206`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 133 — 9 occurrences</summary>
+<summary>Clone 141 — 9 occurrences</summary>
 
     if handled == false then
     win . dispatch_event ( msg )
@@ -3712,20 +3857,20 @@ Found 201 clone group(s). At most 200 groups are shown.
     end while
     if done == false then win . sleep_ms ( 15 ) end if
 
-- [`src/main.ml:4741`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5446`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5551`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6168`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6312`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6507`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7150`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7278`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8214`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4751`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5456`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5561`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6178`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6322`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6517`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7160`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7288`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8224`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 134 — 9 occurrences</summary>
+<summary>Clone 142 — 9 occurrences</summary>
 
     win . dispatch_event ( msg )
     end if
@@ -3734,20 +3879,20 @@ Found 201 clone group(s). At most 200 groups are shown.
     if done == false then win . sleep_ms ( 15 ) end if
     end while
 
-- [`src/main.ml:4742`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5447`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5552`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6169`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6313`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6508`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7151`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7279`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8215`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4752`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5457`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5562`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6179`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6323`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6518`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7161`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7289`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8225`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 135 — 9 occurrences</summary>
+<summary>Clone 143 — 9 occurrences</summary>
 
     end if
     if done then break end if
@@ -3756,20 +3901,20 @@ Found 201 clone group(s). At most 200 groups are shown.
     end while
     desktop . finishDialog ( dlg )
 
-- [`src/main.ml:4743`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5448`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5553`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6170`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6314`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6509`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7152`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7280`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8216`](File-src-main-ml-186468670.md)
+- [`src/main.ml:4753`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5458`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5563`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6180`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6324`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6519`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7162`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7290`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8226`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 136 — 2 occurrences</summary>
+<summary>Clone 144 — 2 occurrences</summary>
 
     values = _read_compile_settings_values ( st , controls , entry_value , output_value , compiler_value )
     applied = _apply_compile_settings ( st , dlg , values , keep_going , subsystem )
@@ -3778,13 +3923,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     done = true
     end if
 
-- [`src/main.ml:5400`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5436`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5410`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5446`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 137 — 2 occurrences</summary>
+<summary>Clone 145 — 2 occurrences</summary>
 
     applied = _apply_compile_settings ( st , dlg , values , keep_going , subsystem )
     st = applied [ 0 ]
@@ -3793,13 +3938,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     end if
     handled = true
 
-- [`src/main.ml:5401`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5437`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5411`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5447`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 138 — 2 occurrences</summary>
+<summary>Clone 146 — 2 occurrences</summary>
 
     st = applied [ 0 ]
     if applied [ 1 ] then
@@ -3808,13 +3953,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     handled = true
     end if
 
-- [`src/main.ml:5402`](File-src-main-ml-186468670.md)
-- [`src/main.ml:5438`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5412`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5448`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 139 — 2 occurrences</summary>
+<summary>Clone 147 — 2 occurrences</summary>
 
     query = ""
     done = false
@@ -3823,13 +3968,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     while win . next_event ( msg )
     code = win . msg_message ( msg )
 
-- [`src/main.ml:5506`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7233`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5516`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7243`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 140 — 9 occurrences</summary>
+<summary>Clone 148 — 9 occurrences</summary>
 
     done = false
     while done == false and win . is_alive ( dlg )
@@ -3838,20 +3983,20 @@ Found 201 clone group(s). At most 200 groups are shown.
     code = win . msg_message ( msg )
     hwnd = win . msg_hwnd ( msg )
 
-- [`src/main.ml:5507`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6089`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6266`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6461`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7100`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7234`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8173`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8982`](File-src-main-ml-186468670.md)
+- [`src/main.ml:5517`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6099`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6276`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6471`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7110`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7244`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8183`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9000`](File-src-main-ml-186468670.md)
 - [`src/ui/asset_preview.ml:184`](File-src-ui-asset-preview-ml-1162640623.md)
 
 </details>
 
 <details>
-<summary>Clone 141 — 4 occurrences</summary>
+<summary>Clone 149 — 4 occurrences</summary>
 
     rows = [ ]
     files = [ ]
@@ -3860,15 +4005,15 @@ Found 201 clone group(s). At most 200 groups are shown.
     for i = 0 to len ( items ) - 1
     item = items [ i ]
 
-- [`src/main.ml:6197`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6380`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6407`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7009`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6207`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6390`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6417`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7019`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 142 — 3 occurrences</summary>
+<summary>Clone 150 — 3 occurrences</summary>
 
     files = [ ]
     lines_out = [ ]
@@ -3877,14 +4022,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     item = items [ i ]
     if typeof ( item ) != "struct" then continue end if
 
-- [`src/main.ml:6198`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6408`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7010`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6208`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6418`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7020`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 143 — 2 occurrences</summary>
+<summary>Clone 151 — 2 occurrences</summary>
 
     query = ""
     accepted = false
@@ -3893,13 +4038,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     msg = bytes ( 48 , 0 )
     while win . next_event ( msg )
 
-- [`src/main.ml:6264`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6459`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6274`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6469`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 144 — 2 occurrences</summary>
+<summary>Clone 152 — 2 occurrences</summary>
 
     accepted = false
     done = false
@@ -3908,13 +4053,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     while win . next_event ( msg )
     code = win . msg_message ( msg )
 
-- [`src/main.ml:6265`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6460`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6275`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6470`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 145 — 2 occurrences</summary>
+<summary>Clone 153 — 2 occurrences</summary>
 
     accepted = true
     done = true
@@ -3923,13 +4068,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     else if code == win . WM_COMMAND and hwnd == dlg then
     cid = win . msg_command_id ( msg )
 
-- [`src/main.ml:6295`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6490`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6305`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6500`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 146 — 2 occurrences</summary>
+<summary>Clone 154 — 2 occurrences</summary>
 
     for pi = 0 to len ( project_items ) - 1
     d = project_items [ pi ]
@@ -3938,13 +4083,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     files = files + [ d . file ]
     lines_out = lines_out + [ d . line ]
 
-- [`src/main.ml:6558`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6784`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6568`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6794`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 147 — 2 occurrences</summary>
+<summary>Clone 155 — 2 occurrences</summary>
 
     d = project_items [ pi ]
     if typeof ( d ) != "struct" then continue end if
@@ -3953,13 +4098,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     lines_out = lines_out + [ d . line ]
     cols = cols + [ d . col ]
 
-- [`src/main.ml:6559`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6785`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6569`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6795`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 148 — 2 occurrences</summary>
+<summary>Clone 156 — 2 occurrences</summary>
 
     lines_out = lines_out + [ d . line ]
     cols = cols + [ d . col ]
@@ -3968,13 +4113,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     if d . kind == "info" then problem_info_count = problem_info_count + 1 end if
     end for
 
-- [`src/main.ml:6789`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6823`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6799`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6833`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 149 — 2 occurrences</summary>
+<summary>Clone 157 — 2 occurrences</summary>
 
     cols = cols + [ d . col ]
     if d . kind == "error" then problem_error_count = problem_error_count + 1 end if
@@ -3983,13 +4128,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     end for
     end if
 
-- [`src/main.ml:6790`](File-src-main-ml-186468670.md)
-- [`src/main.ml:6824`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6800`](File-src-main-ml-186468670.md)
+- [`src/main.ml:6834`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 150 — 2 occurrences</summary>
+<summary>Clone 158 — 2 occurrences</summary>
 
     value = _read_goto_line ( dlg , line_edit )
     if value > 0 then
@@ -3998,13 +4143,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     end if
     handled = true
 
-- [`src/main.ml:7128`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7141`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7138`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7151`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 151 — 2 occurrences</summary>
+<summary>Clone 159 — 2 occurrences</summary>
 
     if value > 0 then
     line_to_go = value
@@ -4013,13 +4158,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     handled = true
     end if
 
-- [`src/main.ml:7129`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7142`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7139`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7152`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 152 — 2 occurrences</summary>
+<summary>Clone 160 — 2 occurrences</summary>
 
     st = _invalidate_highlight ( st )
     st . last_line_numbers_text = ""
@@ -4028,13 +4173,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st = _write_editor ( st , "" )
     st = _refresh_tabs ( st )
 
-- [`src/main.ml:7790`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7909`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7800`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7919`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 153 — 2 occurrences</summary>
+<summary>Clone 161 — 2 occurrences</summary>
 
     st . last_line_numbers_text = ""
     st . last_status_text = ""
@@ -4043,13 +4188,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st = _refresh_tabs ( st )
     _set_title ( st )
 
-- [`src/main.ml:7791`](File-src-main-ml-186468670.md)
-- [`src/main.ml:7910`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7801`](File-src-main-ml-186468670.md)
+- [`src/main.ml:7920`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 154 — 3 occurrences</summary>
+<summary>Clone 162 — 3 occurrences</summary>
 
     msg = bytes ( 48 , 0 )
     while win . next_event ( msg )
@@ -4058,14 +4203,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     handled = false
     if code == win . WM_QUIT then
 
-- [`src/main.ml:8175`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8984`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8185`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9002`](File-src-main-ml-186468670.md)
 - [`src/ui/asset_preview.ml:186`](File-src-ui-asset-preview-ml-1162640623.md)
 
 </details>
 
 <details>
-<summary>Clone 155 — 2 occurrences</summary>
+<summary>Clone 163 — 2 occurrences</summary>
 
     while win . next_event ( msg )
     code = win . msg_message ( msg )
@@ -4074,13 +4219,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     if code == win . WM_QUIT then
     st . running = false
 
-- [`src/main.ml:8176`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8985`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8186`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9003`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 156 — 2 occurrences</summary>
+<summary>Clone 164 — 2 occurrences</summary>
 
     code = win . msg_message ( msg )
     hwnd = win . msg_hwnd ( msg )
@@ -4089,13 +4234,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     st . running = false
     done = true
 
-- [`src/main.ml:8177`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8986`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8187`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9004`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 157 — 2 occurrences</summary>
+<summary>Clone 165 — 2 occurrences</summary>
 
     hwnd = win . msg_hwnd ( msg )
     handled = false
@@ -4104,13 +4249,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     done = true
     handled = true
 
-- [`src/main.ml:8178`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8987`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8188`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9005`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 158 — 2 occurrences</summary>
+<summary>Clone 166 — 2 occurrences</summary>
 
     handled = false
     if code == win . WM_QUIT then
@@ -4119,13 +4264,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     handled = true
     else if code == win . WM_CLOSE and hwnd == dlg then
 
-- [`src/main.ml:8179`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8988`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8189`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9006`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 159 — 2 occurrences</summary>
+<summary>Clone 167 — 2 occurrences</summary>
 
     done = true
     handled = true
@@ -4134,13 +4279,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     handled = true
     else if code == win . WM_KEYDOWN then
 
-- [`src/main.ml:8182`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8991`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8192`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9009`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 160 — 2 occurrences</summary>
+<summary>Clone 168 — 2 occurrences</summary>
 
     handled = true
     else if code == win . WM_CLOSE and hwnd == dlg then
@@ -4149,13 +4294,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     else if code == win . WM_KEYDOWN then
     key = win . msg_wparam_u32 ( msg )
 
-- [`src/main.ml:8183`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8992`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8193`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9010`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 161 — 2 occurrences</summary>
+<summary>Clone 169 — 2 occurrences</summary>
 
     value = _read_rename_name ( dlg , name_edit )
     if value != "" then
@@ -4164,13 +4309,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     end if
     handled = true
 
-- [`src/main.ml:8193`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8206`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8203`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8216`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 162 — 2 occurrences</summary>
+<summary>Clone 170 — 2 occurrences</summary>
 
     if value != "" then
     new_name = value
@@ -4179,13 +4324,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     handled = true
     end if
 
-- [`src/main.ml:8194`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8207`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8204`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8217`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 163 — 2 occurrences</summary>
+<summary>Clone 171 — 2 occurrences</summary>
 
     handled = true
     end if
@@ -4194,13 +4339,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     win . dispatch_event ( msg )
     end if
 
-- [`src/main.ml:8211`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8221`](File-src-main-ml-186468670.md)
 - [`src/ui/asset_preview.ml:230`](File-src-ui-asset-preview-ml-1162640623.md)
 
 </details>
 
 <details>
-<summary>Clone 164 — 2 occurrences</summary>
+<summary>Clone 172 — 2 occurrences</summary>
 
     st . last_context_ms = win . ticks_ms ( )
     if cmd == 0 then return st end if
@@ -4209,13 +4354,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     return st
     end function
 
-- [`src/main.ml:8589`](File-src-main-ml-186468670.md)
-- [`src/main.ml:8603`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8599`](File-src-main-ml-186468670.md)
+- [`src/main.ml:8613`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 165 — 2 occurrences</summary>
+<summary>Clone 173 — 2 occurrences</summary>
 
     win . show_window ( st . hwnd , win . SW_RESTORE )
     st . last_w = 0
@@ -4224,13 +4369,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     end if
     return st
 
-- [`src/main.ml:9183`](File-src-main-ml-186468670.md)
-- [`src/main.ml:9326`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9202`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9345`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 166 — 3 occurrences</summary>
+<summary>Clone 174 — 3 occurrences</summary>
 
     st . last_w = 0
     st . last_h = 0
@@ -4239,14 +4384,14 @@ Found 201 clone group(s). At most 200 groups are shown.
     return st
     end function
 
-- [`src/main.ml:9184`](File-src-main-ml-186468670.md)
-- [`src/main.ml:9299`](File-src-main-ml-186468670.md)
-- [`src/main.ml:9327`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9203`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9318`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9346`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 167 — 2 occurrences</summary>
+<summary>Clone 175 — 2 occurrences</summary>
 
     win . set_cursor_hand ( )
     else
@@ -4255,13 +4400,13 @@ Found 201 clone group(s). At most 200 groups are shown.
     return true
     end if
 
-- [`src/main.ml:9260`](File-src-main-ml-186468670.md)
-- [`src/main.ml:9269`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9279`](File-src-main-ml-186468670.md)
+- [`src/main.ml:9288`](File-src-main-ml-186468670.md)
 
 </details>
 
 <details>
-<summary>Clone 168 — 3 occurrences</summary>
+<summary>Clone 176 — 3 occurrences</summary>
 
     file_buf = GlobalAlloc ( 0x40 , 8192 )
     if file_buf is void then
@@ -4277,7 +4422,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 169 — 3 occurrences</summary>
+<summary>Clone 177 — 3 occurrences</summary>
 
     if file_buf is void then
     _wide_free ( filter )
@@ -4293,7 +4438,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 170 — 3 occurrences</summary>
+<summary>Clone 178 — 3 occurrences</summary>
 
     _wide_free ( filter )
     _wide_free ( title )
@@ -4309,7 +4454,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 171 — 3 occurrences</summary>
+<summary>Clone 179 — 3 occurrences</summary>
 
     _wide_free ( title )
     return ""
@@ -4325,7 +4470,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 172 — 3 occurrences</summary>
+<summary>Clone 180 — 3 occurrences</summary>
 
     return ""
     end if
@@ -4341,7 +4486,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 173 — 3 occurrences</summary>
+<summary>Clone 181 — 3 occurrences</summary>
 
     end if
     ofn = bytes ( 152 , 0 )
@@ -4357,7 +4502,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 174 — 3 occurrences</summary>
+<summary>Clone 182 — 3 occurrences</summary>
 
     ofn = bytes ( 152 , 0 )
     _write_u32 ( ofn , 0 , 152 )
@@ -4373,7 +4518,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 175 — 3 occurrences</summary>
+<summary>Clone 183 — 3 occurrences</summary>
 
     _write_u32 ( ofn , 0 , 152 )
     _write_ptr ( ofn , 8 , hwnd )
@@ -4389,7 +4534,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 176 — 3 occurrences</summary>
+<summary>Clone 184 — 3 occurrences</summary>
 
     _write_ptr ( ofn , 8 , hwnd )
     _write_ptr ( ofn , 24 , filter )
@@ -4405,7 +4550,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 177 — 3 occurrences</summary>
+<summary>Clone 185 — 3 occurrences</summary>
 
     _write_ptr ( ofn , 24 , filter )
     _write_u32 ( ofn , 44 , 1 )
@@ -4421,7 +4566,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 178 — 3 occurrences</summary>
+<summary>Clone 186 — 3 occurrences</summary>
 
     _write_u32 ( ofn , 44 , 1 )
     _write_ptr ( ofn , 48 , file_buf )
@@ -4437,7 +4582,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 179 — 3 occurrences</summary>
+<summary>Clone 187 — 3 occurrences</summary>
 
     _write_ptr ( ofn , 48 , file_buf )
     _write_u32 ( ofn , 56 , 4096 )
@@ -4453,7 +4598,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 180 — 3 occurrences</summary>
+<summary>Clone 188 — 3 occurrences</summary>
 
     _write_u32 ( ofn , 56 , 4096 )
     _write_ptr ( ofn , 88 , title )
@@ -4469,7 +4614,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 181 — 3 occurrences</summary>
+<summary>Clone 189 — 3 occurrences</summary>
 
     _write_ptr ( ofn , 88 , title )
     _write_u32 ( ofn , 96 , 0x00080000 | 0x00001000 | 0x00000800 | 0x00000008 | 0x00000004 )
@@ -4485,7 +4630,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 182 — 3 occurrences</summary>
+<summary>Clone 190 — 3 occurrences</summary>
 
     _write_u32 ( ofn , 96 , 0x00080000 | 0x00001000 | 0x00000800 | 0x00000008 | 0x00000004 )
     ok = GetOpenFileNameW ( ofn )
@@ -4501,7 +4646,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 183 — 3 occurrences</summary>
+<summary>Clone 191 — 3 occurrences</summary>
 
     ok = GetOpenFileNameW ( ofn )
     result = ""
@@ -4517,7 +4662,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 184 — 3 occurrences</summary>
+<summary>Clone 192 — 3 occurrences</summary>
 
     result = ""
     if ok then
@@ -4533,7 +4678,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 185 — 3 occurrences</summary>
+<summary>Clone 193 — 3 occurrences</summary>
 
     if ok then
     buf = bytes ( 8192 , 0 )
@@ -4549,7 +4694,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 186 — 3 occurrences</summary>
+<summary>Clone 194 — 3 occurrences</summary>
 
     buf = bytes ( 8192 , 0 )
     RtlMoveMemoryFromPtr ( buf , file_buf , 8192 )
@@ -4565,7 +4710,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 187 — 3 occurrences</summary>
+<summary>Clone 195 — 3 occurrences</summary>
 
     RtlMoveMemoryFromPtr ( buf , file_buf , 8192 )
     decoded = decode16Z ( buf )
@@ -4581,7 +4726,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 188 — 3 occurrences</summary>
+<summary>Clone 196 — 3 occurrences</summary>
 
     decoded = decode16Z ( buf )
     if typeof ( decoded ) == "string" then result = decoded end if
@@ -4597,7 +4742,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 189 — 3 occurrences</summary>
+<summary>Clone 197 — 3 occurrences</summary>
 
     if typeof ( decoded ) == "string" then result = decoded end if
     end if
@@ -4613,7 +4758,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 190 — 3 occurrences</summary>
+<summary>Clone 198 — 3 occurrences</summary>
 
     end if
     GlobalFree ( file_buf )
@@ -4629,7 +4774,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 191 — 2 occurrences</summary>
+<summary>Clone 199 — 2 occurrences</summary>
 
     end if
     end while
@@ -4644,22 +4789,7 @@ Found 201 clone group(s). At most 200 groups are shown.
 </details>
 
 <details>
-<summary>Clone 192 — 2 occurrences</summary>
-
-    idx = st . active_tab
-    raw = ""
-    if idx >= 0 and idx < len ( st . open_texts ) then raw = st . open_texts [ idx ] end if
-    doc_info = _markdown_doc_for_active_tab ( st , raw )
-    st = doc_info [ 0 ]
-    doc = doc_info [ 1 ]
-
-- [`src/ui/markdown.ml:1026`](File-src-ui-markdown-ml-707379131.md)
-- [`src/ui/markdown.ml:989`](File-src-ui-markdown-ml-707379131.md)
-
-</details>
-
-<details>
-<summary>Clone 193 — 2 occurrences</summary>
+<summary>Clone 200 — 2 occurrences</summary>
 
     if close >= 0 then
     inner_src = s . substr ( src , i + 2 , close - i - 2 )
@@ -4670,111 +4800,6 @@ Found 201 clone group(s). At most 200 groups are shown.
 
 - [`src/ui/markdown.ml:472`](File-src-ui-markdown-ml-707379131.md)
 - [`src/ui/markdown.ml:487`](File-src-ui-markdown-ml-707379131.md)
-
-</details>
-
-<details>
-<summary>Clone 194 — 2 occurrences</summary>
-
-    inner_src = s . substr ( src , i + 2 , close - i - 2 )
-    start_pos = base_pos + len ( inline_text )
-    inner_result = _md_inline ( inner_src , start_pos , spans , links )
-    inline_text = inline_text + inner_result [ 0 ]
-    spans = inner_result [ 1 ]
-    links = inner_result [ 2 ]
-
-- [`src/ui/markdown.ml:473`](File-src-ui-markdown-ml-707379131.md)
-- [`src/ui/markdown.ml:488`](File-src-ui-markdown-ml-707379131.md)
-
-</details>
-
-<details>
-<summary>Clone 195 — 2 occurrences</summary>
-
-    start_pos = base_pos + len ( inline_text )
-    inner_result = _md_inline ( inner_src , start_pos , spans , links )
-    inline_text = inline_text + inner_result [ 0 ]
-    spans = inner_result [ 1 ]
-    links = inner_result [ 2 ]
-    spans = _md_add_span ( spans , start_pos , base_pos + len ( inline_text ) , "strong" )
-
-- [`src/ui/markdown.ml:474`](File-src-ui-markdown-ml-707379131.md)
-- [`src/ui/markdown.ml:489`](File-src-ui-markdown-ml-707379131.md)
-
-</details>
-
-<details>
-<summary>Clone 196 — 2 occurrences</summary>
-
-    inner_result = _md_inline ( inner_src , start_pos , spans , links )
-    inline_text = inline_text + inner_result [ 0 ]
-    spans = inner_result [ 1 ]
-    links = inner_result [ 2 ]
-    spans = _md_add_span ( spans , start_pos , base_pos + len ( inline_text ) , "strong" )
-    i = close + 2
-
-- [`src/ui/markdown.ml:475`](File-src-ui-markdown-ml-707379131.md)
-- [`src/ui/markdown.ml:490`](File-src-ui-markdown-ml-707379131.md)
-
-</details>
-
-<details>
-<summary>Clone 197 — 2 occurrences</summary>
-
-    inline_text = inline_text + inner_result [ 0 ]
-    spans = inner_result [ 1 ]
-    links = inner_result [ 2 ]
-    spans = _md_add_span ( spans , start_pos , base_pos + len ( inline_text ) , "strong" )
-    i = close + 2
-    continue
-
-- [`src/ui/markdown.ml:476`](File-src-ui-markdown-ml-707379131.md)
-- [`src/ui/markdown.ml:491`](File-src-ui-markdown-ml-707379131.md)
-
-</details>
-
-<details>
-<summary>Clone 198 — 2 occurrences</summary>
-
-    spans = inner_result [ 1 ]
-    links = inner_result [ 2 ]
-    spans = _md_add_span ( spans , start_pos , base_pos + len ( inline_text ) , "strong" )
-    i = close + 2
-    continue
-    end if
-
-- [`src/ui/markdown.ml:477`](File-src-ui-markdown-ml-707379131.md)
-- [`src/ui/markdown.ml:492`](File-src-ui-markdown-ml-707379131.md)
-
-</details>
-
-<details>
-<summary>Clone 199 — 2 occurrences</summary>
-
-    links = inner_result [ 2 ]
-    spans = _md_add_span ( spans , start_pos , base_pos + len ( inline_text ) , "strong" )
-    i = close + 2
-    continue
-    end if
-    end if
-
-- [`src/ui/markdown.ml:478`](File-src-ui-markdown-ml-707379131.md)
-- [`src/ui/markdown.ml:493`](File-src-ui-markdown-ml-707379131.md)
-
-</details>
-
-<details>
-<summary>Clone 200 — 2 occurrences</summary>
-
-    text = added_inline [ 0 ]
-    spans = added_inline [ 1 ]
-    links = added_inline [ 2 ]
-    line_styles = _md_add_line_style ( line_styles , added_inline [ 3 ] , added_inline [ 4 ] , "list" )
-    continue
-    end if
-
-- [`src/ui/markdown.ml:676`](File-src-ui-markdown-ml-707379131.md)
-- [`src/ui/markdown.ml:687`](File-src-ui-markdown-ml-707379131.md)
 
 </details>
 

@@ -596,6 +596,7 @@ const ID_DEBUG_VARIABLES = 1115
 const ID_DEBUG_BREAKPOINTS = 1116
 /// Start a source-level session using compiler-emitted DWARF records.
 const ID_DEBUG_NATIVE = 1117
+const ID_DEBUG_NATIVE_LOCALS = 1776
 const ID_GIT_STATUS = 1120
 const ID_GIT_DIFF_WORKING = 1121
 const ID_GIT_DIFF_STAGED = 1122
@@ -613,6 +614,7 @@ const ID_GIT_FETCH = 1756
 const ID_GIT_PUSH = 1757
 const ID_GIT_MERGE = 1758
 const ID_GIT_REBASE = 1759
+const ID_GIT_FORCE = 1775
 const ID_LAYOUT = 1760
 const ID_MINIMAP = 1761
 const ID_KEYS = 1762
@@ -2588,6 +2590,7 @@ function _create_menus()
   win.menu_item(file_menu, win.MF_SEPARATOR, 0, "")
   win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_START, "Start &Debugging\tCtrl+F6")
   win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_NATIVE, "Start Native Debugging\tCtrl+Shift+F6")
+  win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_NATIVE_LOCALS, "Start Native Debugging with Locals")
   win.menu_item(debug_menu, win.MF_STRING, ID_FILE_STOP, "Stop Debugging")
   win.menu_item(debug_menu, win.MF_SEPARATOR, 0, "")
   win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_TOGGLE_BREAKPOINT, "Toggle Breakpoint\tF9")
@@ -2636,6 +2639,8 @@ function _create_menus()
   win.menu_item(git_menu, win.MF_STRING, ID_GIT_PUSH, "Push Current Branch to Origin...")
   win.menu_item(git_menu, win.MF_STRING, ID_GIT_MERGE, "Merge Branch...")
   win.menu_item(git_menu, win.MF_STRING, ID_GIT_REBASE, "Rebase Current Branch...")
+  win.menu_item(git_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(git_menu, win.MF_STRING, ID_GIT_FORCE, "Force Push with Lease...")
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_EXIT, "E&xit")
 
   win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_UNDO, "&Undo\tCtrl+Z")
@@ -3897,7 +3902,8 @@ end function
 /// @param st Current IDE state.
 /// @param native Select the built-in source debugger.
 /// @param generated Include MiniGui sources for a generated application.
-function _debug_start(st, native = false, generated = false)
+/// @param snapshots Capture locals in a private native debug build.
+function _debug_start(st, native = false, generated = false, snapshots = false)
   if st.build_running then return _set_log(st, "A background process is already running. Stop it first.") end if
   tool = _debug_runner()
   if not fs.isFile(tool) then return _set_log(st, "MiniIDE debug runner was not found.") end if
@@ -3913,12 +3919,14 @@ function _debug_start(st, native = false, generated = false)
       if typeof(options) == "error" then return _set_log(st, "MiniGui: " + options.message) end if
       mode = "generate-debug"
       if native then mode = "generate-native" end if
+      if snapshots then mode = "generate-inspect" end if
       return _start_integration_job(st, mode, gui_build.generator(), options)
     end if
     entry = gui_build.generated(st.project)
   end if
   action = "probe"
   if native then action = "native" end if
+  if snapshots then action = "inspect" end if
   args = action + " " + build_service._q(st.project.root) + " " + build_service._q(entry) + " " + build_service._q(compiler)
   args = args + " --settings " + build_service._q(_debug_settings(st))
   if generated then args = args + " --include " + build_service._q(sdk.minigui()) end if
@@ -3947,6 +3955,7 @@ function _debug_start(st, native = false, generated = false)
   st.last_line_numbers_text = ""
   backend = "probe"
   if native then backend = "native" end if
+  if snapshots then backend = "native-snapshots" end if
   st = _record_event(st, "INFO", "debug", "starting backend=" + backend)
   return _start_integration_job(st, "debug", tool, args)
 end function
@@ -4384,6 +4393,7 @@ function _poll_build(st)
     if s.startsWith(finished_mode, "generate-") and exit_code == 0 then
       if finished_mode == "generate-debug" then return _debug_start(st, false, true) end if
       if finished_mode == "generate-native" then return _debug_start(st, true, true) end if
+      if finished_mode == "generate-inspect" then return _debug_start(st, true, true, true) end if
       return _compile_source(st, s.substr(finished_mode, 9, len(finished_mode) - 9))
     end if
     if finished_mode == "compile-run" and exit_code == 0 then
@@ -5987,9 +5997,9 @@ function _command_palette_ids()
     ID_LAYOUT, ID_MINIMAP, ID_KEYS, terminal.PANEL,
     ID_PANEL_CONSOLE, ID_PANEL_ACTIVITY, ID_PANEL_PROBLEMS, ID_PANEL_GIT, ID_PANEL_RESULTS, ID_PANEL_ASSISTANT,
     ID_FILE_OPEN_PROJECT, ID_FILE_QUICK_OPEN, ID_FILE_RECENT_FILES, ID_FILE_NEW_PROJECT, ID_DESIGNER, ID_NEW_FORM, ID_FILE_RELOAD, ID_FILE_CLOSE_TAB, ID_FILE_SAVE, ID_FILE_SAVE_ALL, ID_CTX_TAB_CLOSE_OTHERS, ID_CTX_TAB_CLOSE_ALL, ID_CTX_LOG_COPY, ID_CTX_LOG_SELECT_ALL, ID_CTX_LOG_CLEAR,
-    ID_FILE_CLEAN, ID_FILE_BUILD, ID_FILE_REBUILD, ID_FILE_RUN, ID_FILE_STOP, ID_FILE_TEST, ID_FILE_TEST_CURRENT, ID_FILE_TEST_RELATED, ID_FILE_TEST_SELECTED, ID_FILE_TEST_RERUN_FAILED, ID_DEBUG_START, ID_DEBUG_NATIVE, ID_DEBUG_TOGGLE_BREAKPOINT, ID_DEBUG_CONTINUE, ID_DEBUG_STEP, ID_DEBUG_OVER, ID_DEBUG_OUT, ID_DEBUG_INSPECT, ID_DEBUG_CONDITION, ID_DEBUG_STACK, ID_DEBUG_VARIABLES, ID_DEBUG_BREAKPOINTS, ID_PIXELS_VALIDATE, ID_PIXELS_PACK, ID_PIXELS_BUILD, ID_PIXELS_RUN, ID_PIXELS_CATALOG, ID_PIXELS_PREVIEW, ID_GIT_STATUS, ID_GIT_DIFF_WORKING, ID_GIT_DIFF_STAGED, ID_GIT_STAGE, ID_GIT_UNSTAGE, ID_GIT_COMMIT, ID_GIT_HISTORY,
+    ID_FILE_CLEAN, ID_FILE_BUILD, ID_FILE_REBUILD, ID_FILE_RUN, ID_FILE_STOP, ID_FILE_TEST, ID_FILE_TEST_CURRENT, ID_FILE_TEST_RELATED, ID_FILE_TEST_SELECTED, ID_FILE_TEST_RERUN_FAILED, ID_DEBUG_START, ID_DEBUG_NATIVE, ID_DEBUG_NATIVE_LOCALS, ID_DEBUG_TOGGLE_BREAKPOINT, ID_DEBUG_CONTINUE, ID_DEBUG_STEP, ID_DEBUG_OVER, ID_DEBUG_OUT, ID_DEBUG_INSPECT, ID_DEBUG_CONDITION, ID_DEBUG_STACK, ID_DEBUG_VARIABLES, ID_DEBUG_BREAKPOINTS, ID_PIXELS_VALIDATE, ID_PIXELS_PACK, ID_PIXELS_BUILD, ID_PIXELS_RUN, ID_PIXELS_CATALOG, ID_PIXELS_PREVIEW, ID_GIT_STATUS, ID_GIT_DIFF_WORKING, ID_GIT_DIFF_STAGED, ID_GIT_STAGE, ID_GIT_UNSTAGE, ID_GIT_COMMIT, ID_GIT_HISTORY,
     ID_GIT_VISUAL, ID_GIT_STAGED_VIEW, ID_GIT_BRANCHES, ID_GIT_BROWSER, ID_GIT_CONFLICTS, ID_GIT_RESOLVED,
-    ID_GIT_FETCH, ID_GIT_PUSH, ID_GIT_MERGE, ID_GIT_REBASE,
+    ID_GIT_FETCH, ID_GIT_PUSH, ID_GIT_MERGE, ID_GIT_REBASE, ID_GIT_FORCE,
     ID_EDIT_UNDO, ID_EDIT_REDO, ID_EDIT_CUT, ID_EDIT_COPY, ID_EDIT_PASTE, ID_EDIT_FIND, ID_EDIT_FIND_NEXT, ID_EDIT_SELECT_ALL, ID_EDIT_RENAME_SYMBOL, ID_EXTRACT_VARIABLE, ID_EXTRACT_FUNCTION, ID_ORGANIZE_IMPORTS, ID_EDIT_COMPLETE, ID_EDIT_FORMAT,
     gestures.REPLACE, gestures.PROJECT_FIND, gestures.PROJECT, gestures.COMMENT, gestures.NEXT, gestures.COLUMN_DOWN, gestures.SPLIT,
     hints.QUICK_FIX, hints.PROBLEMS, ID_RELOAD_DISK, ID_RESTORE_PREVIOUS,
@@ -8823,7 +8833,7 @@ end function
 function _git_workbench(st, id)
   st = _sync_active_tab(st)
   file = _git_selected_file(st)
-  if id == ID_GIT_FETCH or id == ID_GIT_PUSH then
+  if id == ID_GIT_FETCH or id == ID_GIT_PUSH or id == ID_GIT_FORCE then
     if st.build_running then return _set_log(st, "Wait for the current job to finish.") end if
     action = "fetch"
     question = "Fetch the current branch from origin? Local files will stay unchanged."
@@ -8831,8 +8841,16 @@ function _git_workbench(st, id)
       action = "push"
       question = "Publish local commits to origin? Unsaved or uncommitted changes stay local."
     end if
+    if id == ID_GIT_FORCE then
+      action = "force"
+      question = "Replace the remote branch history? Commits missing from your local branch will be removed from the remote branch."
+    end if
     target = workbench.query(st,["destination",action])
     if not target[0] then return _set_log(st,target[1]) end if
+    if id == ID_GIT_FORCE then
+      options = [["Cancel and keep the remote history","cancel"],["Replace the branch only if the remote commit is unchanged","replace"]]
+      if choices.pick(st,"Force push with lease",options,"Review") != "replace" then return st end if
+    end if
     if not choices.confirm(st.hwnd,"Git " + action,question + "\n\n" + target[1]) then return st end if
     name = "miniide_git"
 #if TARGET_OS == "windows"
@@ -9064,10 +9082,11 @@ function _perform_command(st, id)
   if id == ID_GIT_STAGE then return _git_stage_selected(st) end if
   if id == ID_GIT_UNSTAGE then return _git_unstage_selected(st) end if
   if id == ID_GIT_COMMIT then return _git_commit_dialog(st) end if
-  if id >= ID_GIT_VISUAL and id <= ID_GIT_REBASE then return _git_workbench(st, id) end if
+  if (id >= ID_GIT_VISUAL and id <= ID_GIT_REBASE) or id == ID_GIT_FORCE then return _git_workbench(st, id) end if
   if id == ID_GIT_HISTORY then return _git_show_history(st) end if
   if id == ID_DEBUG_START then return _debug_start(st) end if
   if id == ID_DEBUG_NATIVE then return _debug_start(st, true) end if
+  if id == ID_DEBUG_NATIVE_LOCALS then return _debug_start(st, true, false, true) end if
   if id == ID_DEBUG_TOGGLE_BREAKPOINT then return _debug_toggle_breakpoint(st) end if
   if id == ID_DEBUG_CONTINUE then return _debug_resume(st, "continue") end if
   if id == ID_DEBUG_STEP then return _debug_resume(st, "step") end if

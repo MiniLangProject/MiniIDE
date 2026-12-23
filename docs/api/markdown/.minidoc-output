@@ -12,6 +12,7 @@ File-src-debug-instrument-ml-1009905042.md
 File-src-debug-native-ml-1120378396.md
 File-src-debug-probe-ml-381761435.md
 File-src-debug-session-ml-1698829509.md
+File-src-debug-snapshots-ml-1357334614.md
 File-src-debug-trace-ml-1882382678.md
 File-src-debug-values-ml-458686383.md
 File-src-designer-catalog-ml-1832282030.md
@@ -40,6 +41,8 @@ File-src-git-remote-graph-ml-424814521.md
 File-src-git-remote-http-ml-1200311369.md
 File-src-git-remote-ml-1276268632.md
 File-src-git-remote-pack-ml-1573750810.md
+File-src-git-remote-ssh-ml-2021327367.md
+File-src-git-remote-ssh-pipe-ml-1895203288.md
 File-src-git-remote-wire-ml-1628816254.md
 File-src-git-repository-ml-1206298382.md
 File-src-git-status-ml-2032609028.md
@@ -93,6 +96,7 @@ Package-debug-instrument-1629776779.md
 Package-debug-native-1203536973.md
 Package-debug-probe-1131379724.md
 Package-debug-session-442689926.md
+Package-debug-snapshots-930154087.md
 Package-debug-trace-1494818047.md
 Package-debug-values-464116264.md
 Package-designer-catalog-1792068789.md
@@ -121,6 +125,8 @@ Package-git-remote-237022669.md
 Package-git-remote-graph-804662494.md
 Package-git-remote-http-1632816190.md
 Package-git-remote-pack-264102191.md
+Package-git-remote-ssh-2079496612.md
+Package-git-remote-ssh-pipe-585325213.md
 Package-git-remote-wire-840805731.md
 Package-git-repository-197228483.md
 Package-git-status-1111870217.md
@@ -181,8 +187,10 @@ Type-debug-dwarf-routine-504662828.md
 Type-debug-dwarf-row-970594968.md
 Type-debug-gdb-mi-739841395.md
 Type-debug-instrument-source-168722234.md
+Type-debug-native-plan-1593544294.md
 Type-debug-session-state-96576413.md
 Type-debug-trace-target-1564971814.md
+Type-debug-trace-worker-443236777.md
 Type-designer-form-form-1090092516.md
 Type-editor-buffer-textbuffer-122221611.md
 Type-editor-pattern-op-58134229.md

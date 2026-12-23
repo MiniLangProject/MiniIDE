@@ -2,7 +2,7 @@
 
 [Home](README.md) · [Files](Files.md)
 
-Fetch and fast-forward push for the current branch and its origin tracking ref.
+Fetch, ordinary push and explicit force-with-lease for the current branch.
 
 Package: [`git.remote`](Package-git-remote-237022669.md)
 
@@ -14,6 +14,7 @@ Reachable from entry: **yes**
 - `commit.ml` as `commit` → [src/git/commit.ml](File-src-git-commit-ml-443927633.md)
 - `remote_graph.ml` as `graph` → [src/git/remote_graph.ml](File-src-git-remote-graph-ml-424814521.md)
 - `remote_http.ml` as `http` → [src/git/remote_http.ml](File-src-git-remote-http-ml-1200311369.md)
+- `remote_ssh.ml` as `ssh` → [src/git/remote_ssh.ml](File-src-git-remote-ssh-ml-2021327367.md)
 - `remote_wire.ml` as `wire` → [src/git/remote_wire.ml](File-src-git-remote-wire-ml-1628816254.md)
 - `repository.ml` as `repository` → [src/git/repository.ml](File-src-git-repository-ml-1206298382.md)
 - `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
@@ -36,22 +37,24 @@ function _address(repo, action)
 | `action` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L17)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L18)
 
-<a id="function-function-git-remote-display-function-display-head-url-src-git-remote-ml-177299894"></a>
+<a id="function-function-git-remote-display-function-display-head-url-action-prior-src-git-remote-ml-1923830848"></a>
 ### _display
 
 ```ml
-function _display(head, url)
+function _display(head, url, action, prior)
 ```
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `head` | `dynamic` | — |  |
 | `url` | `dynamic` | — |  |
+| `action` | `dynamic` | — |  |
+| `prior` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L56)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L61)
 
 <a id="function-function-git-remote-head-function-head-repo-src-git-remote-ml-1192846711"></a>
 ### _head
@@ -65,7 +68,7 @@ function _head(repo)
 | `repo` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L48)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L53)
 
 <a id="function-function-git-remote-local-function-local-path-action-src-git-remote-ml-2050587470"></a>
 ### _local
@@ -80,7 +83,7 @@ function _local(path, action)
 | `action` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L70)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L83)
 
 <a id="function-function-git-remote-publish-function-publish-repo-name-old-tip-src-git-remote-ml-729076414"></a>
 ### _publish
@@ -97,7 +100,7 @@ function _publish(repo, name, old, tip)
 | `tip` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L103)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L120)
 
 <a id="function-function-git-remote-ref-function-ref-repo-name-src-git-remote-ml-2124580620"></a>
 ### _ref
@@ -112,7 +115,7 @@ function _ref(repo, name)
 | `name` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L94)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L111)
 
 <a id="function-function-git-remote-transfer-function-transfer-repo-url-head-action-prior-src-git-remote-ml-169364856"></a>
 ### _transfer
@@ -130,7 +133,7 @@ function _transfer(repo, url, head, action, prior)
 | `prior` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L110)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L127)
 
 <a id="function-function-git-remote-destination-function-destination-repo-action-src-git-remote-ml-2053358639"></a>
 ### destination
@@ -144,10 +147,10 @@ Describe the origin destination for a user confirmation.
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `repo` | `dynamic` | — | Open source repository. |
-| `action` | `dynamic` | — | Either fetch or push. |
+| `action` | `dynamic` | — | Fetch, push, or force with a lease. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L65)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L75)
 
 <a id="function-function-git-remote-sync-function-sync-repo-action-confirmed-src-git-remote-ml-94370617"></a>
 ### sync
@@ -161,8 +164,8 @@ Fetch or push the current branch, retaining the local checkout and index.
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `repo` | `dynamic` | — | Open worktree repository. |
-| `action` | `dynamic` | — | Either fetch or push. |
+| `action` | `dynamic` | — | Fetch, push, or force with a lease. |
 | `confirmed` | `dynamic` | <code>&#34;&#34;</code> | Reviewed destination from the confirmation dialog for pushes. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L132)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/remote.ml#L150)

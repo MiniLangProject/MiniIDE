@@ -27,7 +27,7 @@ build_test() {
     --target linux-x64 --no-object-pipeline
 }
 export MINIIDE_STATE_DIR="$temp/state"
-for name in logging commands symbols git_hash git_deflate modern session editor designer editor_tools terminal git_workbench git_integrate git_remote; do
+for name in logging commands symbols git_hash git_deflate modern session editor designer editor_tools terminal git_workbench git_integrate git_remote git_ssh; do
   build_test "$name"
   mkdir -p "$temp/$name"
   if [[ $name == designer ]]; then
@@ -80,5 +80,6 @@ bash tests/designer_linux.sh
 bash tests/session_linux.sh
 bash tests/gui_project_linux.sh "$temp/GUI fixture/FormDemo"
 bash tests/debugger_linux.sh
+bash tests/debugger_linux.sh --native-locals
 bash tests/refactor_linux.sh
 bash tests/workspace_linux.sh

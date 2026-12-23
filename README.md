@@ -95,8 +95,10 @@ The native search engine supports literals, multiline anchors, word boundaries,
 character classes, alternation, capturing groups, greedy and lazy repetitions,
 and numbered backreferences in search and replacement (`\1` to `\9`).
 Use `(?=...)` and `(?!...)` for lookahead or `(?<=...)` and `(?<!...)` for
-fixed-width lookbehind. For example, `(?<=let )\w+(?= =)` selects the name
-in `let total = 42`. Case folding covers ASCII. The editor limits
+variable-length lookbehind. For example, `(?<=let\s+)\w+(?=\s*=)` selects
+the name after one or more spaces in `let   total = 42`. Lookbehind supports
+alternatives of different lengths, greedy and lazy repetitions, nested
+assertions and captures. Case folding covers ASCII. The editor limits
 the cost of backtracking and previews up to 500 matches.
 
 ## Code assistance
@@ -318,6 +320,11 @@ through its MiniLang repository modules. Comparisons support UTF-8 text up to
 - **Push Current Branch to Origin** asks you to review the branch, commit and
   destination before publishing committed changes. It creates a new branch or
   fast-forwards the existing branch. MiniIDE refuses to overwrite divergent history.
+- **Force Push with Lease** publishes a rewritten branch after an explicit review.
+  Fetch first and check the remote commits before replacing them. The dialog
+  shows both commit IDs. A changed local tip, changed tracking ref, changed
+  destination or mismatched server tip cancels the update. The server checks
+  the old tip when applying the update. Unconditional force push is unavailable.
 - **Merge Branch** integrates a selected local or origin branch. A fast-forward
   advances the current branch. Divergent histories produce a two-parent commit.
 - **Rebase Current Branch** replays up to 500 unsigned, linear local commits on
@@ -348,10 +355,18 @@ and restores its backups if the update fails. Filters, hooks, reflogs, checkout
 of symlinks or submodules, and index version 4 are outside this implementation.
 
 The worker `miniide_git` supports an existing `origin` in the repository
-configuration. Use a local directory, a local `file:///` URL or the final
-Smart HTTPS URL. Local pushes require a bare repository. SSH, URL redirects,
-embedded credentials and force pushes are unsupported. Transfers are limited
+configuration. Use a local directory, a local `file:///` URL, the final
+Smart HTTPS URL or an SSH remote. Local pushes require a bare repository.
+URL redirects and embedded passwords are unsupported. Transfers are limited
 to 100,000 objects and 128 MiB of unpacked data.
+
+SSH remotes such as `git@github.com:team/project.git` or
+`ssh://git@example.org:2222/srv/project.git` use the system OpenSSH client.
+Verify the host key and provision it in your known hosts before connecting.
+Use a default identity or a key loaded into your SSH agent. MiniIDE requires
+public-key authentication, disables interactive prompts and forwarding, and
+ignores SSH configuration files. Specify the actual host, user and port.
+Repository paths must use portable ASCII names without shell syntax.
 
 Public fetches need no credentials. For HTTPS Basic authentication, set
 `MINIIDE_GIT_URL` to the exact origin URL without a trailing slash,
@@ -406,12 +421,18 @@ The flag requires an unpacked build.
 **Debug > Start Debugging** (`Ctrl+F6`) builds an instrumented copy of
 the project. **Debug > Start Native Debugging** (`Ctrl+Shift+F6`) compiles
 with `--debug-info` and reads DWARF source lines directly from the x64 binary.
-Both modes support generated
-MiniGui entry points and use `build/miniide-debug/` for the debug executable,
-control files and inspection snapshots. The native mode follows the initial
-thread and uses up to four hardware breakpoints at the first instruction
-mapped to each selected line. Stepping through external routines can be slow.
-Use the instrumented mode for local values, watches and additional breakpoints.
+The debugger follows the initial thread and worker threads. A breakpoint
+covers every address mapped to the selected line, including unrolled loops.
+Above four locations the debugger switches to instruction tracing, which
+can slow execution. Running threads apply breakpoint changes at the next stop.
+
+**Debug > Start Native Debugging with Locals** also captures local values for
+watches and conditions. The compiler currently omits local-variable locations
+from DWARF. This mode compiles a private source copy with snapshot calls and
+uses the native debugger to stop the corresponding thread. The original source
+files stay unchanged. Choose ordinary native debugging for an uninstrumented build.
+All modes support generated MiniGui entry points and use `build/miniide-debug/`
+for the debug executable, control files and inspection snapshots.
 The runner retains an optional `gdb` command for compatibility.
 
 | Shortcut | Action |

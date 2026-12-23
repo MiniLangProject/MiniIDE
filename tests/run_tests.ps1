@@ -1367,7 +1367,7 @@ try {
   Step "diagnostic logging" { Test-DiagnosticLogging }
   Step "command palette" { Test-CommandPalette }
   Step "symbols and syntax" { Test-Symbols }
-  foreach ($area in @("modern", "session", "editor", "designer", "intellisense", "gui_project", "terminal", "editor_tools", "git_workbench", "git_remote", "git_integrate", "debugger", "language_tools")) {
+  foreach ($area in @("modern", "session", "editor", "designer", "intellisense", "gui_project", "terminal", "editor_tools", "git_workbench", "git_remote", "git_integrate", "git_ssh", "debugger", "language_tools")) {
     Step "$area regression" {
       $testExe = Join-Path $Root "build\${area}_test.exe"
       $fixture = Join-Path $TempRoot $area

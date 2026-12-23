@@ -1,17 +1,37 @@
 // SPDX-License-Identifier: Apache-2.0
 //! x64 execution breakpoints for a debuggee created by this runner.
-//! Only the initial thread of the just-built program participates.
+//! Keep execution state separately for every thread of the launched program.
 package debug.trace
 import std.bytes as by
 import std.process as proc
 import std.time as time
+import std.ds.hashmap as hm
 import "platform/child.ml" as child
 import "debug/session.ml" as session
 
 /// @internal
 struct Target
-  job, pid, thread, tid, slide, regs, pc, sp, initial, stepping, event, poll,
+  job, pid, thread, tid, slide, regs, pc, sp, initial, event, poll, workers, active,
 end struct
+
+/// @internal
+struct Worker
+  handle, stepping, generation, temporary,
+end struct
+
+/// @internal
+function _select(t,tid)
+  t.tid = tid
+  t.active = t.workers.get(tid)
+  _require(typeof(t.active) == "struct")
+  t.thread = t.active.handle
+end function
+
+/// @internal
+function _add(t,tid,handle)
+  t.workers.set(tid,Worker(handle,false,-1,false))
+  _select(t,tid)
+end function
 
 /// @internal
 function _require(ok)
@@ -42,30 +62,46 @@ end function
 /// @internal
 function start(state, output, args, image)
   job = child.start(state.root,proc.executablePath(),["--trace-child",output]+args,true)
-  return Target(job,job.pid,0,0,0,bytes(216,0),0,0,true,false,bytes(4,0),0)
+  t = Target(job,job.pid,0,0,0,bytes(216,0),0,0,true,bytes(4,0),0,hm.HashMap.new(),void)
+  _add(t,job.pid,0)
+  return t
 end function
 
 /// @internal
 function _wait(t)
-  rc = child.waitpid(t.pid,t.event,1)
+  // The standalone runner has just one process child, created above. Observe
+  // all its threads, including initial stops delivered before the clone event.
+  rc = child.waitpid(-1,t.event,0x40000001)
   if rc == 0 then return "wait" end if
-  _require(rc == t.pid)
+  _require(rc > 0)
   if t.event[0] != 127 then
+    if rc != t.pid then t.workers.remove(rc); return "wait" end if
     t.job.code = t.event[1]
     if t.event[0] != 0 then t.job.code = 128 + (t.event[0] & 127) end if
     return "exit"
   end if
   signal = t.event[1]
+  if signal == 19 and not t.workers.has(rc) then
+    _add(t,rc,0)
+    return "worker"
+  end if
+  _select(t,rc)
+  if signal == 5 and t.event[2] == 3 then
+    resume(t,void,t.active.stepping)
+    return "wait"
+  end if
   if signal != 5 then
-    _require(traceOp(7,t.pid,0,signal) == 0)
+    request = 7
+    if t.active.stepping then request = 9 end if
+    _require(traceOp(request,t.tid,0,signal) == 0)
     return "wait"
   end if
   if t.initial then
-    _require(traceOp(0x4200,t.pid,0,0x100000) == 0) // PTRACE_O_EXITKILL
+    _require(traceOp(0x4200,t.pid,0,0x100008) == 0) // EXITKILL | TRACECLONE
     t.initial = false
     return "start"
   end if
-  _require(registers(12,t.pid,0,t.regs) == 0)
+  _require(registers(12,t.tid,0,t.regs) == 0)
   t.pc = by.readU64LE(t.regs,128)
   t.sp = by.readU64LE(t.regs,152)
   return "line"
@@ -74,12 +110,13 @@ end function
 /// @internal
 function _debugReg(t, slot, value)
   // offsetof(struct user, u_debugreg[slot]) on Linux x86-64.
-  _require(traceOp(6,t.pid,848+8*slot,value) == 0)
+  _require(slot >= 0 and slot <= 7 and traceOp(6,t.tid,848+8*slot,value) == 0)
 end function
 
 /// @internal
 function resume(t, sites, stepping)
   if typeof(sites) == "array" then
+    _require(len(sites) <= 4)
     _debugReg(t,7,0)
     mask = 0
     i = 0
@@ -92,17 +129,29 @@ function resume(t, sites, stepping)
   end if
   request = 7
   if stepping then request = 9 end if
-  t.stepping = stepping
-  _require(traceOp(request,t.pid,0,0) == 0)
+  t.active.stepping = stepping
+  _require(traceOp(request,t.tid,0,0) == 0)
 end function
 
 /// @internal
 function returnPC(t, address)
-  return traceOp(2,t.pid,address,0)
+  return traceOp(2,t.tid,address,0)
 end function
 
 /// @internal
 function close(t)
+  // Linux reports the thread-group leader's death only after the tracer
+  // has collected all worker exits. Waiting for the leader alone deadlocks
+  // when Stop was pressed while a worker held a breakpoint.
+  if t.job.code < 0 then
+    child.kill(t.pid,9)
+    while true
+      tid = child.waitpid(-1,t.event,0x40000000)
+      if tid < 0 then break end if
+      if tid == t.pid and t.event[0] != 127 then break end if
+    end while
+    t.job.code = 1
+  end if
   child.close(t.job)
 end function
 #else
@@ -145,7 +194,7 @@ end function
 /// @internal
 function start(state,output,args,image)
   job = child._start(state.root,output,args,true,true)
-  return Target(job,0,0,0,-image.base,bytes(1232,0),0,0,true,false,bytes(176,0),0)
+  return Target(job,0,0,0,-image.base,bytes(1232,0),0,0,true,bytes(176,0),0,hm.HashMap.new(),void)
 end function
 
 /// @internal
@@ -160,17 +209,19 @@ function _wait(t)
   tid = by.readU32LE(t.event,8)
   status = 0x10002
   if kind == 3 then
-    t.tid = tid
-    t.thread = by.readU64LE(t.event,32)
+    _add(t,tid,by.readU64LE(t.event,32))
     t.slide = t.slide+by.readU64LE(t.event,40)
   end if
+  if kind == 2 then _add(t,tid,by.readU64LE(t.event,16)) end if
+  if kind == 4 then t.workers.remove(tid) end if
   if kind == 3 or kind == 6 then
     file = by.readU64LE(t.event,16)
     if file != 0 then child.CloseHandle(file) end if
   end if
-  if kind == 3 then
+  if kind == 3 or kind == 2 then
     by.writeU32LE(t.regs,48,0x100011)
     _context(t,false)
+    if kind == 2 then return "worker" end if
     return "start"
   end if
   if kind == 5 then
@@ -180,12 +231,13 @@ function _wait(t)
   end if
   if kind == 1 then
     exception = by.readU32LE(t.event,16)
-    if tid == t.tid and exception == 0x80000003 and t.initial then
+    if exception == 0x80000003 and t.initial then
       t.initial = false
       _require(ContinueDebugEvent(t.pid,tid,status))
       return "wait"
     end if
-    if tid == t.tid and exception == 0x80000004 then
+    if t.workers.has(tid) and exception == 0x80000004 then
+      _select(t,tid)
       // CONTEXT_CONTROL | CONTEXT_DEBUG_REGISTERS on AMD64.
       by.writeU32LE(t.regs,48,0x100011)
       _context(t,false)
@@ -203,6 +255,7 @@ end function
 /// @internal
 function resume(t,sites,stepping)
   if typeof(sites) == "array" then
+    _require(len(sites) <= 4)
     mask = 0
     i = 0
     for each pc in sites
@@ -218,7 +271,7 @@ function resume(t,sites,stepping)
   // Resume flag prevents immediately re-triggering the same execution breakpoint.
   by.writeU32LE(t.regs,68,flags | 0x10000)
   _context(t,true)
-  t.stepping = stepping
+  t.active.stepping = stepping
   if not ContinueDebugEvent(t.pid,t.tid,0x10002) then return error(7908,"Resume failed ("+GetLastError()+")") end if
 end function
 
@@ -244,7 +297,7 @@ end function
 /// @internal
 function wait(t,state)
   while true
-    if t.poll == 0 or not t.stepping then
+    if t.poll == 0 or t.active is void or not t.active.stepping then
       session.drain(t.job)
       if session.read(state.control) == "stop" then return "stop" end if
     end if
@@ -252,7 +305,7 @@ function wait(t,state)
     event = _wait(t)
     if event != "wait" then return event end if
 #if TARGET_OS == "linux"
-    if not t.stepping then time.sleep(5) end if
+    if not t.active.stepping then time.sleep(3) end if
 #endif
   end while
 end function

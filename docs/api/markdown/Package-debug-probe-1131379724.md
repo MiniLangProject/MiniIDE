@@ -9,4 +9,4 @@
 ## Symbols
 
 - [`debug.probe._readers`](File-src-debug-probe-ml-381761435.md#function-function-debug-probe-readers-function-readers-layouts-src-debug-probe-ml-1037226190) — function
-- [`debug.probe.source`](File-src-debug-probe-ml-381761435.md#function-function-debug-probe-source-function-source-dir-layouts-src-debug-probe-ml-1455938835) — function
+- [`debug.probe.source`](File-src-debug-probe-ml-381761435.md#function-function-debug-probe-source-function-source-dir-layouts-snapshots-false-src-debug-probe-ml-1647978434) — function

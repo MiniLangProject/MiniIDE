@@ -29,17 +29,18 @@ function _readers(layouts)
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/probe.ml#L8)
 
-<a id="function-function-debug-probe-source-function-source-dir-layouts-src-debug-probe-ml-1455938835"></a>
+<a id="function-function-debug-probe-source-function-source-dir-layouts-snapshots-false-src-debug-probe-ml-1647978434"></a>
 ### source
 
 ```ml
-function source(dir, layouts)
+function source(dir, layouts, snapshots = false)
 ```
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `dir` | `dynamic` | — |  |
 | `layouts` | `dynamic` | — |  |
+| `snapshots` | `dynamic` | <code>false</code> |  |
 
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/debug/probe.ml#L28)
