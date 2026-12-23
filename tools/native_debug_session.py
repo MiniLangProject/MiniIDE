@@ -18,6 +18,8 @@ import threading
 import time
 from pathlib import Path
 
+from debug_values import Inspector, check_condition, primitive
+
 
 FIELD = re.compile(r'([A-Za-z][A-Za-z0-9_-]*)="((?:\\.|[^"\\])*)"')
 FRAME = re.compile(r'frame=\{([^}]*)\}')
@@ -168,6 +170,29 @@ def stack_at_stop(gdb: GdbMi, project: Path, stopped: str) -> tuple[str, int, st
     return filename, line, function, stack
 
 
+def native_locals(gdb: GdbMi):
+    """Report scalar MI values only when the compiler emits local symbols."""
+    response = gdb.request("-stack-list-variables --simple-values")
+    values = {}
+    if "^done" not in response:
+        return values
+    for raw in re.findall(r"\{([^{}]+)\}", response):
+        item = fields(raw)
+        name = item.get("name")
+        value = item.get("value", "")
+        if not name or not value:
+            continue
+        try:
+            if value.startswith("0x"):
+                values[name] = primitive(int(value, 16))
+            else:
+                values[name] = primitive(json.loads(value))
+        except (ValueError, TypeError):
+            if len(value) <= 1024:
+                values[name] = primitive(value)
+    return values
+
+
 def breakpoint_keys(path: Path) -> set[str]:
     if not path.exists():
         return set()
@@ -203,7 +228,8 @@ def compile_debug(project: Path, entry: Path, compiler: Path, includes: list[Pat
     compiler_root = compiler.parent if compiler.suffix.lower() == ".py" else compiler.parent.parent
     command += [str(entry), str(output), "-I", str(compiler_root)]
     for include in includes:
-        command += ["-I", str(include.resolve())]
+        if include.is_dir():
+            command += ["-I", str(include.resolve())]
     command += ["--target", "linux-x64"] if sys.platform.startswith("linux") else ["--subsystem", "console"]
     command += ["--keep-going", "--max-errors", "80", "--debug-info"]
     if pdb and sys.platform == "win32":
@@ -219,7 +245,7 @@ def compile_debug(project: Path, entry: Path, compiler: Path, includes: list[Pat
     return output
 
 
-def debug_project(project: Path, entry: Path, compiler: Path, includes: list[Path], args: list[str], pdb: bool, gdb_path: str | None) -> int:
+def debug_project(project: Path, entry: Path, compiler: Path, includes: list[Path], args: list[str], pdb: bool, gdb_path: str | None, settings=None) -> int:
     project = project.resolve()
     entry = entry.resolve()
     compiler = compiler.resolve()
@@ -234,10 +260,12 @@ def debug_project(project: Path, entry: Path, compiler: Path, includes: list[Pat
     control = project / "build" / "miniide-debug" / "control.txt"
     breakpoints = project / "build" / "miniide-debug" / "breakpoints.txt"
     control.write_text("paused", encoding="utf-8")
+    inspector = Inspector(control.parent, settings)
     gdb = GdbMi(gdb_executable, project)
     installed: dict[str, str] = {}
     sequence = 0
     running = False
+    last_action = "step"
     try:
         for command in ("-gdb-set pagination off", "-gdb-set confirm off",
                         "-file-exec-and-symbols " + mi_quote(str(output)),
@@ -271,10 +299,31 @@ def debug_project(project: Path, entry: Path, compiler: Path, includes: list[Pat
                 return result
             filename, number, function, stack = stack_at_stop(gdb, project, line)
             if filename and number:
+                values = native_locals(gdb)
+                note = ""
+                if reason == "breakpoint-hit" and last_action == "continue":
+                    # GDB can move a breakpoint on a brace to the next executable line.
+                    ident = fields(line).get("bkptno")
+                    key = next((k for k, v in installed.items() if v == ident), f"{filename}:{number}")
+                    stop, note = check_condition(inspector.settings, key, values)
+                    if not stop:
+                        response = gdb.request("-exec-continue")
+                        if "^error" in response:
+                            raise RuntimeError("GDB: " + fields(response).get("msg", response))
+                        continue
+                if not values:
+                    note = (note + " No native locals. Use Start Debugging for probe values.").strip()
+                details = inspector.pause(values, note)
                 sequence += 1
-                print(f"MINIIDE_DEBUG_BREAK\t{sequence}\t{filename}\t{number}\t{function}\t{stack}\tNative symbols contain no local-variable values.", flush=True)
+                print(f"MINIIDE_DEBUG_BREAK\t{sequence}\t{filename}\t{number}\t{function}\t{stack}\t{details}", flush=True)
             else:
                 print("MINIIDE_DEBUG_SKIP\tnative stop without a project source line", flush=True)
+                if reason == "signal-received":
+                    raise RuntimeError("GDB stopped outside project code after a signal")
+                response = gdb.request("-exec-continue")
+                if "^error" in response:
+                    raise RuntimeError("GDB: " + fields(response).get("msg", response))
+                continue
             if reason == "signal-received":
                 print("MINIIDE_DEBUG_SIGNAL\t" + fields(line).get("signal-name", "unknown"), flush=True)
             while not running:
@@ -282,10 +331,17 @@ def debug_project(project: Path, entry: Path, compiler: Path, includes: list[Pat
                 if command == "stop":
                     print("MINIIDE_DEBUG_EXIT\t1", flush=True)
                     return 1
-                if command in ("step", "continue"):
+                inspector.refresh()
+                actions = {"step": "-exec-step", "continue": "-exec-continue",
+                           "over": "-exec-next", "out": "-exec-finish"}
+                if command in actions:
+                    last_action = command
                     sync_breakpoints(gdb, project, breakpoints, installed)
                     control.write_text("running", encoding="utf-8")
-                    response = gdb.request("-exec-step" if command == "step" else "-exec-continue")
+                    inspector.clear()
+                    response = gdb.request(actions[command])
+                    if command == "out" and "^error" in response and "outermost" in response:
+                        response = gdb.request("-exec-continue")
                     if "^error" in response:
                         raise RuntimeError("GDB: " + fields(response).get("msg", response))
                     running = True
@@ -293,6 +349,7 @@ def debug_project(project: Path, entry: Path, compiler: Path, includes: list[Pat
                 time.sleep(0.03)
     finally:
         gdb.close()
+        inspector.clear()
 
 
 def main() -> int:
@@ -305,10 +362,11 @@ def main() -> int:
     parser.add_argument("--run-args", default="")
     parser.add_argument("--pdb", action="store_true")
     parser.add_argument("--gdb")
+    parser.add_argument("--settings", type=Path)
     options = parser.parse_args()
     try:
         return debug_project(options.project, options.entry, options.compiler, options.include,
-                             [*options.arg, *shlex.split(options.run_args)], options.pdb, options.gdb)
+                             [*options.arg, *shlex.split(options.run_args)], options.pdb, options.gdb, options.settings)
     except Exception as exc:
         print(f"MINIIDE_DEBUG_ERROR\t{type(exc).__name__}: {exc}", flush=True)
         return 2

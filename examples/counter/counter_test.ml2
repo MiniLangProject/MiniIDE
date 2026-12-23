@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+import "basket.ml2" as basket;
+
+bool testBasket()
+{
+    return basket.adjust(5, 1) == 6 && basket.adjust(0, -1) == 0 && basket.adjust(99, 1) == 99;
+}
+
+int main(dynamic args)
+{
+    if (!testBasket()) { return 1; }
+    print("Basket limits OK");
+    return 0;
+}

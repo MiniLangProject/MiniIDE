@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+package basket;
+
+/// Keep the number of items between zero and the basket capacity.
+int adjust(int current, int delta)
+{
+    int next = current + delta;
+    if (next < 0) { return 0; }
+    if (next > 99) { return 99; }
+    return next;
+}

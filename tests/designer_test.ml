@@ -2,6 +2,8 @@
 import "designer/form.ml" as form
 import std.fs as fs
 import std.json as json
+import std.string as s
+import "designer/catalog.ml" as catalog
 
 function main(args)
   if len(args) < 1 then return 99 end if
@@ -41,7 +43,7 @@ function main(args)
   if form.save(d,"") == "" then return 12 end if
   if fs.readAllText(f.path) != f.original then return 24 end if
   if form.save(form.blank(f.root), "../escape") == "" then return 25 end if
-  d.layout.set("type", "Grid")
+  d.layout.set("type", "UnknownLayout")
   unsupported = try(form.parse(f.root, f.path, json.stringify(d.document)))
   if typeof(unsupported) != "error" then return 26 end if
   if len(args) > 1 then
@@ -54,6 +56,32 @@ function main(args)
     form.remove(hello, 2)
     if len(hello.layout.get("children")) != 3 then return 18 end if
   end if
+  if len(catalog.types()) != 53 then return 27 end if
+  tree = form.blank(args[0])
+  if not form.resize(tree, 960, 640) then return 28 end if
+  if form.add(tree, "Grid", 104, 120) != 0 then return 29 end if
+  if not form.align(tree, 0, 1) or form.box(tree,0)[0] != 330 then return 30 end if
+  if not form.enter(tree, 0) or not form.enter(tree, 0) then return 31 end if
+  if tree.layout.get("type") != "Grid" or not tree.stack then return 32 end if
+  if form.add(tree,"Button",0,0) != 0 or form.add(tree,"Button",0,0) != 1 then return 33 end if
+  if form.box(tree,1)[0] <= form.box(tree,0)[0] or form.box(tree,1)[1] != 0 then return 34 end if
+  if form.bind(tree.nodes[1],"textChanged","wrong") == "" then return 35 end if
+  if form.bind(tree.nodes[1],"click","onSecond") != "" then return 36 end if
+  if form.bind(tree.nodes[0],"click","") != "" or form.handler(tree.nodes[0],"click") != "" then return 37 end if
+  if form.bind(tree.window, "resized", "onResize") != "" then return 38 end if
+  if form.up(tree) != 0 or form.up(tree) != 0 then return 39 end if
+  if form.add(tree,"Button",100,500) != 1 or tree.nodes[1].get("id") != "button3" then return 40 end if
+  if form.save(tree,"nested") != "" then return 41 end if
+  nested = fs.readAllText(fs.joinPath(args[0], "nested.ml2"))
+  if s.indexOf(nested, "int onSecond(",0) < 0 or s.indexOf(nested, "int onResize(",0) < 0 then return 42 end if
+  if form.stubs(tree, nested, true) != "" then return 43 end if
+  if s.indexOf(form.stubs(tree, "", false), "function onResize(ui, event)",0) < 0 then return 44 end if
+  other = form.parse(tree.root, tree.path, fs.readAllText(tree.path))
+  if not form.enter(other,0) or not form.enter(other,0) or form.handler(other.nodes[1], "click") != "onSecond" then return 45 end if
+  for each style in catalog.layouts()
+    other.layout.set("type", style)
+    if len(form.box(other, 1)) != 4 then return 46 end if
+  end for
   print "Designer form tests OK"
   return 0
 end function

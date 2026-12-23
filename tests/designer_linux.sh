@@ -46,6 +46,20 @@ click 571 29
 click 655 29
 click 770 30
 click 770 30
+# Wrap a new Grid on Canvas, edit nested children, generate a handler, and align the panel.
+click 50 486
+drag 75 320 470 278
+click 296 556
+click 126 486
+click 78 120
+click 913 554
+click 77 163
+click 215 555
+click 215 555
+click 804 552
+click 764 27
+sleep .5
+click 760 28
 xdotool key ctrl+s
 for i in {1..100}; do test -f "$root/form.mson" && break; sleep .1; done
 python3 - "$root" <<'PY'
@@ -56,7 +70,14 @@ root = Path(sys.argv[1])
 doc = json.loads((root / "form.mson").read_text())
 assert doc["codeBehind"] == "form.ml2"
 assert "int onButtonClick(dynamic ui, dynamic event)" in (root / "form.ml2").read_text()
-[button] = doc["windows"][0]["layout"]["children"]
+[button,panel] = doc["windows"][0]["layout"]["children"]
+assert panel["type"] == "Panel" and panel["properties"]["x"] == 0
+[grid] = panel["children"]
+assert grid["type"] == "Grid"
+[second,label] = grid["children"]
+assert label["type"] == "Label"
+assert second["events"]["click"] == "on_button2_click"
+assert "int on_button2_click(" in (root / "form.ml2").read_text()
 assert button["type"] == "Button" and button["events"]["click"] == "onButtonClick"
 p = button["properties"]
 assert (p["x"], p["y"], p["text"]) == (156, 136, "Launch"), p
@@ -68,4 +89,4 @@ for i in {1..50}; do
 done
 if xdotool search --onlyvisible --name 'MiniGui Designer' >/dev/null; then exit 1; fi
 kill -0 "$pid"
-echo "MiniGui Designer GTK drag, edit, undo, preview and save OK"
+echo "MiniGui Designer GTK drag, undo, nested layout, events, alignment, preview and save OK"

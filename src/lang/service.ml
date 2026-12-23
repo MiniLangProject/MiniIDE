@@ -21,6 +21,7 @@ package lang.service
 import std.string as s
 import std.fs as fs
 import "lang/index.ml" as lang_index
+import "project/sdk.ml" as sdk
 import "project/project.ml" as project_model
 import "lang/syntax.ml" as syntax
 import "lang/symbols.ml" as symbols
@@ -369,7 +370,7 @@ function analyze_project_with_open_files(project, open_files, open_texts)
         if idx.imports[ri].file != path then retained_imports = retained_imports + [idx.imports[ri]] end if
       end for
     end if
-    refs = lang_index._scan_imports(project.root, path, project.import_paths, text)
+    refs = lang_index._scan_imports(project.root, path, sdk.source_paths(project), text)
     idx.imports = retained_imports + refs
     unresolved = []
     if len(idx.imports) > 0 then

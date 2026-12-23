@@ -81,6 +81,7 @@ static gboolean ide_key(W window, GdkEventKey *ev, N owner) {
   if (key >= 112 && key <= 123) return TRUE;
   if ((ev->state & GDK_MOD1_MASK) && key >= 37 && key <= 40) return TRUE;
   if ((ev->state & GDK_CONTROL_MASK) && key > 0 && key < 128) {
+    if (key == 'I' && (ev->state & GDK_SHIFT_MASK)) return TRUE;
     if (strchr("OESFGPT ZY", key)) return TRUE;
     if (focus && GTK_IS_TEXT_VIEW(focus) && gtk_text_view_get_editable(GTK_TEXT_VIEW(focus)))
       return strchr("XCVA", key) != NULL;

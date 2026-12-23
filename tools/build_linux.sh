@@ -20,6 +20,7 @@ cc -std=c11 -O2 -fPIC -shared -Wall native/linux/services.c \
 )
 if [[ ${1:-} != --native-only ]]; then
   python3 "$compiler/mlc_win64.py" "$compiler/tools/mlfmt.ml" "$out/mlfmt" -I "$compiler" --target linux-x64
+  python3 "$compiler/mlc_win64.py" "$gui/tools/minigui.ml" "$out/minigui" -I "$gui" -I "$compiler" --target linux-x64
   python3 "$compiler/mlc_win64.py" src/main.ml "$out/miniide" \
     -I src -I "$gui" -I "$compiler" --target linux-x64
 fi

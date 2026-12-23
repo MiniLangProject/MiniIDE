@@ -385,7 +385,7 @@ function Test-StaticWiring {
   Assert-True ($main.Contains("code inspections, or the last build log")) "Problems empty-state text must mention code inspections."
   Assert-True ($main.Contains("LIVE_DIAGNOSTICS_IDLE_MS")) "Live diagnostics must wait for editor idle."
   Assert-True ($main.Contains("_update_live_diagnostics(st, now)")) "Status bar must refresh active-file live diagnostics."
-  Assert-True ($main.Contains("lang_index._scan_imports(st.project.root, current, st.project.import_paths, text)")) "Live diagnostics must use lightweight active-file import checks."
+  Assert-True ($main.Contains("lang_index._scan_imports(st.project.root, current, sdk.source_paths(st.project), text)")) "Live diagnostics must use lightweight active-file import checks."
   Assert-True ($main.Contains('s.indexOf(lower_line, "todo", 0)')) "Live diagnostics must surface active-file TODO hints."
   Assert-True ($main.Contains('"Live: " + error_count + " errors, " + warning_count + " warnings, " + info_count + " info"')) "Live diagnostics must summarize active-file severities."
   Assert-True ($main.Contains("if _active_dirty(st) then text = _read_editor(st) end if")) "Live diagnostics must analyze unsaved editor text."
@@ -465,15 +465,19 @@ function Test-StaticWiring {
   Assert-True ($win32.Contains("VK_A")) "A key constant is missing."
   Assert-True ($main.Contains("ID_EDIT_RENAME_SYMBOL")) "Rename Symbol command is missing."
   Assert-True ($main.Contains('Rename &Symbol...\tF2')) "Rename Symbol menu item is missing."
-  Assert-True ($main.Contains("_open_rename_symbol_window")) "Rename Symbol dialog is missing."
-  Assert-True ($main.Contains("_show_rename_symbol_preview")) "Rename Symbol preview renderer is missing."
-  Assert-True ($main.Contains("_apply_rename_symbol")) "Rename Symbol apply action is missing."
-  Assert-True ($main.Contains("_refresh_renamed_open_files")) "Rename Symbol must refresh changed open tabs."
-  Assert-True ($main.Contains("ID_RENAME_SYMBOL_APPLY")) "Rename Symbol apply button is missing."
-  Assert-True ($main.Contains('_settings_button(dlg, st.font_ui, "Apply"')) "Rename Symbol dialog must expose Apply."
-  Assert-True ($main.Contains("lang_service.rename_preview_items")) "Rename Symbol must use the language service facade."
-  Assert-True ($main.Contains("lang_service.apply_rename")) "Rename Symbol apply must use the language service facade."
-  Assert-True ($main.Contains('_guard_no_dirty(st, "applying rename")')) "Rename Symbol apply must guard unsaved tabs."
+  $refactor = Get-Content -LiteralPath (Join-Path $Root "src\ui\refactor.ml") -Raw
+  foreach ($mode in @("rename", "function", "variable", "imports")) {
+    Assert-True ($main.Contains('_refactor(st, "' + $mode + '")')) "Missing refactoring command for $mode."
+  }
+  Assert-True ($refactor.Contains("function show(st, mode)") -and $refactor.Contains("function propose(")) "Missing compiler refactoring preview."
+  Assert-True ($refactor.Contains("Apply to tabs") -and $refactor.Contains("name == snapshot")) "Refactoring must confirm the preview for the current name."
+  Assert-True ($main.Contains("_stage_edits(st, response[2], response[1], true)")) "Rename must use undoable buffer updates."
+  Assert-True ($main.Contains("st.open_texts[index] != patch[1]") -and $main.Contains("len(st.open_files) + needed > MAX_TABS")) "Guard stale edits and tab limits."
+  Assert-True (-not $main.Contains("lang_service.apply_rename(")) "The IDE must not perform an unchecked disk rename."
+  foreach ($cmd in @("DEBUG_OVER","DEBUG_OUT","DEBUG_INSPECT","DEBUG_CONDITION","EXTRACT_VARIABLE","EXTRACT_FUNCTION","ORGANIZE_IMPORTS","NEW_FORM")) {
+    Assert-True ($main.Contains("if id == ID_$cmd then")) "Command dispatch missing for $cmd."
+  }
+  Assert-True ($main.Contains("gui_build.prepare(") -and $main.Contains("gui_build.compile_project(")) "Missing form build integration."
   Assert-True ($service.Contains("rename_preview_items")) "Language service rename preview is missing."
   Assert-True ($service.Contains("apply_rename")) "Language service rename apply is missing."
   Assert-True ($service.Contains("_replace_word_in_line")) "Rename apply must replace whole words by line."
@@ -1300,14 +1304,21 @@ try {
   Step "diagnostic logging" { Test-DiagnosticLogging }
   Step "command palette" { Test-CommandPalette }
   Step "symbols and syntax" { Test-Symbols }
-  foreach ($area in @("modern", "session", "editor", "designer", "intellisense")) {
+  foreach ($area in @("modern", "session", "editor", "designer", "intellisense", "gui_project")) {
     Step "$area regression" {
       $testExe = Join-Path $Root "build\${area}_test.exe"
       $fixture = Join-Path $TempRoot $area
       New-Item -ItemType Directory -Path $fixture -Force | Out-Null
       $testArgs = @(".\tests\${area}_test.ml", $testExe, "-I", ".\src", "-I", $MiniGuiRoot, "-I", $CompilerInclude, "--subsystem", "console")
       Invoke-Checked $Compiler $testArgs $Root | Out-Null
-      & $testExe $fixture (Join-Path $MiniGuiRoot 'examples\hello-gui\app.mson')
+      $fixtureArgs = @($fixture, (Join-Path $MiniGuiRoot 'examples\hello-gui\app.mson'))
+      if ($area -eq 'gui_project' -and $PythonExe -and (Test-Path -LiteralPath $PythonCompiler)) {
+        $generator = Join-Path $Root 'build\minigui.exe'
+        & $PythonExe $PythonCompiler (Join-Path $MiniGuiRoot 'tools\minigui.ml') $generator -I $MiniGuiRoot -I (Split-Path -Parent $PythonCompiler)
+        Assert-True ($LASTEXITCODE -eq 0) "Generator build failed."
+        $fixtureArgs += $PythonCompiler
+      }
+      & $testExe @fixtureArgs
       Assert-True ($LASTEXITCODE -eq 0) "$area regression failed ($LASTEXITCODE)."
     }
   }
@@ -1323,6 +1334,10 @@ try {
       Assert-True ($LASTEXITCODE -eq 0) "IntelliSense tools failed."
       & $PythonExe (Join-Path $Root "tests\lsp_test.py") (Split-Path -Parent $PythonCompiler)
       Assert-True ($LASTEXITCODE -eq 0) "LSP server failed."
+      foreach ($helper in @("refactor", "debugger")) {
+        & $PythonExe (Join-Path $Root "tests\${helper}_test.py") (Split-Path -Parent $PythonCompiler)
+        Assert-True ($LASTEXITCODE -eq 0) "$helper integration failed."
+      }
     }
   }
   Step "markdown renderer" { Test-MarkdownRenderer }

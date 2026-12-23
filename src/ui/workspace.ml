@@ -29,6 +29,8 @@ struct Chrome
   bottom,
   /// Native Git command popup.
   git,
+  refactor,
+  debugPopup,
 end struct
 
 /// Build the workspace menu and command row.
@@ -36,13 +38,15 @@ end struct
 /// @param font Shared font handle or void.
 /// @param commands Pairs of command IDs and captions.
 /// @param git Git popup handle.
-function create(hwnd, font, commands, git)
-  menu = desktop.menuBar(hwnd, font, ["File", "Edit", "Navigation", "Git", "Configuration", "Help"], MENU_FIRST)
+/// @param refactor Refactoring commands.
+/// @param debugPopup Debugger commands.
+function create(hwnd, font, commands, git, refactor, debugPopup)
+  menu = desktop.menuBar(hwnd, font, ["File", "Edit", "Navigation", "Refactor", "Debug", "Git", "Configuration", "Help"], MENU_FIRST)
   actions = []
   for each command in commands
     actions = actions + [desktop.widget(hwnd, "action", command[0], "  " + command[1], font)]
   end for
-  return Chrome(menu, actions, 280, 210, git)
+  return Chrome(menu, actions, 280, 210, git, refactor, debugPopup)
 end function
 
 /// Apply theme colors to the command row, status and output controls.

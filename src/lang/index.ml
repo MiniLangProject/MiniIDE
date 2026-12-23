@@ -20,6 +20,7 @@ package lang.index
 
 import std.fs as fs
 import std.string as s
+import "project/sdk.ml" as sdk
 import "project/project.ml" as project_model
 import "lang/symbols.ml" as symbols
 
@@ -236,6 +237,7 @@ function build_project_index(p)
   if typeof(p) != "struct" then return ProjectIndex(root, files, symbol_index.symbols, imports, unresolved) end if
 
   root = p.root
+  source_roots = sdk.source_paths(p)
   symbol_index = symbols.build_index(p)
   project_files = []
   if typeof(p.files) == "array" then project_files = p.files end if
@@ -248,7 +250,7 @@ function build_project_index(p)
       text = fs.readAllText(f.path)
       if typeof(text) != "string" then continue end if
       files = _add_source_file(files, root, f.path, text)
-      refs = _scan_imports(root, f.path, p.import_paths, text)
+      refs = _scan_imports(root, f.path, source_roots, text)
       if len(refs) > 0 then
         for ri = 0 to len(refs) - 1
           imports = imports + [refs[ri]]

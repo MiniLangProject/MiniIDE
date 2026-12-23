@@ -24,6 +24,9 @@ import "platform/win32.ml" as win
 #endif
 import "ui/desktop.ml" as desktop
 import "ui/designer.ml" as designer
+import "build/gui_project.ml" as gui_build
+import "ui/debug_inspector.ml" as debugger_ui
+import "ui/refactor.ml" as refactor_ui
 import "editor/session.ml" as session
 import "ui/workspace.ml" as workspace
 import "editor/actions.ml" as gestures
@@ -31,6 +34,7 @@ import "editor/typing.ml" as typing
 import "editor/tools.ml" as edit_tools
 import "ui/editor_search.ml" as edit_search
 import MiniGuiLib.minigui as gui
+import "project/sdk.ml" as sdk
 import "project/project.ml" as project_model
 import "project/config.ml" as project_config
 import "project/templates.ml" as templates
@@ -436,6 +440,14 @@ const ID_FILE_RUN = 1007
 const ID_FILE_NEW_PROJECT = 1008
 /// Open a MiniGui designer window.
 const ID_DESIGNER = 1700
+const ID_NEW_FORM = 1730
+const ID_EXTRACT_VARIABLE = 1731
+const ID_EXTRACT_FUNCTION = 1732
+const ID_ORGANIZE_IMPORTS = 1733
+const ID_DEBUG_OVER = 1740
+const ID_DEBUG_OUT = 1741
+const ID_DEBUG_INSPECT = 1742
+const ID_DEBUG_CONDITION = 1743
 /// Defines the id file test constant used by the main module.
 const ID_FILE_TEST = 1009
 /// Defines the id file clean constant used by the main module.
@@ -703,14 +715,6 @@ const ID_QUICK_OPEN_TEXT_EDIT = 1571
 const ID_QUICK_OPEN_OK = 1572
 /// Defines the id quick open cancel constant used by the main module.
 const ID_QUICK_OPEN_CANCEL = 1573
-/// Defines the id rename symbol text edit constant used by the main module.
-const ID_RENAME_SYMBOL_TEXT_EDIT = 1581
-/// Defines the id rename symbol ok constant used by the main module.
-const ID_RENAME_SYMBOL_OK = 1582
-/// Defines the id rename symbol cancel constant used by the main module.
-const ID_RENAME_SYMBOL_CANCEL = 1583
-/// Defines the id rename symbol apply constant used by the main module.
-const ID_RENAME_SYMBOL_APPLY = 1584
 /// Defines the id ai provider edit constant used by the main module.
 const ID_AI_PROVIDER_EDIT = 1591
 /// Defines the id ai base url edit constant used by the main module.
@@ -2516,6 +2520,8 @@ function _create_menus()
   config_menu = win.create_popup_menu()
   help_menu = win.create_popup_menu()
   git_menu = win.create_popup_menu()
+  debug_menu = win.create_popup_menu()
+  refactor_menu = win.create_popup_menu()
 
   win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_COMPILE_SETTINGS, "&Compile Settings...")
   win.menu_item(config_menu, win.MF_STRING, ID_CONFIG_PROFILE_DEBUG, "Build Profile: &Debug")
@@ -2543,6 +2549,7 @@ function _create_menus()
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_RECENT_FILES, "Recent Fil&es\tCtrl+E")
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_NEW_PROJECT, "&New Project...")
   win.menu_item(file_menu, win.MF_STRING, ID_DESIGNER, "MiniGui &Designer...\tCtrl+Shift+M")
+  win.menu_item(file_menu, win.MF_STRING, ID_NEW_FORM, "New MiniGui Form...")
   win.menu_item(file_menu, win.MF_STRING, ID_RELOAD_DISK, "Reload from Disk")
   win.menu_item(file_menu, win.MF_STRING, ID_RESTORE_PREVIOUS, "Restore Previous Save...")
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_RELOAD, "&Reload Project")
@@ -2555,14 +2562,21 @@ function _create_menus()
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_REBUILD, "&Rebuild")
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_RUN, "&Run\tF6")
   win.menu_item(file_menu, win.MF_SEPARATOR, 0, "")
-  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_START, "Start &Debugging\tCtrl+F6")
-  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_NATIVE, "Start Native Debugging\tCtrl+Shift+F6")
-  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_TOGGLE_BREAKPOINT, "Toggle Breakpoint\tF9")
-  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_CONTINUE, "Debug Continue\tCtrl+F5")
-  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_STEP, "Debug Step Into\tF10")
-  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_STACK, "Debug Call Stack")
-  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_VARIABLES, "Debug Variables")
-  win.menu_item(file_menu, win.MF_STRING, ID_DEBUG_BREAKPOINTS, "Debug Breakpoints")
+  win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_START, "Start &Debugging\tCtrl+F6")
+  win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_NATIVE, "Start Native Debugging\tCtrl+Shift+F6")
+  win.menu_item(debug_menu, win.MF_STRING, ID_FILE_STOP, "Stop Debugging")
+  win.menu_item(debug_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_TOGGLE_BREAKPOINT, "Toggle Breakpoint\tF9")
+  win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_CONTINUE, "Debug Continue\tCtrl+F5")
+  win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_STEP, "Debug Step Into\tF10")
+  win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_OVER, "Debug Step Over\tF11")
+  win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_OUT, "Debug Step Out\tShift+F11")
+  win.menu_item(debug_menu, win.MF_SEPARATOR, 0, "")
+  win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_INSPECT, "Watch and Inspect...\tShift+F9")
+  win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_CONDITION, "Conditional Breakpoint...\tCtrl+Shift+F9")
+  win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_STACK, "Debug Call Stack")
+  win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_VARIABLES, "Debug Variables")
+  win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_BREAKPOINTS, "Debug Breakpoints")
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_STOP, "St&op")
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_TEST, "Run &Tests\tF7")
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_TEST_CURRENT, "Run Current Test &File\tCtrl+F7")
@@ -2601,7 +2615,10 @@ function _create_menus()
   win.menu_item(edit_menu, win.MF_SEPARATOR, 0, "")
   win.menu_item(edit_menu, win.MF_STRING, ID_COMMAND_PALETTE, "Command &Palette...\tCtrl+Shift+P")
   win.menu_item(edit_menu, win.MF_SEPARATOR, 0, "")
-  win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_RENAME_SYMBOL, "Rename &Symbol...\tF2")
+  win.menu_item(refactor_menu, win.MF_STRING, ID_EDIT_RENAME_SYMBOL, "Rename &Symbol...\tF2")
+  win.menu_item(refactor_menu, win.MF_STRING, ID_EXTRACT_VARIABLE, "Extract Variable...\tCtrl+Shift+E")
+  win.menu_item(refactor_menu, win.MF_STRING, ID_EXTRACT_FUNCTION, "Extract Function...\tCtrl+Shift+T")
+  win.menu_item(refactor_menu, win.MF_STRING, ID_ORGANIZE_IMPORTS, "Organize Imports...\tCtrl+Shift+I")
   win.menu_item(edit_menu, win.MF_STRING, ID_EDIT_COMPLETE, "&Complete\tCtrl+Space")
   win.menu_item(edit_menu, win.MF_STRING, hints.QUICK_FIX, "Quick Fix...\tCtrl+.")
   win.menu_item(edit_menu, win.MF_STRING, hints.PROBLEMS, "Live Compiler Problems")
@@ -2651,11 +2668,13 @@ function _create_menus()
   win.menu_submenu(main_menu, win.MF_POPUP, file_menu, "&File")
   win.menu_submenu(main_menu, win.MF_POPUP, edit_menu, "&Edit")
   win.menu_submenu(main_menu, win.MF_POPUP, nav_menu, "&Navigation")
+  win.menu_submenu(main_menu, win.MF_POPUP, refactor_menu, "&Refactor")
+  win.menu_submenu(main_menu, win.MF_POPUP, debug_menu, "&Debug")
   win.menu_submenu(main_menu, win.MF_POPUP, git_menu, "&Git")
   win.menu_submenu(main_menu, win.MF_POPUP, config_menu, "&Configuration")
   win.menu_submenu(main_menu, win.MF_POPUP, help_menu, "&Help")
 
-  return [main_menu, file_menu, edit_menu, nav_menu, config_menu, help_menu, git_menu]
+  return [main_menu, file_menu, edit_menu, nav_menu, config_menu, help_menu, git_menu, refactor_menu, debug_menu]
 end function
 
 /// Return the first project file.
@@ -2676,6 +2695,10 @@ end function
 /// Return the entry file.
 /// @param p p value consumed by this operation.
 function _entry_file(p)
+  if gui_build.enabled(p) then
+    code = try(gui_build.code_file(p))
+    if typeof(code) == "string" and code != "" then return code end if
+  end if
   path = project_model.project_entry_path(p)
   if fs.exists(path) then return path end if
   return _first_project_file(p)
@@ -2780,11 +2803,26 @@ function _activate_tab(st, idx)
   return st
 end function
 
+/// Edit the startup form when available, otherwise create a new form.
+function _open_designer(st)
+  path = ""
+  if gui_build.enabled(st.project) then path = project_model.project_entry_path(st.project) end if
+  if project_model.has_ext(st.current_file, ".mson") then path = st.current_file end if
+  if path == "" then return _design_form(st, "") end if
+  st = _sync_active_tab(st)
+  idx = _path_index(st.open_files, path)
+  if idx >= 0 then
+    if st.open_dirty[idx] then return _set_log(st, "Save " + _basename(path) + " before opening it in the designer.") end if
+    st = _close_tab(st, idx)
+  end if
+  return _open_file(st, path)
+end function
+
 /// Open a MiniGui form without replacing the active editor.
 function _design_form(st, path)
   if typeof(st.project) != "struct" then return _set_log(st, "Open a project before designing a form.") end if
   st = _sync_active_tab(st)
-  result = try(designer.show(st.project.root, path, st.font_ui, st.theme_mode == "dark"))
+  result = try(designer.show(st.project.root, path, st.font_ui, st.theme_mode == "dark", st.open_files, st.open_texts))
   win.focus_control(st.editor)
   if typeof(result) == "error" then
     if path != "" then return result end if
@@ -2792,6 +2830,11 @@ function _design_form(st, path)
   end if
   if result != "" then
     st = _reload_tree_only(st)
+    pending = designer.pending_handlers()
+    if len(pending) == 3 then
+      patch = [pending[0], pending[1], pending[2], len(pending[1])]
+      return _stage_edits(st, [patch], "Saved form. Added missing handlers in " + _basename(pending[0]) + ".", false)
+    end if
     return _set_log(st, "Saved MiniGui form: " + result)
   end if
   return st
@@ -3083,7 +3126,7 @@ function _restore_session(st)
       st = _activate_tab(st, idx)
     end if
   end for
-  if len(st.open_files) == 0 then return _open_file(st, _entry_file(st.project)) end if
+  if len(st.open_files) == 0 then return _open_file(st, _entry_file(st.project), true) end if
   active = _path_index(st.open_files, data[1])
   if active >= 0 then st = _activate_tab(st, active) end if
   return st
@@ -3457,8 +3500,23 @@ end function
 /// @param st st value consumed by this operation.
 /// @param mode Mode selecting the requested behavior.
 function _start_compile_job(st, mode)
-  // Keep process setup and state capture together for reliable polling.
-  job = build_service.start_compile_with_options(st.project, st.compiler_path, st.build_keep_going, st.build_max_errors, st.build_subsystem, _profile_compile_args(st))
+  if gui_build.enabled(st.project) then
+    args = try(gui_build.prepare(st.project))
+    if typeof(args) == "error" then return _set_log(st, "MiniGui: " + args.message) end if
+    return _start_integration_job(st, "generate-" + mode, gui_build.generator(), args)
+  end if
+  return _compile_source(st, mode)
+end function
+
+/// Compile the generated wrapper with the selected build profile and import paths.
+function _compile_source(st, mode)
+  target = st.project
+  subsystem = st.build_subsystem
+  if gui_build.enabled(target) then
+    target = gui_build.compile_project(target, _effective_compiler(st))
+    subsystem = "windows"
+  end if
+  job = build_service.start_compile_with_options(target, st.compiler_path, st.build_keep_going, st.build_max_errors, subsystem, _profile_compile_args(st))
   st.build_job = job
   st.build_mode = mode
   st.build_running = build_service.job_started(job)
@@ -3629,6 +3687,41 @@ function _debug_dir(st)
   return project_model.path_join(st.project.root, "build\\miniide-debug")
 end function
 
+/// Keep watch expressions and conditions with the current user's project preferences.
+function _debug_settings(st)
+  global _workspace
+  return debugger_ui.settings_path(_workspace, _debug_dir(st))
+end function
+
+/// Inspect the current frame or prepare watches for the next stop.
+function _debug_inspect(st)
+  if st.build_running and st.build_mode == "debug" then st = _debug_poll_break(st, build_service.job_log(st.build_job)) end if
+  initial = ""
+  if st.active_tab >= 0 and project_model.is_source(st.current_file) then
+    sel = win.edit_getsel(st.editor)
+    if sel[1] > sel[0] and sel[1] - sel[0] <= 256 then initial = s.substr(_read_editor(st), sel[0], sel[1] - sel[0]) end if
+    if s.indexOf(initial, "\n", 0) >= 0 then initial = "" end if
+  end if
+  debugger_ui.inspect(st, _debug_dir(st), _debug_settings(st), initial)
+  return st
+end function
+
+/// Edit a condition or create a new breakpoint at the cursor.
+function _debug_condition(st)
+  if not project_model.is_source(st.current_file) then return _set_log(st, "Open a MiniLang source file first.") end if
+  line_no = _display_to_source_line(_read_editor(st), _active_folds(st), win.edit_line_from_char(st.editor, win.edit_getsel(st.editor)[0])) + 1
+  key = _debug_breakpoint_key(st, st.current_file, line_no)
+  path = _debug_settings(st)
+  expr = debugger_ui.condition(st, key, debugger_ui.lookup(debugger_ui.conditions(path), key))
+  if typeof(expr) != "string" then return st end if
+  if not debugger_ui.set_condition(path, key, expr) then return _set_log(st, "Could not save breakpoint condition.") end if
+  if _path_index(st.debug_breakpoints, key) < 0 then st.debug_breakpoints = st.debug_breakpoints + [key] end if
+  st.last_line_numbers_text = ""
+  if not _write_debug_breakpoints(st) then return _set_log(st, "Could not save debug breakpoints.") end if
+  if expr == "" then return _set_log(st, "Unconditional breakpoint at " + key) end if
+  return _set_log(st, "Breakpoint at " + key + " when " + expr)
+end function
+
 /// Normalize a source file and line to the debugger's breakpoint key.
 /// @param st Current IDE state.
 /// @param file Source path.
@@ -3666,7 +3759,7 @@ end function
 /// @param st Current IDE state.
 function _debug_toggle_breakpoint(st)
   if typeof(st.current_file) != "string" or project_model.is_source(st.current_file) == false then return _set_log(st, "Open a MiniLang source file to set a breakpoint.") end if
-  line_no = win.edit_line_from_char(st.editor, win.edit_getsel(st.editor)[0]) + 1
+  line_no = _display_to_source_line(_read_editor(st), _active_folds(st), win.edit_line_from_char(st.editor, win.edit_getsel(st.editor)[0])) + 1
   key = _debug_breakpoint_key(st, st.current_file, line_no)
   retained = []
   removed = false
@@ -3679,14 +3772,17 @@ function _debug_toggle_breakpoint(st)
   st.debug_breakpoints = retained
   st.last_line_numbers_text = ""
   if _write_debug_breakpoints(st) == false then return _set_log(st, "Could not save debug breakpoints.") end if
-  if removed then return _set_log(st, "Breakpoint removed: " + key) end if
+  if removed then
+    debugger_ui.set_condition(_debug_settings(st), key, "")
+    return _set_log(st, "Breakpoint removed: " + key)
+  end if
   return _set_log(st, "Breakpoint added: " + key)
 end function
 
 /// Compile and launch a source-level debug session.
 /// @param st Current IDE state.
 /// @param native Select the compiler-symbol and GDB backend.
-function _debug_start(st, native = false)
+function _debug_start(st, native = false, generated = false)
   if st.build_running then return _set_log(st, "A background process is already running. Stop it first.") end if
   tool_name = "debug_session.py"
   if native then tool_name = "native_debug_session.py" end if
@@ -3697,13 +3793,25 @@ function _debug_start(st, native = false)
   st = saved[0]
   if saved[1] == false then return _set_log(st, saved[2]) end if
   if _write_debug_breakpoints(st) == false then return _set_log(st, "Could not save debug breakpoints.") end if
-  compiler = _effective_compiler(st)
+  compiler = project_model.resolve_project_path(st.project, _effective_compiler(st))
   entry = project_model.project_entry_path(st.project)
-  args = "\"" + st.project.root + "\" \"" + entry + "\" \"" + compiler + "\""
+  if gui_build.enabled(st.project) then
+    if not generated then
+      options = try(gui_build.prepare(st.project, _debug_dir(st)))
+      if typeof(options) == "error" then return _set_log(st, "MiniGui: " + options.message) end if
+      mode = "generate-debug"
+      if native then mode = "generate-native" end if
+      return _start_integration_job(st, mode, gui_build.generator(), options)
+    end if
+    entry = gui_build.generated(st.project)
+  end if
+  args = build_service._q(st.project.root) + " " + build_service._q(entry) + " " + build_service._q(compiler)
+  args = args + " --settings " + build_service._q(_debug_settings(st))
+  if generated then args = args + " --include " + build_service._q(sdk.minigui()) end if
   if typeof(st.project.import_paths) == "array" and len(st.project.import_paths) > 0 then
     for i = 0 to len(st.project.import_paths) - 1
       include_path = project_model.resolve_project_path(st.project, st.project.import_paths[i])
-      args = args + " --include \"" + include_path + "\""
+      args = args + " --include " + build_service._q(include_path)
     end for
   end if
   if typeof(st.project.run_args) == "string" and st.project.run_args != "" then
@@ -3727,7 +3835,7 @@ end function
 
 /// Continue to the next breakpoint or step to the next source probe.
 /// @param st Current IDE state.
-/// @param command continue or step.
+/// @param command continue, step, over or out.
 function _debug_resume(st, command)
   if st.build_mode != "debug" or st.build_running == false or st.debug_paused == false then return _set_log(st, "The debugger is not paused.") end if
   path = project_model.path_join(_debug_dir(st), "control.txt")
@@ -3777,11 +3885,11 @@ function _debug_show_stack(st)
   return _show_result_panel(st, "debug-stack", "Debug Call Stack", rows, files, lines, cols)
 end function
 
-/// Show scalar runtime values captured at the current source stop.
+/// Show the runtime values captured at the current source stop.
 /// @param st Current IDE state.
 function _debug_show_variables(st)
   if st.debug_paused == false then return _set_log(st, "Pause the debugger to inspect variables.") end if
-  if st.debug_values == "" then return _set_log(st, "No scalar variables are available at this source probe.") end if
+  if st.debug_values == "" then return _set_log(st, "No variables at this source line. Step to the next statement.") end if
   values = s.split(st.debug_values, " | ")
   rows = []
   files = []
@@ -3800,6 +3908,7 @@ end function
 /// @param st Current IDE state.
 function _debug_show_breakpoints(st)
   if len(st.debug_breakpoints) <= 0 then return _set_log(st, "No source breakpoints are set.") end if
+  conditions = debugger_ui.conditions(_debug_settings(st))
   rows = []
   files = []
   lines = []
@@ -3811,6 +3920,8 @@ function _debug_show_breakpoints(st)
     path = s.substr(key, 0, colon)
     line_no = toNumber(s.substr(key, colon + 1, len(key) - colon - 1))
     if typeof(line_no) != "int" then continue end if
+    expr = debugger_ui.lookup(conditions, key)
+    if expr != "" then key = key + "   when   " + expr end if
     rows = rows + [key]
     files = files + [project_model.path_join(st.project.root, path)]
     lines = lines + [line_no]
@@ -3886,7 +3997,7 @@ function _run_test_case(st, file, name, line_no)
   if typeof(st.project.import_paths) == "array" and len(st.project.import_paths) > 0 then
     for i = 0 to len(st.project.import_paths) - 1
       include_path = project_model.resolve_project_path(st.project, st.project.import_paths[i])
-      args = args + " --include \"" + include_path + "\""
+      args = args + " --include " + build_service._q(include_path)
     end for
   end if
   st.test_case_file = file
@@ -4024,7 +4135,18 @@ function _format_build_log(st, log_text, running, exit_code)
   running_text = "Build is running in the background..."
   ok_text = "Build finished: OK"
   fail_text = "Build failed: exit "
-  if st.build_mode == "run" then
+  if s.startsWith(st.build_mode, "generate-") then
+    label = "MiniGui"
+    compiler = gui_build.generator()
+    running_text = "Validating the form and generating MiniLang source..."
+    fail_text = "MiniGui generation failed: exit "
+  else if st.build_mode == "debug" then
+    label = "Debugger"
+    running_text = "Debug session active."
+    if st.debug_paused then running_text = "Paused in " + _basename(st.debug_file) + " at line " + st.debug_line end if
+    ok_text = "Debug session finished."
+    fail_text = "Debugger exited with code "
+  else if st.build_mode == "run" then
     label = "Program"
     compiler = project_model.project_output_path(st.project)
     running_text = "Program is running in the background..."
@@ -4136,6 +4258,11 @@ function _poll_build(st)
       st.debug_paused = false
       st.last_line_numbers_text = ""
     end if
+    if s.startsWith(finished_mode, "generate-") and exit_code == 0 then
+      if finished_mode == "generate-debug" then return _debug_start(st, false, true) end if
+      if finished_mode == "generate-native" then return _debug_start(st, true, true) end if
+      return _compile_source(st, s.substr(finished_mode, 9, len(finished_mode) - 9))
+    end if
     if finished_mode == "compile-run" and exit_code == 0 then
       return _start_run_job_with_prefix(st, st.build_last_log)
     end if
@@ -4203,6 +4330,7 @@ end function
 /// Reload project.
 /// @param st st value consumed by this operation.
 function _reload_project(st)
+  if st.build_running then return _set_log(st, "Stop the active job before changing projects or build settings.") end if
   guard = _guard_no_dirty(st, "reloading the project")
   st = guard[0]
   if guard[1] == false then return st end if
@@ -4259,6 +4387,7 @@ end function
 /// @param st st value consumed by this operation.
 /// @param path Path of the file or directory used by the operation.
 function _open_project_file(st, path)
+  if st.build_running then return _set_log(st, "Stop the active job before changing projects or build settings.") end if
   if typeof(path) != "string" or path == "" then return st end if
   guard = _guard_no_dirty(st, "opening a project")
   st = guard[0]
@@ -4360,6 +4489,7 @@ end function
 /// @param kind_combo kind_combo value consumed by this operation.
 function _selected_project_kind(kind_combo)
   idx = win.combo_getsel(kind_combo)
+  if idx == 4 then return "minigui" end if
   if idx == 1 or idx == 3 then return "library" end if
   return "console"
 end function
@@ -4404,6 +4534,7 @@ end function
 /// Create standard project.
 /// @param st st value consumed by this operation.
 function _new_standard_project(st)
+  if st.build_running then return _set_log(st, "Stop the active job before changing projects or build settings.") end if
   // Run a local message loop so the modal UI stays responsive.
   guard = _guard_no_dirty(st, "creating a new project")
   st = guard[0]
@@ -4421,11 +4552,12 @@ function _new_standard_project(st)
   parent_edit = _settings_edit_id(dlg, st.font_ui, parent, 150, 68, 420, 26, ID_NEW_PROJECT_PARENT_EDIT)
 
   _settings_label(dlg, st.font_ui, "Type", 20, 116, 120, 24)
-  kind_combo = desktop.widget(dlg, "choice", ID_NEW_PROJECT_KIND, "", st.font_ui, 150, 112, 180, 160)
+  kind_combo = desktop.widget(dlg, "choice", ID_NEW_PROJECT_KIND, "", st.font_ui, 150, 112, 270, 180)
   win.combo_add(kind_combo, "console")
   win.combo_add(kind_combo, "library")
   win.combo_add(kind_combo, "console (.ml2)")
   win.combo_add(kind_combo, "library (.ml2)")
+  win.combo_add(kind_combo, "MiniGui (.mson + .ml2)")
   win.combo_setsel(kind_combo, 0)
 
   ok_btn = _settings_button(dlg, st.font_ui, "OK", 370, 178, 88, 30, ID_NEW_PROJECT_OK)
@@ -4494,6 +4626,7 @@ function _new_standard_project(st)
 
   if created_root != "" then
     st = _open_project_file(st, created_root)
+    if gui_build.enabled(st.project) then return _open_designer(st) end if
     return _set_log(st, "Created standard project: " + created_root)
   end if
   if st.running and win.is_alive(st.hwnd) then win.focus_control(st.editor) end if
@@ -5056,6 +5189,7 @@ end function
 /// Open compile settings window.
 /// @param st st value consumed by this operation.
 function _open_compile_settings_window(st)
+  if st.build_running then return _set_log(st, "Stop the active job before changing projects or build settings.") end if
   if st.project.kind == "minipixels" then return _open_file(st, project_model.path_join(st.project.root, "minipixels.json")) end if
   // Run a local message loop so the modal UI stays responsive.
   st = _sync_active_tab(st)
@@ -5406,29 +5540,34 @@ function _editor_search(st, id)
     return _show_result_panel(st, "search", "Find All: " + opts[0] + "   (" + len(rows) + " of " + count + " matches)", rows, paths, lines, cols)
   end if
   if len(patches) == 0 then return _set_log(st, "No text changed.") end if
+  if opts[4] then
+    prompt = "Replace " + count + " matches in " + len(patches) + " files?\n\nFind: " + opts[0] + "\nReplace: " + opts[1] + "\n\nReview changes in editor tabs before Save All."
+    if win.message_box(st.hwnd, prompt, "Replace in Project", win.MB_YESNO | win.MB_DEFBUTTON2) != win.IDYES then return st end if
+  end if
+  return _stage_edits(st, patches, "Replaced " + count + " matches in " + len(patches) + " file(s).", false)
+end function
+
+/// Apply a confirmed batch to undoable editor buffers after validating the entire set.
+function _stage_edits(st, patches, summary, keep_active)
   previous = st.current_file
   needed = 0
   for each patch in patches
     if _path_index(st.open_files, patch[0]) < 0 then needed = needed + 1 end if
   end for
-  if len(st.open_files) + needed > MAX_TABS then return _set_log(st, "Not enough open tabs for this change. Narrow the search or close tabs.") end if
-  if opts[4] then
-    prompt = "Replace " + count + " matches in " + len(patches) + " files?\n\nFind: " + opts[0] + "\nReplace: " + opts[1] + "\n\nReview changes in editor tabs before Save All."
-    if win.message_box(st.hwnd, prompt, "Replace in Project", win.MB_YESNO | win.MB_DEFBUTTON2) != win.IDYES then return st end if
-  end if
+  if len(st.open_files) + needed > MAX_TABS then return _set_log(st, "Not enough open tabs for this change. Close tabs or narrow the change.") end if
   // Check every buffer first. Never apply a stale preview to newer text.
   for each patch in patches
-    if _path_index(st.open_files, patch[0]) < 0 then st = _open_file(st, patch[0]) end if
+    if _path_index(st.open_files, patch[0]) < 0 then st = _open_file(st, patch[0], true) end if
     index = _path_index(st.open_files, patch[0])
-    if index < 0 or st.open_texts[index] != patch[1] then return _set_log(st, "Text changed during search. Retry the replacement.") end if
+    if index < 0 or st.open_texts[index] != patch[1] then return _set_log(st, "Text changed during preview. No edits applied.") end if
   end for
   for each patch in patches
     idx = _path_index(st.open_files, patch[0])
     if st.active_tab != idx then st = _activate_tab(st, idx) end if
     st = _editor_replace(st, patch[2], patch[3])
   end for
-  if len(patches) > 1 then st = _activate_tab(st, _path_index(st.open_files, previous)) end if
-  return _set_log(st, "Replaced " + count + " matches in " + len(patches) + " file(s). Review the open tabs before saving.")
+  if keep_active or len(patches) > 1 then st = _activate_tab(st, _path_index(st.open_files, previous)) end if
+  return _set_log(st, summary + " Review the open tabs before saving.")
 end function
 
 /// Dispatch gestures from keyboard, menu or palette.
@@ -5711,9 +5850,9 @@ end function
 function _command_palette_ids()
   return [
     ID_PANEL_CONSOLE, ID_PANEL_ACTIVITY, ID_PANEL_PROBLEMS, ID_PANEL_GIT, ID_PANEL_RESULTS, ID_PANEL_ASSISTANT,
-    ID_FILE_OPEN_PROJECT, ID_FILE_QUICK_OPEN, ID_FILE_RECENT_FILES, ID_FILE_NEW_PROJECT, ID_DESIGNER, ID_FILE_RELOAD, ID_FILE_CLOSE_TAB, ID_FILE_SAVE, ID_FILE_SAVE_ALL, ID_CTX_TAB_CLOSE_OTHERS, ID_CTX_TAB_CLOSE_ALL, ID_CTX_LOG_COPY, ID_CTX_LOG_SELECT_ALL, ID_CTX_LOG_CLEAR,
-    ID_FILE_CLEAN, ID_FILE_BUILD, ID_FILE_REBUILD, ID_FILE_RUN, ID_FILE_STOP, ID_FILE_TEST, ID_FILE_TEST_CURRENT, ID_FILE_TEST_RELATED, ID_FILE_TEST_SELECTED, ID_FILE_TEST_RERUN_FAILED, ID_DEBUG_START, ID_DEBUG_NATIVE, ID_DEBUG_TOGGLE_BREAKPOINT, ID_DEBUG_CONTINUE, ID_DEBUG_STEP, ID_DEBUG_STACK, ID_DEBUG_VARIABLES, ID_DEBUG_BREAKPOINTS, ID_PIXELS_VALIDATE, ID_PIXELS_PACK, ID_PIXELS_BUILD, ID_PIXELS_RUN, ID_PIXELS_CATALOG, ID_PIXELS_PREVIEW, ID_GIT_STATUS, ID_GIT_DIFF_WORKING, ID_GIT_DIFF_STAGED, ID_GIT_STAGE, ID_GIT_UNSTAGE, ID_GIT_COMMIT, ID_GIT_HISTORY,
-    ID_EDIT_UNDO, ID_EDIT_REDO, ID_EDIT_CUT, ID_EDIT_COPY, ID_EDIT_PASTE, ID_EDIT_FIND, ID_EDIT_FIND_NEXT, ID_EDIT_SELECT_ALL, ID_EDIT_RENAME_SYMBOL, ID_EDIT_COMPLETE, ID_EDIT_FORMAT,
+    ID_FILE_OPEN_PROJECT, ID_FILE_QUICK_OPEN, ID_FILE_RECENT_FILES, ID_FILE_NEW_PROJECT, ID_DESIGNER, ID_NEW_FORM, ID_FILE_RELOAD, ID_FILE_CLOSE_TAB, ID_FILE_SAVE, ID_FILE_SAVE_ALL, ID_CTX_TAB_CLOSE_OTHERS, ID_CTX_TAB_CLOSE_ALL, ID_CTX_LOG_COPY, ID_CTX_LOG_SELECT_ALL, ID_CTX_LOG_CLEAR,
+    ID_FILE_CLEAN, ID_FILE_BUILD, ID_FILE_REBUILD, ID_FILE_RUN, ID_FILE_STOP, ID_FILE_TEST, ID_FILE_TEST_CURRENT, ID_FILE_TEST_RELATED, ID_FILE_TEST_SELECTED, ID_FILE_TEST_RERUN_FAILED, ID_DEBUG_START, ID_DEBUG_NATIVE, ID_DEBUG_TOGGLE_BREAKPOINT, ID_DEBUG_CONTINUE, ID_DEBUG_STEP, ID_DEBUG_OVER, ID_DEBUG_OUT, ID_DEBUG_INSPECT, ID_DEBUG_CONDITION, ID_DEBUG_STACK, ID_DEBUG_VARIABLES, ID_DEBUG_BREAKPOINTS, ID_PIXELS_VALIDATE, ID_PIXELS_PACK, ID_PIXELS_BUILD, ID_PIXELS_RUN, ID_PIXELS_CATALOG, ID_PIXELS_PREVIEW, ID_GIT_STATUS, ID_GIT_DIFF_WORKING, ID_GIT_DIFF_STAGED, ID_GIT_STAGE, ID_GIT_UNSTAGE, ID_GIT_COMMIT, ID_GIT_HISTORY,
+    ID_EDIT_UNDO, ID_EDIT_REDO, ID_EDIT_CUT, ID_EDIT_COPY, ID_EDIT_PASTE, ID_EDIT_FIND, ID_EDIT_FIND_NEXT, ID_EDIT_SELECT_ALL, ID_EDIT_RENAME_SYMBOL, ID_EXTRACT_VARIABLE, ID_EXTRACT_FUNCTION, ID_ORGANIZE_IMPORTS, ID_EDIT_COMPLETE, ID_EDIT_FORMAT,
     gestures.REPLACE, gestures.PROJECT_FIND, gestures.PROJECT, gestures.COMMENT, gestures.NEXT, gestures.COLUMN_DOWN, gestures.SPLIT,
     hints.QUICK_FIX, hints.PROBLEMS, ID_RELOAD_DISK, ID_RESTORE_PREVIOUS,
     ID_NAV_BACK, ID_NAV_FORWARD, ID_NAV_TOGGLE_BOOKMARK, ID_NAV_BOOKMARKS, ID_NAV_NEXT_BOOKMARK, ID_NAV_PREV_BOOKMARK, ID_NAV_REVEAL_ACTIVE_FILE, ID_NAV_OUTLINE, ID_NAV_FILE_STRUCTURE, ID_NAV_VARIABLES, ID_NAV_WORKSPACE_HEALTH, ID_NAV_TODOS, ID_NAV_TEST_EXPLORER, ID_NAV_RELATED_TESTS, ID_NAV_IMPORT_GRAPH, ID_NAV_CALL_HIERARCHY, ID_NAV_SYMBOL_INFO, ID_NAV_CODE_INSPECTIONS, ID_NAV_PROJECT_INDEX, ID_NAV_PROJECT_SYMBOLS, ID_NAV_GOTO_SYMBOL,
@@ -6631,193 +6770,15 @@ function _search_current_word(st)
   return _show_result_panel(st, "search", title, rows, files, lines_out, cols)
 end function
 
-/// Show a preview of the references that would be renamed.
-/// @param st st value consumed by this operation.
-/// @param word word value consumed by this operation.
-/// @param new_name new_name value consumed by this operation.
-function _show_rename_symbol_preview(st, word, new_name)
-  if typeof(word) != "string" or word == "" then return _set_log(st, "No symbol under the cursor.") end if
-  if typeof(new_name) != "string" or s.trim(new_name) == "" then return _set_log(st, "Rename Symbol: no new name provided.") end if
-  new_name = s.trim(new_name)
-  if word == new_name then return _set_log(st, "Rename Symbol: name is unchanged.") end if
-
-  snapshot = _language_snapshot(st)
-  items = lang_service.rename_preview_items(snapshot, word, new_name, 200)
-  if typeof(items) != "array" or len(items) <= 0 then return _set_log(st, "Rename Symbol: no safe rename targets for " + word) end if
-
-  rows = []
-  files = []
-  lines_out = []
-  cols = []
-  for i = 0 to len(items) - 1
-    item = items[i]
-    if typeof(item) != "struct" then continue end if
-    rows = rows + [item.old_name + " -> " + item.new_name + "  " + _project_relative_path(st, item.file) + ":" + item.line + ":" + item.col + "  " + item.text]
-    files = files + [item.file]
-    lines_out = lines_out + [item.line]
-    cols = cols + [item.col]
-  end for
-
-  title = "Rename Preview: " + word + " -> " + new_name
-  if len(items) >= 200 then title = title + " (first 200 matches)" end if
-  return _show_result_panel(st, "rename-preview", title, rows, files, lines_out, cols)
-end function
-
-/// Return a compact rename error message.
-/// @param result Result object populated or inspected by the operation.
-function _rename_error_text(result)
-  if typeof(result) != "struct" or typeof(result.errors) != "array" or len(result.errors) <= 0 then return "Rename Symbol failed." end if
-  text = "Rename Symbol failed: " + result.errors[0]
-  if len(result.errors) > 1 then text = text + " (+" + (len(result.errors) - 1) + " more)" end if
-  return text
-end function
-
-/// Refresh open tabs for files changed by a project-wide rename.
-/// @param st st value consumed by this operation.
-/// @param files files value consumed by this operation.
-function _refresh_renamed_open_files(st, files)
-  if typeof(files) != "array" or len(files) <= 0 then return st end if
-  if typeof(st.open_files) != "array" then return st end if
-  for fi = 0 to len(files) - 1
-    file = files[fi]
-    idx = _path_index(st.open_files, file)
-    if idx < 0 then continue end if
-    text = fs.readAllText(file)
-    if typeof(text) != "string" then continue end if
-    text = _normalize_editor_text(text)
-    st.open_texts[idx] = text
-    st.open_saved_texts[idx] = text
-    st.open_dirty[idx] = false
-    st.open_undo[idx] = []
-    st.open_redo[idx] = []
-    st = markdown.clear_cache(st, idx)
-    st = _invalidate_markdown_view(st, idx)
-    if idx == st.active_tab then
-      st = _write_active_editor(st, text)
-      st.last_editor_text = text
-      st = _invalidate_highlight(st)
-      st.last_line_numbers_text = ""
-    end if
-  end for
-  st = _refresh_tabs(st)
-  _set_title(st)
-  return st
-end function
-
-/// Apply a symbol rename to project files.
-/// @param st st value consumed by this operation.
-/// @param word word value consumed by this operation.
-/// @param new_name new_name value consumed by this operation.
-function _apply_rename_symbol(st, word, new_name)
-  st = _sync_active_tab(st)
-  guard = _guard_no_dirty(st, "applying rename")
-  st = guard[0]
-  if guard[1] == false then return st end if
-
-  snapshot = _language_snapshot(st)
-  result = lang_service.apply_rename(snapshot, word, new_name, 1000)
-  if typeof(result) != "struct" or result.ok == false then return _set_log(st, _rename_error_text(result)) end if
-
-  st = _refresh_renamed_open_files(st, result.files)
-  root = "."
-  if typeof(st.project) == "struct" then root = st.project.root end if
-  st.project = project_model.load_project(root)
-  st = _populate_project_tree(st)
-  st = _refresh_tabs(st)
-  return _set_log(st, "Renamed " + word + " -> " + s.trim(new_name) + ": " + result.replacements + " replacements in " + len(result.files) + " files.")
-end function
-
-/// Open rename symbol preview window.
-/// @param st st value consumed by this operation.
-function _open_rename_symbol_window(st)
-  // Run a local message loop so the modal UI stays responsive.
-  if st.active_tab < 0 or st.active_tab >= len(st.open_texts) then return _set_log(st, "No file is open.") end if
-  display_text = win.edit_get_text(st.editor)
-  sel = win.edit_getsel(st.editor)
-  word = _word_at_pos(display_text, sel[0])
-  if word == "" then return _set_log(st, "No symbol under the cursor.") end if
-
-  dlg = desktop.dialog("Rename Symbol", 560, 190)
-  if dlg is void then return st end if
-  _settings_label(dlg, st.font_ui, "New name", 20, 28, 90, 24)
-  rename_edit = _settings_edit_id(dlg, st.font_ui, word, 116, 24, 400, 26, ID_RENAME_SYMBOL_TEXT_EDIT)
-  ok_btn = _settings_button(dlg, st.font_ui, "Preview", 196, 104, 94, 30, ID_RENAME_SYMBOL_OK)
-  apply_btn = _settings_button(dlg, st.font_ui, "Apply", 300, 104, 94, 30, ID_RENAME_SYMBOL_APPLY)
-  cancel_btn = _settings_button(dlg, st.font_ui, "Cancel", 404, 104, 112, 30, ID_RENAME_SYMBOL_CANCEL)
-  win.edit_select_all(rename_edit)
-  desktop.show(dlg)
-  win.focus_control(rename_edit)
-
-  new_name = ""
-  action = ""
-  accepted = false
-  done = false
-  while done == false and win.is_alive(dlg)
-    msg = bytes(48, 0)
-    while win.next_event(msg)
-      code = win.msg_message(msg)
-      hwnd = win.msg_hwnd(msg)
-      handled = false
-
-      if code == win.WM_QUIT then
-        st.running = false
-        done = true
-        handled = true
-      else if code == win.WM_CLOSE and hwnd == dlg then
-        done = true
-        handled = true
-      else if code == win.WM_CLOSE and hwnd == st.hwnd then
-        st = _request_exit(st)
-        done = true
-        handled = true
-      else if (code == win.WM_DESTROY or code == win.WM_NCDESTROY) and hwnd == dlg then
-        done = true
-        handled = true
-      else if code == win.WM_KEYDOWN then
-        key = win.msg_wparam_u32(msg)
-        if key == win.VK_ESCAPE then
-          done = true
-          handled = true
-        else if key == win.VK_RETURN then
-          new_name = s.trim(win.get_control_text(rename_edit))
-          action = "preview"
-          accepted = true
-          done = true
-          handled = true
-        end if
-      else if code == win.WM_COMMAND and hwnd == dlg then
-        cid = win.msg_command_id(msg)
-        if cid == ID_RENAME_SYMBOL_CANCEL then
-          done = true
-          handled = true
-        else if cid == ID_RENAME_SYMBOL_OK then
-          new_name = s.trim(win.get_control_text(rename_edit))
-          action = "preview"
-          accepted = true
-          done = true
-          handled = true
-        else if cid == ID_RENAME_SYMBOL_APPLY then
-          new_name = s.trim(win.get_control_text(rename_edit))
-          action = "apply"
-          accepted = true
-          done = true
-          handled = true
-        end if
-      end if
-
-      if handled == false then
-        win.dispatch_event(msg)
-      end if
-      if done then break end if
-    end while
-    if done == false then win.sleep_ms(15) end if
-  end while
-  desktop.finishDialog(dlg)
-
-  if accepted and action == "apply" then return _apply_rename_symbol(st, word, new_name) end if
-  if accepted then return _show_rename_symbol_preview(st, word, new_name) end if
-  if st.running and win.is_alive(st.hwnd) then win.focus_control(st.editor) end if
-  return st
+/// Request a compiler-backed preview using the latest unsaved editor buffers.
+function _refactor(st, mode)
+  if st.active_tab < 0 or not project_model.is_source(st.current_file) or _is_generated_editor_path(st.current_file) then return _set_log(st, "Open an editable MiniLang source file first.") end if
+  st = gestures.cancel(_sync_active_tab(st))
+  st = _hide_autocomplete(st)
+  response = try(refactor_ui.show(st, mode))
+  if typeof(response) != "array" then return _set_log(st, "Unable to open the refactoring preview.") end if
+  if not response[0] then return _set_log(st, response[1]) end if
+  return _stage_edits(st, response[2], response[1], true)
 end function
 
 /// Find references for the current symbol-like word.
@@ -7436,7 +7397,7 @@ function _create_state(root)
     [ID_FILE_BUILD, "Build"], [ID_FILE_RUN, "▶  Run"], [ID_FILE_TEST, "Tests"],
     [ID_FILE_STOP, "■  Stop"], [ID_FILE_RELOAD, "Reload"],
     [ID_EDIT_CUT, "Cut"], [ID_EDIT_COPY, "Copy"], [ID_EDIT_PASTE, "Paste"],
-  ], menus[6])
+  ], menus[6], menus[7], menus[8])
 #if TARGET_OS == "linux"
   tree_images = void
 #else
@@ -8356,7 +8317,7 @@ function _active_live_diagnostics_text(st)
     if typeof(text) != "string" then
       error_count = error_count + 1
     else
-      refs = lang_index._scan_imports(st.project.root, current, st.project.import_paths, text)
+      refs = lang_index._scan_imports(st.project.root, current, sdk.source_paths(st.project), text)
       seen_aliases = []
       if typeof(refs) == "array" and len(refs) > 0 then
         for i = 0 to len(refs) - 1
@@ -8435,6 +8396,9 @@ function _update_editor_aux(st)
   if live_hint[2] then st = _hide_autocomplete(st) end if
   if typeof(live_hint[1]) == "struct" then st = _show_autocomplete_popup(st, live_hint[1].items, live_hint[1].prefix, true) end if
   status = _caret_status_text(st) + gestures.status()
+  if st.debug_paused and st.build_running and st.build_mode == "debug" then
+    status = "Paused at " + _basename(st.debug_file) + ":" + st.debug_line + " | Shift+F9 Inspect   F10 Into   F11 Over   Ctrl+F5 Continue | " + status
+  end if
   if _workspace is void == false then
     if _workspace.changed.has(st.current_file) then status = "Changed on disk - File > Reload from Disk | " + status end if
     if _workspace.warning != "" then status = _workspace.warning + " | " + status end if
@@ -8497,7 +8461,7 @@ end function
 /// @param st Current IDE state.
 /// @param idx Selected menu index.
 function _show_top_menu(st, idx)
-  menus = [st.file_menu, st.edit_menu, st.nav_menu, st.chrome.git, st.config_menu, st.help_menu]
+  menus = [st.file_menu, st.edit_menu, st.nav_menu, st.chrome.refactor, st.chrome.debugPopup, st.chrome.git, st.config_menu, st.help_menu]
   pos = win.mouse_client(st.hwnd)
   return _popup_existing_command(st, menus[idx], pos[0], 28)
 end function
@@ -8581,6 +8545,9 @@ function _show_editor_context(st, mx, my)
   win.menu_item(menu, win.MF_STRING, ID_EDIT_FIND_NEXT, "Find Next")
   win.menu_item(menu, win.MF_STRING, ID_NAV_GOTO_DEFINITION, "Go to Definition")
   win.menu_item(menu, win.MF_STRING, ID_EDIT_RENAME_SYMBOL, "Rename Symbol...")
+  win.menu_item(menu, win.MF_STRING, ID_EXTRACT_VARIABLE, "Extract Variable...\tCtrl+Shift+E")
+  win.menu_item(menu, win.MF_STRING, ID_EXTRACT_FUNCTION, "Extract Function...\tCtrl+Shift+T")
+  win.menu_item(menu, win.MF_STRING, ID_ORGANIZE_IMPORTS, "Organize Imports...\tCtrl+Shift+I")
   win.menu_item(menu, win.MF_SEPARATOR, 0, "")
   win.menu_item(menu, win.MF_STRING, ID_FILE_TEST_CURRENT, "Run Current Test File")
   win.menu_item(menu, win.MF_STRING, ID_FILE_TEST_RELATED, "Run Related Test File")
@@ -8849,7 +8816,8 @@ function _perform_command(st, id)
   if id == ID_FILE_QUICK_OPEN then return _open_quick_open_window(st) end if
   if id == ID_FILE_RECENT_FILES then return _show_recent_files(st) end if
   if id == ID_FILE_NEW_PROJECT then return _new_standard_project(st) end if
-  if id == ID_DESIGNER then return _design_form(st, "") end if
+  if id == ID_DESIGNER then return _open_designer(st) end if
+  if id == ID_NEW_FORM then return _design_form(st, "") end if
   if id == ID_RELOAD_DISK then return _restore_version(st, false) end if
   if id == ID_RESTORE_PREVIOUS then return _restore_version(st, true) end if
   if id == ID_FILE_SAVE then return _save_current(st) end if
@@ -8876,6 +8844,10 @@ function _perform_command(st, id)
   if id == ID_DEBUG_TOGGLE_BREAKPOINT then return _debug_toggle_breakpoint(st) end if
   if id == ID_DEBUG_CONTINUE then return _debug_resume(st, "continue") end if
   if id == ID_DEBUG_STEP then return _debug_resume(st, "step") end if
+  if id == ID_DEBUG_OVER then return _debug_resume(st, "over") end if
+  if id == ID_DEBUG_OUT then return _debug_resume(st, "out") end if
+  if id == ID_DEBUG_INSPECT then return _debug_inspect(st) end if
+  if id == ID_DEBUG_CONDITION then return _debug_condition(st) end if
   if id == ID_DEBUG_STACK then return _debug_show_stack(st) end if
   if id == ID_DEBUG_VARIABLES then return _debug_show_variables(st) end if
   if id == ID_DEBUG_BREAKPOINTS then return _debug_show_breakpoints(st) end if
@@ -8896,7 +8868,10 @@ function _perform_command(st, id)
   if id == ID_EDIT_FIND_NEXT then return _find_next(st) end if
   if id == ID_EDIT_SELECT_ALL then return _edit_select_all(st) end if
   if id == ID_COMMAND_PALETTE then return _open_command_palette(st) end if
-  if id == ID_EDIT_RENAME_SYMBOL then return _open_rename_symbol_window(st) end if
+  if id == ID_EDIT_RENAME_SYMBOL then return _refactor(st, "rename") end if
+  if id == ID_EXTRACT_VARIABLE then return _refactor(st, "variable") end if
+  if id == ID_EXTRACT_FUNCTION then return _refactor(st, "function") end if
+  if id == ID_ORGANIZE_IMPORTS then return _refactor(st, "imports") end if
   if id == hints.QUICK_FIX then return _inline_action(st, true) end if
   if id == hints.PROBLEMS then return _inline_action(st, false) end if
   if id == ID_EDIT_COMPLETE then return _autocomplete(st) end if
@@ -8992,7 +8967,7 @@ end function
 /// @param msg msg value consumed by this operation.
 function _handle_command(st, msg)
   id = win.msg_command_id(msg)
-  if id >= workspace.MENU_FIRST and id < workspace.MENU_FIRST + 6 then return _show_top_menu(st, id - workspace.MENU_FIRST) end if
+  if id >= workspace.MENU_FIRST and id < workspace.MENU_FIRST + 8 then return _show_top_menu(st, id - workspace.MENU_FIRST) end if
   if id == ID_PROJECT_TREE then
     st.current_sel = _tree_handle_index(st, win.tree_get_selection(st.tree))
     return st
@@ -9144,13 +9119,20 @@ function _handle_hotkeys(st)
   if alt and _key_pressed(st, win.VK_DOWN) then return _goto_bookmark(st, 1) end if
   if alt and _key_pressed(st, win.VK_UP) then return _goto_bookmark(st, -1) end if
   if alt and _key_pressed(st, win.VK_F1) then return _reveal_active_file(st) end if
+  if ctrl and shift and _key_pressed(st, win.VK_F9) then return _debug_condition(st) end if
+  if shift and _key_pressed(st, win.VK_F9) then return _debug_inspect(st) end if
+  if shift and _key_pressed(st, win.VK_F11) then return _debug_resume(st, "out") end if
+  if _key_pressed(st, win.VK_F11) then return _debug_resume(st, "over") end if
   if _key_pressed(st, win.VK_F9) then return _debug_toggle_breakpoint(st) end if
   if _key_pressed(st, win.VK_F10) then return _debug_resume(st, "step") end if
   if ctrl and shift and _key_pressed(st, win.VK_F6) then return _debug_start(st, true) end if
   if ctrl and _key_pressed(st, win.VK_F6) then return _debug_start(st) end if
   if ctrl and _key_pressed(st, win.VK_F5) then return _debug_resume(st, "continue") end if
   if ctrl and _key_pressed(st, win.VK_O) then return _open_project_dialog(st) end if
-  if ctrl and shift and _key_pressed(st, 77) then return _design_form(st, "") end if
+  if ctrl and shift and _key_pressed(st, 77) then return _open_designer(st) end if
+  if ctrl and shift and _key_pressed(st, win.VK_E) then return _refactor(st, "variable") end if
+  if ctrl and shift and _key_pressed(st, win.VK_T) then return _refactor(st, "function") end if
+  if ctrl and shift and _key_pressed(st, 73) then return _refactor(st, "imports") end if
   if ctrl and _key_pressed(st, win.VK_E) then return _show_recent_files(st) end if
   if ctrl and shift and _key_pressed(st, win.VK_S) then return _save_all(st) end if
   if ctrl and _key_pressed(st, win.VK_S) then return _save_current(st) end if
@@ -9169,7 +9151,7 @@ function _handle_hotkeys(st)
   if ctrl and _key_pressed(st, win.VK_F2) then return _toggle_bookmark(st) end if
   if ctrl and _key_pressed(st, win.VK_F12) then return _open_file_structure_window(st) end if
   if shift and _key_pressed(st, win.VK_F2) then return _show_bookmarks(st) end if
-  if _key_pressed(st, win.VK_F2) then return _open_rename_symbol_window(st) end if
+  if _key_pressed(st, win.VK_F2) then return _refactor(st, "rename") end if
   if _key_pressed(st, win.VK_F3) then return _find_next(st) end if
   if _key_pressed(st, win.VK_F5) then return _build_project(st) end if
   if _key_pressed(st, win.VK_F6) then return _run_project(st) end if

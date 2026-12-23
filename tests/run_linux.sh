@@ -18,6 +18,9 @@ for name in logging commands symbols git_hash git_deflate modern session editor 
   mkdir -p "$temp/$name"
   "$bin/${name}_test" "$temp/$name" "$gui/examples/hello-gui/app.mson"
 done
+build_test gui_project
+mkdir -p "$temp/GUI fixture"
+"$bin/gui_project_test" "$temp/GUI fixture" - "$compiler/mlc_win64.py"
 build_test git_native
 repo="$temp/example repo"
 git init -q --object-format=sha1 "$repo"
@@ -38,8 +41,13 @@ python3 tests/tools_integration_test.py . "$compiler/mlc_win64.py"
 python3 tests/editor_tools_test.py
 python3 tests/intellisense_tools_test.py "$compiler"
 python3 tests/lsp_test.py "$compiler"
+python3 tests/debugger_test.py "$compiler"
+python3 tests/refactor_test.py "$compiler"
 bash tests/linux_smoke.sh
 MINIIDE_MIXED=1 bash tests/linux_smoke.sh
 bash tests/editor_linux.sh
 bash tests/designer_linux.sh
 bash tests/session_linux.sh
+bash tests/gui_project_linux.sh "$temp/GUI fixture/FormDemo"
+bash tests/debugger_linux.sh
+bash tests/refactor_linux.sh

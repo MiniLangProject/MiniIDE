@@ -19,6 +19,7 @@ package build.build_service
 // Compiler adapter for MiniIDE.
 
 import std.fs as fs
+import std.process as proc
 import "project/project.ml" as projects
 import std.string as s
 
@@ -36,7 +37,6 @@ extern function ide_job_free(job as ptr) from "$ORIGIN/libminiide.so" returns vo
 /// @internal
 extern function ide_stop(job as ptr) from "$ORIGIN/libminiide.so" returns void
 import std.time as clock
-import std.process as proc
 #else
 /// Creates output directories required by the build service.
 /// @param path Path of the file or directory used by the operation.
@@ -602,15 +602,20 @@ function workspace_compiler(project, kind)
   end for
   if best != "" then return best end if
   if fallback_path != "" then return fallback_path end if
-#if TARGET_OS == "linux"
-  // Projects outside the checkout can use the compiler beside MiniIDE.
+  // A new project can live anywhere, including outside the SDK checkout.
+  if kind == "python" then
+    configured = proc.environment("MINILANG_ROOT")
+    if typeof(configured) == "string" and configured != "" then
+      candidate = _resolve(configured, executable)
+      if fs.isFile(candidate) then return projects.abspath(candidate) end if
+    end if
+  end if
   base = _dirname(proc.executablePath())
   for i = 0 to 4
     candidate = _resolve(base, fallback)
-    if fs.exists(candidate) then return candidate end if
+    if fs.isFile(candidate) then return projects.abspath(candidate) end if
     base = _resolve(base, "..")
   end for
-#endif
   return _resolve(root, fallback)
 end function
 
@@ -1226,7 +1231,12 @@ function start_run_output(project)
   si = bytes(104, 0)
   _write_u32(si, 0, 104)
   _write_u32(si, 60, STARTF_USESHOWWINDOW | STARTF_USESTDHANDLES)
-  _write_u16(si, 64, SW_HIDE)
+  // GUI applications must receive a visible first ShowWindow command.
+  if projects.has_ext(project.entry, ".mson") then
+    _write_u16(si, 64, 1)
+  else
+    _write_u16(si, 64, SW_HIDE)
+  end if
   _write_ptr(si, 88, log_handle)
   _write_ptr(si, 96, log_handle)
 

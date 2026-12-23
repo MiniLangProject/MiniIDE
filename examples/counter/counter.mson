@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "namespace": "counter_ui",
+  "codeBehind": "counter.ml2",
+  "application": {"name": "Counter", "startupWindow": "mainWindow"},
+  "windows": [{
+    "id": "mainWindow",
+    "type": "Window",
+    "properties": {"title": "MiniGui Counter", "width": 424, "height": 214, "startPosition": "centerScreen"},
+    "layout": {
+      "type": "VerticalStack",
+      "properties": {"padding": 18, "spacing": 10},
+      "children": [
+        {"id": "heading", "type": "Label", "properties": {"text": "Items in the basket", "height": 24}},
+        {"id": "quantity", "type": "Label", "properties": {"text": "0", "height": 26}},
+        {
+          "type": "HorizontalStack",
+          "properties": {"spacing": 8, "height": 38},
+          "children": [
+            {"id": "subtractButton", "type": "Button", "properties": {"text": "Remove", "width": 110}, "events": {"click": "onRemove"}},
+            {"id": "addButton", "type": "Button", "properties": {"text": "Add", "width": 110}, "events": {"click": "onAdd"}},
+            {"id": "resetButton", "type": "Button", "properties": {"text": "Reset", "width": 110}, "events": {"click": "onReset"}}
+          ]
+        }
+      ]
+    }
+  }]
+}

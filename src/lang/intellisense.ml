@@ -5,6 +5,7 @@ package lang.intellisense
 import std.fs as fs
 import std.process as process
 import std.string as s
+import "project/sdk.ml" as sdk
 import "project/project.ml" as projects
 import "build/build_service.ml" as jobs
 import "lang/service.ml" as language
@@ -124,7 +125,7 @@ function _start(project, req, now)
   args = jobs._q(root) + " " + jobs._q(_tools[1]) + " " + jobs._q(req.file) + " " + jobs._q(snapshot)
   args = args + " " + req.line + " " + req.col
   if req.hover != "" then args = args + " --hover " + jobs._q(req.hover) end if
-  for each path in project.import_paths
+  for each path in sdk.source_paths(project)
     args = args + " --include " + jobs._q(projects.resolve_project_path(project, path))
   end for
   job = jobs.start_tool(_tools[2], _tools[0], args, log)

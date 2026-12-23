@@ -1,0 +1,7 @@
+name=Counter
+type=minigui
+entry=counter.mson
+output=build\Counter.exe
+testEntry=counter_test.ml2
+workingDir=.
+importPath=.

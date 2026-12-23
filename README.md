@@ -100,21 +100,59 @@ Quick fixes can insert a missing Modern semicolon or suggest an unambiguous
 import. Run a build for full compiler diagnostics. The same analysis is
 available to external clients through the [stdio language server](tools/LSP.md).
 
-## MiniGui designer
+## MiniGui projects and designer
 
-Open **File > MiniGui Designer** (`Ctrl+Shift+M`) or open a supported
-`.mson` file from the project tree. Drag a control onto the form, move
-or resize it on a Canvas and apply its properties in the inspector.
-Undo, redo and preview are available in the designer. Preview does not
-execute project code. Saving a new form creates the MSON file and a
-`.ml2` code-behind file with a button handler. Subsequent layout saves
-leave that code file alone. Use the MiniGui CLI to generate or build the
-form. The designer leaves the current project entry point unchanged.
+Try [Counter.mlproj](examples/counter/Counter.mlproj) or select **File > New
+Project > MiniGui (.mson + .ml2)**. The project entry is an MSON form.
+MiniIDE opens its code-behind module for editing. `Ctrl+Shift+M` opens the
+startup form and **File > New MiniGui Form** adds another form. To use a
+form in an existing project, set `entry` in the project file to its MSON path.
 
-The designer supports one window with a flat Canvas or VerticalStack,
-up to 64 controls and a client area up to 660 by 428 pixels. It supports
-Button, Label, TextBox, CheckBox, RadioButton, ComboBox, ListBox,
-ProgressBar and PasswordBox. Other layouts open in the source editor.
+Press `F5` to validate the form, generate the wrapper under the output
+directory and build the application. `F6` builds when needed and runs the
+application. `F7` runs the configured test entry. For the Counter example,
+try putting a breakpoint on the line that calls `basket.adjust`. Start
+debugging and click **Add** in the application. Continue to the breakpoint
+and inspect `current + delta`. Each click invokes the real handler.
+
+The MiniIDE build scripts compile the MiniGui generator next to the IDE.
+Keep it with the executable. Set `MINIGUI_ROOT` to the MiniGui SDK directory
+when it is outside the usual sibling checkout. The build copies the host
+runtime alongside the application. Generated files may be replaced during
+a build. Keep application logic in the code-behind file.
+
+The toolbox contains 47 control types and six layouts. Use **Back** and
+**Next** for the toolbox pages, **Edit inside** and **Up** to work in nested
+containers, and **Align** to place a selection on a Canvas. The designer
+supports Canvas, VerticalStack, HorizontalStack, Grid, DockPanel and WrapPanel.
+Select a control, choose an event, enter a handler name or generate one,
+apply the properties and save. An open code-behind file receives proposed
+stubs as unsaved edits after confirmation. For a closed file beside the
+form, the designer asks before appending missing handlers.
+
+**Try controls** previews without executing project code. External content,
+system dialogs, tray and menu controls use stand-ins. Layouts are approximate.
+The designer handles one window with a client area up to 4096 by 4096,
+16 levels of nesting and 128 siblings per container. Unsupported forms open
+as source.
+
+## Refactor
+
+| Shortcut | Operation |
+| --- | --- |
+| `F2` | Rename a symbol at the caret across Classic and Modern files |
+| `Ctrl+Shift+E` | Extract a selected expression into a variable |
+| `Ctrl+Shift+T` | Extract an expression or linear statements into a function or method |
+| `Ctrl+Shift+I` | Sort import groups and remove exact duplicates |
+
+Review the diff, choose **Apply to tabs** and save the changes when ready.
+The preview uses unsaved buffers and checks them again before applying.
+Renaming follows project functions, constants, locals, parameters, named
+arguments and methods with a clear receiver. It also updates direct MSON
+event bindings for the matching code-behind module. Ambiguous references,
+type renames, inherited methods and extractions with multiple outputs are
+outside this scope. Organize Imports preserves comments and leaves unused
+imports in place.
 
 ## Linux build and run
 
@@ -131,7 +169,7 @@ bash tools/build_linux.sh
 ./build/linux/miniide ./examples/hello
 ```
 
-Keep `miniide`, `mlfmt`, `libminiide.so` and the matching `libminigui_gtk.so` together.
+Keep `miniide`, `minigui`, `mlfmt`, `libminiide.so` and the matching `libminigui_gtk.so` together.
 The build compiles MiniIDE's editor extensions into the MiniGui backend.
 Use `bash tools/build_linux.sh --native-only` to rebuild both libraries.
 Projects can set `compiler=/absolute/path/to/MiniLangCompilerPy/mlc_win64.py`
@@ -149,8 +187,9 @@ bash tests/run_linux.sh
 ```
 
 The GTK tests can also run individually via `bash tests/linux_smoke.sh`,
-`bash tests/editor_linux.sh`, `bash tests/designer_linux.sh` and
-`bash tests/session_linux.sh`. Set `MINIIDE_OUT` to use an alternate build directory.
+`bash tests/editor_linux.sh`, `bash tests/designer_linux.sh`,
+`bash tests/session_linux.sh`, `bash tests/debugger_linux.sh` and
+`bash tests/refactor_linux.sh`. Set `MINIIDE_OUT` to use an alternate build directory.
 
 ## Features
 
@@ -161,8 +200,8 @@ The GTK tests can also run individually via `bash tests/linux_smoke.sh`,
 - MiniLang syntax highlighting.
 - Build, rebuild, clean, stop, run, and run-tests commands.
 - Native GDB debugging with compiler-emitted source symbols, breakpoints,
-  stepping, and navigable call stacks; the probe debugger retains scalar
-  runtime variable previews.
+  stepping, and navigable call stacks; the probe debugger provides runtime values,
+  expandable objects, conditional breakpoints and watches.
 - Individual zero-argument test functions with a running result list and a
   command to rerun all cases still failing.
 - Background compiler and process execution without `cmd.exe`.
@@ -268,18 +307,30 @@ this requires the MSVC x64 `link.exe`. Keep the PDB with its EXE. Symbol builds
 are larger and slower to compile, and the compiler disables selected inlining.
 The flag requires an unpacked build.
 
-**File > Start Native Debugging** (`Ctrl+Shift+F6`) compiles the original project
-sources with `--debug-info` and starts GDB. `F9` toggles source breakpoints,
-`Ctrl+F5` continues, and `F10` steps into the next source line. The call stack
-shows native function names and navigable source locations. GDB must be on
-`PATH`; Python runs the IDE's GDB controller. Native MiniLang 1.3.17 symbols
-do not yet describe local-variable values.
+**Debug > Start Debugging** (`Ctrl+F6`) builds an instrumented copy of
+the project. **Debug > Start Native Debugging** (`Ctrl+Shift+F6`) compiles
+with `--debug-info` and uses GDB on `PATH`. Both modes support generated
+MiniGui entry points and use `build/miniide-debug/` for the debug executable,
+control files and inspection snapshots. GDB can only report variables for
+which the compiler emits symbols. Use the instrumented mode for local values.
 
-**File > Start Debugging** (`Ctrl+F6`) remains the probe-based mode for scalar
-parameter and local-variable previews. It compiles an instrumented project
-copy using the MiniLang Python frontend. Both modes use the same breakpoint,
-Continue, Step Into, Call Stack, and Stop controls. Their binaries and control
-files are in `<project>/build/miniide-debug/`.
+| Shortcut | Action |
+| --- | --- |
+| `F9` | Toggle a source breakpoint |
+| `Ctrl+Shift+F9` | Create or edit a breakpoint condition |
+| `Ctrl+F5` | Continue to the next matching breakpoint |
+| `F10` | Step into a call |
+| `F11` | Step over a call |
+| `Shift+F11` | Step out to the caller |
+| `Shift+F9` | Inspect the paused frame and manage watches |
+
+Try `items[0].name`, `len(items)` or `count + 1` in the inspector. Expressions
+read captured values and support arithmetic, comparisons, logic, indexing,
+field access, `len` and `typeof`. False conditions skip a stop on Continue.
+An unreadable condition pauses with a warning. Stepping always stops at
+its target. The probe caps snapshots at 32 names, four levels, 48 array
+items and 512 characters per string. Watch and condition settings are saved
+per user and project alongside the session when available.
 
 **File > Run Selected Test Case** runs the selected `test*` function or a test
 function containing the caret in an isolated project copy. It expects no

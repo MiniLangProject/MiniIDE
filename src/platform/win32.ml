@@ -211,6 +211,8 @@ const VK_F6 = 0x75
 const VK_F7 = 0x76
 const VK_F9 = 0x78
 const VK_F10 = 0x79
+/// Debugger step-over key.
+const VK_F11 = 0x7A
 /// Defines the vk f12 constant used by the platform win32 module.
 const VK_F12 = 0x7B
 

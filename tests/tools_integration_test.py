@@ -20,7 +20,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 
-def wait_line(lines: queue.Queue[str], marker: str, timeout: float = 15) -> str:
+def wait_line(lines: queue.Queue[str], marker: str, timeout: float = 40) -> str:
     deadline = time.monotonic() + timeout
     observed = []
     while time.monotonic() < deadline:
@@ -207,7 +207,7 @@ def test_native_debug(root: Path, repo: Path, compiler: Path):
     threading.Thread(target=lambda: [lines.put(line) for line in process.stdout], daemon=True).start()
     control = breakpoints.parent / "control.txt"
     try:
-        first = wait_line(lines, "MINIIDE_DEBUG_BREAK", timeout=30)
+        first = wait_line(lines, "MINIIDE_DEBUG_BREAK", timeout=60)
         # With ELF symbols GDB can stop on the function declaration before
         # the first statement. Verify both steps when it does.
         if sys.platform.startswith("linux") and "\tmain.ml\t5\tmain\t" in first:

@@ -23,7 +23,8 @@ const char *ide_absolute(const char *path) {
 I ide_mtime(const char *path) {
     struct stat s;
     if (stat(path, &s)) return -1;
-    return s.st_mtim.tv_sec * 1000000000LL + s.st_mtim.tv_nsec;
+    // Unix nanoseconds overflow a tagged MiniLang integer on current dates.
+    return s.st_mtim.tv_sec * 1000000LL + s.st_mtim.tv_nsec / 1000;
 }
 I ide_reserve_private(const char *path) {
     return open(path, O_WRONLY | O_CLOEXEC | O_CREAT | O_EXCL, 0600);

@@ -17,6 +17,7 @@
 package project.templates
 
 import std.fs as fs
+import "designer/form.ml" as forms
 import std.string as s
 
 #if TARGET_OS == "linux"
@@ -139,6 +140,22 @@ function create_standard_project(parent, name, kind, modern = false)
   _mkdir(path_join(root, "build"))
 
   manifest = _project_file(name, kind)
+  if kind == "minigui" then
+    f = forms.blank(root)
+    forms.set_title(f, name)
+    index = forms.add(f, "Button", 24, 24)
+    if index < 0 then return error(7645, "Cannot create the initial button.") end if
+    msg = forms.save(f, "form")
+    if msg != "" then return error(7646, msg) end if
+    manifest = s.replaceAll(manifest, "src\\main.ml\n", "form.mson\n")
+    manifest = s.replaceAll(manifest, "main_test.ml\n", "main_test.ml2\n")
+    manifest = s.replaceAll(manifest, "importPath=src\nimportPath=lib\nimportPath=..\\..\\MiniLangCompilerML\n", "importPath=.\n")
+    fs.writeAllText(path_join(root, name + ".mlproj"), manifest)
+    fs.writeAllText(path_join(root, ".miniide.cfg"), s.replaceAll(_config_file(), "subsystem=console", "subsystem=windows"))
+    fs.writeAllText(path_join(root, "tests\\main_test.ml2"), "int main(dynamic args) {\n    print(\"GUI project tests\");\n    return 0;\n}\n")
+    fs.writeAllText(path_join(root, "README.md"), "# " + name + "\n\nOpen form.mson in MiniGui Designer. Edit event handlers in form.ml2.\nUse F5 to build and F6 to run.\n")
+    return root
+  end if
   if modern then
     manifest = s.replaceAll(manifest, "main.ml\n", "main.ml2\n")
     manifest = s.replaceAll(manifest, "main_test.ml\n", "main_test.ml2\n")
