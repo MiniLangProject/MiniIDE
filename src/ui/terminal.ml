@@ -8,6 +8,7 @@ import "platform/child.ml" as child
 import "editor/session.ml" as session
 import "ui/desktop.ml" as desktop
 import "ui/theme.ml" as theme
+import "ui/output.ml" as transcript
 #if TARGET_OS == "linux"
 import "platform/gtk.ml" as win
 #else
@@ -85,12 +86,8 @@ function _display(st, text)
   global _output
   global _last
   if _last == text then return end if
+  transcript.render(st,_output,text,_last,true)
   _last = text
-  win.set_window_text(_output, s.replaceAll(session.normalized(text), "\n", "\r\n"))
-  win.edit_set_background(_output, theme.panel_bg(st))
-  win.rich_set_all_color(_output, theme.editor_fg(st))
-  win.edit_setsel(_output, len(text), len(text))
-  win.edit_scroll_caret(_output)
 end function
 
 /// End the managed process group and close both sides of the channel.
@@ -98,6 +95,12 @@ function shutdown()
   global _job
   if typeof(_job) == "struct" then child.close(_job) end if
   _job = void
+end function
+
+/// @internal
+function running()
+  global _job
+  return typeof(_job) == "struct" and child.status(_job) == -1
 end function
 
 /// Clear the shell on Stop or project change.
@@ -183,6 +186,6 @@ function colors(st, ink, panel)
   global _field
   global _output
   desktop.colors(_field, ink, panel)
-  win.edit_set_background(_output, theme.panel_bg(st))
-  win.rich_set_all_color(_output, theme.editor_fg(st))
+  global _last
+  if typeof(_last) == "string" then transcript.render(st,_output,_last,"",true) end if
 end function

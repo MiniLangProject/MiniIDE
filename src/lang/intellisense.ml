@@ -177,7 +177,9 @@ function tick(st, now, line, col, hover)
     _request = Request(st.current_file, text, line, col, hover, now, editing, false, previous)
   end if
   updated = _poll(now)
-  if _worker is void and not _request.done and now - _request.changed >= 210 then
+  delay = 210
+  if _request.editing then delay = 110 end if
+  if _worker is void and not _request.done and now - _request.changed >= delay then
     _request.done = true
     _start(st.project, _request, now)
   end if

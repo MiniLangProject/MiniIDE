@@ -38,6 +38,13 @@ saved() {
 win=$(timeout 10 xdotool search --sync --onlyvisible --all --pid "$pid" --name MiniIDE | head -1)
 xdotool windowfocus "$win"
 keys ctrl+End
+type_text 'abc'
+keys ctrl+z
+if xdotool getwindowname "$win" | grep -q '\*main'; then echo 'Undo did not clear dirty state'; exit 1; fi
+keys ctrl+y ctrl+s
+saved 'int main(dynamic args) abc'
+keys ctrl+z ctrl+s
+saved 'int main(dynamic args) '
 type_text '{'
 keys Return
 type_text 'print("ok'
@@ -66,5 +73,41 @@ saved 'new_widget = 1'
 saved 'new_widget = 2'
 keys ctrl+Home ctrl+slash ctrl+s
 saved '// new_widget = 1'
+keys ctrl+a
+type_text 'alpha'
+keys Tab
+type_text 'beta'
+keys Return Tab
+type_text 'next'
+keys Return
+type_text 'same'
+keys ctrl+s
+saved 'alpha    beta'
+saved '    next'
+saved '    same'
+keys shift+Tab ctrl+s
+saved 'same'
+keys ctrl+a Tab ctrl+s
+saved '    alpha    beta'
+saved '        next'
+saved '    same'
+keys shift+Tab ctrl+s
+saved 'alpha    beta'
+saved '    next'
+saved 'same'
+# The unfinished function has no closing brace or semicolon yet.
+keys ctrl+a
+type_text 'struct Point { int width; int height; }'
+keys Return
+type_text 'int read(Point x) {'
+keys Delete Return
+type_text 'x.'
+sleep 1
+keys Down Tab ctrl+s
+grep -Fq 'x.height' "$src"
+keys ctrl+z ctrl+s
+grep -Eq 'x\.$' "$src"
+keys ctrl+shift+z ctrl+s
+grep -Fq 'x.height' "$src"
 if grep -E 'CRITICAL|WARNING|\[ERROR\]' "$root/app.log" "$root/build/miniide.log"; then exit 1; fi
 echo 'MiniIDE GTK editor tests OK'

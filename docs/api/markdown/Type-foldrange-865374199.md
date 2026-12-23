@@ -12,7 +12,7 @@ struct FoldRange
 Represents the fold range data used by the main module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L335)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L339)
 
 ## Members
 
@@ -26,7 +26,7 @@ end_line
 Stores the end line value associated with fold range.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L339)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L343)
 
 <a id="field-field-foldrange-start-line-start-line-src-main-ml-130472472"></a>
 ### start_line
@@ -38,4 +38,4 @@ start_line
 Stores the start line value associated with fold range.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L337)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L341)

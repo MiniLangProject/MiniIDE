@@ -4,6 +4,21 @@ package platform.gtk
 
 import MiniGuiLib.minigui as gui
 
+/// @internal
+extern function menu_offset(bar as ptr, index as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_menu_offset" returns int
+/// @internal
+extern function output_bottom(control as ptr) from "$ORIGIN/libminigui_gtk.so" symbol "ide_output_bottom" returns void
+/// @internal
+extern function editor_length(hwnd as ptr) from "$ORIGIN/libminigui_gtk.so" symbol "ide_editor_length" returns int
+
+/// @internal
+extern function completion_keys(active as bool) from "$ORIGIN/libminigui_gtk.so" symbol "ide_completion_keys" returns void
+
+/// @internal
+function event_modifier(vk)
+  return key_down(vk)
+end function
+
 // Controller event codes, key identifiers and menu options.
 const SW_MAXIMIZE = 3
 const SW_MINIMIZE = 6
@@ -28,6 +43,7 @@ const WM_MBUTTONUP = 0x0208
 const WM_MOUSEMOVE = 0x0200
 const WM_COMMAND = 0x0111
 const VK_BACK = 0x08
+const VK_TAB = 9
 const VK_RETURN = 0x0D
 const VK_SHIFT = 0x10
 const VK_CONTROL = 0x11
@@ -161,6 +177,12 @@ extern function edit_line_from_pos(arg0 as ptr, arg1 as int, arg2 as int) from "
 /// @internal
 extern function edit_first_visible_line(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" symbol "ide_edit_first_visible_line" returns int
 /// @internal
+extern function edit_line_offset(hwnd as ptr,line as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_edit_line_offset" returns int
+/// @internal
+extern function edit_row(hwnd as ptr,line as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_edit_row" returns cstr
+/// @internal
+extern function append_output(hwnd as ptr,text as cstr) from "$ORIGIN/libminigui_gtk.so" symbol "ide_append_output" returns void
+/// @internal
 extern function edit_copy(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" symbol "ide_edit_copy" returns void
 /// @internal
 extern function edit_cut(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" symbol "ide_edit_cut" returns void
@@ -186,6 +208,8 @@ extern function tree_get_selection(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so"
 extern function tree_hit_test(arg0 as ptr, arg1 as int, arg2 as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_tree_hit_test" returns int
 /// @internal
 extern function tree_expand(arg0 as ptr, arg1 as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_tree_expand" returns void
+/// @internal
+extern function tree_expanded(hwnd as ptr,item as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_tree_expanded" returns bool
 /// @internal
 extern function tree_select(arg0 as ptr, arg1 as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_tree_select" returns void
 /// @internal

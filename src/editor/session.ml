@@ -193,8 +193,9 @@ end function
 function checkpoint(ws, st, discard)
   if ws.dir == "" then return false end if
   rows = []
-  for i = 0 to len(st.open_files) - 1
-    path = st.open_files[i]
+  i = -1
+  for each path in st.open_files
+    i = i + 1
     if not _allowed(ws, path) then continue end if
     draft = ""
     base = ""

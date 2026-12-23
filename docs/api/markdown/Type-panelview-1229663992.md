@@ -12,7 +12,7 @@ struct PanelView
 Saved list content for one bottom-panel tab.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L297)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L301)
 
 ## Members
 
@@ -26,7 +26,7 @@ cols
 Source columns opened from rows.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L309)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L313)
 
 <a id="field-field-panelview-files-files-src-main-ml-1453147357"></a>
 ### files
@@ -38,7 +38,7 @@ files
 Source paths opened from rows.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L305)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L309)
 
 <a id="field-field-panelview-lines-lines-src-main-ml-387995429"></a>
 ### lines
@@ -50,7 +50,7 @@ lines
 Source lines opened from rows.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L307)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L311)
 
 <a id="field-field-panelview-mode-mode-src-main-ml-1676606487"></a>
 ### mode
@@ -62,7 +62,7 @@ mode
 Navigation mode associated with the rows.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L299)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L303)
 
 <a id="field-field-panelview-rows-rows-src-main-ml-395793651"></a>
 ### rows
@@ -74,7 +74,7 @@ rows
 Visible result rows.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L303)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L307)
 
 <a id="field-field-panelview-title-title-src-main-ml-677782857"></a>
 ### title
@@ -86,4 +86,4 @@ title
 Caption shown above the rows.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L301)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L305)

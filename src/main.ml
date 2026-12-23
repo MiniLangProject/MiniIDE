@@ -31,9 +31,12 @@ import "ui/refactor.ml" as refactor_ui
 import "ui/git_workbench.ml" as workbench
 import "ui/choices.ml" as choices
 import "editor/session.ml" as session
+import "editor/viewport.ml" as viewport
 import "ui/terminal.ml" as terminal
+import "ui/output.ml" as transcript
 import "ui/preferences.ml" as prefs
 import "ui/workspace.ml" as workspace
+import "ui/toolbar.ml" as toolbar
 import "editor/actions.ml" as gestures
 import "editor/typing.ml" as typing
 import "editor/tools.ml" as edit_tools
@@ -41,6 +44,7 @@ import "ui/editor_search.ml" as edit_search
 import MiniGuiLib.minigui as gui
 import "project/sdk.ml" as sdk
 import "project/project.ml" as project_model
+import "project/rename.ml" as root_rename
 import "project/config.ml" as project_config
 import "project/templates.ml" as templates
 import "build/build_service.ml" as build_service
@@ -398,15 +402,11 @@ const MAX_UNDO = 80
 /// Defines the undo group ms constant used by the main module.
 const UNDO_GROUP_MS = 900
 /// Defines the edit sync idle ms constant used by the main module.
-const EDIT_SYNC_IDLE_MS = 260
-/// Defines the highlight idle ms constant used by the main module.
-const HIGHLIGHT_IDLE_MS = 450
+const EDIT_SYNC_IDLE_MS = 85
 /// Defines the live diagnostics idle ms constant used by the main module.
 const LIVE_DIAGNOSTICS_IDLE_MS = 850
 /// Defines the highlight visible lines constant used by the main module.
-const HIGHLIGHT_VISIBLE_LINES = 90
-/// Defines the scroll idle ms constant used by the main module.
-const SCROLL_IDLE_MS = 180
+const HIGHLIGHT_VISIBLE_LINES = 56
 /// Defines the context suppress ms constant used by the main module.
 const CONTEXT_SUPPRESS_MS = 650
 /// Defines the context force dup ms constant used by the main module.
@@ -421,6 +421,7 @@ const ID_RESULT_LIST = 1090
 /// Defines the id autocomplete list constant used by the main module.
 const ID_AUTOCOMPLETE_LIST = 1091
 /// Bottom output tab command IDs.
+const ID_PANEL_BUILD = 1777
 const ID_PANEL_CONSOLE = 1130
 const ID_PANEL_ACTIVITY = 1131
 const ID_PANEL_PROBLEMS = 1132
@@ -918,7 +919,7 @@ end function
 /// @param stack stack value consumed by this operation.
 function _pop_snapshot(stack)
   // Walk collections defensively because project data can be partially populated.
-  if typeof(stack) != "array" or len(stack) <= 0 then return [] end if
+  if typeof(stack) != "array" or len(stack) <= 1 then return [] end if
   result_stack = []
   for i = 0 to len(stack) - 2
     result_stack = result_stack + [stack[i]]
@@ -926,9 +927,13 @@ function _pop_snapshot(stack)
   return result_stack
 end function
 
+_page = void
+
 /// Clear cached syntax highlighting so it will be recomputed.
 /// @param st st value consumed by this operation.
 function _invalidate_highlight(st)
+  global _page
+  _page = void
   st.last_highlight_text = ""
   st.last_highlight_first_line = -1
   st.highlight_pending = true
@@ -941,7 +946,6 @@ function _record_edit_activity(st)
   now = win.ticks_ms()
   st.last_edit_ms = now
   st.highlight_pending = true
-  st.last_line_numbers_text = ""
   st.line_numbers_pending = true
   return st
 end function
@@ -972,7 +976,8 @@ end function
 /// Return true when a cached Markdown view handle is still a live window.
 /// @param view view value consumed by this operation.
 function _markdown_view_is_live(view)
-  if typeof(view) != "ptr" then return false end if
+  // MiniGui can return an integer native handle. Empty cache slots contain zero.
+  if view is void or view == 0 then return false end if
   return win.is_alive(view)
 end function
 
@@ -1000,8 +1005,8 @@ end function
 /// @param st st value consumed by this operation.
 function _destroy_all_markdown_views(st)
   if typeof(st.open_markdown_views) != "array" then return st end if
-  for i = 0 to len(st.open_markdown_views) - 1
-    _destroy_markdown_view(st.open_markdown_views[i])
+  for each view in st.open_markdown_views
+    _destroy_markdown_view(view)
   end for
   return st
 end function
@@ -1031,6 +1036,7 @@ end function
 /// @param keep_idx keep_idx value consumed by this operation.
 function _hide_markdown_views_except(st, keep_idx)
   if typeof(st.open_markdown_views) != "array" then return st end if
+  if len(st.open_markdown_views) == 0 then return st end if
   for i = 0 to len(st.open_markdown_views) - 1
     view = st.open_markdown_views[i]
     if i != keep_idx and _markdown_view_is_live(view) then desktop.visible(view, false) end if
@@ -1063,11 +1069,30 @@ function _mark_active_dirty_pending(st)
     st = _record_undo_snapshot(st, idx)
     st.open_redo[idx] = []
     st.open_dirty[idx] = true
-    st.last_line_numbers_text = ""
     st.line_numbers_pending = true
     st = _refresh_tabs(st)
     _set_title(st)
   end if
+  return st
+end function
+
+_compilerOutput = ""
+_buildStart = 0
+
+/// @internal
+function _compiling(mode)
+  return mode == "compile" or mode == "compile-run" or mode == "rebuild" or mode == "test-compile" or mode == "test-current-compile" or mode == "test-related-compile"
+end function
+
+/// Keep the latest compiler transcript available after a chained run or test.
+/// @internal
+function _compiler_log(st,value,activate)
+  global _compilerOutput
+  old = _compilerOutput
+  _compilerOutput = value
+  if activate then return _panel_activate(st,7) end if
+  if st.panel.active != 7 then return st end if
+  transcript.render(st,st.log,value,old,true)
   return st
 end function
 
@@ -1076,14 +1101,9 @@ end function
 /// @param value Complete console output.
 function _update_console(st, value)
   if typeof(value) != "string" then value = "" end if
+  previous = st.panel.console_text
   st.panel.console_text = value
-  if st.panel.active == 0 then
-    win.set_window_text(st.log, value)
-    win.edit_set_background(st.log, theme.panel_bg(st))
-    win.rich_set_all_color(st.log, theme.editor_fg(st))
-    win.edit_setsel(st.log, len(value), len(value))
-    win.edit_scroll_caret(st.log)
-  end if
+  if st.panel.active == 0 then transcript.render(st,st.log,value,previous,true) end if
   return st
 end function
 
@@ -1091,10 +1111,11 @@ end function
 /// @param st Current IDE state.
 /// @param tab Tab index: Console, Log, Problems, Git, Results, or Assistant.
 function _panel_activate(st, tab)
-  if typeof(st.panel) != "struct" or tab < 0 or tab > 6 then return st end if
+  global _compilerOutput
+  if typeof(st.panel) != "struct" or tab < 0 or tab > 7 then return st end if
   st.panel.active = tab
   // Keep the selected view mapped while updating its contents.
-  desktop.visible(st.log, tab == 0)
+  desktop.visible(st.log, tab == 0 or tab == 7)
   desktop.visible(st.panel.activity, tab == 1)
   desktop.visible(st.panel_title, tab >= 2 and tab < 6)
   terminal.show(tab == 6)
@@ -1102,15 +1123,18 @@ function _panel_activate(st, tab)
   desktop.visible(st.assistant_output, tab == 5)
   desktop.visible(st.assistant_input, tab == 5)
   desktop.visible(st.assistant_send, tab == 5)
-  desktop.visible(st.autocomplete_list, false)
+  st = _hide_autocomplete(st)
   if tab == 0 then
     st.result_mode = "log"
-    win.set_window_text(st.log, st.panel.console_text)
+    transcript.render(st,st.log,st.panel.console_text)
+  else if tab == 7 then
+    st.result_mode = "log"
+    transcript.render(st,st.log,_compilerOutput)
   else if tab == 1 then
     st.result_mode = "activity"
     events = try(diagnostic_log.recent(st.panel.log_path))
     if typeof(events) == "error" then events = "Diagnostic log could not be read." end if
-    win.set_window_text(st.panel.activity, events)
+    transcript.render(st,st.panel.activity,events)
   else if tab == 5 then
     st.result_mode = "assistant"
     win.set_window_text(st.panel_title, "Assistant")
@@ -1140,7 +1164,7 @@ end function
 /// @param st Current IDE state.
 /// @param text Complete console text.
 function _set_log(st, text)
-  st = _update_console(st, text)
+  st.panel.console_text = text
   return _panel_activate(st, 0)
 end function
 
@@ -1155,7 +1179,7 @@ function _record_event(st, level, component, message)
   if typeof(st.panel) == "struct" and st.panel.active == 1 then
     events = try(diagnostic_log.recent(st.panel.log_path))
     if typeof(events) == "error" then events = "Diagnostic log could not be read." end if
-    refreshed = try(win.set_window_text(st.panel.activity, events))
+    refreshed = try(transcript.render(st,st.panel.activity,events,"",true))
   end if
   return st
 end function
@@ -2032,6 +2056,7 @@ end function
 /// @param folds folds value consumed by this operation.
 /// @param display_line display_line value consumed by this operation.
 function _display_to_source_line(text, folds, display_line)
+  if len(folds) == 0 then return display_line end if
   text = _normalize_editor_text(text)
   if display_line <= 0 then return 0 end if
   lines = s.split(text, "\n")
@@ -2188,69 +2213,68 @@ end function
 /// Apply syntax highlight.
 /// @param st st value consumed by this operation.
 function _apply_syntax_highlight(st)
-  // Walk collections defensively because project data can be partially populated.
-  if _active_is_markdown(st) then
-    return _refresh_active_markdown_view(st, true)
-  end if
-  text = _read_editor(st)
+  global _page
+  if _active_is_markdown(st) then return _refresh_active_markdown_view(st,true) end if
+  if st.active_tab < 0 or win.edit_is_modified(st.editor) then return st end if
+  text = st.open_texts[st.active_tab]
   first = win.edit_first_visible_line(st.editor)
   if first < 0 then first = 0 end if
-  if text == st.last_highlight_text and first == st.last_highlight_first_line and st.highlight_pending == false then return st end if
-  base_color = theme.editor_fg(st)
-  was_modified = win.edit_is_modified(st.editor)
-  sel = win.edit_getsel(st.editor)
-  scroll = win.edit_get_scroll_pos(st.editor)
-  win.edit_set_redraw(st.editor, false)
-
-  lines = s.split(text, "\n")
-  line_count = win.edit_line_count(st.editor)
-  if typeof(lines) == "array" and len(lines) > 0 then
-    if first < len(lines) then
-      in_block_comment = false
-      if first > 0 then
-        for before = 0 to first - 1
-          prior = syntax.line_segments_with_state(_strip_cr(lines[before]), in_block_comment, project_model.is_modern(st.current_file))
-          in_block_comment = prior[1]
-        end for
-      end if
-      last = first + HIGHLIGHT_VISIBLE_LINES
-      if last >= len(lines) then last = len(lines) - 1 end if
-      for li = first to last
-        if li >= line_count then break end if
-        pos = win.edit_line_index(st.editor, li)
-        if pos < 0 then continue end if
-        line = _strip_cr(lines[li])
-        win.rich_set_color(st.editor, pos, pos + len(line), base_color)
-        parsed_line = syntax.line_segments_with_state(line, in_block_comment, project_model.is_modern(st.current_file))
-        segments = parsed_line[0]
-        in_block_comment = parsed_line[1]
-        off = 0
-        if typeof(segments) == "array" and len(segments) > 0 then
-          for si = 0 to len(segments) - 1
-            seg = segments[si]
-            if typeof(seg) != "struct" then continue end if
-            seg_len = len(seg.text)
-            color = theme.syntax_color(st, seg.kind)
-            if color != base_color then
-              win.rich_set_color(st.editor, pos + off, pos + off + seg_len, color)
-            end if
-            off = off + seg_len
-          end for
-        end if
-      end for
-    end if
+  modern = project_model.is_modern(st.current_file)
+  if _page is void or text != st.last_highlight_text then
+    _page = viewport.index(text,modern,_page)
+    st.last_highlight_text = text
+  else if st.highlight_pending then
+    // New diagnostics, changed theme or linked carets.
+    _page.painted = array(len(_page.rows),false)
   end if
-
-  hints_ui.mark(st, text, first)
-  win.edit_setsel(st.editor, sel[0], sel[1])
-  win.edit_set_scroll_pos(st.editor, scroll[0], scroll[1])
-  win.edit_set_redraw(st.editor, true)
-  win.edit_set_scroll_pos(st.editor, scroll[0], scroll[1])
-  win.edit_set_modified(st.editor, was_modified)
-  st.last_highlight_text = text
+  last = first + _visible_rows(st)
+  if last >= len(_page.rows) then last = len(_page.rows)-1 end if
+  start = first
+  if start > 5 then start = start-5 else start = 0 end if
   st.last_highlight_first_line = first
   st.highlight_pending = false
+  while start <= last and _page.painted[start]
+    start = start+1
+  end while
+  if start > last then return st end if
+  base = theme.editor_fg(st)
+  sel = win.edit_getsel(st.editor)
+  scroll = win.edit_get_scroll_pos(st.editor)
+  win.edit_set_redraw(st.editor,false)
+#if TARGET_OS == "windows"
+  defer win.end_syntax(st.editor,sel,scroll)
+  win.begin_syntax(st.editor)
+#endif
+  for li = start to last
+    if _page.painted[li] then continue end if
+    pos = win.edit_line_index(st.editor, li)
+    if pos < 0 then break end if
+    row = _page.rows[li]
+    _page.painted[li] = true
+    if len(row) == 0 then continue end if
+    win.rich_set_color(st.editor,pos,pos+len(row),base)
+    parts = syntax.line_segments_with_state(row,_page.comments[li],modern)
+    for each seg in parts[0]
+      color = theme.syntax_color(st,seg.kind)
+      stop = pos + len(seg.text)
+      if color != base then win.rich_set_color(st.editor,pos,stop,color) end if
+      pos = stop
+    end for
+  end for
+  hints_ui.mark(st,text,start,last,_page.rows)
+#if TARGET_OS == "linux"
+  win.edit_setsel(st.editor,sel[0],sel[1])
+  win.edit_set_scroll_pos(st.editor,scroll[0],scroll[1])
+  win.edit_set_modified(st.editor,false)
+  win.edit_set_redraw(st.editor,true)
+#endif
   return st
+end function
+
+/// @internal
+function _visible_rows(st)
+  if st.last_h < 1 then return HIGHLIGHT_VISIBLE_LINES end if
+  return (st.last_h - st.chrome.outputHeight - workspace.TOP) div 14 + 12
 end function
 
 /// Refresh the window title with project, active file, and dirty marker.
@@ -2493,15 +2517,11 @@ function _apply_theme(st)
   win.rich_set_all_color(st.editor, theme.editor_fg(st))
   win.edit_set_background(st.line_numbers, theme.gutter_bg(st))
   win.rich_set_all_color(st.line_numbers, theme.muted_fg(st))
-  win.edit_set_background(st.log, theme.panel_bg(st))
-  win.rich_set_all_color(st.log, theme.editor_fg(st))
-  win.edit_set_background(st.panel.activity, theme.panel_bg(st))
-  win.rich_set_all_color(st.panel.activity, theme.editor_fg(st))
+  if st.panel.active == 0 or st.panel.active == 1 or st.panel.active == 7 then st = _panel_activate(st,st.panel.active) end if
   workspace.panelSelection(st)
   win.edit_set_background(st.assistant_output, theme.panel_bg(st))
   win.rich_set_all_color(st.assistant_output, theme.editor_fg(st))
-  st.last_highlight_text = ""
-  st.highlight_pending = true
+  st = _invalidate_highlight(st)
   st.last_line_numbers_text = ""
   st.last_status_text = ""
   win.invalidate(st.hwnd, void, true)
@@ -2824,9 +2844,15 @@ function _sync_active_tab(st)
     st = _invalidate_markdown_view(st, idx)
     st = _set_dirty_from_saved(st, idx)
     st.last_editor_text = text
-    st.last_line_numbers_text = ""
     st = _record_edit_activity(st)
     if was_dirty != st.open_dirty[idx] then
+      st = _refresh_tabs(st)
+      _set_title(st)
+    end if
+  else if idx < len(st.open_dirty) and st.open_dirty[idx] then
+    // An edit and its undo may both precede the next editor snapshot.
+    st = _set_dirty_from_saved(st, idx)
+    if not st.open_dirty[idx] then
       st = _refresh_tabs(st)
       _set_title(st)
     end if
@@ -2845,6 +2871,8 @@ function _activate_tab(st, idx)
   _remember_caret(st)
   if typeof(st.open_files) != "array" then return st end if
   if idx < 0 or idx >= len(st.open_files) then return st end if
+  st = _hide_autocomplete(st)
+  st.last_undo_ms = 0
   st.active_tab = idx
   st.current_file = st.open_files[idx]
   text = ""
@@ -2880,8 +2908,8 @@ function _open_designer(st)
   st = _sync_active_tab(st)
   idx = _path_index(st.open_files, path)
   if idx >= 0 then
-    if st.open_dirty[idx] then return _set_log(st, "Save " + _basename(path) + " before opening it in the designer.") end if
     st = _close_tab(st, idx)
+    if _path_index(st.open_files, path) >= 0 then return st end if
   end if
   return _open_file(st, path)
 end function
@@ -3071,25 +3099,7 @@ function _check_editor_dirty(st)
     st.highlight_pending = true
     return st
   end if
-  text = _read_editor(st)
-  if text != st.last_editor_text then
-    was_dirty = st.open_dirty[st.active_tab]
-    st = _record_undo_snapshot(st, st.active_tab)
-    st.open_redo[st.active_tab] = []
-    st.open_texts[st.active_tab] = text
-    st = markdown.clear_cache(st, st.active_tab)
-    st = _invalidate_markdown_view(st, st.active_tab)
-    st = _set_dirty_from_saved(st, st.active_tab)
-    st.last_editor_text = text
-    st.last_line_numbers_text = ""
-    st = _record_edit_activity(st)
-    if was_dirty != st.open_dirty[st.active_tab] then
-      st = _refresh_tabs(st)
-      _set_title(st)
-    end if
-  end if
-  win.edit_set_modified(st.editor, false)
-  return st
+  return _sync_active_tab(st)
 end function
 
 /// Send the handle index operation to a tree-view control.
@@ -3117,6 +3127,7 @@ end function
 /// Populate project tree.
 /// @param st st value consumed by this operation.
 function _populate_project_tree(st)
+  previous = try(prefs.saveTree(st))
   // Walk collections defensively because project data can be partially populated.
   win.tree_clear(st.tree)
   handles = []
@@ -3129,6 +3140,8 @@ function _populate_project_tree(st)
     root_name = st.project.name
     root_path = st.project.root
   end if
+  folder = project_model.basename(root_path)
+  if folder != "" and folder != root_name then root_name = root_name + "  [" + folder + "]" end if
   root_handle = win.tree_insert(st.tree, win.TVI_ROOT, root_name, -1, true, 2)
   handles = handles + [root_handle]
   paths = paths + [root_path]
@@ -3150,17 +3163,10 @@ function _populate_project_tree(st)
       end if
     end for
   end if
-  win.tree_expand(st.tree, root_handle)
-  if len(handles) > 1 then
-    for hi = 1 to len(handles) - 1
-      if hi < len(dirs) and dirs[hi] then
-        win.tree_expand(st.tree, handles[hi])
-      end if
-    end for
-  end if
   st.tree_handles = handles
   st.tree_paths = paths
   st.tree_is_dir = dirs
+  restored = try(prefs.restoreTree(st))
   st.current_sel = -1
   return st
 end function
@@ -3183,6 +3189,8 @@ end function
 /// @param st Current IDE state.
 function _restore_session(st)
   global _workspace
+  global _compilerOutput
+  _compilerOutput = "Build the project (F5) to see compiler output."
   _workspace = session.create(st.project.root)
   terminal.reset(st)
   prefs.load(_workspace.dir)
@@ -3218,7 +3226,9 @@ function _session_tick(st, force, discard)
   if _workspace is void then return st end if
   now = win.ticks_ms()
   if not force and now >= _workspace.lastTick and now - _workspace.lastTick < 2000 then return st end if
+  if not force and (now - st.last_scroll_ms < 250 or now - st.last_edit_ms < 250) and now - _workspace.lastTick < 10000 then return st end if
   _workspace.lastTick = now
+  treeSaved = try(prefs.saveTree(st))
   st = _sync_active_tab(st)
   _remember_caret(st)
   if not force and st.active_tab >= 0 and not _is_generated_editor_path(st.current_file) then
@@ -3314,6 +3324,7 @@ end function
 function _dirty_tab_names(st)
   // Walk collections defensively because project data can be partially populated.
   if typeof(st.open_files) != "array" or typeof(st.open_dirty) != "array" then return "" end if
+  if len(st.open_files) == 0 then return "" end if
   names = ""
   for i = 0 to len(st.open_files) - 1
     if i < len(st.open_dirty) and st.open_dirty[i] then
@@ -3342,17 +3353,44 @@ function _guard_no_dirty(st, action_name)
   return [st, false]
 end function
 
-/// Confirm exit with dirty tabs.
-/// @param st st value consumed by this operation.
-function _confirm_exit_with_dirty_tabs(st)
+/// Collect decisions before saving anything. The caller closes tabs only on success.
+/// @param st Current IDE state.
+/// @param only Index of the single tab being closed, or -1 for a group.
+/// @param keep Index of a tab excluded from the group.
+function _confirm_close(st, only = -1, keep = -1)
   st = _sync_active_tab(st)
-  dirty = _dirty_tab_names(st)
-  if dirty == "" then return [st, true] end if
-
-  msg = "Unsaved changes in:\n" + dirty + "\n\nIf you exit MiniIDE now, these changes will be lost.\n\nDo you really want to exit?"
-  answer = win.message_box(st.hwnd, msg, "Unsaved Changes", win.MB_YESNO | win.MB_ICONWARNING | win.MB_DEFBUTTON2)
-  if answer == win.IDYES then return [st, true] end if
-  return [st, false]
+  st.context_tab = -1
+  if len(st.open_files) == 0 then return [st, true] end if
+  pending = []
+  for i = 0 to len(st.open_files) - 1
+    if i == keep or (only >= 0 and i != only) then continue end if
+    if i >= len(st.open_dirty) or not st.open_dirty[i] then continue end if
+    if _is_generated_editor_path(st.open_files[i]) then continue end if
+    pending = pending + [i]
+  end for
+  saves = []
+  position = 0
+  for each idx in pending
+    position = position + 1
+    path = st.open_files[idx]
+    choice = choices.saveChanges(st, _basename(path), path, position, len(pending))
+    if choice == "cancel" then
+      win.focus_control(st.editor)
+      return [st, false]
+    end if
+    if choice == "save" then saves = saves + [idx] end if
+  end for
+  for each idx in saves
+    result = _save_all_open(st, idx)
+    st = result[0]
+    if not result[1] then
+      st = _set_log(st, result[2])
+      win.message_box(st.hwnd, result[2], "Save failed", win.MB_ICONWARNING)
+      win.focus_control(st.editor)
+      return [st, false]
+    end if
+  end for
+  return [st, true]
 end function
 
 /// Save all open.
@@ -3362,7 +3400,7 @@ function _save_all_open(st, only = -1)
   global _workspace
   // Walk collections defensively because project data can be partially populated.
   st = _sync_active_tab(st)
-  if typeof(st.open_files) != "array" then return [st, true, ""] end if
+  if typeof(st.open_files) != "array" or len(st.open_files) == 0 then return [st, true, ""] end if
   for i = 0 to len(st.open_files) - 1
     if only >= 0 and i != only then continue end if
     dirty = false
@@ -3432,6 +3470,7 @@ end function
 /// @param args Quoted argument tail.
 function _start_integration_job(st, mode, tool, args)
   if st.build_running then return _set_log(st, "A background process is already running. Stop it first.") end if
+  st.build_log_prefix = ""
   job = build_service.start_tool(st.project.root, tool, args, project_model.path_join(st.project.root, "build\\last_" + mode + ".log"))
   st.build_job = job
   st.build_mode = mode
@@ -3593,6 +3632,7 @@ end function
 function _profile_compile_args(st)
   args = st.build_extra_args
   if typeof(args) != "string" then args = "" end if
+  if project_config.load_bool(st.project,"compilerTimings",true) and not s.contains(args,"--profile-compiler") then args = s.trim(args+" --profile-compiler") end if
   if st.build_profile != "debug" then return args end if
   if s.indexOf(" " + args + " ", " --debug-info ", 0) < 0 then args = args + " --debug-info" end if
 #if TARGET_OS == "windows"
@@ -3617,6 +3657,9 @@ end function
 /// @param st Current IDE state.
 /// @param mode Requested operation.
 function _compile_source(st, mode)
+  global _buildStart
+  _buildStart = win.ticks_ms()
+  st.build_log_prefix = ""
   target = st.project
   subsystem = st.build_subsystem
   if gui_build.enabled(target) then
@@ -3631,14 +3674,14 @@ function _compile_source(st, mode)
   if st.build_running == false then
     log = _format_build_log(st, job.log_text, false, job.exit_code)
     st.build_last_log = log
-    return _set_log(st, log)
+    return _compiler_log(st,log,true)
   end if
   log = _format_build_log(st, "", true, build_service.STILL_ACTIVE)
   if mode == "compile-run" then
     log = "Run: the project is newer than the program, building first.\r\n\r\n" + log
   end if
   st.build_last_log = log
-  st = _set_log(st, log)
+  st = _compiler_log(st,log,true)
   return st
 end function
 
@@ -3674,6 +3717,8 @@ end function
 /// Start test compile job.
 /// @param st st value consumed by this operation.
 function _start_test_compile_job(st)
+  global _buildStart
+  _buildStart = win.ticks_ms()
   // Keep process setup and state capture together for reliable polling.
   job = build_service.start_test_compile_with_options(st.project, st.compiler_path, st.build_keep_going, st.build_max_errors, "console", _profile_compile_args(st))
   st.build_job = job
@@ -3684,11 +3729,11 @@ function _start_test_compile_job(st)
   if st.build_running == false then
     log = _format_build_log(st, job.log_text, false, job.exit_code)
     st.build_last_log = log
-    return _set_log(st, log)
+    return _compiler_log(st,log,true)
   end if
   log = _format_build_log(st, "", true, build_service.STILL_ACTIVE)
   st.build_last_log = log
-  return _set_log(st, log)
+  return _compiler_log(st,log,true)
 end function
 
 /// Start compiling a specific test file.
@@ -3697,6 +3742,8 @@ end function
 /// @param mode Mode selecting the requested behavior.
 /// @param label label value consumed by this operation.
 function _start_test_file_compile_job(st, test_file, mode, label)
+  global _buildStart
+  _buildStart = win.ticks_ms()
   // Keep process setup and state capture together for reliable polling.
   if typeof(mode) != "string" or mode == "" then mode = "test-current-compile" end if
   if typeof(label) != "string" or label == "" then label = "Run Current Test File" end if
@@ -3706,15 +3753,14 @@ function _start_test_file_compile_job(st, test_file, mode, label)
   st.build_running = build_service.job_started(job)
   st.build_last_poll_ms = 0
   st.build_log_prefix = ""
-  st.build_log_prefix = ""
   if st.build_running == false then
     log = _format_build_log(st, job.log_text, false, job.exit_code)
     st.build_last_log = log
-    return _set_log(st, log)
+    return _compiler_log(st,log,true)
   end if
   log = label + ": " + _project_relative_path(st, test_file) + "\r\n\r\n" + _format_build_log(st, "", true, build_service.STILL_ACTIVE)
   st.build_last_log = log
-  return _set_log(st, log)
+  return _compiler_log(st,log,true)
 end function
 
 /// Start compiling the current test file.
@@ -4205,7 +4251,9 @@ function _rebuild_project(st)
   if save_result[1] == false then return _set_log(st, save_result[2]) end if
   clean_text = build_service.clean_project(st.project)
   st = _start_compile_job(st, "rebuild")
+  st.build_log_prefix = clean_text
   st.build_last_log = clean_text + "\r\n\r\n" + st.build_last_log
+  if _compiling(st.build_mode) then return _compiler_log(st,st.build_last_log,true) end if
   return _set_log(st, st.build_last_log)
 end function
 
@@ -4232,7 +4280,9 @@ function _stop_build_job(st)
   st.test_rerun_lines = []
   log_text = build_service.job_log(st.build_job)
   st.build_last_log = _format_build_log(st, log_text, false, 1) + "\r\nCanceled."
+  wasCompiler = _compiling(st.build_mode)
   st.build_mode = ""
+  if wasCompiler then return _compiler_log(st,st.build_last_log,true) end if
   return _set_log(st, st.build_last_log)
 end function
 
@@ -4261,6 +4311,7 @@ end function
 /// @param running running value consumed by this operation.
 /// @param exit_code exit_code value consumed by this operation.
 function _format_build_log(st, log_text, running, exit_code)
+  global _buildStart
   // Keep validation near the top so callers can treat invalid input as a no-op.
   compiler = _effective_compiler(st)
   label = "Compiler"
@@ -4310,7 +4361,7 @@ function _format_build_log(st, log_text, running, exit_code)
   if typeof(log_text) != "string" then log_text = "" end if
   log = label + ": " + compiler + "\r\n"
   if st.build_mode == "compile" or st.build_mode == "compile-run" or st.build_mode == "rebuild" or st.build_mode == "test-compile" or st.build_mode == "test-current-compile" or st.build_mode == "test-related-compile" then
-    log = log + "Profile: " + st.build_profile + "\r\n"
+    log = log + "Profile: " + st.build_profile + "\r\nLog: " + st.build_job.log_path + "\r\n"
   end if
   if typeof(st.build_job) == "struct" and typeof(st.build_job.command_line) == "string" then
     log = log + "Command: " + st.build_job.command_line + "\r\n"
@@ -4328,6 +4379,7 @@ function _format_build_log(st, log_text, running, exit_code)
       log = log + "\r\n" + fail_text + exit_code
     end if
   end if
+  if not running and _compiling(st.build_mode) then log = log + "  (" + (win.ticks_ms()-_buildStart) + " ms)" end if
   if typeof(st.build_log_prefix) == "string" and st.build_log_prefix != "" then
     log = st.build_log_prefix + "\r\n\r\n" + log
   end if
@@ -4376,7 +4428,11 @@ function _poll_build(st)
   log = _format_build_log(st, log_text, running, exit_code)
   if log != st.build_last_log then
     st.build_last_log = log
-    st = _update_console(st, log)
+    if _compiling(st.build_mode) then
+      st = _compiler_log(st,log,false)
+    else
+      st = _update_console(st, log)
+    end if
   end if
   if st.build_mode == "debug" then st = _debug_poll_break(st, log_text) end if
   if running == false then
@@ -4453,7 +4509,7 @@ function _poll_build(st)
     if exit_code != 0 then
       if finished_mode == "compile" or finished_mode == "compile-run" or finished_mode == "rebuild" or finished_mode == "test-compile" or finished_mode == "test-current-compile" or finished_mode == "test-related-compile" then
         st.build_last_log = st.build_last_log + "\r\n\r\nDiagnostics are also available through Navigation > Problems."
-        return _set_log(st, st.build_last_log)
+        return _compiler_log(st,st.build_last_log,true)
       end if
     end if
   end if
@@ -4464,17 +4520,18 @@ end function
 /// @param st st value consumed by this operation.
 function _reload_project(st)
   if st.build_running then return _set_log(st, "Stop the active job before changing projects or build settings.") end if
-  guard = _guard_no_dirty(st, "reloading the project")
+  root = "."
+  if typeof(st.project) == "struct" then root = st.project.root end if
+  loaded_project = try(project_model.load_project(root))
+  if typeof(loaded_project) == "error" then return _set_log(st, "Reload project failed: " + loaded_project.message) end if
+  guard = _confirm_close(st)
   st = guard[0]
-  if guard[1] == false then return st end if
-  st = _sync_active_tab(st)
-  st = _session_tick(st, true, false)
+  if not guard[1] then return st end if
+  st = _session_tick(st, true, true)
   st = _destroy_all_markdown_views(st)
   st.editor = st.code_editor
   desktop.visible(st.code_editor, true)
-  root = "."
-  if typeof(st.project) == "struct" then root = st.project.root end if
-  st.project = project_model.load_project(root)
+  st.project = loaded_project
   st = _load_build_config(st)
   st.test_result_rows = []
   st.test_result_files = []
@@ -4522,14 +4579,6 @@ end function
 function _open_project_file(st, path)
   if st.build_running then return _set_log(st, "Stop the active job before changing projects or build settings.") end if
   if typeof(path) != "string" or path == "" then return st end if
-  guard = _guard_no_dirty(st, "opening a project")
-  st = guard[0]
-  if guard[1] == false then return st end if
-  st = _sync_active_tab(st)
-  st = _session_tick(st, true, false)
-  st = _destroy_all_markdown_views(st)
-  st.editor = st.code_editor
-  desktop.visible(st.code_editor, true)
   loaded_project = try(project_model.load_project_file(path))
   if typeof(loaded_project) == "error" then
     details = try(diagnostic_log.errorText(loaded_project))
@@ -4537,6 +4586,13 @@ function _open_project_file(st, path)
     st = _record_event(st, "ERROR", "project.open", details)
     return _set_log(st, "Open project failed: " + loaded_project.message)
   end if
+  guard = _confirm_close(st)
+  st = guard[0]
+  if not guard[1] then return st end if
+  st = _session_tick(st, true, true)
+  st = _destroy_all_markdown_views(st)
+  st.editor = st.code_editor
+  desktop.visible(st.code_editor, true)
   st.project = loaded_project
   next_log = try(diagnostic_log.configure(loaded_project.root))
   if typeof(next_log) == "string" then st.panel.log_path = next_log end if
@@ -4669,9 +4725,6 @@ end function
 function _new_standard_project(st)
   if st.build_running then return _set_log(st, "Stop the active job before changing projects or build settings.") end if
   // Run a local message loop so the modal UI stays responsive.
-  guard = _guard_no_dirty(st, "creating a new project")
-  st = guard[0]
-  if guard[1] == false then return st end if
   parent = "projects"
   if typeof(st.project) == "struct" then parent = project_model.path_join(st.project.root, "projects") end if
 
@@ -4759,6 +4812,7 @@ function _new_standard_project(st)
 
   if created_root != "" then
     st = _open_project_file(st, created_root)
+    if st.project.root != project_model.abspath(created_root) then return st end if
     if gui_build.enabled(st.project) then return _open_designer(st) end if
     return _set_log(st, "Created standard project: " + created_root)
   end if
@@ -5782,6 +5836,9 @@ end function
 /// @param st st value consumed by this operation.
 function _hide_autocomplete(st)
   hints_ui.dismiss()
+#if TARGET_OS == "linux"
+  win.completion_keys(false)
+#endif
   desktop.visible(st.autocomplete_list, false)
   st.autocomplete_items = []
   st.autocomplete_prefix = ""
@@ -5819,8 +5876,11 @@ function _show_autocomplete_popup(st, items, prefix, automatic = false)
     if x < 0 then x = 0 end if
   end if
   desktop.bounds(st.autocomplete_list, x, y, 260, 150)
-  win.raise_control(st.autocomplete_list)
   desktop.visible(st.autocomplete_list, true)
+  win.raise_control(st.autocomplete_list)
+#if TARGET_OS == "linux"
+  win.completion_keys(automatic and s.lastIndexOf(prefix, ".") > 0)
+#endif
   if not automatic then win.focus_control(st.autocomplete_list) end if
   return st
 end function
@@ -5888,9 +5948,11 @@ function _accept_autocomplete(st)
   insert_text = _completion_insert_text(item, prefix)
   if insert_text == label then _select_completion_prefix(st.editor, prefix) end if
   win.focus_control(st.editor)
+  st.last_undo_ms = 0
   win.edit_replace_sel(st.editor, insert_text)
   st = _record_edit_activity(st)
   st = _sync_active_tab(st)
+  st.last_undo_ms = 0
   st = _hide_autocomplete(st)
   return _set_log(st, "Completed: " + label)
 end function
@@ -5994,7 +6056,7 @@ end function
 /// Return the command IDs exposed by the command palette.
 function _command_palette_ids()
   return [
-    ID_LAYOUT, ID_MINIMAP, ID_KEYS, terminal.PANEL,
+    ID_LAYOUT, ID_MINIMAP, ID_KEYS, terminal.PANEL, ID_PANEL_BUILD,
     ID_PANEL_CONSOLE, ID_PANEL_ACTIVITY, ID_PANEL_PROBLEMS, ID_PANEL_GIT, ID_PANEL_RESULTS, ID_PANEL_ASSISTANT,
     ID_FILE_OPEN_PROJECT, ID_FILE_QUICK_OPEN, ID_FILE_RECENT_FILES, ID_FILE_NEW_PROJECT, ID_DESIGNER, ID_NEW_FORM, ID_FILE_RELOAD, ID_FILE_CLOSE_TAB, ID_FILE_SAVE, ID_FILE_SAVE_ALL, ID_CTX_TAB_CLOSE_OTHERS, ID_CTX_TAB_CLOSE_ALL, ID_CTX_LOG_COPY, ID_CTX_LOG_SELECT_ALL, ID_CTX_LOG_CLEAR,
     ID_FILE_CLEAN, ID_FILE_BUILD, ID_FILE_REBUILD, ID_FILE_RUN, ID_FILE_STOP, ID_FILE_TEST, ID_FILE_TEST_CURRENT, ID_FILE_TEST_RELATED, ID_FILE_TEST_SELECTED, ID_FILE_TEST_RERUN_FAILED, ID_DEBUG_START, ID_DEBUG_NATIVE, ID_DEBUG_NATIVE_LOCALS, ID_DEBUG_TOGGLE_BREAKPOINT, ID_DEBUG_CONTINUE, ID_DEBUG_STEP, ID_DEBUG_OVER, ID_DEBUG_OUT, ID_DEBUG_INSPECT, ID_DEBUG_CONDITION, ID_DEBUG_STACK, ID_DEBUG_VARIABLES, ID_DEBUG_BREAKPOINTS, ID_PIXELS_VALIDATE, ID_PIXELS_PACK, ID_PIXELS_BUILD, ID_PIXELS_RUN, ID_PIXELS_CATALOG, ID_PIXELS_PREVIEW, ID_GIT_STATUS, ID_GIT_DIFF_WORKING, ID_GIT_DIFF_STAGED, ID_GIT_STAGE, ID_GIT_UNSTAGE, ID_GIT_COMMIT, ID_GIT_HISTORY,
@@ -7411,7 +7473,8 @@ end function
 /// Replace active text.
 /// @param st st value consumed by this operation.
 /// @param text Text consumed by the operation.
-function _replace_active_text(st, text)
+/// @param fromHistory Restore the caret relative to the unchanged text after it.
+function _replace_active_text(st, text, fromHistory = false)
   st = gestures.cancel(st)
   idx = st.active_tab
   if idx < 0 or idx >= len(st.open_texts) then return st end if
@@ -7425,7 +7488,15 @@ function _replace_active_text(st, text)
   st.last_line_numbers_text = ""
   st.last_status_text = ""
   st.last_first_visible_line = -1
+  tail = 0
+  if fromHistory then tail = win.editor_length(st.editor) - win.edit_getsel(st.editor)[1] end if
   st = _write_active_editor(st, text)
+  if fromHistory then
+    caret = win.editor_length(st.editor) - tail
+    if caret < 0 then caret = 0 end if
+    win.edit_setsel(st.editor, caret, caret)
+    win.edit_scroll_caret(st.editor)
+  end if
   st = _refresh_tabs(st)
   _set_title(st)
   st = _apply_syntax_highlight(st)
@@ -7436,7 +7507,9 @@ end function
 /// Send the undo operation to a edit control.
 /// @param st st value consumed by this operation.
 function _edit_undo(st)
+  st = _hide_autocomplete(st)
   st = _sync_active_tab(st)
+  st.last_undo_ms = 0
   idx = gestures.pinned(st, true)
   if idx < 0 then idx = st.active_tab end if
   if idx < 0 or idx >= len(st.open_texts) then return st end if
@@ -7448,14 +7521,16 @@ function _edit_undo(st)
   st.open_redo[idx] = _push_snapshot(st.open_redo[idx], current)
   if idx < len(st.open_folds) then st.open_folds[idx] = [] end if
   if idx != st.active_tab then return gestures.arrange(_replace_pin(st, idx, previous), false) end if
-  st = _replace_active_text(st, previous)
+  st = _replace_active_text(st, previous, true)
   return _set_log(st, "Undo.")
 end function
 
 /// Send the redo operation to a edit control.
 /// @param st st value consumed by this operation.
 function _edit_redo(st)
+  st = _hide_autocomplete(st)
   st = _sync_active_tab(st)
+  st.last_undo_ms = 0
   idx = gestures.pinned(st, true)
   if idx < 0 then idx = st.active_tab end if
   if idx < 0 or idx >= len(st.open_texts) then return st end if
@@ -7467,7 +7542,7 @@ function _edit_redo(st)
   st.open_undo[idx] = _push_snapshot(st.open_undo[idx], current)
   if idx < len(st.open_folds) then st.open_folds[idx] = [] end if
   if idx != st.active_tab then return gestures.arrange(_replace_pin(st, idx, next_text), false) end if
-  st = _replace_active_text(st, next_text)
+  st = _replace_active_text(st, next_text, true)
   return _set_log(st, "Redo.")
 end function
 
@@ -7494,7 +7569,7 @@ end function
 /// Return the log clear.
 /// @param st st value consumed by this operation.
 function _log_clear(st)
-  if st.panel.active == 1 then return st end if
+  if st.panel.active != 0 then return st end if
   st.panel.console_text = ""
   win.set_window_text(st.log, "")
   return st
@@ -7548,9 +7623,9 @@ function _create_state(root)
   font_ui = win.make_font(-16, "Segoe UI", false)
   font_code = win.make_font(-16, "Consolas", false)
   chrome = workspace.create(hwnd, font_ui, [
-    [ID_FILE_OPEN_PROJECT, "Project…"], [ID_FILE_SAVE, "Save"],
-    [ID_FILE_BUILD, "Build"], [ID_FILE_RUN, "▶  Run"], [ID_FILE_TEST, "Tests"],
-    [ID_FILE_STOP, "■  Stop"], [ID_FILE_RELOAD, "Reload"],
+    [ID_FILE_OPEN_PROJECT, "Project"], [ID_FILE_SAVE, "Save"],
+    [ID_FILE_BUILD, "Build"], [ID_FILE_RUN, "Run"], [ID_FILE_TEST, "Tests"],
+    [ID_FILE_STOP, "Stop"], [ID_FILE_RELOAD, "Reload"],
     [ID_EDIT_CUT, "Cut"], [ID_EDIT_COPY, "Copy"], [ID_EDIT_PASTE, "Paste"],
   ], menus[6], menus[7], menus[8])
 #if TARGET_OS == "linux"
@@ -7574,6 +7649,7 @@ function _create_state(root)
     panel_tabs = panel_tabs + [desktop.widget(hwnd, "action", ID_PANEL_CONSOLE + i, "  " + names[i], font_ui)]
   end for
   panel_tabs = panel_tabs + [desktop.widget(hwnd, "action", terminal.PANEL, "  Terminal", font_ui)]
+  panel_tabs = panel_tabs + [desktop.widget(hwnd, "action", ID_PANEL_BUILD, "  Build Output", font_ui)]
   panel_title = desktop.widget(hwnd, "label", 0, "Results", font_ui)
   result_list = desktop.widget(hwnd, "list", ID_RESULT_LIST, "", font_ui)
   assistant_output = desktop.widget(hwnd, "output", 0, "", font_code)
@@ -7613,6 +7689,7 @@ function _create_state(root)
   if _workspace is void == false and _workspace.recovered > 0 then
     st = _set_log(st, "Recovered " + _workspace.recovered + " unsaved document(s). Review the marked tabs before saving.")
   end if
+  toolbar.update(st)
   desktop.show(hwnd)
   win.focus_control(st.editor)
   startup_event = try(diagnostic_log.append(log_path, "INFO", "startup", "IDE ready"))
@@ -7625,6 +7702,10 @@ function _layout(st)
   old_width = st.last_w
   old_height = st.last_h
   st = workspace.arrange(st, _active_is_markdown(st))
+  if old_height != st.last_h or workspace.redocked() then
+    st.last_line_numbers_text = ""
+    st.last_first_visible_line = -1
+  end if
   return gestures.arrange(st, old_width != st.last_w or old_height != st.last_h or workspace.redocked())
 end function
 
@@ -7734,15 +7815,9 @@ function _close_tab(st, idx)
   // Walk collections defensively because project data can be partially populated.
   if typeof(st.open_files) != "array" then return st end if
   if idx < 0 or idx >= len(st.open_files) then return st end if
-  st = _sync_active_tab(st)
-  if idx < len(st.open_dirty) then
-    if st.open_dirty[idx] then
-      if _is_generated_editor_path(st.open_files[idx]) == false then
-        st.context_tab = -1
-        return _set_log(st, "Unsaved changes in " + _basename(st.open_files[idx]) + ". Save before closing.")
-      end if
-    end if
-  end if
+  guard = _confirm_close(st, idx)
+  st = guard[0]
+  if not guard[1] then return st end if
 
   old_active = st.active_tab
   st = _ensure_markdown_view_slots(st)
@@ -7802,8 +7877,11 @@ function _close_tab(st, idx)
     st.last_status_text = ""
     st.last_first_visible_line = -1
     st = _write_editor(st, "")
+    win.edit_set_readonly(st.editor, true)
+    st.last_w = -1
     st = _refresh_tabs(st)
     _set_title(st)
+    st = _session_tick(st, true, false)
     return _set_log(st, "Closed tab.")
   end if
 
@@ -7813,7 +7891,8 @@ function _close_tab(st, idx)
   if target >= len(st.open_files) then target = len(st.open_files) - 1 end if
   if target < 0 then target = 0 end if
   st.active_tab = -1
-  return _activate_tab(st, target)
+  st = _activate_tab(st, target)
+  return _session_tick(st, true, false)
 end function
 
 /// Close the active editor tab.
@@ -7829,15 +7908,9 @@ function _close_other_tabs(st)
   keep = st.context_tab
   if keep < 0 then keep = st.active_tab end if
   if typeof(st.open_files) != "array" or keep < 0 or keep >= len(st.open_files) then return st end if
-  st = _sync_active_tab(st)
-  for i = 0 to len(st.open_files) - 1
-    if i == keep then continue end if
-    if i < len(st.open_dirty) and st.open_dirty[i] then
-      if _is_generated_editor_path(st.open_files[i]) then continue end if
-      st.context_tab = -1
-      return _set_log(st, "Unsaved changes in " + _basename(st.open_files[i]) + ". Save before closing other tabs.")
-    end if
-  end for
+  guard = _confirm_close(st, -1, keep)
+  st = guard[0]
+  if not guard[1] then return st end if
   file = st.open_files[keep]
   text = st.open_texts[keep]
   saved = st.open_saved_texts[keep]
@@ -7880,7 +7953,8 @@ function _close_other_tabs(st)
   st.open_markdown_view_themes = [md_view_theme]
   st.active_tab = -1
   st.context_tab = -1
-  return _activate_tab(st, 0)
+  st = _activate_tab(st, 0)
+  return _session_tick(st, true, false)
 end function
 
 /// Close all tabs.
@@ -7888,15 +7962,9 @@ end function
 function _close_all_tabs(st)
   // Walk collections defensively because project data can be partially populated.
   if typeof(st.open_files) != "array" then return st end if
-  st = _sync_active_tab(st)
-  for i = 0 to len(st.open_files) - 1
-    if i < len(st.open_dirty) and st.open_dirty[i] then
-      if _is_generated_editor_path(st.open_files[i]) then continue end if
-      st.context_tab = -1
-      return _set_log(st, "Unsaved changes in " + _basename(st.open_files[i]) + ". Save before closing all tabs.")
-    end if
-  end for
-  st = _session_tick(st, true, false)
+  guard = _confirm_close(st)
+  st = guard[0]
+  if not guard[1] then return st end if
   st = _destroy_all_markdown_views(st)
   st.editor = st.code_editor
   desktop.visible(st.code_editor, true)
@@ -7921,8 +7989,11 @@ function _close_all_tabs(st)
   st.last_status_text = ""
   st.last_first_visible_line = -1
   st = _write_editor(st, "")
+  win.edit_set_readonly(st.editor, true)
+  st.last_w = -1
   st = _refresh_tabs(st)
   _set_title(st)
+  st = _session_tick(st, true, false)
   return _set_log(st, "Closed all tabs.")
 end function
 
@@ -8023,8 +8094,7 @@ end function
 function _has_open_path_under(st, path)
   // Walk collections defensively because project data can be partially populated.
   if typeof(st.open_files) != "array" then return false end if
-  for i = 0 to len(st.open_files) - 1
-    f = st.open_files[i]
+  for each f in st.open_files
     if f == path or _same_or_child_path(path, f) then return true end if
   end for
   return false
@@ -8160,12 +8230,136 @@ function _read_rename_name(dlg, edit)
   return name
 end function
 
+/// @internal
+function _relocate_project(st, name, linked)
+  global _workspace
+  old = st.project.root
+  if name == _basename(old) then return st end if
+  st = _session_tick(st,true,false)
+  stopped = try(hints.dispose())
+  moved = try(root_rename.run(st.project,name,linked))
+  if typeof(moved) == "error" then moved = [old,st.project.manifest,moved.message] end if
+  dest = moved[0]
+  if moved[2] != "" then win.message_box(st.hwnd,moved[2],"Rename Project",win.MB_ICONWARNING) end if
+  if dest == old then return _set_log(st,"Rename failed: "+moved[2]) end if
+
+  previous = _workspace
+  files = root_rename.paths(st.open_files,old,dest)
+  gestures.relocatePin(st.open_files,files)
+  st.project.root = dest
+  st.project.manifest = moved[1]
+  st.current_file = root_rename.rebase(st.current_file,old,dest)
+  st.open_files = files
+  _workspace = session.create(dest)
+  if len(files) > 0 then
+    for i = 0 to len(files)-1
+      path = files[i]
+      prior = root_rename.rebase(path,dest,old)
+      _workspace.positions.set(path,previous.positions.getOr(prior,0))
+      if previous.changed.has(prior) then _workspace.changed.set(path,true) end if
+      if previous.dir != "" and _workspace.dir != "" then
+        backup = session._history_path(previous,prior)
+        if fs.isFile(backup) then copied = try(fs.copyFile(backup,session._history_path(_workspace,path),false)) end if
+      end if
+    end for
+  end if
+  for each stack in [st.nav_back,st.nav_forward,st.bookmarks]
+    for each loc in stack
+      loc.file = root_rename.rebase(loc.file,old,dest)
+    end for
+  end for
+  st.file_clipboard_path = root_rename.rebase(st.file_clipboard_path,old,dest)
+  st.debug_file = root_rename.rebase(st.debug_file,old,dest)
+  st.test_case_file = root_rename.rebase(st.test_case_file,old,dest)
+  st.test_result_files = root_rename.paths(st.test_result_files,old,dest)
+  st.test_failed_files = root_rename.paths(st.test_failed_files,old,dest)
+  st.test_rerun_files = root_rename.paths(st.test_rerun_files,old,dest)
+  st.result_files = root_rename.paths(st.result_files,old,dest)
+  for each view in st.panel.views
+    if typeof(view) == "struct" then view.files = root_rename.paths(view.files,old,dest) end if
+  end for
+  if fs.isFile(moved[1]) then
+    st.project = project_model.load_project_file(moved[1])
+  else
+    st.project = project_model.load_project(dest)
+  end if
+  st = _load_build_config(st)
+  next_log = try(diagnostic_log.configure(dest))
+  if typeof(next_log) == "string" then st.panel.log_path = next_log end if
+  terminal.reset(st)
+  st.tree_paths = root_rename.paths(st.tree_paths,old,dest)
+  relocated = try(prefs.relocate(st,_workspace.dir))
+  st = _populate_project_tree(st)
+  st = _refresh_tabs(st)
+  _set_title(st)
+  // Never overwrite another session's recovery drafts at the destination.
+  existing = try(session.load(_workspace))
+  if typeof(existing) == "array" then
+    for each row in existing[0]
+      if row[2] != row[3] then _workspace.last = ""; break end if
+    end for
+  end if
+  st = _session_tick(st,true,false)
+  if _workspace.warning == "" then cleared = try(session.checkpoint(previous,st,true)) end if
+  st.last_w = -1
+  if st.active_tab >= 0 then win.focus_control(st.editor) end if
+  return _set_log(st,"Renamed project folder: "+dest)
+end function
+
+/// @internal
+function _rename_root(st)
+  if st.build_running or terminal.running() then
+    win.message_box(st.hwnd,"Stop the active job or terminal before renaming the project folder.","Rename Project",win.MB_ICONWARNING)
+    return st
+  end if
+  folder = _basename(st.project.root)
+  dlg = desktop.dialog("Rename Project Root", 524, 196)
+  if dlg is void then return st end if
+  _settings_label(dlg,st.font_ui,"New folder",18,22,100,26)
+  edit = _settings_edit_id(dlg,st.font_ui,folder,124,18,380,30,ID_RENAME_TEXT_EDIT)
+  mode = void
+  if project_model.has_ext(st.project.manifest,".mlproj") and fs.isFile(st.project.manifest) then
+    _settings_label(dlg,st.font_ui,"Rename",18,65,100,26)
+    mode = _settings_combo_id(dlg,st.font_ui,124,60,380,112,1534)
+    win.combo_add(mode,"Folder and project name")
+    win.combo_add(mode,"Folder only")
+    if folder == st.project.name then win.combo_setsel(mode,0) else win.combo_setsel(mode,1) end if
+  else
+    _settings_label(dlg,st.font_ui,"Only the project folder will be renamed.",124,65,380,26)
+  end if
+  _settings_label(dlg,st.font_ui,"Open files and unsaved edits will stay open.",18,103,486,24)
+  _settings_button(dlg,st.font_ui,"Rename",262,144,116,34,ID_RENAME_OK)
+  _settings_button(dlg,st.font_ui,"Cancel",388,144,116,34,ID_RENAME_CANCEL)
+  desktop.show(dlg)
+  win.focus_control(edit)
+  win.edit_select_all(edit)
+  name = ""
+  linked = false
+  while true
+    command = choices.poll(dlg,ID_RENAME_OK)
+    if command == 0 or command == ID_RENAME_CANCEL then break end if
+    if command != ID_RENAME_OK then continue end if
+    candidate = win.get_control_text(edit)
+    if root_rename.valid(candidate) then
+      name = candidate
+      if mode is void == false then linked = win.combo_getsel(mode) == 0 end if
+      break
+    end if
+    win.message_box(dlg,"Enter a valid folder name without a path.","Rename Project",win.MB_ICONWARNING)
+    win.focus_control(edit)
+  end while
+  desktop.finishDialog(dlg)
+  if name == "" then return st end if
+  return _relocate_project(st,name,linked)
+end function
+
 /// Return the rename tree item.
 /// @param st st value consumed by this operation.
 function _rename_tree_item(st)
   // Run a local message loop so the modal UI stays responsive.
   idx = _selected_tree_index(st)
-  if idx <= 0 or idx >= len(st.tree_paths) then return _set_log(st, "The project root cannot be renamed.") end if
+  if idx < 0 or idx >= len(st.tree_paths) then return st end if
+  if idx == 0 then return _rename_root(st) end if
   path = st.tree_paths[idx]
   if _has_open_path_under(st, path) then return _set_log(st, "Please close open files under this path before renaming.") end if
 
@@ -8381,14 +8575,15 @@ end function
 /// Render source breakpoint and stopped-line markers beside editor line numbers.
 /// @param st Current IDE state.
 /// @param count Visible editor line count.
-function _debug_line_numbers_text(st, count)
+/// @param first Zero-based top row.
+function _debug_line_numbers_text(st, first, count)
   if typeof(count) != "int" or count <= 0 then count = 1 end if
   path = s.replaceAll(_project_relative_path(st, st.current_file), "\\", "/")
   output = ""
-  source = st.open_texts[st.active_tab]
-  folds = _active_folds(st)
-  for display_line = 0 to count - 1
-    source_line = _display_to_source_line(source, folds, display_line) + 1
+  last = first + _visible_rows(st)
+  if last >= count then last = count-1 end if
+  for display_line = first to last
+    source_line = display_line + 1
     marker = " "
     key = path + ":" + source_line
     if len(st.debug_breakpoints) > 0 then
@@ -8397,7 +8592,7 @@ function _debug_line_numbers_text(st, count)
       end for
     end if
     if st.debug_paused and st.debug_line == source_line and s.toLowerAscii(st.debug_file) == s.toLowerAscii(st.current_file) then marker = ">" end if
-    if display_line > 0 then output = output + "\r\n" end if
+    if display_line > first then output = output + "\r\n" end if
     output = output + _line_label(source_line, marker)
   end for
   return output
@@ -8405,7 +8600,8 @@ end function
 
 /// Synchronize line numbers.
 /// @param st st value consumed by this operation.
-function _sync_line_numbers(st)
+/// @param first Zero-based top row.
+function _sync_line_numbers(st, first)
   if _active_is_markdown(st) or st.active_tab < 0 or st.active_tab >= len(st.open_texts) then
     if st.last_line_numbers_text != "" then
       win.set_window_text(st.line_numbers, "")
@@ -8416,18 +8612,18 @@ function _sync_line_numbers(st)
   end if
   count = win.edit_line_count(st.editor)
   if typeof(count) != "int" or count <= 0 then count = 1 end if
-  if count != st.last_line_numbers_count or st.last_line_numbers_text == "" then
-      nums = _debug_line_numbers_text(st, count)
-      win.set_window_text(st.line_numbers, nums)
-      win.edit_set_background(st.line_numbers, theme.gutter_bg(st))
-      win.rich_set_all_color(st.line_numbers, theme.muted_fg(st))
-      win.edit_setsel(st.line_numbers, 0, 0)
+  if count != st.last_line_numbers_count or first != st.last_first_visible_line or st.last_line_numbers_text == "" then
+    nums = _debug_line_numbers_text(st, first, count)
+    win.set_window_text(st.line_numbers, nums)
+    win.edit_set_background(st.line_numbers, theme.gutter_bg(st))
+    win.rich_set_all_color(st.line_numbers, theme.muted_fg(st))
+    win.edit_setsel(st.line_numbers, 0, 0)
     win.edit_set_modified(st.line_numbers, false)
     st.last_line_numbers_text = nums
     st.last_line_numbers_count = count
   end if
-  scroll = win.edit_get_scroll_pos(st.editor)
-  win.edit_set_scroll_pos(st.line_numbers, 0, scroll[1])
+  offset = win.edit_line_offset(st.editor, first)
+  if win.edit_get_scroll_pos(st.line_numbers)[1] != offset then win.edit_set_scroll_pos(st.line_numbers, 0, offset) end if
   return st
 end function
 
@@ -8471,8 +8667,7 @@ function _active_live_diagnostics_text(st)
   if fs.exists(current) == false then
     error_count = error_count + 1
   else
-    text = fs.readAllText(current)
-    if _active_dirty(st) then text = _read_editor(st) end if
+    text = st.open_texts[st.active_tab]
     if typeof(text) != "string" then
       error_count = error_count + 1
     else
@@ -8518,6 +8713,8 @@ end function
 /// @param st st value consumed by this operation.
 /// @param now now value consumed by this operation.
 function _update_live_diagnostics(st, now)
+  if now - st.last_edit_ms < LIVE_DIAGNOSTICS_IDLE_MS or now - st.last_live_diagnostics_ms < 500 then return st end if
+  st.last_live_diagnostics_ms = now
   key = _live_diagnostics_key(st)
   if key == "" then
     st.live_diagnostics_text = ""
@@ -8525,10 +8722,8 @@ function _update_live_diagnostics(st, now)
     return st
   end if
   if key == st.live_diagnostics_key then return st end if
-  if _active_dirty(st) == false and now - st.last_edit_ms < LIVE_DIAGNOSTICS_IDLE_MS then return st end if
   st.live_diagnostics_text = _active_live_diagnostics_text(st)
   st.live_diagnostics_key = key
-  st.last_live_diagnostics_ms = now
   return st
 end function
 
@@ -8541,21 +8736,22 @@ function _update_editor_aux(st)
   workspace.updateMap(st, first)
   first_changed = first != st.last_first_visible_line
   editor_modified = win.edit_is_modified(st.editor)
-  st = _sync_line_numbers(st)
+  st = _sync_line_numbers(st, first)
   if first_changed then
     st.last_first_visible_line = first
     st.last_scroll_ms = now
-    if _active_is_markdown(st) == false then st.highlight_pending = true end if
   end if
-  if st.highlight_pending and editor_modified == false and now - st.last_edit_ms >= HIGHLIGHT_IDLE_MS and now - st.last_scroll_ms >= SCROLL_IDLE_MS then
+  if not editor_modified and (st.highlight_pending or (first_changed and not _active_is_markdown(st))) then
     st = _apply_syntax_highlight(st)
     gestures.decorate(st)
   end if
-  st = _update_live_diagnostics(st, now)
+  if not editor_modified and now - st.last_scroll_ms > 160 then st = _update_live_diagnostics(st, now) end if
   live_hint = hints_ui.update(st, now, editor_modified)
   if live_hint[2] then st = _hide_autocomplete(st) end if
   if typeof(live_hint[1]) == "struct" then st = _show_autocomplete_popup(st, live_hint[1].items, live_hint[1].prefix, true) end if
   status = _caret_status_text(st) + gestures.status()
+  global _buildStart
+  if st.build_running and _compiling(st.build_mode) then status = "Building  " + ((now-_buildStart) div 1000) + " s  |  Build Output  |  " + status end if
   if st.debug_paused and st.build_running and st.build_mode == "debug" then
     status = "Paused at " + _basename(st.debug_file) + ":" + st.debug_line + " | Shift+F9 Inspect   F10 Into   F11 Over   Ctrl+F5 Continue | " + status
   end if
@@ -8622,8 +8818,8 @@ end function
 /// @param idx Selected menu index.
 function _show_top_menu(st, idx)
   menus = [st.file_menu, st.edit_menu, st.nav_menu, st.chrome.refactor, st.chrome.debugPopup, st.chrome.git, st.config_menu, st.help_menu]
-  pos = win.mouse_client(st.hwnd)
-  return _popup_existing_command(st, menus[idx], pos[0], 28)
+  pos = desktop.menuAnchor(st.chrome.menu,idx)
+  return _popup_existing_command(st, menus[idx], pos[0], pos[1])
 end function
 
 /// Show tab context.
@@ -8677,7 +8873,9 @@ function _show_tree_context(st, mx, my)
   win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_NEW_TEST, "New Test File")
   win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_NEW_FOLDER, "New Folder")
   win.menu_item(menu, win.MF_SEPARATOR, 0, "")
-  win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_RENAME, "Rename")
+  caption = "Rename"
+  if _selected_tree_index(st) == 0 then caption = "Rename Project Root..." end if
+  win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_RENAME, caption)
   win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_DELETE, "Delete")
   win.menu_item(menu, win.MF_SEPARATOR, 0, "")
   win.menu_item(menu, win.MF_STRING, ID_CTX_TREE_COPY, "Copy")
@@ -8775,7 +8973,7 @@ end function
 /// Request application shutdown after checking unsaved tabs.
 /// @param st st value consumed by this operation.
 function _request_exit(st)
-  confirm = _confirm_exit_with_dirty_tabs(st)
+  confirm = _confirm_close(st)
   st = confirm[0]
   if confirm[1] == false then return st end if
   st.running = false
@@ -9040,6 +9238,7 @@ end function
 /// @param id Stable identifier of the affected item.
 function _perform_command(st, id)
   global _workspace
+  if id == ID_PANEL_BUILD then return _panel_activate(st,7) end if
   if id == terminal.PANEL then return _panel_activate(st, 6) end if
   if id == terminal.SEND then terminal.submit(st); return st end if
   if id == terminal.STOP then terminal.reset(st); return st end if
@@ -9396,7 +9595,10 @@ function _handle_hotkeys(st)
   if ctrl and _key_pressed(st, win.VK_F2) then return _toggle_bookmark(st) end if
   if ctrl and _key_pressed(st, win.VK_F12) then return _open_file_structure_window(st) end if
   if shift and _key_pressed(st, win.VK_F2) then return _show_bookmarks(st) end if
-  if _key_pressed(st, win.VK_F2) then return _refactor(st, "rename") end if
+  if _key_pressed(st, win.VK_F2) then
+    if win.has_focus(st.tree) then return _rename_tree_item(st) end if
+    return _refactor(st, "rename")
+  end if
   if _key_pressed(st, win.VK_F3) then return _find_next(st) end if
   if _key_pressed(st, win.VK_F5) then return _build_project(st) end if
   if _key_pressed(st, win.VK_F6) then return _run_project(st) end if
@@ -9493,19 +9695,51 @@ function _pump_messages(st)
       st = _editor_command(st, gestures.shortcut(msg))
       handled = true
     else if win.msg_hwnd(msg) == st.editor and gestures.accepts(msg) and st.active_tab >= 0 and _is_generated_editor_path(st.current_file) == false then
-      handled = gestures.type_key(st, _read_editor(st), win.msg_wparam_u32(msg))
+      handled = gestures.type_key(st, void, win.msg_wparam_u32(msg))
       st = _record_edit_activity(st)
     else if code == win.WM_KEYDOWN then
       key = win.msg_wparam_u32(msg)
-      ctrl = win.key_down(win.VK_CONTROL)
+      ctrl = win.event_modifier(win.VK_CONTROL)
+      shift = win.event_modifier(win.VK_SHIFT)
+      editorKey = win.msg_hwnd(msg) == st.editor or gestures.pinned(st, true) >= 0
       if key == win.VK_ESCAPE and hints_ui.showing() then
         st = _hide_autocomplete(st)
         handled = true
-      else if ctrl and key == win.VK_Z then
-        st = _edit_undo(st)
+      else if editorKey and ctrl and (key == win.VK_Z or key == win.VK_Y) then
+        if key == win.VK_Y or shift then st = _edit_redo(st) else st = _edit_undo(st) end if
         handled = true
-      else if ctrl and key == win.VK_Y then
-        st = _edit_redo(st)
+      else if win.msg_hwnd(msg) == st.editor and not ctrl and not shift and not win.event_modifier(win.VK_MENU) and (key == win.VK_TAB or key == win.VK_RETURN or key == win.VK_UP or key == win.VK_DOWN) and hints_ui.accept(st) and s.lastIndexOf(st.autocomplete_prefix, ".") > 0 then
+        if key == win.VK_TAB or key == win.VK_RETURN then
+          st = _accept_autocomplete(st)
+        else
+          count = len(st.autocomplete_items)
+          selected = win.listbox_getsel(st.autocomplete_list)
+          if key == win.VK_UP then selected = selected - 1 else selected = selected + 1 end if
+          win.listbox_setsel(st.autocomplete_list, (selected + count) % count)
+        end if
+        handled = true
+      else if editorKey and not ctrl and not win.event_modifier(win.VK_MENU) and (key == win.VK_TAB or key == win.VK_RETURN) then
+        target = st.active_tab
+        if win.msg_hwnd(msg) != st.editor then target = gestures.pinned(st,true) end if
+        if target >= 0 and not _is_generated_editor_path(st.open_files[target]) then
+          path = st.open_files[target]
+          if key == win.VK_TAB then
+            st = _hide_autocomplete(st)
+            st = gestures.cancel(st)
+            st = _sync_active_tab(st)
+            st.last_undo_ms = 0
+            gestures.indent(win.msg_hwnd(msg),project_model.is_modern(path),shift)
+            st = _sync_active_tab(st)
+            st.last_undo_ms = 0
+          else if target != st.active_tab then
+            gestures.enterLine(win.msg_hwnd(msg),path)
+          else
+#if TARGET_OS == "windows"
+            handled = gestures.type_key(st,void,13)
+#endif
+          end if
+          st = _record_edit_activity(st)
+        end if
         handled = true
       else if ctrl and win.msg_hwnd(msg) == st.editor and key == win.VK_X then
         st = _edit_cut(st)
@@ -9663,6 +9897,7 @@ function _run(root)
       next = try(_poll_build(st))
       if typeof(next) == "error" then st = _recover_error(st, "build", next) else st = next end if
     end if
+    toolbar.update(st)
     if _phase_disabled(st, "editor-aux") == false then
       next = try(_update_editor_aux(st))
       if typeof(next) == "error" then st = _recover_error(st, "editor-aux", next) else st = next end if
@@ -9670,7 +9905,11 @@ function _run(root)
     polled = try(terminal.tick(st))
     snapshot = try(_session_tick(st, false, false))
     if typeof(snapshot) == "struct" then st = snapshot end if
-    win.sleep_ms(15)
+#if TARGET_OS == "windows"
+    win.wait_input()
+#else
+    win.sleep_ms(8)
+#endif
   end while
   snapshot = try(_session_tick(st, true, true))
   win.destroy_menu(st.main_menu)
@@ -9686,6 +9925,7 @@ function main(args)
   stopped = try(terminal.shutdown())
   disposed = try(hints.dispose())
   cleanup = try(desktop.dispose())
+  images = try(toolbar.dispose())
   if typeof(result) == "error" then
     log_path = try(diagnostic_log.configure(root))
     if typeof(log_path) != "string" then log_path = fs.joinPath("build", "miniide.log") end if

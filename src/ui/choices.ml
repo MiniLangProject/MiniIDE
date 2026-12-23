@@ -12,7 +12,8 @@ import "platform/win32.ml" as win
 /// Return a button command, 0 to dismiss, or -1 to refresh the view.
 /// @param dlg Modal window handle.
 /// @param accept Command to return on Enter, or zero to dispatch normally.
-function poll(dlg, accept = 0)
+/// @param buttons Optional button handles with consecutive IDs starting at accept.
+function poll(dlg, accept = 0, buttons = void)
   event = bytes(48, 0)
   if not win.is_alive(dlg) then return 0 end if
   while win.next_event(event)
@@ -22,6 +23,21 @@ function poll(dlg, accept = 0)
     if code == win.WM_KEYDOWN then
       key = win.msg_wparam_u32(event)
       if key == win.VK_ESCAPE then return 0 end if
+      if typeof(buttons) == "array" then
+        selected = 0
+        for i = 0 to len(buttons) - 1
+          if win.has_focus(buttons[i]) then selected = i end if
+        end for
+        if key == win.VK_RETURN then return accept + selected end if
+#if TARGET_OS == "windows"
+        if key == win.VK_TAB or key == win.VK_LEFT or key == win.VK_RIGHT then
+          stepBy = 1
+          if key == win.VK_LEFT or (key == win.VK_TAB and win.key_down(win.VK_SHIFT)) then stepBy = -1 end if
+          win.focus_control(buttons[(selected + stepBy + len(buttons)) % len(buttons)])
+          continue
+        end if
+#endif
+      end if
       if key == win.VK_RETURN and accept != 0 then return accept end if
     end if
     if code == win.WM_COMMAND and hwnd == dlg then
@@ -32,6 +48,37 @@ function poll(dlg, accept = 0)
   end while
   win.sleep_ms(15)
   return -1
+end function
+
+/// Ask how to close a modified file. Dismissing the window always cancels.
+/// @param st Current IDE state.
+/// @param name File name displayed in the question.
+/// @param path Full path to distinguish files with identical names.
+/// @param position One-based index of this file.
+/// @param total Number of modified files being closed.
+function saveChanges(st, name, path, position, total)
+  title = "Unsaved Changes"
+  if total > 1 then title = title + " (" + position + " of " + total + ")" end if
+  dlg = desktop.dialog(title, 560, 184)
+  if dlg is void then return "cancel" end if
+  desktop.widget(dlg, "label", 0, "Save changes to " + name + " before closing?", st.font_ui, 20, 16, 520, 26)
+  location = desktop.widget(dlg, "input", 2310, path, st.font_ui, 20, 46, 520, 30)
+  win.edit_set_readonly(location, true)
+  desktop.widget(dlg, "label", 0, "Discarding will lose your unsaved changes.", st.font_ui, 20, 86, 520, 24)
+  saveButton = desktop.widget(dlg, "button", 2311, "Save", st.font_ui, 176, 130, 112, 34)
+  discardButton = desktop.widget(dlg, "button", 2312, "Discard", st.font_ui, 300, 130, 116, 34)
+  cancelButton = desktop.widget(dlg, "button", 2313, "Cancel", st.font_ui, 428, 130, 112, 34)
+  desktop.show(dlg)
+  win.focus_control(saveButton)
+  buttons = [saveButton, discardButton, cancelButton]
+  command = -1
+  while command == -1
+    command = poll(dlg, 2311, buttons)
+  end while
+  desktop.finishDialog(dlg)
+  if command == 2311 then return "save" end if
+  if command == 2312 then return "discard" end if
+  return "cancel"
 end function
 
 /// Ask before modifying a branch or staging a conflict resolution.

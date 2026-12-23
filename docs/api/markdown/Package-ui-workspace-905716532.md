@@ -13,6 +13,7 @@
 - [`ui.workspace._dragged`](File-src-ui-workspace-ml-497727125.md#function-function-ui-workspace-dragged-function-dragged-st-src-ui-workspace-ml-1397718490) — function
 - [`ui.workspace._mapFirst`](File-src-ui-workspace-ml-497727125.md#global-global-ui-workspace-mapfirst-mapfirst-src-ui-workspace-ml-1128915221) — global
 - [`ui.workspace._mapHeight`](File-src-ui-workspace-ml-497727125.md#global-global-ui-workspace-mapheight-mapheight-src-ui-workspace-ml-429592285) — global
+- [`ui.workspace._mapRows`](File-src-ui-workspace-ml-497727125.md#global-global-ui-workspace-maprows-maprows-src-ui-workspace-ml-2078535825) — global
 - [`ui.workspace._mapStep`](File-src-ui-workspace-ml-497727125.md#global-global-ui-workspace-mapstep-mapstep-src-ui-workspace-ml-430989067) — global
 - [`ui.workspace._mapText`](File-src-ui-workspace-ml-497727125.md#global-global-ui-workspace-maptext-maptext-src-ui-workspace-ml-1663766793) — global
 - [`ui.workspace._mapTheme`](File-src-ui-workspace-ml-497727125.md#global-global-ui-workspace-maptheme-maptheme-src-ui-workspace-ml-10134129) — global

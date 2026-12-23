@@ -177,7 +177,7 @@ Apply one replacement and restore the requested selection.
 | `edit` | `dynamic` | — | Replacement and post-edit selection. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L265)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L367)
 
 <a id="function-function-editor-actions-arrange-function-arrange-st-changed-src-editor-actions-ml-1164284290"></a>
 ### arrange
@@ -194,7 +194,7 @@ Update the reference split after workspace layout or a buffer change.
 | `changed` | `dynamic` | — | Whether the workspace just arranged its controls. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L303)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L414)
 
 <a id="function-function-editor-actions-cancel-function-cancel-st-src-editor-actions-ml-1288758138"></a>
 ### cancel
@@ -278,6 +278,21 @@ Mark extra carets without modifying the source or its undo state.
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L118)
 
+<a id="function-function-editor-actions-enterline-function-enterline-editor-path-src-editor-actions-ml-336015993"></a>
+### enterLine
+
+```ml
+function enterLine(editor, path)
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `editor` | `dynamic` | — |  |
+| `path` | `dynamic` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L276)
+
 <a id="function-function-editor-actions-extend-function-extend-st-text-id-word-src-editor-actions-ml-1580649328"></a>
 ### extend
 
@@ -306,6 +321,22 @@ const FORMAT = 1710
 
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L37)
+
+<a id="function-function-editor-actions-indent-function-indent-editor-modern-reverse-src-editor-actions-ml-254216329"></a>
+### indent
+
+```ml
+function indent(editor, modern, reverse)
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `editor` | `dynamic` | — |  |
+| `modern` | `dynamic` | — |  |
+| `reverse` | `dynamic` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L224)
 
 <a id="function-function-editor-actions-menu-function-menu-edit-menu-src-editor-actions-ml-1155240211"></a>
 ### menu
@@ -359,7 +390,7 @@ Consume an edited secondary buffer and return its tab and normalized text.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L366)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L478)
 
 <a id="function-function-editor-actions-pinned-function-pinned-st-focused-src-editor-actions-ml-2064728329"></a>
 ### pinned
@@ -376,7 +407,7 @@ Return the editable secondary tab, optionally requiring keyboard focus.
 | `focused` | `dynamic` | — | Require keyboard focus in the pinned pane. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L353)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L465)
 
 <a id="constant-constant-editor-actions-project-const-project-1702-src-editor-actions-ml-1762567386"></a>
 ### PROJECT
@@ -397,6 +428,21 @@ const PROJECT_FIND = 1711
 
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L39)
+
+<a id="function-function-editor-actions-relocatepin-function-relocatepin-paths-replacements-src-editor-actions-ml-2033917946"></a>
+### relocatePin
+
+```ml
+function relocatePin(paths, replacements)
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `paths` | `dynamic` | — |  |
+| `replacements` | `dynamic` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L403)
 
 <a id="constant-constant-editor-actions-replace-const-replace-1701-src-editor-actions-ml-2139992879"></a>
 ### REPLACE
@@ -448,7 +494,7 @@ Pin a buffer. Only one pane can write a given document at a time.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L277)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L379)
 
 <a id="function-function-editor-actions-status-function-status-src-editor-actions-ml-195522779"></a>
 ### status
@@ -478,4 +524,4 @@ Return true when this event was consumed by the editor.
 | `key` | `dynamic` | — | Typed character code. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L227)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/actions.ml#L315)

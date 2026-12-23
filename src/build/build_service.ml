@@ -171,7 +171,38 @@ struct BuildJob
   compiler,
   /// Stores the started value associated with build job.
   started,
+  group,
 end struct
+
+#if TARGET_OS == "windows"
+/// @internal
+extern function CreateJobObjectW(attr as ptr,name as ptr) from "kernel32.dll" returns ptr
+/// @internal
+extern function AssignProcessToJobObject(group as ptr,process as ptr) from "kernel32.dll" returns bool
+/// @internal
+extern function TerminateJobObject(group as ptr,code as u32) from "kernel32.dll" returns bool
+/// @internal
+extern function ResumeThread(thread as ptr) from "kernel32.dll" returns u32
+/// @internal
+extern function WaitForSingleObject(process as ptr,ms as u32) from "kernel32.dll" returns u32
+
+/// Object builds spawn a second compiler. Attach the coordinator before it
+/// can launch children, so Stop also cancels the emitter and linker.
+/// @internal
+function _compilerJob(pi,log_path,cmd,compiler)
+  process = _read_ptr(pi,0)
+  thread = _read_ptr(pi,8)
+  group = CreateJobObjectW(void,void)
+  if group == 0 or not AssignProcessToJobObject(group,process) or ResumeThread(thread) == 0xFFFFFFFF then
+    TerminateProcess(process,1)
+    if group != 0 then CloseHandle(group) end if
+    CloseHandle(thread)
+    CloseHandle(process)
+    return _failed_job(log_path,cmd,compiler,"Cannot start a cancellable compiler process.")
+  end if
+  return BuildJob(process,thread,STILL_ACTIVE,log_path,"",cmd,compiler,true,group)
+end function
+#endif
 
 /// Write an unsigned 16-bit value into a byte buffer at an offset.
 /// @param buf buf value consumed by this operation.
@@ -703,7 +734,7 @@ end function
 function _failed_job(log_path, command_line, compiler, message)
   log_text = message
   fs.writeAllText(log_path, log_text)
-  return BuildJob(void, void, -1, log_path, log_text, command_line, compiler, false)
+  return BuildJob(void, void, -1, log_path, log_text, command_line, compiler, false, void)
 end function
 
 #if TARGET_OS == "linux"
@@ -712,7 +743,7 @@ end function
 function _launch(root, cmd, log_path, tool)
   child = ide_spawn(root, cmd, log_path)
   if child == 0 or child is void then return _failed_job(log_path, cmd, tool, "Could not start " + tool + " " + _read_log(log_path)) end if
-  return BuildJob(child, void, STILL_ACTIVE, log_path, "", cmd, tool, true)
+  return BuildJob(child, void, STILL_ACTIVE, log_path, "", cmd, tool, true, void)
 end function
 #endif
 
@@ -745,7 +776,7 @@ function start_tool(root, executable, args, log_path)
   ok = CreateProcessW(void, cmd, void, void, true, CREATE_NO_WINDOW, void, root, si, pi)
   CloseHandle(log_handle)
   if ok == false then return _failed_job(log_path, cmd, executable, "Tool start failed: CreateProcessW failed.\r\nCommand: " + cmd) end if
-  return BuildJob(_read_ptr(pi, 0), _read_ptr(pi, 8), STILL_ACTIVE, log_path, "", cmd, executable, true)
+  return BuildJob(_read_ptr(pi, 0), _read_ptr(pi, 8), STILL_ACTIVE, log_path, "", cmd, executable, true, void)
 #endif
 end function
 
@@ -790,15 +821,13 @@ function start_compile_with_options(project, compiler_override, keep_going, max_
   _write_ptr(si, 96, log_handle)
 
   pi = bytes(24, 0)
-  ok = CreateProcessW(void, cmd, void, void, true, CREATE_NO_WINDOW, void, root, si, pi)
+  ok = CreateProcessW(void, cmd, void, void, true, CREATE_NO_WINDOW | 4, void, root, si, pi)
   CloseHandle(log_handle)
   if ok == false then
     return _failed_job(log_path, cmd, compiler, "Build start failed: CreateProcessW failed.\r\nCommand: " + cmd)
   end if
 
-  process = _read_ptr(pi, 0)
-  thread = _read_ptr(pi, 8)
-  return BuildJob(process, thread, STILL_ACTIVE, log_path, "", cmd, compiler, true)
+  return _compilerJob(pi,log_path,cmd,compiler)
 #endif
 end function
 
@@ -1006,15 +1035,13 @@ function start_test_compile_with_options(project, compiler_override, keep_going,
   _write_ptr(si, 96, log_handle)
 
   pi = bytes(24, 0)
-  ok = CreateProcessW(void, cmd, void, void, true, CREATE_NO_WINDOW, void, root, si, pi)
+  ok = CreateProcessW(void, cmd, void, void, true, CREATE_NO_WINDOW | 4, void, root, si, pi)
   CloseHandle(log_handle)
   if ok == false then
     return _failed_job(log_path, cmd, compiler, "Test build start failed: CreateProcessW failed.\r\nCommand: " + cmd)
   end if
 
-  process = _read_ptr(pi, 0)
-  thread = _read_ptr(pi, 8)
-  return BuildJob(process, thread, STILL_ACTIVE, log_path, "", cmd, compiler, true)
+  return _compilerJob(pi,log_path,cmd,compiler)
 #endif
 end function
 
@@ -1065,15 +1092,13 @@ function start_test_file_compile_with_options(project, test_file, compiler_overr
   _write_ptr(si, 96, log_handle)
 
   pi = bytes(24, 0)
-  ok = CreateProcessW(void, cmd, void, void, true, CREATE_NO_WINDOW, void, root, si, pi)
+  ok = CreateProcessW(void, cmd, void, void, true, CREATE_NO_WINDOW | 4, void, root, si, pi)
   CloseHandle(log_handle)
   if ok == false then
     return _failed_job(log_path, cmd, compiler, "Test build start failed: CreateProcessW failed.\r\nCommand: " + cmd)
   end if
 
-  process = _read_ptr(pi, 0)
-  thread = _read_ptr(pi, 8)
-  return BuildJob(process, thread, STILL_ACTIVE, log_path, "", cmd, compiler, true)
+  return _compilerJob(pi,log_path,cmd,compiler)
 #endif
 end function
 
@@ -1142,7 +1167,7 @@ function start_test_output(project)
 
   process = _read_ptr(pi, 0)
   thread = _read_ptr(pi, 8)
-  return BuildJob(process, thread, STILL_ACTIVE, log_path, "", cmd, output_path, true)
+  return BuildJob(process, thread, STILL_ACTIVE, log_path, "", cmd, output_path, true, void)
 #endif
 end function
 
@@ -1237,7 +1262,7 @@ function start_run_output(project)
 
   process = _read_ptr(pi, 0)
   thread = _read_ptr(pi, 8)
-  return BuildJob(process, thread, STILL_ACTIVE, log_path, "", cmd, output_path, true)
+  return BuildJob(process, thread, STILL_ACTIVE, log_path, "", cmd, output_path, true, void)
 #endif
 end function
 
@@ -1287,6 +1312,7 @@ function close_job(job)
   job.process = void
   return job
 #else
+  if not (job.group is void) then CloseHandle(job.group); job.group = void end if
   if job.thread is void then
   else
     CloseHandle(job.thread)
@@ -1313,8 +1339,8 @@ function stop_job(job)
 #if TARGET_OS == "linux"
         ide_stop(job.process)
 #else
-        TerminateProcess(job.process, 1)
-        Sleep(50)
+        if job.group is void or not TerminateJobObject(job.group,1) then TerminateProcess(job.process, 1) end if
+        WaitForSingleObject(job.process,500)
 #endif
         text = job_log(job)
         if text != "" then text = text + "\r\n" end if

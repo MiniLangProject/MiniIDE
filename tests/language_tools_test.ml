@@ -53,6 +53,15 @@ function main(args)
   d = a.parse(path,code)
   rows = q.analyze(d,s.indexOf(code,".;",0)+1,"",[root,sdk])
   check(contains(rows,"ITEM","n.item.count"),"Modern receiver completion")
+  code = "struct Point { int width; int height; }\nint read(Point x) {\n  x."
+  rows = q.analyze(a.parse(path,code),len(code),"",[root,sdk])
+  check(contains(rows,"ITEM","x.height"),"Modern incomplete function")
+  code = "struct Point\n  value as int\nend struct\nfunction read()\n  x = Point(0)\n  x."
+  rows = q.analyze(a.parse(util,code),len(code),"",[root,sdk])
+  check(contains(rows,"ITEM","x.value"),"Classic incomplete function")
+  code = "struct Point { int width; }\nvoid first(Point x) {}\nvoid second() { x."
+  rows = q.analyze(a.parse(path,code),len(code),"",[root,sdk])
+  check(not contains(rows,"ITEM","x.width"),"Ignore declarations from other functions")
   code = "struct Leaf\n  value as int\nend struct\nstruct Node\n  next as Leaf\nend struct\nfunction inspect(node as Node)\n  child = node.next\n  print child.value\nend function\n"
   d = a.parse(util,code)
   rows = q.members(d,a.position(code,9,1,false),"node.next",[root,sdk])

@@ -26,6 +26,16 @@ _auto
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L13)
 
+<a id="global-global-ui-intelli-edited-edited-src-ui-intelli-ml-1420011665"></a>
+### _edited
+
+```ml
+_edited
+```
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L14)
+
 <a id="global-global-ui-intelli-hover-hover-src-ui-intelli-ml-1827574867"></a>
 ### _hover
 
@@ -34,7 +44,7 @@ _hover
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L14)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L15)
 
 <a id="global-global-ui-intelli-hover-ms-hover-ms-src-ui-intelli-ml-125457341"></a>
 ### _hover_ms
@@ -44,7 +54,7 @@ _hover_ms
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L15)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L16)
 
 <a id="function-function-ui-intelli-accept-function-accept-st-src-ui-intelli-ml-973601174"></a>
 ### accept
@@ -58,7 +68,7 @@ function accept(st)
 | `st` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L38)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L39)
 
 <a id="function-function-ui-intelli-dismiss-function-dismiss-src-ui-intelli-ml-944605339"></a>
 ### dismiss
@@ -68,13 +78,13 @@ function dismiss()
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L26)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L27)
 
-<a id="function-function-ui-intelli-mark-function-mark-st-text-first-src-ui-intelli-ml-1805289829"></a>
+<a id="function-function-ui-intelli-mark-function-mark-st-text-first-last-rows-src-ui-intelli-ml-882466750"></a>
 ### mark
 
 ```ml
-function mark(st, text, first)
+function mark(st, text, first, last, rows)
 ```
 
 | Parameter | Type | Default | Description |
@@ -82,9 +92,11 @@ function mark(st, text, first)
 | `st` | `dynamic` | — |  |
 | `text` | `dynamic` | — |  |
 | `first` | `dynamic` | — |  |
+| `last` | `dynamic` | — |  |
+| `rows` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L48)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L51)
 
 <a id="function-function-ui-intelli-mouse-function-mouse-word-src-ui-intelli-ml-776864149"></a>
 ### mouse
@@ -98,7 +110,7 @@ function mouse(word)
 | `word` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L18)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L19)
 
 <a id="function-function-ui-intelli-showing-function-showing-src-ui-intelli-ml-1785030169"></a>
 ### showing
@@ -108,7 +120,7 @@ function showing()
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L32)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L33)
 
 <a id="function-function-ui-intelli-update-function-update-st-now-modified-src-ui-intelli-ml-601194721"></a>
 ### update
@@ -124,4 +136,4 @@ function update(st, now, modified)
 | `modified` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L69)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/intelli.ml#L71)

@@ -23,6 +23,7 @@
 - [`ui.terminal.field`](File-src-ui-terminal-ml-503677160.md#function-function-ui-terminal-field-function-field-hwnd-src-ui-terminal-ml-602645834) — function
 - [`ui.terminal.PANEL`](File-src-ui-terminal-ml-503677160.md#constant-constant-ui-terminal-panel-const-panel-1763-src-ui-terminal-ml-1644960569) — constant
 - [`ui.terminal.reset`](File-src-ui-terminal-ml-503677160.md#function-function-ui-terminal-reset-function-reset-st-src-ui-terminal-ml-199366644) — function
+- [`ui.terminal.running`](File-src-ui-terminal-ml-503677160.md#function-function-ui-terminal-running-function-running-src-ui-terminal-ml-383631647) — function
 - [`ui.terminal.SEND`](File-src-ui-terminal-ml-503677160.md#constant-constant-ui-terminal-send-const-send-1764-src-ui-terminal-ml-1200408472) — constant
 - [`ui.terminal.show`](File-src-ui-terminal-ml-503677160.md#function-function-ui-terminal-show-function-show-active-src-ui-terminal-ml-638514483) — function
 - [`ui.terminal.shutdown`](File-src-ui-terminal-ml-503677160.md#function-function-ui-terminal-shutdown-function-shutdown-src-ui-terminal-ml-1855939069) — function

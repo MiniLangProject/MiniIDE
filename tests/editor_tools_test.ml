@@ -1,8 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 import "editor/search.ml" as search
+import "editor/viewport.ml" as viewport
 import std.fs as fs
 
 function main(args)
+  page = viewport.index("print \"/*\"\n// /*\n/* start\nreturn\n*/\nend",false,void)
+  if page.comments[1] or page.comments[2] or not page.comments[3] or not page.comments[4] or page.comments[5] then return 51 end if
+  for i = 0 to 5
+    page.painted[i] = true
+  end for
+  page = viewport.index("print \"/*\"\n// /*\n// start\nreturn\n*/\nend",false,page)
+  if not page.painted[1] or page.painted[2] or page.painted[3] or page.painted[4] or not page.painted[5] then return 52 end if
+  page = viewport.index("\nreturn",true,page)
+  if page.painted[1] or page.comments[1] then return 53 end if
   path = fs.joinPath(args[0],"modern.ml2")
   fs.writeAllText(path,"// foo2\r\nfoo1")
   result = search.preview(["foo(\\d)","bar\\1",true,true,true,"all"],0,[["classic.ml","foo3"],[path,false]])

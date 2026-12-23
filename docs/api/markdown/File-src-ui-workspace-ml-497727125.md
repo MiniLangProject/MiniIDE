@@ -17,6 +17,7 @@ Reachable from entry: **yes**
 - `ui/preferences.ml` as `prefs` → [src/ui/preferences.ml](File-src-ui-preferences-ml-1719793700.md)
 - `ui/terminal.ml` as `terminal` → [src/ui/terminal.ml](File-src-ui-terminal-ml-503677160.md)
 - `ui/theme.ml` as `theme` → [src/ui/theme.ml](File-src-ui-theme-ml-499196665.md)
+- `ui/toolbar.ml` as `toolbar` → [src/ui/toolbar.ml](File-src-ui-toolbar-ml-132779991.md)
 
 ## Declarations
 
@@ -35,7 +36,7 @@ Fit the command row to the available client width.
 | `width` | `dynamic` | — | Available width in pixels. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L114)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L115)
 
 <a id="global-global-ui-workspace-drag-drag-src-ui-workspace-ml-804303333"></a>
 ### _drag
@@ -45,7 +46,7 @@ _drag
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L283)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L307)
 
 <a id="function-function-ui-workspace-dragged-function-dragged-st-src-ui-workspace-ml-1397718490"></a>
 ### _dragged
@@ -61,7 +62,7 @@ Track a drag only when the initial press is on one of the divider handles.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L294)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L318)
 
 <a id="global-global-ui-workspace-mapfirst-mapfirst-src-ui-workspace-ml-1128915221"></a>
 ### _mapFirst
@@ -71,7 +72,7 @@ _mapFirst
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L229)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L251)
 
 <a id="global-global-ui-workspace-mapheight-mapheight-src-ui-workspace-ml-429592285"></a>
 ### _mapHeight
@@ -81,7 +82,17 @@ _mapHeight
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L228)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L250)
+
+<a id="global-global-ui-workspace-maprows-maprows-src-ui-workspace-ml-2078535825"></a>
+### _mapRows
+
+```ml
+_mapRows
+```
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L249)
 
 <a id="global-global-ui-workspace-mapstep-mapstep-src-ui-workspace-ml-430989067"></a>
 ### _mapStep
@@ -91,7 +102,7 @@ _mapStep
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L231)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L253)
 
 <a id="global-global-ui-workspace-maptext-maptext-src-ui-workspace-ml-1663766793"></a>
 ### _mapText
@@ -101,7 +112,7 @@ _mapText
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L227)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L248)
 
 <a id="global-global-ui-workspace-maptheme-maptheme-src-ui-workspace-ml-10134129"></a>
 ### _mapTheme
@@ -111,7 +122,7 @@ _mapTheme
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L230)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L252)
 
 <a id="global-global-ui-workspace-redocked-redocked-src-ui-workspace-ml-1954818177"></a>
 ### _redocked
@@ -121,7 +132,7 @@ _redocked
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L284)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L308)
 
 <a id="function-function-ui-workspace-applycolors-function-applycolors-st-dark-src-ui-workspace-ml-1277260674"></a>
 ### applyColors
@@ -138,7 +149,7 @@ Apply theme colors to the command row, status and output controls.
 | `dark` | `dynamic` | — | Whether the dark theme is active. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L65)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L63)
 
 <a id="function-function-ui-workspace-arrange-function-arrange-st-markdown-src-ui-workspace-ml-335205873"></a>
 ### arrange
@@ -155,7 +166,7 @@ Dock the project, editor, status and output regions for the current client area.
 | `markdown` | `dynamic` | — | Whether the editor displays a rendered Markdown document. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L131)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L144)
 
 - [ui.workspace.Chrome](Type-ui-workspace-chrome-1961769276.md) — struct
 <a id="function-function-ui-workspace-create-function-create-hwnd-font-commands-git-refactor-debugpopup-src-ui-workspace-ml-1151406708"></a>
@@ -177,7 +188,7 @@ Build the workspace menu and command row.
 | `debugPopup` | `dynamic` | — | Debugger commands. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L49)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L50)
 
 <a id="constant-constant-ui-workspace-gutter-const-gutter-62-src-ui-workspace-ml-1595926940"></a>
 ### GUTTER
@@ -187,7 +198,7 @@ const GUTTER = 62
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L22)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L23)
 
 <a id="function-function-ui-workspace-intree-function-intree-st-x-y-src-ui-workspace-ml-589785915"></a>
 ### inTree
@@ -205,7 +216,7 @@ Test the project tree rectangle after docking.
 | `y` | `dynamic` | — | Vertical client coordinate. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L222)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L243)
 
 <a id="function-function-ui-workspace-mapline-function-mapline-st-y-src-ui-workspace-ml-28226877"></a>
 ### mapLine
@@ -222,7 +233,7 @@ Map the clicked minimap row to a one-based document line.
 | `y` | `dynamic` | — | Vertical client coordinate. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L278)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L302)
 
 <a id="constant-constant-ui-workspace-menu-first-const-menu-first-19000-src-ui-workspace-ml-258241052"></a>
 ### MENU_FIRST
@@ -232,7 +243,7 @@ const MENU_FIRST = 19000
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L18)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L19)
 
 <a id="constant-constant-ui-workspace-pad-const-pad-8-src-ui-workspace-ml-803313104"></a>
 ### PAD
@@ -242,7 +253,7 @@ const PAD = 8
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L21)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L22)
 
 <a id="function-function-ui-workspace-panelselection-function-panelselection-st-src-ui-workspace-ml-332935170"></a>
 ### panelSelection
@@ -258,7 +269,7 @@ Highlight the selected output view and clear the previous highlight.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L95)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L96)
 
 <a id="function-function-ui-workspace-redocked-function-redocked-src-ui-workspace-ml-1013040535"></a>
 ### redocked
@@ -270,7 +281,7 @@ function redocked()
 Indicate a changed editor rectangle even when the window size stayed constant.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L287)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L311)
 
 <a id="constant-constant-ui-workspace-tabs-const-tabs-32-src-ui-workspace-ml-496341347"></a>
 ### TABS
@@ -280,7 +291,7 @@ const TABS = 32
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L20)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L21)
 
 <a id="constant-constant-ui-workspace-top-const-top-76-src-ui-workspace-ml-296878781"></a>
 ### TOP
@@ -290,7 +301,7 @@ const TOP = 76
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L19)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L20)
 
 <a id="function-function-ui-workspace-updatemap-function-updatemap-st-first-src-ui-workspace-ml-1207401188"></a>
 ### updateMap
@@ -307,4 +318,4 @@ Sample source lines at a fixed stride and mark the first visible line.
 | `first` | `dynamic` | — | First visible source line, starting at zero. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L236)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/workspace.ml#L258)

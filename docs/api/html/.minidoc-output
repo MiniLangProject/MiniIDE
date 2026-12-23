@@ -27,6 +27,7 @@ file-src-editor-search-ml-1518446243.html
 file-src-editor-session-ml-1737070667.html
 file-src-editor-tools-ml-1710468810.html
 file-src-editor-typing-ml-1677597522.html
+file-src-editor-viewport-ml-2063221121.html
 file-src-git-atomic-ml-1631177797.html
 file-src-git-branches-ml-411523570.html
 file-src-git-changes-ml-1167977147.html
@@ -64,9 +65,11 @@ file-src-lang-syntax-ml-2103667443.html
 file-src-main-ml-186468670.html
 file-src-platform-child-ml-513694659.html
 file-src-platform-gtk-ml-1446483025.html
+file-src-platform-rich-ranges-ml-1752967518.html
 file-src-platform-win32-ml-830830664.html
 file-src-project-config-ml-1589199733.html
 file-src-project-project-ml-1533851532.html
+file-src-project-rename-ml-1096511433.html
 file-src-project-sdk-ml-1751756627.html
 file-src-project-templates-ml-1433524490.html
 file-src-ui-asset-preview-ml-1162640623.html
@@ -79,10 +82,12 @@ file-src-ui-editor-search-ml-1353261952.html
 file-src-ui-git-workbench-ml-1646403012.html
 file-src-ui-intelli-ml-424543567.html
 file-src-ui-markdown-ml-707379131.html
+file-src-ui-output-ml-1498279203.html
 file-src-ui-preferences-ml-1719793700.html
 file-src-ui-refactor-ml-625155442.html
 file-src-ui-terminal-ml-503677160.html
 file-src-ui-theme-ml-499196665.html
+file-src-ui-toolbar-ml-132779991.html
 file-src-ui-workspace-ml-497727125.html
 files.html
 graph-calls.html
@@ -112,6 +117,7 @@ package-editor-search-1771600970.html
 package-editor-session-1800153574.html
 package-editor-tools-1977133773.html
 package-editor-typing-279843445.html
+package-editor-viewport-2053762772.html
 package-git-atomic-788717866.html
 package-git-branches-816189175.html
 package-git-changes-1023495832.html
@@ -149,9 +155,11 @@ package-lang-symbols-1483137522.html
 package-lang-syntax-1463074878.html
 package-platform-child-7230434.html
 package-platform-gtk-2045613636.html
+package-platform-rich-ranges-965605877.html
 package-platform-win32-2090551291.html
 package-project-config-1799586142.html
 package-project-project-1812983061.html
+package-project-rename-631344978.html
 package-project-sdk-2075305636.html
 package-project-templates-1433645451.html
 package-ui-asset-preview-1162946846.html
@@ -164,10 +172,12 @@ package-ui-editor-search-677374759.html
 package-ui-git-workbench-1794641207.html
 package-ui-intelli-1222212738.html
 package-ui-markdown-1892929778.html
+package-ui-output-879787010.html
 package-ui-preferences-1422785987.html
 package-ui-refactor-1069407697.html
 package-ui-terminal-1837873507.html
 package-ui-theme-1662047872.html
+package-ui-toolbar-2126916038.html
 package-ui-workspace-905716532.html
 packages.html
 search-index.json
@@ -200,6 +210,7 @@ type-editor-pattern-op-58134229.html
 type-editor-pattern-program-1237730514.html
 type-editor-session-workspace-1395427237.html
 type-editor-typing-edit-219195285.html
+type-editor-viewport-page-2067821909.html
 type-foldrange-865374199.html
 type-git-commit-treenode-718733052.html
 type-git-commit-treerecord-600935477.html
@@ -249,6 +260,7 @@ type-navlocation-813613489.html
 type-panelstate-350126326.html
 type-panelview-1229663992.html
 type-platform-child-job-1677071687.html
+type-platform-rich-ranges-batch-1956185255.html
 type-project-project-miniproject-1273304103.html
 type-project-project-projectfile-558527884.html
 type-ui-asset-preview-assetentry-732349876.html

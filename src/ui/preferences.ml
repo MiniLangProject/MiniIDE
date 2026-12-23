@@ -3,6 +3,7 @@
 package ui.preferences
 
 import std.fs as fs
+import std.ds.hashmap as hm
 import std.json as json
 import "editor/session.ml" as session
 import "ui/desktop.ml" as desktop
@@ -17,6 +18,66 @@ _path = ""
 _values = [0, 0, 0, 0, 0]
 _bindings = []
 _keys = "BJKLNQRW"
+
+_treeFile = ""
+_treeLast = ""
+
+/// Persist directory paths only. Native item handles change on every reload.
+/// @param st Current IDE state.
+function saveTree(st)
+  global _treeFile
+  global _treeLast
+  if _treeFile == "" or len(st.tree_handles) == 0 then return end if
+  opened = []
+  for i = 0 to len(st.tree_handles)-1
+    if st.tree_is_dir[i] and win.tree_expanded(st.tree,st.tree_handles[i]) then
+      opened = opened + [st.tree_paths[i]]
+    end if
+  end for
+  data = json.stringify(opened)
+  if data == _treeLast then return end if
+  if session._publish(_treeFile,data) then _treeLast = data end if
+end function
+
+/// @internal
+function relocate(st, dir)
+  global _treeFile
+  global _treeLast
+  global _path
+  _treeFile = ""
+  _path = ""
+  if dir == "" then return end if
+  _path = fs.joinPath(dir,"workspace.json")
+  _store(st)
+  _treeFile = fs.joinPath(dir,"tree.json")
+  _treeLast = ""
+  saveTree(st)
+end function
+
+/// Ignore stale paths and never open a file from saved tree metadata.
+/// @param st Current IDE state.
+function restoreTree(st)
+  global _treeFile
+  global _treeLast
+  _treeFile = ""
+  _treeLast = "[]"
+  dir = session.create(st.project.root).dir
+  if dir == "" then return end if
+  _treeFile = fs.joinPath(dir,"tree.json")
+  if not fs.isFile(_treeFile) then return end if
+  data = try(fs.readAllText(_treeFile))
+  if typeof(data) != "string" then return end if
+  paths = json.tryParse(data)
+  if typeof(paths) != "array" then return end if
+  _treeLast = data
+  opened = hm.HashMap.new()
+  for each path in paths
+    if typeof(path) == "string" then opened.set(path,true) end if
+  end for
+  for i = 0 to len(st.tree_handles)-1
+    if st.tree_is_dir[i] and opened.has(st.tree_paths[i]) then win.tree_expand(st.tree,st.tree_handles[i]) end if
+  end for
+end function
 
 /// Read validated indices only. Commands are looked up in the current palette.
 /// @param dir Private project session directory.

@@ -19,6 +19,7 @@ package platform.win32
 // Win32/GDI bindings and tiny helpers used by MiniIDE.
 
 import std.string as s
+import "platform/rich_ranges.ml" as ranges
 
 /// Defines the ws overlappedwindow constant used by the platform win32 module.
 const WS_OVERLAPPEDWINDOW = 0x00CF0000
@@ -550,6 +551,20 @@ extern function TranslateMessage(msg as bytes) from "user32.dll" symbol "Transla
 /// @param msg msg value consumed by this operation.
 /// @returns Native ptr result produced by the call.
 extern function DispatchMessageW(msg as bytes) from "user32.dll" symbol "DispatchMessageW" returns ptr
+/// @internal
+extern function GetKeyState(vkey as int) from "user32.dll" returns int
+
+/// @internal
+function event_modifier(vk)
+  return (GetKeyState(vk) & 32768) != 0
+end function
+
+/// @internal
+function editor_length(hwnd)
+  start = edit_line_index(hwnd, edit_line_count(hwnd) - 1)
+  return start + edit_line_length(hwnd, start)
+end function
+
 /// Bind the native GetAsyncKeyState API used by MiniIDE.
 /// @param vkey vkey value consumed by this operation.
 /// @returns Native int result produced by the call.
@@ -723,6 +738,15 @@ extern function InitCommonControlsEx(data as bytes) from "comctl32.dll" symbol "
 /// Bind the native GetTickCount API used by MiniIDE.
 /// @returns Native u32 result produced by the call.
 extern function ticks_ms() from "kernel32.dll" symbol "GetTickCount" returns u32
+
+/// Wake immediately on input, paint requests and cross-thread messages.
+/// @internal
+extern function MsgWaitForMultipleObjectsEx(count as u32, handles as ptr, timeout as u32, mask as u32, flags as u32) from "user32.dll" returns u32
+
+/// @internal
+function wait_input()
+  MsgWaitForMultipleObjectsEx(0,void,15,0x04FF,4)
+end function
 /// Bind the native CreateMenu API used by MiniIDE.
 /// @returns Native ptr result produced by the call.
 extern function create_menu() from "user32.dll" symbol "CreateMenu" returns ptr
@@ -1571,6 +1595,11 @@ function tree_expand(hwnd, item)
   SendMessageW(hwnd, TVM_EXPAND, TVE_EXPAND, item)
 end function
 
+/// @internal
+function tree_expanded(hwnd,item)
+  return (SendMessageW(hwnd,0x1127,item,0x20) & 0x20) != 0
+end function
+
 /// Return selection from a tree-view control.
 /// @param hwnd hwnd value consumed by this operation.
 function tree_get_selection(hwnd)
@@ -1743,7 +1772,30 @@ end function
 /// @param char_pos char_pos value consumed by this operation.
 function edit_line_from_char(hwnd, char_pos)
   if hwnd is void then return 0 end if
-  return SendMessageW(hwnd, EM_LINEFROMCHAR, char_pos, 0)
+  return SendMessageW(hwnd, 0x0436, 0, char_pos) // EM_EXLINEFROMCHAR supports long files.
+end function
+
+/// @internal
+extern function send_point(hwnd as ptr, msg as u32, point as bytes, pos as int) from "user32.dll" symbol "SendMessageW" returns int
+
+/// @internal
+function edit_line_offset(hwnd, line)
+  pt = bytes(8,0)
+  send_point(hwnd,0x0426,pt,edit_line_index(hwnd,line))
+  y = point_y(pt)
+  if y < 0 and y > -128 then return -y end if
+  return 0
+end function
+
+/// @internal
+function edit_row(hwnd,line)
+  n = edit_line_length(hwnd,edit_line_index(hwnd,line))
+  if n >= 65532 then return void end if
+  buf = bytes((n+4)*2,0)
+  _write_u32(buf,0,n+2)
+  copied = SendMessageWBytes(hwnd,0x00C4,line,buf)
+  if copied <= 0 then return "" end if
+  return s.replaceAll(s.replaceAll(decode16Z(buf),"\r",""),"\n","")
 end function
 
 /// Return first visible line from a edit control.
@@ -1826,6 +1878,15 @@ function edit_replace_sel(hwnd, text)
   if hwnd is void then return end if
   if typeof(text) != "string" then text = "" end if
   SendMessageWStr(hwnd, EM_REPLACESEL, 1, text)
+end function
+
+/// @internal
+function append_output(hwnd,text)
+  finish = SendMessageW(hwnd,WM_GETTEXTLENGTH,0,0)
+  SendMessageW(hwnd,EM_SETSEL,finish,finish)
+  edit_set_readonly(hwnd,false)
+  SendMessageWStr(hwnd,EM_REPLACESEL,0,text)
+  edit_set_readonly(hwnd,true)
 end function
 
 /// Send the set background operation to a edit control.
@@ -1953,15 +2014,40 @@ function edit_set_redraw(hwnd, enabled)
   end if
 end function
 
+_paint = void
+
+/// Format a viewport without changing the active selection.
+/// @internal
+function begin_syntax(hwnd)
+  global _paint
+  _paint = ranges.beginPaint(hwnd)
+end function
+
+/// Restore the RichEdit undo and paint state even if the lexer fails.
+/// @internal
+function end_syntax(hwnd,sel,scroll)
+  global _paint
+  ranges.finish(_paint)
+  _paint = void
+  current = edit_getsel(hwnd)
+  if current[0] != sel[0] or current[1] != sel[1] then edit_setsel(hwnd,sel[0],sel[1]) end if
+  pos = edit_get_scroll_pos(hwnd)
+  if pos[0] != scroll[0] or pos[1] != scroll[1] then edit_set_scroll_pos(hwnd,scroll[0],scroll[1]) end if
+  edit_set_modified(hwnd,false)
+  edit_set_redraw(hwnd,true)
+end function
+
 /// Send the set color operation to a RichEdit control.
 /// @param hwnd hwnd value consumed by this operation.
 /// @param start_pos start_pos value consumed by this operation.
 /// @param end_pos end_pos value consumed by this operation.
 /// @param color color value consumed by this operation.
 function rich_set_color(hwnd, start_pos, end_pos, color)
+  global _paint
   if hwnd is void then return end if
   if start_pos < 0 then start_pos = 0 end if
   if end_pos < start_pos then return end if
+  if not (_paint is void) and ranges.paint(_paint,start_pos,end_pos,color) then return end if
   SendMessageW(hwnd, EM_SETSEL, start_pos, end_pos)
   fmt = bytes(116, 0)
   _write_u32(fmt, 0, 116)

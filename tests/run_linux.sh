@@ -76,6 +76,7 @@ if command -v gdb >/dev/null; then debug_options+=(gdb); fi
 bash tests/linux_smoke.sh
 MINIIDE_MIXED=1 bash tests/linux_smoke.sh
 bash tests/editor_linux.sh
+bash tests/root_linux.sh
 bash tests/designer_linux.sh
 bash tests/session_linux.sh
 bash tests/gui_project_linux.sh "$temp/GUI fixture/FormDemo"

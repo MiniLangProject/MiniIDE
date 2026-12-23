@@ -93,7 +93,26 @@ function _prefix(doc, cursor)
 | `cursor` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/queries.ml#L217)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/queries.ml#L255)
+
+<a id="function-function-lang-queries-receiverhint-function-receiverhint-doc-cursor-receiver-fn-src-lang-queries-ml-1321947856"></a>
+### _receiverHint
+
+```ml
+function _receiverHint(doc, cursor, receiver, fn)
+```
+
+A missing terminator can make the parser drop the function being edited. Recover only explicit declarations and constructor calls in the current scope.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `doc` | `dynamic` | — |  |
+| `cursor` | `dynamic` | — |  |
+| `receiver` | `dynamic` | — |  |
+| `fn` | `dynamic` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/queries.ml#L128)
 
 <a id="function-function-lang-queries-signature-function-signature-doc-item-src-lang-queries-ml-1295335922"></a>
 ### _signature
@@ -125,7 +144,7 @@ function _suggest(doc, cursor, fn, roots)
 | `roots` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/queries.ml#L165)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/queries.ml#L203)
 
 <a id="function-function-lang-queries-analyze-function-analyze-doc-cursor-hover-roots-src-lang-queries-ml-1733333992"></a>
 ### analyze
@@ -142,7 +161,7 @@ function analyze(doc, cursor, hover, roots)
 | `roots` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/queries.ml#L232)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/queries.ml#L270)
 
 <a id="function-function-lang-queries-diagnostics-function-diagnostics-doc-src-lang-queries-ml-662619423"></a>
 ### diagnostics
@@ -173,4 +192,4 @@ function members(doc, cursor, receiver, roots)
 | `roots` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/queries.ml#L126)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/queries.ml#L158)

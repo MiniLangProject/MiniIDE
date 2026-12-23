@@ -61,10 +61,20 @@ for both suffixes. Use a quoted relative path such as
 when multiple sources match. The self-hosted MiniLang 1.3.37 compiler supports
 both dialects in the same project.
 
+To rename the project folder, select the root in the project tree and press
+`F2`, or right-click it and choose **Rename Project Root**. Stop active builds
+and terminal sessions first. **Folder only** preserves the configured name.
+**Folder and project name** also updates the name in the active `.mlproj`,
+renames a matching project file and updates the default build output.
+Open documents, unsaved edits, breakpoints and expanded folders follow the
+new path. Custom executable names stay unchanged.
+
 ## Editing and recovery
 
 | Shortcut | Action |
 | --- | --- |
+| `Tab` / `Shift+Tab` | Indent or outdent the current line or selected lines |
+| `Enter` | Continue the current indentation, one level deeper after a block opener |
 | `Ctrl+/` | Toggle line comments |
 | `Ctrl+D` | Select the next occurrence for simultaneous editing |
 | `Alt+Shift+Arrows` | Extend a rectangular selection |
@@ -76,7 +86,8 @@ both dialects in the same project.
 | `Ctrl+.` | Review a compiler-assisted quick fix |
 
 The editor pairs delimiters and quotes and indents new lines according to
-the source dialect. Simultaneous input currently supports ASCII characters.
+the source dialect. The default step is two spaces in Classic and four in
+Modern. Tab-indented lines keep their tabs. Simultaneous input currently supports ASCII characters.
 The search dialog supports regular expressions and case-sensitive matching.
 Project replacements require confirmation and appear as unsaved tabs. Review
 the changes and use **Save All** when ready. Each affected file needs a tab
@@ -87,9 +98,16 @@ unsaved text in a per-project directory under `%LOCALAPPDATA%\\MiniIDE` on
 Windows or `~/.miniide` on Linux. Set `MINIIDE_STATE_DIR` to choose another
 private location. Drafts and one previous file version are plain text.
 Reopening a project after a crash restores available drafts to the editor.
-Confirming discard on normal exit clears them. A save checks for external
-changes first. **File > Reload from Disk** reads the external version.
-**File > Restore Previous Save** loads the backup for review in the editor.
+Closing a modified tab, switching or reloading a project, and quitting
+MiniIDE offer **Save**, **Discard** and **Cancel** for each affected file.
+Escape and the dialog's close button cancel the operation. MiniIDE collects
+all choices before saving. If a save fails, all tabs stay open. Any files
+already saved remain on disk. Discarded edits are removed from recovery
+when the tabs close.
+
+A save checks for external changes first. **File > Reload from Disk** reads
+the external version. **File > Restore Previous Save** loads the backup for
+review in the editor.
 
 The native search engine supports literals, multiline anchors, word boundaries,
 character classes, alternation, capturing groups, greedy and lazy repetitions,
@@ -104,8 +122,11 @@ the cost of backtracking and previews up to 500 matches.
 ## Code assistance
 
 The native minilang_lsp worker parses the active buffer with the MiniLang frontend.
-Typing a dot or a prefix brings up suggestions. `Ctrl+Space` also invokes
-completion. The status bar shows signatures, the current argument and hover
+Type a dot after a known variable or import alias and pause briefly.
+Use the arrow keys to select a member, Tab or Enter to insert it and Escape
+to dismiss the list. MiniIDE can also suggest members in unfinished functions
+when it can infer the type from a declaration or constructor. `Ctrl+Space`
+opens completion manually. The status bar shows signatures, the current argument and hover
 documentation. **Edit > Live Compiler Problems** lists parser errors.
 Quick fixes can insert a missing Modern semicolon or suggest an unambiguous
 import. Run a build for full compiler diagnostics. The same analysis is
@@ -208,10 +229,12 @@ Set `MINIIDE_OUT` to use an alternate build directory.
 ## Features
 
 - Native MiniGui application written in MiniLang.
-- MiniGui TreeView with project icons and context menus.
+- MiniGui TreeView with project icons and context menus. Each project starts
+  collapsed and remembers its expanded folders across reloads and restarts.
 - MiniGui TabControl for open documents.
 - Native source editor with dirty-file tracking and draft recovery.
-- MiniLang syntax highlighting.
+- MiniLang syntax highlighting with cached block comments and a line-number
+  gutter that renders only the current viewport.
 - Build, rebuild, clean, stop, run, and run-tests commands.
 - Built-in x64 debugging with compiler-emitted source symbols, breakpoints,
   stepping and navigable call stacks. The probe debugger provides runtime values,
@@ -219,7 +242,7 @@ Set `MINIIDE_OUT` to use an alternate build directory.
 - Individual zero-argument test functions with a running result list and a
   command to rerun all cases still failing.
 - Background compiler and process execution without `cmd.exe`.
-- Live compiler, run, and test output in the bottom Console panel.
+- Live compiler messages in Build Output and program and test output in Console.
 - Automatic compile-before-run when the target executable is missing or stale.
 - Captured stdout/stderr in Console, with a separate persistent diagnostic Log.
 - Compiler diagnostics, project diagnostics, and code inspections parsed into a
@@ -285,11 +308,21 @@ an external terminal. Closing the workspace ends the managed shell.
 
 ## Panels and diagnostics
 
-The tool area has **Console**, **Log**, **Problems**, **Git**, **Results**,
-**Assistant** and **Terminal** tabs. Console shows compiler, program, and test output. Log shows
-timestamped IDE events and caught errors. Problems, Git, and Results retain
-their latest list when you switch tabs; background build output does not take
-focus from the selected tab. All seven tabs are available in the command palette.
+Use **Build** (F5) to open **Build Output**. The tab shows the compiler
+command, log path, phase timings, diagnostics and final status. You can switch
+tabs during a build and return to the transcript after running the program.
+Set `compilerTimings=false` in the project’s `.miniide.cfg` to omit the
+additional `--profile-compiler` flag. While a job runs, **Stop** is enabled
+and the toolbar disables Project, Build, Run, Tests and Reload. Editing and
+saving remain available.
+
+Console, Build Output, Log and Terminal highlight errors in red and warnings
+in amber. New output scrolls to the end unless you have selected text to copy.
+
+**Console** shows program and test output. **Log** shows timestamped IDE
+events and caught errors. **Problems**, **Git** and **Results** retain their
+latest list when you switch tabs. All eight tabs, including **Assistant**
+and **Terminal**, are available in the command palette.
 
 The diagnostic log is stored at `<project>/build/miniide.log`, with one rotated
 backup at `miniide.log.1` after the active file exceeds 2 MiB. The Log tab
@@ -795,6 +828,7 @@ Edit menu:
 - `Find...` / `Ctrl+F`: search within the active editor tab.
 - `Find Next` / `F3`: repeat the last search.
 - `Select All` / `Ctrl+A`: select all text in the active editor tab.
+- `Ctrl+Z` undoes the last edit. `Ctrl+Y` or `Ctrl+Shift+Z` redoes it.
 - `Undo`, `Redo`, `Cut`, `Copy`, and `Paste` are available from the menu,
   editor context menu, and command palette.
 - `Complete` / `Ctrl+Space`: show MiniLang keyword and project-symbol

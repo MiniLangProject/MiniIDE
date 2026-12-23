@@ -68,6 +68,8 @@ struct MiniProject
   import_paths,
   /// Stores the files value associated with mini project.
   files,
+  /// Exact manifest used to load this project.
+  manifest,
 end struct
 
 /// Joins path fragments used by the project model.
@@ -350,7 +352,7 @@ function _parse_project_file(path, root)
     import_paths[i] = s.replaceAll(import_paths[i], "\\", "/")
   end for
 #endif
-  return MiniProject(root, name, kind, entry, output, test_entry, run_args, working_dir, import_paths, scan_files(root))
+  return MiniProject(root, name, kind, entry, output, test_entry, run_args, working_dir, import_paths, scan_files(root), path)
 end function
 
 /// Return the project file path.
@@ -358,6 +360,7 @@ end function
 function project_file_path(project)
   // Walk collections defensively because project data can be partially populated.
   if typeof(project) != "struct" then return "" end if
+  if has_ext(project.manifest, ".mlproj") and fs.isFile(project.manifest) then return project.manifest end if
   root = project.root
   candidate = path_join(root, "MiniIDE.mlproj")
   if fs.exists(candidate) then return candidate end if
@@ -403,7 +406,7 @@ end function
 /// @param output Output collection or buffer populated by the operation.
 function with_compile_settings(project, entry, output)
   if typeof(project) != "struct" then return project end if
-  return MiniProject(project.root, project.name, project.kind, entry, output, project.test_entry, project.run_args, project.working_dir, project.import_paths, project.files)
+  return MiniProject(project.root, project.name, project.kind, entry, output, project.test_entry, project.run_args, project.working_dir, project.import_paths, project.files, project.manifest)
 end function
 
 /// Return a copy with updated run settings.
@@ -413,7 +416,7 @@ end function
 /// @param working_dir working_dir value consumed by this operation.
 function with_run_settings(project, test_entry, run_args, working_dir)
   if typeof(project) != "struct" then return project end if
-  return MiniProject(project.root, project.name, project.kind, project.entry, project.output, test_entry, run_args, working_dir, project.import_paths, project.files)
+  return MiniProject(project.root, project.name, project.kind, project.entry, project.output, test_entry, run_args, working_dir, project.import_paths, project.files, project.manifest)
 end function
 
 /// Load project.

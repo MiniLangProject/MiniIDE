@@ -25,6 +25,7 @@
 - [`ui.desktop.dispose`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-dispose-function-dispose-src-ui-desktop-ml-180280469) — function
 - [`ui.desktop.EnableWindow`](File-src-ui-desktop-ml-905974026.md#extern_function-extern-function-ui-desktop-enablewindow-extern-function-enablewindow-hwnd-as-ptr-enabled-as-bool-from-user32-dll-returns-bool-src-ui-desktop-ml-1518551833) — extern_function
 - [`ui.desktop.finishDialog`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-finishdialog-function-finishdialog-hwnd-src-ui-desktop-ml-917235050) — function
+- [`ui.desktop.menuAnchor`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-menuanchor-function-menuanchor-hwnd-index-src-ui-desktop-ml-350420918) — function
 - [`ui.desktop.menuBar`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-menubar-function-menubar-hwnd-font-names-first-src-ui-desktop-ml-377226323) — function
 - [`ui.desktop.release`](File-src-ui-desktop-ml-905974026.md#function-function-ui-desktop-release-function-release-hwnd-src-ui-desktop-ml-1600503512) — function
 - [`ui.desktop.SetClassLongPtrW`](File-src-ui-desktop-ml-905974026.md#extern_function-extern-function-ui-desktop-setclasslongptrw-extern-function-setclasslongptrw-hwnd-as-ptr-index-as-int-value-as-ptr-from-user32-dll-returns-ptr-src-ui-desktop-ml-1374308290) — extern_function

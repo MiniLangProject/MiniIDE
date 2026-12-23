@@ -46,12 +46,16 @@ B ide_key_down(I key) {
 }
 #include "editor_input.h"
 
+static gboolean completion_keys;
+void ide_completion_keys(B active) { completion_keys = active; }
+
 static int key_code(guint k) {
   if (k >= GDK_KEY_F1 && k <= GDK_KEY_F12) return k - GDK_KEY_F1 + 112;
   switch (k) {
   case GDK_KEY_period: return 190;
   case GDK_KEY_slash: case GDK_KEY_KP_Divide: return 191;
   case GDK_KEY_backslash: return 220;
+  case GDK_KEY_Tab: case GDK_KEY_ISO_Left_Tab: return 9;
   case GDK_KEY_Escape: return 27;
   case GDK_KEY_Return: case GDK_KEY_KP_Enter: return 13;
   case GDK_KEY_BackSpace: return 8;
@@ -78,6 +82,11 @@ static gboolean ide_key(W window, GdkEventKey *ev, N owner) {
   if (gtk_window_get_modal(GTK_WINDOW(window))) return key == 27;
   if ((ev->state & GDK_CONTROL_MASK) && (key == 190 || key == 191 || key == 220 || key == 'D' || key == 'H')) return TRUE;
   gboolean primary = g_object_get_data(G_OBJECT(n->widget), "ide-editor") != NULL;
+  gboolean split = g_object_get_data(G_OBJECT(n->widget), "ide-split") != NULL;
+  if ((primary || split) && !(ev->state & (GDK_CONTROL_MASK | GDK_MOD1_MASK)) &&
+      (key == 9 || (split && key == 13))) return TRUE;
+  if (primary && completion_keys && !(ev->state & (GDK_CONTROL_MASK | GDK_MOD1_MASK | GDK_SHIFT_MASK)) &&
+      (key == 13 || key == 38 || key == 40)) return TRUE;
   if (primary && editor_input(n, ev, key)) return TRUE;
   if (key >= 112 && key <= 123) return TRUE;
   if ((ev->state & GDK_MOD1_MASK) && key >= 37 && key <= 40) return TRUE;
@@ -103,6 +112,14 @@ static gboolean ide_motion(W w, GdkEventMotion *e, N n) {
 static void ide_changed(GtkTextBuffer *buf, N n) {
   if (!n->muted) enqueue(n, 258, 0, 0, 0, 0);
 }
+void ide_button_icon(N n, S name) {
+  if (!GTK_IS_BUTTON(n->widget)) return;
+  GtkIconTheme *theme = gtk_icon_theme_get_default();
+  if (!gtk_icon_theme_has_icon(theme,name)) name = "system-run";
+  GtkWidget *image = gtk_image_new_from_icon_name(name, GTK_ICON_SIZE_BUTTON);
+  gtk_button_set_image(GTK_BUTTON(n->widget), image);
+  gtk_button_set_always_show_image(GTK_BUTTON(n->widget), TRUE);
+}
 void ide_watch(N n, S role) {
   W w = n->widget;
   g_object_set_data(G_OBJECT(w), "ide-control", n);
@@ -114,6 +131,7 @@ void ide_watch(N n, S role) {
     gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(n->mount), FALSE);
   if (GTK_IS_TEXT_VIEW(w)) {
     gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(w), GTK_WRAP_NONE);
+    if (!strcmp(role, "split")) g_object_set_data(G_OBJECT(w), "ide-split", GINT_TO_POINTER(1));
     if (!strcmp(role, "editor")) g_object_set_data(G_OBJECT(w), "ide-editor", GINT_TO_POINTER(1));
     if (!strcmp(role, "editor"))
       g_signal_connect(gtk_text_view_get_buffer(GTK_TEXT_VIEW(w)), "changed", G_CALLBACK(ide_changed), n);
@@ -259,6 +277,15 @@ S ide_edit_get_text(N n) {
   n->cache = gtk_text_buffer_get_text(buffer_for(n), &a, &b, TRUE);
   return n->cache;
 }
+void ide_append_output(N n, S text) {
+  GtkTextIter end;
+  GtkTextBuffer *buf = buffer_for(n);
+  gtk_text_buffer_get_end_iter(buf,&end);
+  GString *chunk = g_string_new(text);
+  g_string_replace(chunk,"\r\n","\n",0);
+  gtk_text_buffer_insert(buf,&end,chunk->str,chunk->len);
+  g_string_free(chunk,TRUE);
+}
 I ide_selection_end(N n, B end) {
   int x, y;
   if (GTK_IS_EDITABLE(n->widget)) gtk_editable_get_selection_bounds(GTK_EDITABLE(n->widget), &x, &y);
@@ -274,6 +301,9 @@ void ide_edit_setsel(N n, I x, I y) {
   if (GTK_IS_EDITABLE(n->widget)) { gtk_editable_select_region(GTK_EDITABLE(n->widget), x, y); return; }
   GtkTextIter a = at(n,x), b = at(n,y);
   gtk_text_buffer_select_range(buffer_for(n), &b, &a);
+}
+void ide_output_bottom(N n) {
+  gtk_text_view_scroll_to_mark(GTK_TEXT_VIEW(n->widget), gtk_text_buffer_get_insert(buffer_for(n)), 0, TRUE, 0, 1);
 }
 void ide_edit_scroll_caret(N n) {
   gtk_text_view_scroll_mark_onscreen(GTK_TEXT_VIEW(n->widget), gtk_text_buffer_get_insert(buffer_for(n)));
@@ -295,7 +325,11 @@ void ide_edit_scroll_lines(N n, I dx, I dy) {
 }
 B ide_edit_is_modified(N n) { return gtk_text_buffer_get_modified(buffer_for(n)); }
 void ide_edit_set_modified(N n, B value) { gtk_text_buffer_set_modified(buffer_for(n), value); }
-void ide_edit_set_readonly(N n, B value) { gtk_text_view_set_editable(GTK_TEXT_VIEW(n->widget), !value); }
+void ide_edit_set_readonly(N n, B value) {
+  if (GTK_IS_EDITABLE(n->widget)) gtk_editable_set_editable(GTK_EDITABLE(n->widget), !value);
+  else gtk_text_view_set_editable(GTK_TEXT_VIEW(n->widget), !value);
+}
+I ide_editor_length(N n) { return gtk_text_buffer_get_char_count(buffer_for(n)); }
 I ide_edit_line_count(N n) { return gtk_text_buffer_get_line_count(buffer_for(n)); }
 I ide_edit_line_index(N n, I line) {
   if (line < 0 || line >= ide_edit_line_count(n)) return -1;
@@ -317,6 +351,22 @@ I ide_edit_char_from_pos(N n, I x, I y) {
 }
 I ide_edit_line_from_pos(N n, I x, I y) { return ide_edit_line_from_char(n,ide_edit_char_from_pos(n,x,y)); }
 I ide_edit_first_visible_line(N n) { return ide_edit_line_from_pos(n,0,0); }
+I ide_edit_line_offset(N n, I line) {
+  GtkTextIter it;
+  int y;
+  gtk_text_buffer_get_iter_at_line(buffer_for(n), &it, line);
+  gtk_text_view_get_line_yrange(GTK_TEXT_VIEW(n->widget), &it, &y, NULL);
+  return MAX(0, ide_scroll_pos(n,1) - y);
+}
+S ide_edit_row(N n, I line) {
+  GtkTextIter a,b;
+  gtk_text_buffer_get_iter_at_line(buffer_for(n), &a, line);
+  b = a;
+  if (!gtk_text_iter_ends_line(&b)) gtk_text_iter_forward_to_line_end(&b);
+  g_free(n->cache);
+  n->cache = gtk_text_buffer_get_text(buffer_for(n), &a, &b, TRUE);
+  return n->cache;
+}
 static GtkClipboard *clip(void) { return gtk_clipboard_get(GDK_SELECTION_CLIPBOARD); }
 void ide_edit_copy(N n) { gtk_text_buffer_copy_clipboard(buffer_for(n),clip()); }
 void ide_edit_cut(N n) { gtk_text_buffer_cut_clipboard(buffer_for(n),clip(),TRUE); }
@@ -396,6 +446,13 @@ void ide_tree_expand(N n, I id) {
   gtk_tree_view_expand_row(GTK_TREE_VIEW(n->widget),p,FALSE);
   gtk_tree_path_free(p);
 }
+B ide_tree_expanded(N n, I id) {
+  GtkTreePath *p = item_path(n,id);
+  if (!p) return FALSE;
+  B result = gtk_tree_view_row_expanded(GTK_TREE_VIEW(n->widget),p);
+  gtk_tree_path_free(p);
+  return result;
+}
 void ide_tree_select(N n, I id) {
   GtkTreePath *p = item_path(n,id);
   if (!p) return;
@@ -445,6 +502,14 @@ void ide_menu_item(W menu, I flags, I id, S title) {
 void ide_menu_submenu(W menu, I flags, W sub, S title) {
   gtk_menu_item_set_submenu(GTK_MENU_ITEM(append_item(menu,flags,title)),sub);
   g_object_unref(sub);
+}
+I ide_menu_offset(N bar, I index) {
+  GList *items = gtk_container_get_children(GTK_CONTAINER(bar->widget));
+  W button = g_list_nth_data(items, index);
+  gint x = 0, y = 0;
+  if (button) gtk_widget_translate_coordinates(button, bar->widget, 0, 0, &x, &y);
+  g_list_free(items);
+  return x;
 }
 I ide_track_popup(N n, W menu, I x, I y) {
   GdkRectangle r = {x,y,1,1};

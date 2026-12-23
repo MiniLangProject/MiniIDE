@@ -11,6 +11,7 @@ import "platform/win32.ml" as win
 #endif
 
 _auto = void
+_edited = ""
 _hover = ""
 _hover_ms = 0
 
@@ -37,21 +38,22 @@ end function
 /// @internal
 function accept(st)
   global _auto
-  if not showing() or win.edit_is_modified(st.editor) then return false end if
-  pos = win.edit_getsel(st.editor)[0]
+  if not showing() or st.active_tab < 0 or win.edit_is_modified(st.editor) then return false end if
+  sel = win.edit_getsel(st.editor)
+  if sel[0] != sel[1] then return false end if
+  pos = sel[0]
   line = win.edit_line_from_char(st.editor, pos)
   col = pos - win.edit_line_index(st.editor, line)
   return st.current_file == _auto.file and line + 1 == _auto.line and col + 1 == _auto.col and st.open_texts[st.active_tab] == _auto.text
 end function
 
 /// @internal
-function mark(st, text, first)
+function mark(st, text, first, last, rows)
   analysis = hints.result(st.current_file, text)
   if typeof(analysis) != "struct" or len(analysis.errors) == 0 then return end if
-  rows = s.split(text, "\n")
   for each problem in analysis.errors
     line = problem[0] - 1
-    if line < first or line >= len(rows) then continue end if
+    if line < first or line > last or line >= len(rows) then continue end if
     pos = win.edit_line_index(st.editor, line)
     n = len(rows[line])
     if pos < 0 or n < 1 then continue end if
@@ -70,7 +72,9 @@ function update(st, now, modified)
   global _hover
   global _hover_ms
   global _auto
+  global _edited
   if modified then
+    _edited = st.current_file
     _hover = ""
     return ["", void, showing()]
   end if
@@ -81,6 +85,8 @@ function update(st, now, modified)
   if now - _hover_ms >= 450 and now - _hover_ms < 8500 then hover = _hover end if
   change = hints.tick(st, now, line + 1, col + 1, hover)
   req = change[0]
+  if typeof(req) == "struct" and _edited == req.file then req.editing = true end if
+  _edited = ""
   hide = showing() and not accept(st)
   if typeof(req) != "struct" or typeof(req.result) != "struct" then return ["", void, hide] end if
   data = req.result
@@ -105,6 +111,10 @@ function update(st, now, modified)
   if data.doc != "" and hover != "" then status = data.doc end if
   fix = hints.fix_at(data, line + 1)
   if typeof(fix) == "array" then status = "Ctrl+.  " + fix[2] + "  |  " + status end if
-  if showing() and not hide then status = "Ctrl+Space: accept  |  Esc: dismiss  |  " + status end if
+  if showing() and not hide then
+    keys = "Ctrl+Space"
+    if s.lastIndexOf(st.autocomplete_prefix, ".") > 0 then keys = "Tab / Enter" end if
+    status = keys + ": accept  |  Esc: dismiss  |  " + status
+  end if
   return [status, popup, hide]
 end function

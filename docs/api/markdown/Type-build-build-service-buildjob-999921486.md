@@ -52,6 +52,16 @@ Stores the exit code value associated with build job.
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L163)
 
+<a id="field-field-build-build-service-buildjob-group-group-src-build-build-service-ml-103375111"></a>
+### group
+
+```ml
+group
+```
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L174)
+
 <a id="field-field-build-build-service-buildjob-log-path-log-path-src-build-build-service-ml-486274479"></a>
 ### log_path
 

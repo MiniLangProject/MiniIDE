@@ -144,7 +144,7 @@ function application()
 Return the current MiniGui application for additional workspace controls.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/desktop.ml#L368)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/desktop.ml#L398)
 
 <a id="function-function-ui-desktop-bounds-function-bounds-hwnd-x-y-w-h-src-ui-desktop-ml-737415094"></a>
 ### bounds
@@ -260,6 +260,21 @@ Release the modal controls and their bindings, then restore workspace input.
 
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/desktop.ml#L172)
+
+<a id="function-function-ui-desktop-menuanchor-function-menuanchor-hwnd-index-src-ui-desktop-ml-350420918"></a>
+### menuAnchor
+
+```ml
+function menuAnchor(hwnd, index)
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `hwnd` | `dynamic` | — |  |
+| `index` | `dynamic` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/desktop.ml#L289)
 
 <a id="function-function-ui-desktop-menubar-function-menubar-hwnd-font-names-first-src-ui-desktop-ml-377226323"></a>
 ### menuBar
@@ -411,4 +426,4 @@ Explicit command IDs keep menu, keyboard and control actions identical. Unnamed 
 | `h` | `dynamic` | <code>10</code> | Control height in pixels. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/desktop.ml#L300)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/desktop.ml#L326)

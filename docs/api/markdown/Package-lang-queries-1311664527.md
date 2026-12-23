@@ -13,6 +13,7 @@
 - [`lang.queries._describe`](File-src-lang-queries-ml-673165856.md#function-function-lang-queries-describe-function-describe-doc-item-src-lang-queries-ml-500469174) — function
 - [`lang.queries._imported`](File-src-lang-queries-ml-673165856.md#function-function-lang-queries-imported-function-imported-doc-alias-roots-src-lang-queries-ml-1711417538) — function
 - [`lang.queries._prefix`](File-src-lang-queries-ml-673165856.md#function-function-lang-queries-prefix-function-prefix-doc-cursor-src-lang-queries-ml-1460847783) — function
+- [`lang.queries._receiverHint`](File-src-lang-queries-ml-673165856.md#function-function-lang-queries-receiverhint-function-receiverhint-doc-cursor-receiver-fn-src-lang-queries-ml-1321947856) — function
 - [`lang.queries._signature`](File-src-lang-queries-ml-673165856.md#function-function-lang-queries-signature-function-signature-doc-item-src-lang-queries-ml-1295335922) — function
 - [`lang.queries._suggest`](File-src-lang-queries-ml-673165856.md#function-function-lang-queries-suggest-function-suggest-doc-cursor-fn-roots-src-lang-queries-ml-1116266860) — function
 - [`lang.queries.analyze`](File-src-lang-queries-ml-673165856.md#function-function-lang-queries-analyze-function-analyze-doc-cursor-hover-roots-src-lang-queries-ml-1733333992) — function

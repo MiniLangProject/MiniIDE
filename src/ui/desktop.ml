@@ -285,6 +285,32 @@ function menuBar(hwnd, font, names, first)
   return c.handle
 end function
 
+/// @internal
+function menuAnchor(hwnd, index)
+  bar = control(hwnd)
+  left = bar.baseX
+#if TARGET_OS == "linux"
+  left = left + win.menu_offset(hwnd,index)
+#else
+  // Use the same font and inter-item padding as MiniGui's menu hit testing.
+  dc = win.GetDC(hwnd)
+  if dc != 0 then
+    font = win.SendMessageW(hwnd,0x0031,0,0)
+    previous = win.SelectObject(dc,font)
+    extent = bytes(8,0)
+    gap = gui._actionBarTextWidth(dc,gui._actionBarSeparator(bar.kind),extent)
+    i = 0
+    while i < index and i < len(bar.lastText)
+      left = left + gui._actionBarTextWidth(dc,bar.lastText[i],extent) + gap
+      i = i+1
+    end while
+    win.SelectObject(dc,previous)
+    win.ReleaseDC(hwnd,dc)
+  end if
+#endif
+  return [left,bar.baseY+bar.baseHeight]
+end function
+
 // Explicit command IDs keep menu, keyboard and control actions identical.
 // Unnamed controls use a separate range to avoid colliding with those IDs.
 /// Create a MiniGui widget and return its handle for native editor operations.
@@ -341,13 +367,17 @@ function widget(hwnd, kind, id, text, font, x = 0, y = 0, w = 10, h = 10)
     gui.Events.bindSelectionChanged(_app, c, _action, win.TCN_SELCHANGE & 65535)
   else if kind == "image" then
     c = gui.Image.create(_app, parent, name, "", x, y, w, h, "", "Uniform")
-  else if kind == "editor" or kind == "output" or kind == "gutter" then
+  else if kind == "editor" or kind == "output" or kind == "split" or kind == "gutter" then
     // Use the same rich document model for code, Markdown and diagnostic
     // ranges. The IDE supplies its own folding and breakpoint margin.
     c = gui.RichTextBox.create(_app, parent, name, text, x, y, w, h)
     gui.Control.setReadOnly(c, kind != "editor")
 #if TARGET_OS == "windows"
     win.edit_allow_large_text(c.handle)
+    // MiniIDE reads the modified flag and synchronizes after idle. There
+    // is no TextChanged binding here. EN_CHANGE would otherwise copy the
+    // entire buffer through MiniGui for every character and color span.
+    win.SendMessageW(c.handle,0x0445,0,0)
     if kind == "gutter" then
       win.SendMessageW(c.handle, 0x0460, 0, 0) // EM_SHOWSCROLLBAR, horizontal
       win.SendMessageW(c.handle, 0x0460, 1, 0)

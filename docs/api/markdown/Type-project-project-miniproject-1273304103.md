@@ -64,6 +64,18 @@ Stores the kind value associated with mini project.
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L56)
 
+<a id="field-field-project-project-miniproject-manifest-manifest-src-project-project-ml-1282017474"></a>
+### manifest
+
+```ml
+manifest
+```
+
+Exact manifest used to load this project.
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L72)
+
 <a id="field-field-project-project-miniproject-name-name-src-project-project-ml-897371702"></a>
 ### name
 

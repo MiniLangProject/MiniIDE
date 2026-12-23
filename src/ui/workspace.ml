@@ -5,6 +5,7 @@ package ui.workspace
 
 import std.string as s
 import "ui/terminal.ml" as terminal
+import "ui/toolbar.ml" as toolbar
 import "ui/preferences.ml" as prefs
 import "ui/theme.ml" as theme
 import MiniGuiLib.presentation as dock
@@ -48,10 +49,7 @@ end struct
 /// @param debugPopup Debugger commands.
 function create(hwnd, font, commands, git, refactor, debugPopup)
   menu = desktop.menuBar(hwnd, font, ["File", "Edit", "Navigation", "Refactor", "Debug", "Git", "Configuration", "Help"], MENU_FIRST)
-  actions = []
-  for each command in commands
-    actions = actions + [desktop.widget(hwnd, "action", command[0], "  " + command[1], font)]
-  end for
+  actions = toolbar.create(hwnd,font,commands)
   overview = desktop.widget(hwnd, "gutter", 0, "", win.make_font(-4, "Consolas", false))
   desktop.visible(overview, false)
   treeGrip = desktop.widget(hwnd, "label", 0, "", font)
@@ -82,12 +80,15 @@ function applyColors(st, dark)
   desktop.colors(st.chrome.treeGrip, ink, "#7896ad")
   desktop.colors(st.chrome.panelGrip, ink, "#7896ad")
   desktop.colors(st.status, "#ffffff", "#225c88")
+#if TARGET_OS == "linux"
   buttonColor = "#e0e5ec"
   if dark then buttonColor = "#3b3e45" end if
   for each button in st.chrome.actions
     desktop.colors(button, ink, buttonColor)
   end for
   desktop.colors(st.chrome.actions[3], "#ffffff", "#196848")
+  desktop.colors(st.chrome.actions[5], "#ffffff", "#ab3038")
+#endif
 end function
 
 /// Highlight the selected output view and clear the previous highlight.
@@ -113,14 +114,26 @@ end function
 /// @param width Available width in pixels.
 function _actions(chrome, width)
   // Low priority actions remain available through the menus and shortcuts.
-  sizes = [104, 76, 80, 78, 76, 76, 80, 68, 68, 68]
+  sizes = [120, 94, 98, 86, 96, 90, 106, 84, 92, 96]
   x = PAD
+  // Keep Stop reachable even in a narrow workspace.
+  if width < 650 then
+    for i = 0 to len(chrome.actions)-1
+      show = i == 5 or (i >= 2 and i <= 4 and x + sizes[i] + 108 <= width)
+      desktop.visible(chrome.actions[i],show)
+      if show then
+        desktop.bounds(chrome.actions[i],x,35,sizes[i],32)
+        x = x + sizes[i] + 5
+      end if
+    end for
+    return
+  end if
   for i = 0 to len(chrome.actions) - 1
     button = chrome.actions[i]
     if i == 2 or i == 7 then x = x + 10 end if
     show = x + sizes[i] <= width - PAD
     desktop.visible(button, show)
-    if show then desktop.bounds(button, x, 35, sizes[i], 26) end if
+    if show then desktop.bounds(button, x, 35, sizes[i], 32) end if
     x = x + sizes[i] + 5
   end for
 end function
@@ -212,6 +225,14 @@ function arrange(st, markdown)
   desktop.bounds(st.assistant_input, PAD, y + h - 28, w - 84, 28)
   desktop.bounds(st.assistant_send, width - PAD - 76, y + h - 28, 76, 28)
   desktop.bounds(st.status, 0, height - 23, width, 23)
+#if TARGET_OS == "windows"
+  // Moving a grip can copy pixels from a sibling that crossed its old bounds.
+  // Repaint just the two handles once all docked controls are in place.
+  for each grip in [chrome.treeGrip, chrome.panelGrip]
+    win.invalidate(grip, void, true)
+    win.UpdateWindow(grip)
+  end for
+#endif
   return st
 end function
 
@@ -225,6 +246,7 @@ function inTree(st, x, y)
 end function
 
 _mapText = void
+_mapRows = []
 _mapHeight = -1
 _mapFirst = -1
 _mapTheme = ""
@@ -235,6 +257,7 @@ _mapStep = 1
 /// @param first First visible source line, starting at zero.
 function updateMap(st, first)
   global _mapText
+  global _mapRows
   global _mapHeight
   global _mapFirst
   global _mapTheme
@@ -244,13 +267,14 @@ function updateMap(st, first)
   height = desktop.control(handle).baseHeight
   text = ""
   if st.active_tab >= 0 then text = st.open_texts[st.active_tab] end if
-  if _mapText == text and _mapHeight == height and _mapTheme == st.theme_mode and _mapFirst == first then return end if
+  if _mapText == text and _mapHeight == height and _mapTheme == st.theme_mode and _mapFirst div _mapStep == first div _mapStep then return end if
+  if _mapText != text then _mapRows = s.split(text, "\n") end if
   _mapText = text
   _mapHeight = height
   _mapFirst = first
   _mapTheme = st.theme_mode
   rows = dock.clamp(height div 6, 1, 320)
-  lines = s.split(text, "\n")
+  lines = _mapRows
   _mapStep = (len(lines) + rows - 1) div rows
   if _mapStep < 1 then _mapStep = 1 end if
   preview = ""

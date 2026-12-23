@@ -220,6 +220,94 @@ function accepts(msg)
 #endif
 end function
 
+/// @internal
+function indent(editor, modern, reverse)
+  sel = win.edit_getsel(editor)
+  first = win.edit_line_from_char(editor,sel[0])
+  last = win.edit_line_from_char(editor,sel[1])
+  step = "  "
+  if modern then step = "    " end if
+  row = win.edit_row(editor,first)
+  if typeof(row) == "string" and s.startsWith(row,"\t") then step = "\t" end if
+  if sel[0] == sel[1] and not reverse then
+    apply(editor,typing.Edit(sel[0],sel[1],step,sel[0]+len(step),sel[0]+len(step)))
+    return
+  end if
+  if last > first and win.edit_line_index(editor,last) == sel[1] then last = last-1 end if
+  // Work backwards so earlier offsets stay valid, including UTF-16 offsets.
+  i = last
+  while i >= first
+    pos = win.edit_line_index(editor,i)
+    remove = 0
+    value = step
+    if reverse then
+      value = ""
+      row = win.edit_row(editor,i)
+      if typeof(row) == "string" then
+        if s.startsWith(row,"\t") then
+          remove = 1
+        else
+          limit = 2
+          if modern then limit = 4 end if
+          while remove < len(row) and remove < limit and row[remove] == " "
+            remove = remove + 1
+          end while
+        end if
+      end if
+    end if
+    if remove > 0 or value != "" then
+      win.edit_setsel(editor,pos,pos+remove)
+      win.edit_replace_sel(editor,value)
+      win.edit_set_modified(editor,true)
+      for j = 0 to 1
+        if sel[j] >= pos then
+          sel[j] = sel[j]+len(value)-remove
+          if sel[j] < pos then sel[j] = pos end if
+        end if
+      end for
+    end if
+    i = i-1
+  end while
+  win.edit_setsel(editor,sel[0],sel[1])
+  win.edit_scroll_caret(editor)
+end function
+
+/// @internal
+function enterLine(editor, path)
+  sel = win.edit_getsel(editor)
+  line = win.edit_line_from_char(editor,sel[0])
+  pos = win.edit_line_index(editor,line)
+  row = win.edit_row(editor,line)
+  if typeof(row) != "string" then row = "" end if
+  // Native columns count UTF-16 units on Windows and code points on GTK.
+  col = sel[0]-pos
+  n = 0
+  raw = bytes(row)
+  while n < len(raw) and col > 0
+#if TARGET_OS == "windows"
+    if raw[n] >= 240 then col = col-1 end if
+#endif
+    n = n+1
+    while n < len(raw) and raw[n] >= 128 and raw[n] < 192
+      n = n+1
+    end while
+    col = col-1
+  end while
+  prefix = s.substr(row,0,n)
+  if not typing.source(path) or sel[0] != sel[1] then
+    value = "\n"+typing._prefix(prefix)
+    apply(editor,typing.Edit(sel[0],sel[1],value,sel[0]+len(value),sel[0]+len(value)))
+    return
+  end if
+  if line+1 < win.edit_line_count(editor) then
+    following = win.edit_row(editor,line+1)
+    if typeof(following) == "string" then row = row+"\n"+following end if
+  end if
+  edit = typing.newline(row,n,n,project_model.is_modern(path))
+  caret = sel[0]+edit.caret-n
+  apply(editor,typing.Edit(sel[0],sel[1],edit.value,caret,caret))
+end function
+
 /// Return true when this event was consumed by the editor.
 /// @param st Current IDE state.
 /// @param text Source text with normalized line endings.
@@ -227,6 +315,20 @@ end function
 function type_key(st, text, key)
   global _ranges
   global _needle
+  offset = 0
+  if key == 13 and not multiple() then enterLine(st.editor,st.current_file); return true end if
+  if text is void then
+    sel = win.edit_getsel(st.editor)
+    if not multiple() and sel[0] == sel[1] then
+      line = win.edit_line_from_char(st.editor,sel[0])
+      offset = win.edit_line_index(st.editor,line)
+      text = win.edit_row(st.editor,line)
+    end if
+    if text is void then
+      offset = 0
+      text = s.replaceAll(s.replaceAll(win.edit_get_text(st.editor),"\r\n","\n"),"\r","\n")
+    end if
+  end if
   input = ""
   if key == 13 then input = "\n" else if key != 8 then input = decode(bytes(1, key)) end if
   if multiple() then
@@ -240,8 +342,8 @@ function type_key(st, text, key)
     return _activate(st, result[1])
   end if
   sel = win.edit_getsel(st.editor)
-  a = sel[0]
-  b = sel[1]
+  a = sel[0]-offset
+  b = sel[1]-offset
   edit = void
   if typing.source(st.current_file) then
     edit = typing.smart(text, a, b, key, s.endsWith(s.toLowerAscii(st.current_file), ".ml2"))
@@ -249,13 +351,13 @@ function type_key(st, text, key)
   if typeof(edit) != "struct" then
 #if TARGET_OS == "linux"
     // The GTK pre-key hook owns this character even for plain text editors.
-    if key == 8 and a == b and a > 0 then a = a - 1 end if
+    if key == 8 and a == b and a+offset > 0 then a = a - 1 end if
     edit = typing.Edit(a, b, input, a + len(input), a + len(input))
 #else
     return false
 #endif
   end if
-  apply(st.editor, edit)
+  apply(st.editor,typing.Edit(edit.start+offset,edit.stop+offset,edit.value,edit.anchor+offset,edit.caret+offset))
   return true
 end function
 
@@ -281,7 +383,7 @@ function split(st)
   global _cache
   global _palette
   if _pin is void then
-    _pin = desktop.widget(st.hwnd, "output", 0, "", st.font_code)
+    _pin = desktop.widget(st.hwnd, "split", 0, "", st.font_code)
     _caption = desktop.widget(st.hwnd, "label", 0, "", st.font_ui)
     _pinned_path = st.current_file
     _cache = ""
@@ -297,6 +399,15 @@ function split(st)
   return st
 end function
 
+/// @internal
+function relocatePin(paths, replacements)
+  global _pinned_path
+  if len(paths) == 0 then return end if
+  for i = 0 to len(paths)-1
+    if paths[i] == _pinned_path then _pinned_path = replacements[i]; return end if
+  end for
+end function
+
 /// Update the reference split after workspace layout or a buffer change.
 /// @param st Current IDE state.
 /// @param changed Whether the workspace just arranged its controls.
@@ -307,6 +418,7 @@ function arrange(st, changed)
   global _cache
   global _palette
   if _pin is void then return st end if
+  if len(st.open_files) == 0 then return split(st) end if
   idx = -1
   for i = 0 to len(st.open_files) - 1
     if st.open_files[i] == _pinned_path then idx = i end if
@@ -353,7 +465,7 @@ end function
 function pinned(st, focused)
   global _pin
   global _pinned_path
-  if _pin is void or (focused and not win.has_focus(_pin)) then return -1 end if
+  if _pin is void or len(st.open_files) == 0 or (focused and not win.has_focus(_pin)) then return -1 end if
   if not typing.source(_pinned_path) or s.startsWith(_pinned_path, "miniide://") then return -1 end if
   for i = 0 to len(st.open_files)-1
     if i != st.active_tab and st.open_files[i] == _pinned_path then return i end if

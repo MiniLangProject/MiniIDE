@@ -98,7 +98,7 @@ function apply_fix(text, fix)
 | `fix` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/intellisense.ml#L197)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/intellisense.ml#L199)
 
 <a id="function-function-lang-intellisense-decode-function-decode-output-src-lang-intellisense-ml-1234063874"></a>
 ### decode
@@ -149,7 +149,7 @@ function fix_at(analysis, line)
 | `line` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/intellisense.ml#L188)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/intellisense.ml#L190)
 
 <a id="constant-constant-lang-intellisense-period-const-period-190-src-lang-intellisense-ml-260315392"></a>
 ### PERIOD

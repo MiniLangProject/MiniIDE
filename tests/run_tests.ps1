@@ -364,7 +364,7 @@ function Test-StaticWiring {
   Assert-True ($main.Contains("lang_index._scan_imports(st.project.root, current, sdk.source_paths(st.project), text)")) "Live diagnostics must use lightweight active-file import checks."
   Assert-True ($main.Contains('s.indexOf(lower_line, "todo", 0)')) "Live diagnostics must surface active-file TODO hints."
   Assert-True ($main.Contains('"Live: " + error_count + " errors, " + warning_count + " warnings, " + info_count + " info"')) "Live diagnostics must summarize active-file severities."
-  Assert-True ($main.Contains("if _active_dirty(st) then text = _read_editor(st) end if")) "Live diagnostics must analyze unsaved editor text."
+  Assert-True ($main.Contains("text = st.open_texts[st.active_tab]")) "Live diagnostics must analyze synchronized editor text."
   Assert-True ($main.Contains("lang_service.analyze_project_with_open_files")) "Language navigation must use open editor buffers."
   Assert-True ($main.Contains("asset_preview.show_catalog")) "Visual Preview must open inside MiniIDE."
   Assert-True ($build.Contains("function workspace_compiler")) "Workspace compiler discovery is missing."
@@ -946,6 +946,100 @@ extraArgs=
   return $projectRoot
 }
 
+# Type a dot in a Classic function whose closing statement is still missing.
+function Test-EditorHistory($hwnd,$editor) {
+  function Get-BufferText {
+    $buf = [Text.StringBuilder]::new(8192)
+    [MiniIdeUiSmoke]::SendMessageText($editor,13,8192,$buf) | Out-Null
+    $buf.ToString()
+  }
+  $list = [MiniIdeUiSmoke]::GetDlgItem($hwnd,1091)
+  $source = "struct Point`n  width as int`n  height as int`nend struct`nfunction main(args)`n  x = Point(1,2)`n  x"
+  [MiniIdeUiSmoke]::SendMessage($editor,177,0,-1) | Out-Null
+  [MiniIdeUiSmoke]::SendMessageText($editor,194,1,[Text.StringBuilder]::new($source)) | Out-Null
+  [MiniIdeUiSmoke]::PostMessage($editor,258,46,0) | Out-Null
+  for ($i = 0; $i -lt 80; $i++) {
+    Start-Sleep -Milliseconds 75
+    if ([MiniIdeUiSmoke]::PanelVisible($list) -and [MiniIdeUiSmoke]::SendMessage($list,395,0,0).ToInt64() -eq 2) { break }
+  }
+  Assert-True ($i -lt 80) "No automatic member popup for x."
+  Assert-True ([MiniIdeUiSmoke]::ListItem($list,1).StartsWith("x.height")) "Expected Point members."
+  [MiniIdeUiSmoke]::PostMessage($editor,256,40,0) | Out-Null
+  [MiniIdeUiSmoke]::PostMessage($editor,256,9,0) | Out-Null
+  Start-Sleep -Milliseconds 250
+  Assert-True ((Get-BufferText).EndsWith('x.height')) "Down and Tab did not insert the selected member."
+  foreach ($id in 1013,1014,1013,1013) {
+    [MiniIdeUiSmoke]::PostMessage($hwnd,273,$id,0) | Out-Null
+    Start-Sleep -Milliseconds 180
+    if ($id -eq 1014) { Assert-True ((Get-BufferText).EndsWith('x.height')) "Redo lost the completion." }
+  }
+  Assert-True ((Get-BufferText).StartsWith('function main(args)')) "Undo did not restore the original buffer."
+  Write-Host "[test] Automatic member completion and undo passed"
+}
+
+# Exercise tab, group and application closes on a disposable project.
+function Test-UnsavedChanges($p, $hwnd, $projectRoot) {
+  function Wait-Dialog($title) {
+    for ($i = 0; $i -lt 100 -and !$p.HasExited; $i++) {
+      foreach ($handle in [MiniIdeUiSmoke]::TopWindowsForPid($p.Id)) {
+        if ([MiniIdeUiSmoke]::Text($handle) -eq $title -and [MiniIdeUiSmoke]::PanelVisible($handle)) { return $handle }
+      }
+      Start-Sleep -Milliseconds 60
+    }
+    throw "Missing $title dialog. Workspace title is '$([MiniIdeUiSmoke]::Text($hwnd))'."
+  }
+  function Request-Close($command, $button) {
+    [MiniIdeUiSmoke]::PostMessage($hwnd,0x111,$command,0) | Out-Null
+    $dlg = Wait-Dialog "Unsaved Changes"
+    $control = [MiniIdeUiSmoke]::GetDlgItem($dlg,$button)
+    Assert-True ($control -ne 0) "Missing close decision button $button."
+    Assert-True (![MiniIdeUiSmoke]::IsWindowEnabled($hwnd)) "Close confirmation must be modal."
+    [MiniIdeUiSmoke]::PostMessage($control,0xf5,0,0) | Out-Null
+    Start-Sleep -Milliseconds 350
+  }
+  $file = Join-Path $projectRoot 'src\main.ml'
+  $original = [IO.File]::ReadAllText($file)
+  [MiniIdeUiSmoke]::PostMessage($hwnd,0x111,1203,0) | Out-Null
+  Start-Sleep -Milliseconds 350
+  [MiniIdeUiSmoke]::PostMessage($hwnd,0x111,1003,0) | Out-Null
+  Start-Sleep -Milliseconds 700
+  $editor = [MiniIdeUiSmoke]::Children($hwnd) | Where-Object {
+    if ([MiniIdeUiSmoke]::ClassName($_) -notlike 'RICHEDIT*' -or ![MiniIdeUiSmoke]::PanelVisible($_)) { return $false }
+    $buf = [System.Text.StringBuilder]::new(8192)
+    [MiniIdeUiSmoke]::SendMessageText($_,13,8192,$buf) | Out-Null
+    $buf.ToString().StartsWith("function main(args)")
+  } | Select-Object -First 1
+  Assert-True ($editor -ne $null) "Entry editor missing after closing all tabs and reloading."
+  Test-EditorHistory $hwnd $editor
+  [MiniIdeUiSmoke]::PostMessage($editor,0x102,88,0) | Out-Null
+  Start-Sleep -Milliseconds 250
+  Assert-True ([MiniIdeUiSmoke]::Text($hwnd) -match '\*main\.ml') "Fixture edit did not modify the active file."
+  Request-Close 1076 2313
+  Assert-True ([MiniIdeUiSmoke]::Text($hwnd) -match '\*main\.ml') "Cancel lost the dirty tab."
+  [MiniIdeUiSmoke]::PostMessage($hwnd,0x10,0,0) | Out-Null
+  $prompt = Wait-Dialog "Unsaved Changes"
+  [MiniIdeUiSmoke]::PostMessage($prompt,0x10,0,0) | Out-Null
+  Start-Sleep -Milliseconds 350
+  Assert-True ([MiniIdeUiSmoke]::Text($hwnd) -match '\*main\.ml') "Closing the dialog must cancel application exit."
+  [IO.File]::WriteAllText($file, $original + "// external")
+  Request-Close 1203 2311
+  $errorDlg = Wait-Dialog "Save failed"
+  [MiniIdeUiSmoke]::PostMessage($errorDlg,0x10,0,0) | Out-Null
+  Start-Sleep -Milliseconds 350
+  Assert-True ([IO.File]::ReadAllText($file).EndsWith("// external")) "Save overwrote an external change."
+  Request-Close 1076 2312
+  Assert-True ([MiniIdeUiSmoke]::Text($hwnd) -notmatch 'main\.ml') "Discard left the tab open."
+  Assert-True ([IO.File]::ReadAllText($file) -eq ($original + "// external")) "Discard changed the file."
+  [MiniIdeUiSmoke]::PostMessage($hwnd,0x111,1003,0) | Out-Null
+  Start-Sleep -Milliseconds 700
+  Assert-True ([MiniIdeUiSmoke]::Text($hwnd) -match ' - main\.ml$') "Discarded draft came back on reload."
+  [MiniIdeUiSmoke]::PostMessage($editor,0x102,89,0) | Out-Null
+  Request-Close 1004 2311
+  Assert-True ($p.WaitForExit(6000)) "Save on exit did not close MiniIDE."
+  Assert-True ([IO.File]::ReadAllText($file).Contains("Y")) "Save on exit lost the edit."
+  Write-Host "[test] Unsaved changes dialog passed"
+}
+
 # Exercise MiniIDE background build behavior through a smoke test.
 function Test-UiBuildSmoke {
   $exe = $script:CompiledMiniIdeExe
@@ -960,6 +1054,7 @@ using System.Text;
 using System.Runtime.InteropServices;
 using System.Collections.Generic;
 public static class MiniIdeUiSmoke {
+  [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr hwnd);
   public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
   [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc cb, IntPtr lp);
   [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr hWnd, EnumWindowsProc cb, IntPtr lp);
@@ -1064,9 +1159,24 @@ public static class MiniIdeUiSmoke {
 
     $compileButton = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1002)
     Assert-True ($compileButton -ne [IntPtr]::Zero) "Compile ribbon button missing."
+    $stopButton = [MiniIdeUiSmoke]::GetDlgItem($hwnd,1042)
+    foreach ($id in 1006,1001,1002,1007,1009,1042,1003,1010,1011,1012) {
+      $button = [MiniIdeUiSmoke]::GetDlgItem($hwnd,$id)
+      Assert-True ([MiniIdeUiSmoke]::ClassName($button) -eq 'Button') "Toolbar control $id is not a button."
+      Assert-True ([MiniIdeUiSmoke]::SendMessage($button,0xF6,0,0) -ne 0) "Missing button bitmap $id."
+    }
+    Assert-True (![MiniIdeUiSmoke]::IsWindowEnabled($stopButton)) "Stop must be disabled when idle."
+    $tree = [MiniIdeUiSmoke]::GetDlgItem($hwnd,1000)
+    $rootNode = [MiniIdeUiSmoke]::SendMessage($tree,0x110A,0,0)
+    Assert-True ($rootNode -ne 0 -and ([MiniIdeUiSmoke]::SendMessage($tree,0x1127,$rootNode,32).ToInt64() -band 32) -eq 0) "New projects must start collapsed."
+    [MiniIdeUiSmoke]::SendMessage($tree,0x1102,2,$rootNode) | Out-Null
+    [MiniIdeUiSmoke]::PostMessage([MiniIdeUiSmoke]::GetDlgItem($hwnd,1003),0xf5,0,0) | Out-Null
+    Start-Sleep -Milliseconds 750
+    $rootNode = [MiniIdeUiSmoke]::SendMessage($tree,0x110A,0,0)
+    Assert-True (([MiniIdeUiSmoke]::SendMessage($tree,0x1127,$rootNode,32).ToInt64() -band 32) -eq 32) "Expanded project must survive Reload."
     $buildLog = Join-Path $projectRoot "build\last_build.log"
     $outputExe = Join-Path $projectRoot "build\hello.exe"
-    [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1002, [IntPtr]0) | Out-Null
+    [MiniIdeUiSmoke]::PostMessage($compileButton,0xF5,0,0) | Out-Null
 
     $children = @()
     $buildDone = $false
@@ -1098,6 +1208,16 @@ public static class MiniIdeUiSmoke {
     Assert-True (Test-Path -LiteralPath $outputExe) "Output exe missing."
     $log = Get-Content -LiteralPath $buildLog -Raw
     Assert-True ($log -match "OK: wrote") "Build log does not contain success output."
+    Assert-True ($log -match '\[profile\]') "Compiler phase timings missing."
+    Assert-True ([MiniIdeUiSmoke]::IsWindowEnabled($compileButton) -and ![MiniIdeUiSmoke]::IsWindowEnabled($stopButton)) "Toolbar did not return to idle."
+    $outputTab = [MiniIdeUiSmoke]::GetDlgItem($hwnd,1777)
+    Assert-True ($outputTab -ne 0) "Build Output tab missing."
+    $transcript = [MiniIdeUiSmoke]::Children($hwnd) | Where-Object { [MiniIdeUiSmoke]::ClassName($_) -like 'RICHEDIT*' -and [MiniIdeUiSmoke]::PanelVisible($_) } | ForEach-Object {
+      $buf = [System.Text.StringBuilder]::new(8192)
+      [MiniIdeUiSmoke]::SendMessageText($_,13,8192,$buf) | Out-Null
+      $buf.ToString()
+    }
+    Assert-True (($transcript -join '') -match 'Build finished: OK') "Build output was not displayed."
     if (Get-Command gdb -ErrorAction SilentlyContinue) {
       $symbols = (& gdb -q -batch -ex "info sources" $outputExe 2>&1 | Out-String)
       Assert-True ($symbols -match "main\.ml") "Debug profile build did not embed source-line symbols."
@@ -1206,6 +1326,17 @@ public static class MiniIdeUiSmoke {
     $p.Refresh()
     Assert-True (-not $p.HasExited) "Stop command while idle crashed MiniIDE."
 
+    # A correct title can still hide a Markdown control covering the source editor.
+    function Get-RichEditHandles {
+      [MiniIdeUiSmoke]::Children($hwnd) | Where-Object { [MiniIdeUiSmoke]::ClassName($_) -like 'RICHEDIT*' }
+    }
+    $initialEditors = @(Get-RichEditHandles)
+    $sourceEditor = $initialEditors | Where-Object {
+      $buf = [Text.StringBuilder]::new(128)
+      [MiniIdeUiSmoke]::SendMessageText($_,13,$buf.Capacity,$buf) | Out-Null
+      $buf.ToString().StartsWith('function main(args)')
+    } | Select-Object -First 1
+    Assert-True ([MiniIdeUiSmoke]::PanelVisible($sourceEditor)) "Missing source editor before opening Markdown."
     [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1023, [IntPtr]0) | Out-Null
     $helpTitle = ""
     for ($i = 0; $i -lt 30; $i++) {
@@ -1216,6 +1347,10 @@ public static class MiniIdeUiSmoke {
       if ($helpTitle -match "MiniLang Language Reference\.md") { break }
     }
     Assert-True ($helpTitle -match "MiniLang Language Reference\.md") "Language reference tab did not become active before the theme smoke test."
+    $previews = @(Get-RichEditHandles | Where-Object { $_ -notin $initialEditors })
+    Assert-True ($previews.Count -eq 1) "Expected one new Markdown preview."
+    $preview = $previews[0]
+    Assert-True ([MiniIdeUiSmoke]::PanelVisible($preview) -and ![MiniIdeUiSmoke]::PanelVisible($sourceEditor)) "Markdown did not replace the source editor."
 
     $tabStrip = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1005)
     Assert-True ($tabStrip -ne [IntPtr]::Zero) "Tab strip missing before Markdown cache smoke test."
@@ -1227,6 +1362,7 @@ public static class MiniIdeUiSmoke {
     $p.Refresh()
     Assert-True (-not $p.HasExited) "MiniIDE crashed after switching away from the language reference."
     Assert-True ([MiniIdeUiSmoke]::Text($hwnd) -notmatch "MiniLang Language Reference\.md") "Tab click did not switch away from the language reference."
+    Assert-True (![MiniIdeUiSmoke]::PanelVisible($preview) -and [MiniIdeUiSmoke]::PanelVisible($sourceEditor)) "Markdown still covers the source editor."
     [MiniIdeUiSmoke]::PostMessage($tabStrip, 0x0201, [IntPtr]1, $tabPointSecond) | Out-Null
     [MiniIdeUiSmoke]::PostMessage($tabStrip, 0x0202, [IntPtr]0, $tabPointSecond) | Out-Null
     for ($i = 0; $i -lt 20; $i++) {
@@ -1236,6 +1372,7 @@ public static class MiniIdeUiSmoke {
       if ([MiniIdeUiSmoke]::Text($hwnd) -match "MiniLang Language Reference\.md") { break }
     }
     Assert-True ([MiniIdeUiSmoke]::Text($hwnd) -match "MiniLang Language Reference\.md") "Tab click did not restore the cached language reference view."
+    Assert-True ([MiniIdeUiSmoke]::PanelVisible($preview) -and @(Get-RichEditHandles).Count -eq ($initialEditors.Count + 1)) "Markdown tab did not reuse its preview."
 
     [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1046, [IntPtr]0) | Out-Null
     Start-Sleep -Milliseconds 1200
@@ -1250,6 +1387,14 @@ public static class MiniIdeUiSmoke {
     Assert-True (-not $p.HasExited) "Dark theme command crashed MiniIDE while language reference was open."
     $titleAfterDark = [MiniIdeUiSmoke]::Text($hwnd)
     Assert-True ($titleAfterDark -notmatch "\*MiniLang Language Reference\.md") "Language reference was marked dirty after switching to the dark theme."
+    [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1076, [IntPtr]0) | Out-Null
+    for ($i = 0; $i -lt 50; $i++) {
+      Start-Sleep -Milliseconds 100
+      if ([MiniIdeUiSmoke]::Text($hwnd) -match 'main\.ml$') { break }
+    }
+    $remainingEditors = @(Get-RichEditHandles)
+    Assert-True ($preview -notin $remainingEditors -and $remainingEditors.Count -eq $initialEditors.Count) "Closing Markdown left a preview behind."
+    Assert-True ([MiniIdeUiSmoke]::PanelVisible($sourceEditor)) "Closing Markdown did not show the source editor."
 
     [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1120, [IntPtr]0) | Out-Null
     Start-Sleep -Milliseconds 250
@@ -1333,6 +1478,7 @@ public static class MiniIdeUiSmoke {
     Assert-True (Test-Path -LiteralPath $docMarkdown) "MiniDoc did not generate Markdown: $docOutput"
     Assert-True (Test-Path -LiteralPath $docHtml) "MiniDoc did not generate HTML: $docOutput"
     Assert-True ($docTitle -match "README\.md") "MiniDoc Markdown index did not open in the editor: $docOutput"
+    Test-UnsavedChanges $p $hwnd $projectRoot
   }
   finally {
     foreach ($cpid in $childPids) {
@@ -1367,7 +1513,7 @@ try {
   Step "diagnostic logging" { Test-DiagnosticLogging }
   Step "command palette" { Test-CommandPalette }
   Step "symbols and syntax" { Test-Symbols }
-  foreach ($area in @("modern", "session", "editor", "designer", "intellisense", "gui_project", "terminal", "editor_tools", "git_workbench", "git_remote", "git_integrate", "git_ssh", "debugger", "language_tools")) {
+  foreach ($area in @("modern", "session", "editor", "rich_ranges", "designer", "intellisense", "gui_project", "terminal", "editor_tools", "git_workbench", "git_remote", "git_integrate", "git_ssh", "debugger", "language_tools")) {
     Step "$area regression" {
       $testExe = Join-Path $Root "build\${area}_test.exe"
       $fixture = Join-Path $TempRoot $area

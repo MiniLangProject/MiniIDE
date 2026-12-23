@@ -25,6 +25,7 @@ File-src-editor-search-ml-1518446243.md
 File-src-editor-session-ml-1737070667.md
 File-src-editor-tools-ml-1710468810.md
 File-src-editor-typing-ml-1677597522.md
+File-src-editor-viewport-ml-2063221121.md
 File-src-git-atomic-ml-1631177797.md
 File-src-git-branches-ml-411523570.md
 File-src-git-changes-ml-1167977147.md
@@ -62,9 +63,11 @@ File-src-lang-syntax-ml-2103667443.md
 File-src-main-ml-186468670.md
 File-src-platform-child-ml-513694659.md
 File-src-platform-gtk-ml-1446483025.md
+File-src-platform-rich-ranges-ml-1752967518.md
 File-src-platform-win32-ml-830830664.md
 File-src-project-config-ml-1589199733.md
 File-src-project-project-ml-1533851532.md
+File-src-project-rename-ml-1096511433.md
 File-src-project-sdk-ml-1751756627.md
 File-src-project-templates-ml-1433524490.md
 File-src-ui-asset-preview-ml-1162640623.md
@@ -77,10 +80,12 @@ File-src-ui-editor-search-ml-1353261952.md
 File-src-ui-git-workbench-ml-1646403012.md
 File-src-ui-intelli-ml-424543567.md
 File-src-ui-markdown-ml-707379131.md
+File-src-ui-output-ml-1498279203.md
 File-src-ui-preferences-ml-1719793700.md
 File-src-ui-refactor-ml-625155442.md
 File-src-ui-terminal-ml-503677160.md
 File-src-ui-theme-ml-499196665.md
+File-src-ui-toolbar-ml-132779991.md
 File-src-ui-workspace-ml-497727125.md
 Files.md
 Graph-Calls.md
@@ -109,6 +114,7 @@ Package-editor-search-1771600970.md
 Package-editor-session-1800153574.md
 Package-editor-tools-1977133773.md
 Package-editor-typing-279843445.md
+Package-editor-viewport-2053762772.md
 Package-git-atomic-788717866.md
 Package-git-branches-816189175.md
 Package-git-changes-1023495832.md
@@ -146,9 +152,11 @@ Package-lang-symbols-1483137522.md
 Package-lang-syntax-1463074878.md
 Package-platform-child-7230434.md
 Package-platform-gtk-2045613636.md
+Package-platform-rich-ranges-965605877.md
 Package-platform-win32-2090551291.md
 Package-project-config-1799586142.md
 Package-project-project-1812983061.md
+Package-project-rename-631344978.md
 Package-project-sdk-2075305636.md
 Package-project-templates-1433645451.md
 Package-ui-asset-preview-1162946846.md
@@ -161,10 +169,12 @@ Package-ui-editor-search-677374759.md
 Package-ui-git-workbench-1794641207.md
 Package-ui-intelli-1222212738.md
 Package-ui-markdown-1892929778.md
+Package-ui-output-879787010.md
 Package-ui-preferences-1422785987.md
 Package-ui-refactor-1069407697.md
 Package-ui-terminal-1837873507.md
 Package-ui-theme-1662047872.md
+Package-ui-toolbar-2126916038.md
 Package-ui-workspace-905716532.md
 Packages.md
 README.md
@@ -197,6 +207,7 @@ Type-editor-pattern-op-58134229.md
 Type-editor-pattern-program-1237730514.md
 Type-editor-session-workspace-1395427237.md
 Type-editor-typing-edit-219195285.md
+Type-editor-viewport-page-2067821909.md
 Type-foldrange-865374199.md
 Type-git-commit-treenode-718733052.md
 Type-git-commit-treerecord-600935477.md
@@ -246,6 +257,7 @@ Type-navlocation-813613489.md
 Type-panelstate-350126326.md
 Type-panelview-1229663992.md
 Type-platform-child-job-1677071687.md
+Type-platform-rich-ranges-batch-1956185255.md
 Type-project-project-miniproject-1273304103.md
 Type-project-project-projectfile-558527884.md
 Type-ui-asset-preview-assetentry-732349876.md

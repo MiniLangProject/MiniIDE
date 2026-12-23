@@ -122,23 +122,61 @@ function _definition(doc, scopeInfo, name, roots)
   return [doc,a.resolve(doc,scopeInfo,name)]
 end function
 
+// A missing terminator can make the parser drop the function being edited.
+// Recover only explicit declarations and constructor calls in the current scope.
+/// @internal
+function _receiverHint(doc, cursor, receiver, fn)
+  if not a.identifier(receiver) then return "" end if
+  i = a.indexAt(doc,cursor)-1
+  while i >= 0
+    token = doc.tokens[i]
+    if typeof(fn) == "struct" and token.pos < fn.start then break end if
+    if token.value == "function" or (doc.modern and token.value == "}") then break end if
+    if token.value == receiver and token.kind == parser.TK_IDENT and a.word(doc,i-1) != "." then
+      if a.word(doc,i+1) == "as" then return a.word(doc,i+2) end if
+      if doc.modern and i > 0 and doc.tokens[i-1].kind == parser.TK_IDENT and a.word(doc,i-1) != "var" then
+        return a.qualified(doc,i-1)
+      end if
+      if a.word(doc,i+1) == "=" then
+        k = i+2
+        if a.word(doc,k) == "new" then k = k+1 end if
+        if a.word(doc,k+1) == "." then k = k+2 end if
+        if a.word(doc,k+1) == "(" then
+          candidate = a.qualified(doc,k)
+          item = a.find(doc.symbols,candidate)
+          if typeof(item) == "struct" and item.typeName != "" then return item.typeName end if
+          return candidate
+        end if
+      end if
+    end if
+    i = i-1
+  end while
+  return ""
+end function
+
 /// @internal
 function members(doc, cursor, receiver, roots)
   fn = a.scope(doc,cursor)
   target = a.resolve(doc,fn,receiver)
   owner = ""
   module = doc
-  if target is void then
+  if typeof(target) == "struct" then owner = target.typeName end if
+  if owner == "" then owner = _receiverHint(doc,cursor,receiver,fn) end if
+  if owner == "" then
+    if typeof(target) == "struct" then return [] end if
     module = _imported(doc,receiver,roots)
     if module is void then return [] end if
   else
-    owner = target.typeName
-    if owner == "" then return [] end if
     pos = s.indexOf(owner,".",0)
     if pos > 0 then
       module = _imported(doc,a.part(owner,0,pos),roots)
       if module is void then return [] end if
       owner = s.substr(owner,pos+1,len(owner))
+      factory = a.find(module.symbols,owner)
+      if typeof(factory) == "struct" and factory.kind == "function" then
+        if factory.typeName == "" then return [] end if
+        owner = factory.typeName
+      end if
     else if a.find(doc.symbols,owner) is void then
       candidate = void
       for each imp in doc.imports

@@ -32,7 +32,7 @@ Read a boolean option with a default fallback.
 | `default_value` | `dynamic` | — | default_value value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L621)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L652)
 
 <a id="function-function-build-build-service-clean-file-function-clean-file-path-src-build-build-service-ml-1400636434"></a>
 ### _clean_file
@@ -48,7 +48,7 @@ Clean file.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L917)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L946)
 
 <a id="function-function-build-build-service-compile-paths-function-compile-paths-project-compiler-override-keep-going-max-errors-subsystem-extra-args-src-build-build-service-ml-158806787"></a>
 ### _compile_paths
@@ -69,7 +69,26 @@ Build the compiler input, output, and log paths for a project.
 | `extra_args` | `dynamic` | — | extra_args value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L649)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L680)
+
+<a id="function-function-build-build-service-compilerjob-function-compilerjob-pi-log-path-cmd-compiler-src-build-build-service-ml-1634468173"></a>
+### _compilerJob
+
+```ml
+function _compilerJob(pi, log_path, cmd, compiler)
+```
+
+Object builds spawn a second compiler. Attach the coordinator before it can launch children, so Stop also cancels the emitter and linker.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `pi` | `dynamic` | — |  |
+| `log_path` | `dynamic` | — |  |
+| `cmd` | `dynamic` | — |  |
+| `compiler` | `dynamic` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L192)
 
 <a id="function-function-build-build-service-diag-kind-function-diag-kind-prev-src-build-build-service-ml-238173490"></a>
 ### _diag_kind
@@ -85,7 +104,7 @@ Classify a compiler output line as an error, warning, or note.
 | `prev` | `dynamic` | — | prev value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L453)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L484)
 
 <a id="function-function-build-build-service-diag-message-function-diag-message-prev-src-build-build-service-ml-1120133210"></a>
 ### _diag_message
@@ -101,7 +120,7 @@ Extract the human-readable diagnostic message from compiler output.
 | `prev` | `dynamic` | — | prev value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L463)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L494)
 
 <a id="function-function-build-build-service-dirname-function-dirname-path-src-build-build-service-ml-50686476"></a>
 ### _dirname
@@ -117,7 +136,7 @@ Return the directory portion of a path.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L301)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L332)
 
 <a id="function-function-build-build-service-ensure-dir-function-ensure-dir-path-src-build-build-service-ml-2625770"></a>
 ### _ensure_dir
@@ -133,7 +152,7 @@ Ensure directory.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L334)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L365)
 
 <a id="function-function-build-build-service-failed-job-function-failed-job-log-path-command-line-compiler-message-src-build-build-service-ml-1072633993"></a>
 ### _failed_job
@@ -152,7 +171,7 @@ Create a completed build result for a job that could not be started.
 | `message` | `dynamic` | — | Human-readable message associated with the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L703)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L734)
 
 <a id="function-function-build-build-service-file-write-time-function-file-write-time-path-src-build-build-service-ml-1791838588"></a>
 ### _file_write_time
@@ -168,7 +187,7 @@ Return the last write timestamp stored in Win32 file attributes.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L239)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L270)
 
 <a id="function-function-build-build-service-int-value-function-int-value-value-default-value-src-build-build-service-ml-504480007"></a>
 ### _int_value
@@ -185,7 +204,7 @@ Read an integer option with a default fallback.
 | `default_value` | `dynamic` | — | default_value value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L629)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L660)
 
 <a id="function-function-build-build-service-is-abs-function-is-abs-path-src-build-build-service-ml-676905372"></a>
 ### _is_abs
@@ -201,7 +220,7 @@ Return true when a path is already absolute.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L317)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L348)
 
 <a id="function-function-build-build-service-is-digit-char-function-is-digit-char-ch-src-build-build-service-ml-272872608"></a>
 ### _is_digit_char
@@ -217,7 +236,7 @@ Return true when digit char.
 | `ch` | `dynamic` | — | ch value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L404)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L435)
 
 <a id="function-function-build-build-service-is-source-file-function-is-source-file-path-src-build-build-service-ml-1491828820"></a>
 ### _is_source_file
@@ -233,7 +252,7 @@ Return true when a path points at a MiniLang source file.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L256)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L287)
 
 <a id="function-function-build-build-service-last-index-of-function-last-index-of-text-ch-before-src-build-build-service-ml-1590854208"></a>
 ### _last_index_of
@@ -251,7 +270,7 @@ Return the last index of a character in a string.
 | `before` | `dynamic` | — | before value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L391)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L422)
 
 <a id="function-function-build-build-service-leading-int-function-leading-int-text-src-build-build-service-ml-1289697316"></a>
 ### _leading_int
@@ -267,7 +286,7 @@ Parse an integer prefix from a string.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L414)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L445)
 
 <a id="function-function-build-build-service-line-col-from-pos-function-line-col-from-pos-file-pos-src-build-build-service-ml-893950429"></a>
 ### _line_col_from_pos
@@ -284,7 +303,7 @@ Convert a character position into one-based line and column numbers.
 | `pos` | `dynamic` | — | pos value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L431)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L462)
 
 <a id="function-function-build-build-service-parse-diag-at-function-parse-diag-at-prev-at-line-src-build-build-service-ml-1720112306"></a>
 ### _parse_diag_at
@@ -301,7 +320,7 @@ Parse one compiler diagnostic at a specific output line.
 | `at_line` | `dynamic` | — | at_line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L504)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L535)
 
 <a id="function-function-build-build-service-parse-diag-loc-function-parse-diag-loc-prev-loc-src-build-build-service-ml-194633162"></a>
 ### _parse_diag_loc
@@ -318,7 +337,7 @@ Parse a source location prefix from a compiler diagnostic line.
 | `loc` | `dynamic` | — | loc value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L476)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L507)
 
 <a id="function-function-build-build-service-path-join-function-path-join-a-b-src-build-build-service-ml-919232804"></a>
 ### _path_join
@@ -335,7 +354,7 @@ Joins path fragments used by build and process operations.
 | `b` | `dynamic` | — | b value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L284)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L315)
 
 <a id="function-function-build-build-service-q-function-q-x-src-build-build-service-ml-354717469"></a>
 ### _q
@@ -351,7 +370,7 @@ Quote a command-line argument for CreateProcess.
 | `x` | `dynamic` | — | Horizontal coordinate used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L266)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L297)
 
 <a id="function-function-build-build-service-read-log-function-read-log-log-path-src-build-build-service-ml-416700031"></a>
 ### _read_log
@@ -367,7 +386,7 @@ Read a build log file, returning an empty string on failure.
 | `log_path` | `dynamic` | — | Path associated with log. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L347)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L378)
 
 <a id="function-function-build-build-service-read-ptr-function-read-ptr-buf-off-src-build-build-service-ml-893274777"></a>
 ### _read_ptr
@@ -384,7 +403,7 @@ Read a pointer-sized value from a byte buffer at an offset.
 | `off` | `dynamic` | — | off value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L224)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L255)
 
 <a id="function-function-build-build-service-read-u32-function-read-u32-buf-off-src-build-build-service-ml-972939937"></a>
 ### _read_u32
@@ -401,7 +420,7 @@ Read an unsigned 32-bit value from a byte buffer at an offset.
 | `off` | `dynamic` | — | off value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L217)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L248)
 
 <a id="function-function-build-build-service-release-compiler-version-function-release-compiler-version-name-kind-src-build-build-service-ml-862236780"></a>
 ### _release_compiler_version
@@ -418,7 +437,7 @@ Return a sortable version number for a release directory such as release_1_3_16_
 | `kind` | `dynamic` | — | Native compiler family (ml). |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L545)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L576)
 
 <a id="function-function-build-build-service-resolve-function-resolve-root-path-src-build-build-service-ml-1418854660"></a>
 ### _resolve
@@ -435,7 +454,7 @@ Resolve a possibly relative path against the project root.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L327)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L358)
 
 <a id="function-function-build-build-service-run-paths-function-run-paths-project-src-build-build-service-ml-340937112"></a>
 ### _run_paths
@@ -451,7 +470,7 @@ Build the executable and log paths used by a run job.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L814)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L843)
 
 <a id="function-function-build-build-service-string-value-function-string-value-value-default-value-src-build-build-service-ml-1556973119"></a>
 ### _string_value
@@ -468,7 +487,7 @@ Read a string option with a default fallback.
 | `default_value` | `dynamic` | — | default_value value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L637)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L668)
 
 <a id="function-function-build-build-service-test-compile-paths-function-test-compile-paths-project-compiler-override-keep-going-max-errors-subsystem-extra-args-src-build-build-service-ml-1038379031"></a>
 ### _test_compile_paths
@@ -489,7 +508,7 @@ Build the input, output, and log paths for compiling the configured tests.
 | `extra_args` | `dynamic` | — | extra_args value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L911)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L940)
 
 <a id="function-function-build-build-service-test-compile-paths-for-entry-function-test-compile-paths-for-entry-project-test-entry-override-compiler-override-keep-going-max-errors-subsystem-extra-args-src-build-build-service-ml-1262968221"></a>
 ### _test_compile_paths_for_entry
@@ -511,7 +530,7 @@ Build the input, output, and log paths for compiling tests.
 | `extra_args` | `dynamic` | — | extra_args value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L854)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L883)
 
 <a id="function-function-build-build-service-test-output-path-function-test-output-path-root-name-src-build-build-service-ml-405232754"></a>
 ### _test_output_path
@@ -528,7 +547,7 @@ Return the test output path.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L839)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L868)
 
 <a id="function-function-build-build-service-test-run-paths-function-test-run-paths-project-src-build-build-service-ml-1306208216"></a>
 ### _test_run_paths
@@ -544,7 +563,7 @@ Build the executable and log paths used by a test run job.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1082)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1107)
 
 <a id="function-function-build-build-service-u32-value-function-u32-value-value-src-build-build-service-ml-910212740"></a>
 ### _u32_value
@@ -560,7 +579,7 @@ Return a value clamped to the unsigned 32-bit range.
 | `value` | `dynamic` | — | Value consumed or transformed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L232)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L263)
 
 <a id="function-function-build-build-service-write-ptr-function-write-ptr-buf-off-value-src-build-build-service-ml-1513106722"></a>
 ### _write_ptr
@@ -578,7 +597,7 @@ Write a pointer-sized value into a byte buffer at an offset.
 | `value` | `dynamic` | — | Value consumed or transformed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L202)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L233)
 
 <a id="function-function-build-build-service-write-u16-function-write-u16-buf-off-value-src-build-build-service-ml-1341606014"></a>
 ### _write_u16
@@ -596,7 +615,7 @@ Write an unsigned 16-bit value into a byte buffer at an offset.
 | `value` | `dynamic` | — | Value consumed or transformed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L180)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L211)
 
 <a id="function-function-build-build-service-write-u32-function-write-u32-buf-off-value-src-build-build-service-ml-2001345514"></a>
 ### _write_u32
@@ -614,7 +633,22 @@ Writes an unsigned 32-bit value into a process-launch buffer.
 | `value` | `dynamic` | — | Value consumed or transformed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L190)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L221)
+
+<a id="extern_function-extern-function-build-build-service-assignprocesstojobobject-extern-function-assignprocesstojobobject-group-as-ptr-process-as-ptr-from-kernel32-dll-returns-bool-src-build-build-service-ml-186806999"></a>
+### AssignProcessToJobObject
+
+```ml
+extern function AssignProcessToJobObject(group as ptr, process as ptr) from "kernel32.dll" returns bool
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `group` | `ptr` | — |  |
+| `process` | `ptr` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L181)
 
 - [build.build_service.BuildDiagnostic](Type-build-build-service-builddiagnostic-2022863388.md) — struct
 - [build.build_service.BuildJob](Type-build-build-service-buildjob-999921486.md) — struct
@@ -633,7 +667,7 @@ Clean project.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L926)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L955)
 
 <a id="function-function-build-build-service-close-job-function-close-job-job-src-build-build-service-ml-2136467078"></a>
 ### close_job
@@ -649,7 +683,7 @@ Close native process handles held by a build job.
 | `job` | `dynamic` | — | job value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1283)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1308)
 
 <a id="extern_function-extern-function-build-build-service-closehandle-extern-function-closehandle-handle-as-ptr-from-kernel32-dll-symbol-closehandle-returns-bool-src-build-build-service-ml-579028571"></a>
 ### CloseHandle
@@ -683,7 +717,7 @@ Run a compile job synchronously using project defaults.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1367)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1393)
 
 <a id="function-function-build-build-service-compile-with-compiler-function-compile-with-compiler-project-compiler-override-src-build-build-service-ml-1699224174"></a>
 ### compile_with_compiler
@@ -700,7 +734,7 @@ Run a compile job synchronously with an explicit compiler path.
 | `compiler_override` | `dynamic` | — | compiler_override value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1361)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1387)
 
 <a id="function-function-build-build-service-compile-with-options-function-compile-with-options-project-compiler-override-keep-going-max-errors-subsystem-extra-args-src-build-build-service-ml-1479879787"></a>
 ### compile_with_options
@@ -721,7 +755,7 @@ Run a compile job synchronously with explicit build options.
 | `extra_args` | `dynamic` | — | extra_args value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1340)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1366)
 
 <a id="function-function-build-build-service-compiler-command-function-compiler-command-compiler-src-build-build-service-ml-2053443906"></a>
 ### compiler_command
@@ -737,7 +771,7 @@ Quote the native executable path as a single command argument.
 | `compiler` | `dynamic` | — | Selected executable path. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L277)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L308)
 
 <a id="constant-constant-build-build-service-create-always-const-create-always-2-src-build-build-service-ml-283860902"></a>
 ### CREATE_ALWAYS
@@ -828,6 +862,21 @@ Open a log for reading while its child process still writes to it.
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L58)
 
+<a id="extern_function-extern-function-build-build-service-createjobobjectw-extern-function-createjobobjectw-attr-as-ptr-name-as-ptr-from-kernel32-dll-returns-ptr-src-build-build-service-ml-569115077"></a>
+### CreateJobObjectW
+
+```ml
+extern function CreateJobObjectW(attr as ptr, name as ptr) from "kernel32.dll" returns ptr
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `attr` | `ptr` | — |  |
+| `name` | `ptr` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L179)
+
 <a id="extern_function-extern-function-build-build-service-createprocessw-extern-function-createprocessw-applicationname-as-ptr-commandline-as-wstr-processattributes-as-ptr-threadattributes-as-ptr-inherithandles-as-bool-creationflags-as-u32-environment-as-ptr-currentdirectory-as-wstr-startupinfo-as-bytes-processinformation-as-bytes-from-kernel32-dll-symbol-createprocessw-returns-bool-src-build-build-service-ml-2102680395"></a>
 ### CreateProcessW
 
@@ -869,7 +918,7 @@ Return the default self-hosted compiler path for a project.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L614)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L645)
 
 <a id="constant-constant-build-build-service-file-attribute-normal-const-file-attribute-normal-128-src-build-build-service-ml-530088835"></a>
 ### FILE_ATTRIBUTE_NORMAL
@@ -1013,7 +1062,7 @@ Return the known exit code for a build job.
 | `job` | `dynamic` | — | job value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1262)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1287)
 
 <a id="function-function-build-build-service-job-is-running-function-job-is-running-job-src-build-build-service-ml-1719500302"></a>
 ### job_is_running
@@ -1029,7 +1078,7 @@ Return true when a build job is still running.
 | `job` | `dynamic` | — | job value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1277)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1302)
 
 <a id="function-function-build-build-service-job-log-function-job-log-job-src-build-build-service-ml-2002018334"></a>
 ### job_log
@@ -1045,7 +1094,7 @@ Return the current or completed build log text.
 | `job` | `dynamic` | — | job value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1252)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1277)
 
 <a id="function-function-build-build-service-job-started-function-job-started-job-src-build-build-service-ml-1919171252"></a>
 ### job_started
@@ -1061,7 +1110,7 @@ Return true when a build job was started successfully.
 | `job` | `dynamic` | — | job value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1246)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1271)
 
 <a id="function-function-build-build-service-needs-recompile-function-needs-recompile-project-src-build-build-service-ml-24069232"></a>
 ### needs_recompile
@@ -1077,7 +1126,7 @@ Return true when source files are newer than the built output.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1151)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1176)
 
 <a id="constant-constant-build-build-service-open-existing-const-open-existing-3-src-build-build-service-ml-96737491"></a>
 ### OPEN_EXISTING
@@ -1105,7 +1154,7 @@ Parse compiler output into structured diagnostics.
 | `log_text` | `dynamic` | — | log_text value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L518)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L549)
 
 <a id="extern_function-extern-function-build-build-service-readfileshared-extern-function-readfileshared-handle-as-ptr-output-as-bytes-count-as-u32-actual-as-bytes-overlapped-as-ptr-from-kernel32-dll-symbol-readfile-returns-bool-src-build-build-service-ml-1123448817"></a>
 ### ReadFileShared
@@ -1126,6 +1175,20 @@ Read a snapshot of a live process log.
 
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L61)
+
+<a id="extern_function-extern-function-build-build-service-resumethread-extern-function-resumethread-thread-as-ptr-from-kernel32-dll-returns-u32-src-build-build-service-ml-161361901"></a>
+### ResumeThread
+
+```ml
+extern function ResumeThread(thread as ptr) from "kernel32.dll" returns u32
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `thread` | `ptr` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L185)
 
 <a id="extern_function-extern-function-build-build-service-sleep-extern-function-sleep-ms-as-int-from-kernel32-dll-symbol-sleep-returns-void-src-build-build-service-ml-1951088383"></a>
 ### Sleep
@@ -1158,7 +1221,7 @@ Start a compile job using an explicit compiler path.
 | `compiler_override` | `dynamic` | — | compiler_override value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L808)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L837)
 
 <a id="function-function-build-build-service-start-compile-with-options-function-start-compile-with-options-project-compiler-override-keep-going-max-errors-subsystem-extra-args-src-build-build-service-ml-67240151"></a>
 ### start_compile_with_options
@@ -1179,7 +1242,7 @@ Start compile with options.
 | `extra_args` | `dynamic` | — | extra_args value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L759)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L790)
 
 <a id="function-function-build-build-service-start-run-output-function-start-run-output-project-src-build-build-service-ml-1401074864"></a>
 ### start_run_output
@@ -1195,7 +1258,7 @@ Start run output.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1189)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1214)
 
 <a id="function-function-build-build-service-start-test-compile-with-options-function-start-test-compile-with-options-project-compiler-override-keep-going-max-errors-subsystem-extra-args-src-build-build-service-ml-697145633"></a>
 ### start_test_compile_with_options
@@ -1216,7 +1279,7 @@ Start test compile with options.
 | `extra_args` | `dynamic` | — | extra_args value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L970)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L999)
 
 <a id="function-function-build-build-service-start-test-file-compile-with-options-function-start-test-file-compile-with-options-project-test-file-compiler-override-keep-going-max-errors-subsystem-extra-args-src-build-build-service-ml-728997008"></a>
 ### start_test_file_compile_with_options
@@ -1238,7 +1301,7 @@ Start compiling a specific test file as the test entry.
 | `extra_args` | `dynamic` | — | extra_args value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1029)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1056)
 
 <a id="function-function-build-build-service-start-test-output-function-start-test-output-project-src-build-build-service-ml-513635990"></a>
 ### start_test_output
@@ -1254,7 +1317,7 @@ Start test output.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1099)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1124)
 
 <a id="function-function-build-build-service-start-tool-function-start-tool-root-executable-args-log-path-src-build-build-service-ml-1539861670"></a>
 ### start_tool
@@ -1273,7 +1336,7 @@ Start a background tool with the same captured output and cancellation as builds
 | `log_path` | `dynamic` | — | Path for captured stdout and stderr. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L724)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L755)
 
 <a id="constant-constant-build-build-service-startf-useshowwindow-const-startf-useshowwindow-1-src-build-build-service-ml-1506245961"></a>
 ### STARTF_USESHOWWINDOW
@@ -1325,7 +1388,7 @@ Terminate a running build job and preserve its latest log text.
 | `job` | `dynamic` | — | job value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1306)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L1332)
 
 <a id="constant-constant-build-build-service-sw-hide-const-sw-hide-0-src-build-build-service-ml-73153016"></a>
 ### SW_HIDE
@@ -1338,6 +1401,21 @@ Defines the sw hide constant used by the build build service module.
 
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L126)
+
+<a id="extern_function-extern-function-build-build-service-terminatejobobject-extern-function-terminatejobobject-group-as-ptr-code-as-u32-from-kernel32-dll-returns-bool-src-build-build-service-ml-651690269"></a>
+### TerminateJobObject
+
+```ml
+extern function TerminateJobObject(group as ptr, code as u32) from "kernel32.dll" returns bool
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `group` | `ptr` | — |  |
+| `code` | `u32` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L183)
 
 <a id="extern_function-extern-function-build-build-service-terminateprocess-extern-function-terminateprocess-process-as-ptr-exitcode-as-u32-from-kernel32-dll-symbol-terminateprocess-returns-bool-src-build-build-service-ml-1634444881"></a>
 ### TerminateProcess
@@ -1358,6 +1436,21 @@ Bind the native TerminateProcess API used by MiniIDE.
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L93)
 
+<a id="extern_function-extern-function-build-build-service-waitforsingleobject-extern-function-waitforsingleobject-process-as-ptr-ms-as-u32-from-kernel32-dll-returns-u32-src-build-build-service-ml-1124196860"></a>
+### WaitForSingleObject
+
+```ml
+extern function WaitForSingleObject(process as ptr, ms as u32) from "kernel32.dll" returns u32
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `process` | `ptr` | — |  |
+| `ms` | `u32` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L187)
+
 <a id="function-function-build-build-service-workspace-compiler-function-workspace-compiler-project-kind-src-build-build-service-ml-647254186"></a>
 ### workspace_compiler
 
@@ -1373,4 +1466,4 @@ Find the newest complete release checkout, falling back to the ordinary sibling 
 | `kind` | `dynamic` | — | Native compiler family (ml). |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L563)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L594)
