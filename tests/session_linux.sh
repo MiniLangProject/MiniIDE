@@ -12,7 +12,7 @@ root=$(mktemp -d)
 export MINIIDE_STATE_DIR="$root/state"
 src="$root/main.ml2"
 printf 'name=Recovery\nentry=main.ml2\noutput=build/example.exe\n' > "$root/Recovery.mlproj"
-printf 'compiler=%s/mlc_win64.py\n' "$(realpath "${MINILANG_ROOT:-../MiniLangCompilerPy}")" > "$root/.miniide.cfg"
+printf 'compiler=%s/build/mlc_linux_x64\n' "$(realpath "${MINILANG_ROOT:-../MiniLangCompilerML}")" > "$root/.miniide.cfg"
 printf 'int main(dynamic args) { return 0; }\n' > "$src"
 cleanup() {
   result=$?

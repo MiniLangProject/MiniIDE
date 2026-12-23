@@ -165,6 +165,10 @@ function _module_to_path(target)
 end function
 
 /// Collect distinct sources across all include roots, as the compiler does.
+/// @param root Project root directory.
+/// @param current_file Current source path.
+/// @param import_paths Directories searched for imported modules.
+/// @param candidates Candidate source paths.
 function _resolve_sources(root, current_file, import_paths, candidates)
   bases = [project_model.dirname(current_file), root]
   if typeof(import_paths) == "array" then

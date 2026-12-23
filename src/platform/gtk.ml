@@ -212,12 +212,14 @@ extern function remove_directory(path as cstr) from "$ORIGIN/libminiide.so" symb
 _app = void
 
 /// Attach the MiniGui application to the shared controller loop.
+/// @param app MiniGui application instance.
 function attach(app)
   global _app
   _app = app
 end function
 
 /// Pump MiniGui callbacks and return one translated event at a time.
+/// @param msg Native event buffer.
 function next_event(msg)
   global _app
   for i = 0 to 63
@@ -228,112 +230,183 @@ function next_event(msg)
 end function
 
 /// GTK has already dispatched native events during Application.pump.
+/// @param msg Native event buffer.
 function dispatch_event(msg)
   return true
 end function
 
+/// Extract the command identifier from a translated control event.
+/// @param msg Native event buffer.
 function msg_command_id(msg)
   return msg_wparam_u32(msg) & 65535
 end function
 
+/// Read the notification code from a command message.
+/// @param msg Native event buffer.
 function msg_command_notify(msg)
   return (msg_wparam_u32(msg) >> 16) & 65535
 end function
 
+/// Measure the usable width and height in client pixels.
+/// @param hwnd Window or control handle.
 function client_size(hwnd)
   return [dimension(hwnd, false), dimension(hwnd, true)]
 end function
 
+/// Query keyboard focus on the underlying GTK widget.
+/// @returns True for the focused control.
+/// @param hwnd Window or control handle.
+extern function has_focus(hwnd as ptr) from "$ORIGIN/libminigui_gtk.so" symbol "ide_has_focus" returns bool
+/// Check the primary mouse button in the active IDE window.
+/// @returns True during a foreground pointer drag.
+/// @param hwnd Window or control handle.
+extern function pressed(hwnd as ptr) from "$ORIGIN/libminigui_gtk.so" symbol "ide_pressed" returns bool
+
+/// Read pointer coordinates relative to the window.
+/// @param hwnd Window or control handle.
 function mouse_client(hwnd)
   return [pointer_pos(hwnd, false), pointer_pos(hwnd, true)]
 end function
 
+/// Read both ends of the text selection.
+/// @param hwnd Window or control handle.
 function edit_getsel(hwnd)
   return [selection_end(hwnd, false), selection_end(hwnd, true)]
 end function
 
+/// Read the horizontal and vertical text view offsets.
+/// @param hwnd Window or control handle.
 function edit_get_scroll_pos(hwnd)
   return [scroll_pos(hwnd, false), scroll_pos(hwnd, true)]
 end function
 
+/// Pack red, green and blue components for the shared theme.
+/// @param r Red component from 0 to 255.
+/// @param g Green component from 0 to 255.
+/// @param b Blue component from 0 to 255.
 function rgb(r, g, b)
   return r | (g << 8) | (b << 16)
 end function
 
+/// Select the GTK style for interface text, code or the minimap.
+/// @param height Requested font height.
+/// @param face Requested font family.
+/// @param bold Weight hint from the shared interface.
 function make_font(height, face, bold)
+  if height == -4 then return 3 end if
   if face == "Consolas" then return 2 end if
   return 1
 end function
 
+/// Show an informational dialog or a confirmation prompt.
+/// @param hwnd Window or control handle.
+/// @param message Message to display.
+/// @param title Dialog caption.
+/// @param flags Button and icon options.
 function message_box(hwnd, message, title, flags)
   if (flags & MB_YESNO) != 0 then return gui.mg_message(hwnd, title, message, "yesNo", "warning") end if
   return gui.mg_message(hwnd, title, message, "ok", "info")
 end function
 
+/// Choose a MiniIDE project or a MiniPixels manifest.
+/// @param hwnd Window or control handle.
 function open_project_dialog(hwnd)
   return gui.mg_file_dialog(hwnd, 0, "Open Project", "Projects|*.mlproj;minipixels.json|All files|*", "", "")
 end function
 
+/// Choose a classic or modern MiniLang entry point.
+/// @param hwnd Window or control handle.
 function open_minilang_file_dialog(hwnd)
   return gui.mg_file_dialog(hwnd, 0, "Select Main File", "MiniLang|*.ml;*.ml2|All files|*", "", "")
 end function
 
+/// Select a local compiler executable or script.
+/// @param hwnd Window or control handle.
 function open_compiler_dialog(hwnd)
   return gui.mg_file_dialog(hwnd, 0, "Select Compiler", "All files|*", "", "")
 end function
 
+/// Check whether the native control still exists.
+/// @param hwnd Window or control handle.
 function is_alive(hwnd)
   return gui.mg_alive(hwnd)
 end function
 
+/// Read the current text from a MiniGui control.
+/// @param hwnd Window or control handle.
 function get_control_text(hwnd)
   return gui.mg_get_text(hwnd)
 end function
 
+/// Release the native popup menu.
+/// @param hwnd Window or control handle.
 function destroy_menu(hwnd)
   return DestroyMenu(hwnd)
 end function
 
+/// Remove all project tree nodes.
+/// @param hwnd Window or control handle.
 function tree_clear(hwnd)
   return gui.mg_clear(hwnd)
 end function
 
+/// Remove list rows before repopulating a results view.
+/// @param hwnd Window or control handle.
 function listbox_reset(hwnd)
   return gui.mg_clear(hwnd)
 end function
 
+/// Indicate a clickable target with the pointer cursor.
 function set_cursor_hand()
   return cursor("pointer")
 end function
 
+/// Restore the default pointer shape.
 function set_cursor_arrow()
   return cursor("default")
 end function
 
+/// Use the text insertion cursor over selectable text.
 function set_cursor_ibeam()
   return cursor("text")
 end function
 
+/// Append a row to the list.
+/// @param hwnd Window or control handle.
+/// @param value Display text for the new item.
 function listbox_add(hwnd, value)
   return gui.mg_add(hwnd, value)
 end function
 
+/// Read the selected list row index.
+/// @param hwnd Window or control handle.
 function listbox_getsel(hwnd)
   return gui.mg_selection(hwnd, 0, 0)
 end function
 
+/// Select a list row by index.
+/// @param hwnd Window or control handle.
+/// @param value Zero-based selection index.
 function listbox_setsel(hwnd, value)
   return gui.mg_selection(hwnd, value, 1)
 end function
 
+/// Append a choice to the drop-down list.
+/// @param hwnd Window or control handle.
+/// @param value Display text for the new item.
 function combo_add(hwnd, value)
   return gui.mg_add(hwnd, value)
 end function
 
+/// Read the index of the selected choice.
+/// @param hwnd Window or control handle.
 function combo_getsel(hwnd)
   return gui.mg_selection(hwnd, 0, 0)
 end function
 
+/// Select an option in the drop-down list.
+/// @param hwnd Window or control handle.
+/// @param value Zero-based selection index.
 function combo_setsel(hwnd, value)
   return gui.mg_selection(hwnd, value, 1)
 end function

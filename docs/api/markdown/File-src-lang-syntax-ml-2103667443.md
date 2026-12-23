@@ -10,7 +10,7 @@ Reachable from entry: **yes**
 
 ## Imports
 
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
 
 ## Declarations
 
@@ -28,7 +28,7 @@ Return the byte value for a one-character string.
 | `ch` | `dynamic` | — | ch value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L48)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L62)
 
 <a id="function-function-lang-syntax-is-alpha-function-is-alpha-ch-src-lang-syntax-ml-1939120672"></a>
 ### _is_alpha
@@ -44,7 +44,7 @@ Return true when a character is an ASCII letter.
 | `ch` | `dynamic` | — | ch value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L56)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L70)
 
 <a id="function-function-lang-syntax-is-digit-function-is-digit-ch-src-lang-syntax-ml-1876598942"></a>
 ### _is_digit
@@ -60,7 +60,7 @@ Return true when a character is an ASCII digit.
 | `ch` | `dynamic` | — | ch value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L63)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L77)
 
 <a id="function-function-lang-syntax-is-ident-part-function-is-ident-part-ch-src-lang-syntax-ml-191627788"></a>
 ### _is_ident_part
@@ -76,7 +76,7 @@ Return true when a character can continue a MiniLang identifier.
 | `ch` | `dynamic` | — | ch value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L76)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L90)
 
 <a id="function-function-lang-syntax-is-ident-start-function-is-ident-start-ch-src-lang-syntax-ml-1761014926"></a>
 ### _is_ident_start
@@ -92,7 +92,7 @@ Return true when a character can start a MiniLang identifier.
 | `ch` | `dynamic` | — | ch value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L70)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L84)
 
 <a id="function-function-lang-syntax-is-keyword-function-is-keyword-word-src-lang-syntax-ml-1611168093"></a>
 ### _is_keyword
@@ -108,7 +108,7 @@ Return true when a word is a MiniLang keyword.
 | `word` | `dynamic` | — | word value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L82)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L96)
 
 <a id="global-global-lang-syntax-keywords-keywords-src-lang-syntax-ml-1651839231"></a>
 ### _keywords
@@ -121,6 +121,18 @@ Stores module-wide keywords state for the lang syntax module.
 
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L32)
+
+<a id="global-global-lang-syntax-modern-keywords-modern-keywords-src-lang-syntax-ml-189786409"></a>
+### _modern_keywords
+
+```ml
+_modern_keywords
+```
+
+Keep Modern-only keywords out of Classic completion lists. In particular
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L43)
 
 <a id="function-function-lang-syntax-push-seg-function-push-seg-segments-text-kind-src-lang-syntax-ml-1563477006"></a>
 ### _push_seg
@@ -138,25 +150,29 @@ Append a non-empty syntax segment to the segment list.
 | `kind` | `dynamic` | — | kind value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L94)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L108)
 
-<a id="function-function-lang-syntax-keywords-function-keywords-src-lang-syntax-ml-1074472159"></a>
+<a id="function-function-lang-syntax-keywords-function-keywords-modern-false-src-lang-syntax-ml-548507944"></a>
 ### keywords
 
 ```ml
-function keywords()
+function keywords(modern = false)
 ```
 
 Return the MiniLang keywords known by the syntax highlighter.
 
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modern` | `dynamic` | <code>false</code> | Use the .ml2 dialect when true. |
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L42)
 
-<a id="function-function-lang-syntax-line-segments-function-line-segments-line-src-lang-syntax-ml-215739463"></a>
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L55)
+
+<a id="function-function-lang-syntax-line-segments-function-line-segments-line-modern-false-src-lang-syntax-ml-1757083348"></a>
 ### line_segments
 
 ```ml
-function line_segments(line)
+function line_segments(line, modern = false)
 ```
 
 Tokenize a standalone MiniLang source line into syntax-highlight segments.
@@ -164,15 +180,16 @@ Tokenize a standalone MiniLang source line into syntax-highlight segments.
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `line` | `dynamic` | — | line value consumed by this operation. |
+| `modern` | `dynamic` | <code>false</code> | Use the .ml2 dialect when true. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L208)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L252)
 
-<a id="function-function-lang-syntax-line-segments-with-state-function-line-segments-with-state-line-in-block-src-lang-syntax-ml-1824362416"></a>
+<a id="function-function-lang-syntax-line-segments-with-state-function-line-segments-with-state-line-in-block-modern-false-src-lang-syntax-ml-140131055"></a>
 ### line_segments_with_state
 
 ```ml
-function line_segments_with_state(line, in_block)
+function line_segments_with_state(line, in_block, modern = false)
 ```
 
 Tokenize one MiniLang source line and carry a block comment across lines.
@@ -181,8 +198,9 @@ Tokenize one MiniLang source line and carry a block comment across lines.
 | --- | --- | --- | --- |
 | `line` | `dynamic` | — | line value consumed by this operation. |
 | `in_block` | `dynamic` | — | Whether an earlier line opened a block comment. |
+| `modern` | `dynamic` | <code>false</code> | Use the .ml2 dialect when true. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L102)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/syntax.ml#L117)
 
 - [lang.syntax.Segment](Type-lang-syntax-segment-652467537.md) — struct

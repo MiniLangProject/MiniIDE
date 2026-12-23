@@ -12,7 +12,7 @@ struct Repository
 Repository metadata required by the Git object store.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/repository.ml#L16)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/repository.ml#L21)
 
 ## Members
 
@@ -26,7 +26,7 @@ algorithm
 Object algorithm: sha1 or sha256.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/repository.ml#L24)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/repository.ml#L29)
 
 <a id="field-field-git-repository-repository-commondir-commondir-src-git-repository-ml-1140893102"></a>
 ### commonDir
@@ -38,7 +38,7 @@ commonDir
 Shared Git metadata directory for linked worktrees.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/repository.ml#L22)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/repository.ml#L27)
 
 <a id="field-field-git-repository-repository-gitdir-gitdir-src-git-repository-ml-1631195952"></a>
 ### gitDir
@@ -50,7 +50,7 @@ gitDir
 Per-worktree Git metadata directory.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/repository.ml#L20)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/repository.ml#L25)
 
 <a id="field-field-git-repository-repository-root-root-src-git-repository-ml-386010650"></a>
 ### root
@@ -62,4 +62,4 @@ root
 Worktree root containing the project.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/repository.ml#L18)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/repository.ml#L23)

@@ -272,14 +272,9 @@ function _q(x)
 #endif
 end function
 
-/// Prefix a Python compiler script with the Python interpreter.
-/// @param compiler Path to the selected compiler executable or script.
+/// Quote the native executable path as a single command argument.
+/// @param compiler Selected executable path.
 function compiler_command(compiler)
-#if TARGET_OS == "linux"
-  if s.endsWith(s.toLowerAscii(compiler), ".py") then return "python3 " + _q(compiler) end if
-#else
-  if s.endsWith(s.toLowerAscii(compiler), ".py") then return "python " + _q(compiler) end if
-#endif
   return _q(compiler)
 end function
 
@@ -546,10 +541,10 @@ end function
 
 /// Return a sortable version number for a release directory such as release_1_3_16_ml.
 /// @param name Directory name.
-/// @param kind Compiler implementation, ml or python.
+/// @param kind Native compiler family (ml).
 function _release_compiler_version(name, kind)
   suffix = "_ml"
-  if kind == "python" then suffix = "_py" end if
+  if kind != "ml" then return -1 end if
   if s.startsWith(name, "release_") == false or s.endsWith(name, suffix) == false then return -1 end if
   core = s.substr(name, len("release_"), len(name) - len("release_") - len(suffix))
   parts = s.split(core, "_")
@@ -564,7 +559,7 @@ end function
 
 /// Find the newest complete release checkout, falling back to the ordinary sibling checkout.
 /// @param project Project whose parent directories are searched.
-/// @param kind Compiler implementation, ml or python.
+/// @param kind Native compiler family (ml).
 function workspace_compiler(project, kind)
   root = "."
   if typeof(project) == "struct" then root = project.root end if
@@ -575,9 +570,11 @@ function workspace_compiler(project, kind)
   executable = "build\\mlc_win64.exe"
   fallback = "MiniLangCompilerML\\build\\mlc_win64.exe"
 #endif
-  if kind == "python" then
-    executable = "mlc_win64.py"
-    fallback = "MiniLangCompilerPy\\mlc_win64.py"
+  if kind != "ml" then return "" end if
+  configured = proc.environment("MINILANG_ROOT")
+  if typeof(configured) == "string" and configured != "" then
+    candidate = _resolve(configured, executable)
+    if fs.isFile(candidate) then return projects.abspath(candidate) end if
   end if
   best = ""
   best_version = -1
@@ -603,13 +600,6 @@ function workspace_compiler(project, kind)
   if best != "" then return best end if
   if fallback_path != "" then return fallback_path end if
   // A new project can live anywhere, including outside the SDK checkout.
-  if kind == "python" then
-    configured = proc.environment("MINILANG_ROOT")
-    if typeof(configured) == "string" and configured != "" then
-      candidate = _resolve(configured, executable)
-      if fs.isFile(candidate) then return projects.abspath(candidate) end if
-    end if
-  end if
   base = _dirname(proc.executablePath())
   for i = 0 to 4
     candidate = _resolve(base, fallback)
@@ -622,9 +612,7 @@ end function
 /// Return the default self-hosted compiler path for a project.
 /// @param project project value consumed by this operation.
 function default_compiler(project)
-  ml = workspace_compiler(project, "ml")
-  if fs.exists(ml) then return ml end if
-  return workspace_compiler(project, "python")
+  return workspace_compiler(project, "ml")
 end function
 
 /// Read a boolean option with a default fallback.
@@ -730,7 +718,7 @@ end function
 
 /// Start a background tool with the same captured output and cancellation as builds.
 /// @param root Working directory of the tool.
-/// @param executable Executable or Python script path.
+/// @param executable Native executable path.
 /// @param args Quoted argument tail supplied by the caller.
 /// @param log_path Path for captured stdout and stderr.
 function start_tool(root, executable, args, log_path)

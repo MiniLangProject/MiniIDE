@@ -51,6 +51,7 @@ _modern_keywords = [
 ]
 
 /// Return the MiniLang keywords known by the syntax highlighter.
+/// @param modern Use the .ml2 dialect when true.
 function keywords(modern = false)
   if modern then return _modern_keywords end if
   return _keywords
@@ -112,6 +113,7 @@ end function
 /// Tokenize one MiniLang source line and carry a block comment across lines.
 /// @param line line value consumed by this operation.
 /// @param in_block Whether an earlier line opened a block comment.
+/// @param modern Use the .ml2 dialect when true.
 function line_segments_with_state(line, in_block, modern = false)
   // Keep validation near the top so callers can treat invalid input as a no-op.
   if typeof(line) != "string" then return [[], in_block] end if
@@ -246,6 +248,7 @@ end function
 
 /// Tokenize a standalone MiniLang source line into syntax-highlight segments.
 /// @param line line value consumed by this operation.
+/// @param modern Use the .ml2 dialect when true.
 function line_segments(line, modern = false)
   return line_segments_with_state(line, false, modern)[0]
 end function

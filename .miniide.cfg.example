@@ -1,5 +1,5 @@
 # Copy this file to .miniide.cfg and adjust the compiler path for your machine.
-# Leave compiler empty for newest workspace release, or choose either compiler explicitly.
+# Leave compiler empty for native discovery or select the self-hosted compiler explicitly.
 compiler=
 # Example override: compiler=C:\path\to\mlc_win64.exe
 profile=debug

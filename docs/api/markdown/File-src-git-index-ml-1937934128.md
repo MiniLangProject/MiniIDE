@@ -14,9 +14,9 @@ Reachable from entry: **yes**
 - `hash.ml` as `hash` → [src/git/hash.ml](File-src-git-hash-ml-1954384778.md)
 - `objects.ml` as `objects` → [src/git/objects.ml](File-src-git-objects-ml-412526168.md)
 - `repository.ml` as `repo_api` → [src/git/repository.ml](File-src-git-repository-ml-1206298382.md)
-- `std/bytes.ml` as `by` → `../release_1_3_17_ml/std/bytes.ml` — external dependency
-- `std/fs.ml` as `fs` → `../release_1_3_17_ml/std/fs.ml` — external dependency
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
+- `std/bytes.ml` as `by` → `../MiniLangCompilerML/std/bytes.ml` — external dependency
+- `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
 
 ## Declarations
 
@@ -99,7 +99,7 @@ Apply Git's core.autocrlf text conversion before hashing a worktree file. Binary
 | `data` | `dynamic` | — | Raw worktree bytes. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/index.ml#L239)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/index.ml#L243)
 
 <a id="function-function-git-index-pathless-function-pathless-left-right-src-git-index-ml-441582688"></a>
 ### pathLess
@@ -185,4 +185,4 @@ Stage exactly one worktree file as a Git blob.
 | `file` | `dynamic` | — | Absolute worktree file. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/index.ml#L265)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/index.ml#L269)

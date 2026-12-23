@@ -12,7 +12,7 @@ struct MarkdownLink
 Represents the markdown link data used by the ui markdown module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L47)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L51)
 
 ## Members
 
@@ -26,7 +26,7 @@ end_pos
 Stores the end pos value associated with markdown link.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L51)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L55)
 
 <a id="field-field-ui-markdown-markdownlink-link-target-link-target-src-ui-markdown-ml-958704709"></a>
 ### link_target
@@ -38,7 +38,7 @@ link_target
 Stores the link target value associated with markdown link.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L53)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L57)
 
 <a id="field-field-ui-markdown-markdownlink-start-pos-start-pos-src-ui-markdown-ml-1071916233"></a>
 ### start_pos
@@ -50,4 +50,4 @@ start_pos
 Stores the start pos value associated with markdown link.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L49)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L53)

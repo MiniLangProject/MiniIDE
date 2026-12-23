@@ -12,7 +12,7 @@ root=$(mktemp -d)
 export MINIIDE_STATE_DIR="$root/state"
 src="$root/main.ml2"
 printf 'name=Editor\nentry=main.ml2\noutput=build/editor.exe\n' > "$root/Editor.mlproj"
-printf 'compiler=%s/mlc_win64.py\n' "$(realpath "${MINILANG_ROOT:-../MiniLangCompilerPy}")" > "$root/.miniide.cfg"
+printf 'compiler=%s/build/mlc_linux_x64\n' "$(realpath "${MINILANG_ROOT:-../MiniLangCompilerML}")" > "$root/.miniide.cfg"
 printf 'int main(dynamic args) ' > "$src"
 "$bin/miniide" "$root" >"$root/app.log" 2>&1 &
 pid=$!

@@ -12,7 +12,7 @@ struct ProjectIndex
 Represents the project index data used by the lang index module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L53)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L56)
 
 ## Members
 
@@ -26,7 +26,7 @@ files
 Stores the files value associated with project index.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L57)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L60)
 
 <a id="field-field-lang-index-projectindex-imports-imports-src-lang-index-ml-1529735351"></a>
 ### imports
@@ -38,7 +38,7 @@ imports
 Stores the imports value associated with project index.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L61)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L64)
 
 <a id="field-field-lang-index-projectindex-root-root-src-lang-index-ml-1053604127"></a>
 ### root
@@ -50,7 +50,7 @@ root
 Stores the root value associated with project index.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L55)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L58)
 
 <a id="field-field-lang-index-projectindex-symbols-symbols-src-lang-index-ml-328396835"></a>
 ### symbols
@@ -62,7 +62,7 @@ symbols
 Stores the symbols value associated with project index.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L59)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L62)
 
 <a id="field-field-lang-index-projectindex-unresolved-imports-unresolved-imports-src-lang-index-ml-653217847"></a>
 ### unresolved_imports
@@ -74,4 +74,4 @@ unresolved_imports
 Stores the unresolved imports value associated with project index.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L63)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L66)

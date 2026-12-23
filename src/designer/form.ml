@@ -21,8 +21,7 @@ struct Form
   root, path, original, document, window, layout, nodes, width, height, stack, fresh, parents
 end struct
 
-/// MiniGui control types exposed in the toolbox.
-/// @returns Names in the same order as the toolbox buttons.
+/// MiniGui control types exposed in the toolbox. Returns names in the same order as the toolbox buttons.
 function types()
   return catalog.types()
 end function
@@ -99,6 +98,8 @@ function _positive(value)
 end function
 
 /// Compute sibling slots using the same placement rules as the MiniGui generator.
+/// @param f Current form model.
+/// @param index Control index in the form.
 function box(f, index)
   style = f.layout.get("type")
   opts = f.layout.get("properties")
@@ -207,6 +208,8 @@ function _check(node, depth, ids)
 end function
 
 /// Drill into a layout without detaching it from the serialized tree.
+/// @param f Current form model.
+/// @param index Control index in the form.
 function enter(f, index)
   if index < 0 or index >= len(f.nodes) or len(f.parents) >= 16 then return false end if
   node = f.nodes[index]
@@ -259,11 +262,10 @@ function align(f, index, mode)
   return true
 end function
 
-/// Update the client area while keeping all controls inside it.
+/// Update the client area while keeping all controls inside it. Returns true when the new bounds fit the surface and its children.
 /// @param f The form being resized.
 /// @param width New client width in pixels.
 /// @param height New client height in pixels.
-/// @returns True when the new bounds fit the surface and its children.
 function resize(f, width, height)
   if typeof(width) != "int" or typeof(height) != "int" then return false end if
   if width < 60 or height < 40 or width > 4096 or height > 4096 or len(f.parents) > 0 then return false end if
@@ -286,11 +288,10 @@ function resize(f, width, height)
   return true
 end function
 
-/// Parse a single-window form with recursive layouts. Other documents open in the source editor.
+/// Parse a single-window form with recursive layouts. Other documents open in the source editor. Returns editable form or error 7710 for unsupported layouts.
 /// @param root Project directory.
 /// @param path Absolute path, or empty for a new form.
 /// @param source Complete MSON text.
-/// @returns Editable form or error 7710 for unsupported layouts.
 function parse(root, path, source)
   doc = json.tryParse(source)
   if typeof(doc) != "struct" or doc.get("version") != 1 then return error(7710, "Expected MSON version 1.") end if
@@ -312,9 +313,8 @@ function parse(root, path, source)
   return Form(root, path, source, doc, window, layout, layout.getOr("children", []), w, h, layout.get("type") != "Canvas", path == "", [])
 end function
 
-/// Create a new application with a modern MiniLang code-behind module.
+/// Create a new application with a modern MiniLang code-behind module. Returns an empty form in design mode.
 /// @param root Project directory for the two new files.
-/// @returns An empty form in design mode.
 function blank(root)
   return parse(root, "", "{\"version\":1,\"namespace\":\"form_ui\",\"codeBehind\":\"form.ml2\",\"application\":{\"name\":\"Form\",\"startupWindow\":\"mainWindow\"},\"windows\":[{\"id\":\"mainWindow\",\"type\":\"Window\",\"properties\":{\"title\":\"My application\",\"width\":676,\"height\":467},\"layout\":{\"type\":\"Canvas\",\"children\":[]}}]}")
 end function
@@ -347,10 +347,9 @@ function size_control(f, i, w, h)
   p.set("height", h)
 end function
 
-/// Find the next vacant slot when a toolbox button is clicked.
+/// Find the next vacant slot when a toolbox button is clicked. Returns an x/y pair, or an empty array if no standard slot fits.
 /// @param f Current form.
 /// @param kind MiniGui control type.
-/// @returns An x/y pair, or an empty array if no standard slot fits.
 function vacant(f, kind)
   if f.stack then return [0, 0] end if
   height = catalog.height(kind)
@@ -374,12 +373,11 @@ function vacant(f, kind)
   return []
 end function
 
-/// Add a new native widget. Its ID is unique within this form.
+/// Add a new native widget. Its ID is unique within this form. Returns new control index or -1 if the window is full.
 /// @param f Current form.
 /// @param kind MiniGui control type.
 /// @param x Horizontal drop coordinate.
 /// @param y Vertical drop coordinate.
-/// @returns New control index or -1 if the window is full.
 function add(f, kind, x, y)
   if len(f.parents) >= 16 or len(f.nodes) >= 128 or not catalog.contains(types(), kind) then return -1 end if
   // Layout nodes do not have x/y in MSON. Place them in a movable Panel on a Canvas.
@@ -489,6 +487,9 @@ function _handlers(node, names)
 end function
 
 /// Generate only missing declarations, preserving existing handler implementations.
+/// @param f Current form model.
+/// @param source Current code-behind text.
+/// @param modern Use the .ml2 dialect when true.
 function stubs(f, source, modern)
   names = _handlers(f.window.get("layout"), _handlers(f.window, []))
   if len(names) == 0 then return "" end if
@@ -557,14 +558,13 @@ function set_extra(node, value)
   return ""
 end function
 
-/// Apply validated changes only after checking all fields.
+/// Apply validated changes only after checking all fields. Returns validation message, empty on success.
 /// @param f Current form.
 /// @param index Control being edited.
 /// @param id Unique MiniLang identifier.
 /// @param caption The control text.
 /// @param rect Four integers for x, y, width and height.
 /// @param value Type-specific inspector value.
-/// @returns Validation message, empty on success.
 function update(f, index, id, caption, rect, value)
   node = f.nodes[index]
   p = node.get("properties")
@@ -604,10 +604,9 @@ function _publish(path, text, replace)
   return ""
 end function
 
-/// Save a form and create its handler module once. Never replace a code file.
+/// Save a form and create its handler module once. Never replace a code file. Returns error message, empty on success.
 /// @param f Current form.
 /// @param stem New form name without a file extension.
-/// @returns Error message, empty on success.
 function save(f, stem)
   path = f.path
   if f.fresh then

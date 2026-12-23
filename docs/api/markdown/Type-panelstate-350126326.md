@@ -12,7 +12,7 @@ struct PanelState
 Controls, saved views, and recovery counters for the bottom panel.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L327)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L313)
 
 ## Members
 
@@ -26,7 +26,7 @@ active
 Active bottom tab index.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L333)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L319)
 
 <a id="field-field-panelstate-activity-activity-src-main-ml-544397081"></a>
 ### activity
@@ -38,7 +38,7 @@ activity
 Read-only structured event log control.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L331)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L317)
 
 <a id="field-field-panelstate-console-text-console-text-src-main-ml-42740441"></a>
 ### console_text
@@ -50,7 +50,7 @@ console_text
 Last console text, retained while another tab is visible.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L335)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L321)
 
 <a id="field-field-panelstate-disabled-phases-disabled-phases-src-main-ml-1828961535"></a>
 ### disabled_phases
@@ -62,7 +62,7 @@ disabled_phases
 Failing background phases disabled until restart.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L343)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L329)
 
 <a id="field-field-panelstate-error-repeats-error-repeats-src-main-ml-1393092803"></a>
 ### error_repeats
@@ -74,7 +74,7 @@ error_repeats
 Count of identical consecutive errors.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L341)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L327)
 
 <a id="field-field-panelstate-last-error-last-error-src-main-ml-616248741"></a>
 ### last_error
@@ -86,7 +86,7 @@ last_error
 Last repeated error signature.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L339)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L325)
 
 <a id="field-field-panelstate-log-path-log-path-src-main-ml-10612787"></a>
 ### log_path
@@ -98,7 +98,7 @@ log_path
 Project diagnostic log path.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L345)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L331)
 
 <a id="field-field-panelstate-tabs-tabs-src-main-ml-419984615"></a>
 ### tabs
@@ -110,7 +110,7 @@ tabs
 Tab button handles.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L329)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L315)
 
 <a id="field-field-panelstate-views-views-src-main-ml-978489987"></a>
 ### views
@@ -122,4 +122,4 @@ views
 Saved Problems, Git, and Results views.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L337)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L323)

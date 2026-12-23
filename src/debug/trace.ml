@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: Apache-2.0
+//! x64 execution breakpoints for a debuggee created by this runner.
+//! Only the initial thread of the just-built program participates.
+package debug.trace
+import std.bytes as by
+import std.process as proc
+import std.time as time
+import "platform/child.ml" as child
+import "debug/session.ml" as session
+
+/// @internal
+struct Target
+  job, pid, thread, tid, slide, regs, pc, sp, initial, stepping, event, poll,
+end struct
+
+/// @internal
+function _require(ok)
+  if not ok then return error(7908,"Cannot control the debug child. Use Start Debugging for source probes.") end if
+end function
+
+#if TARGET_OS == "linux"
+/// @internal
+extern function traceOp(request as int,pid as int,addr as u64,data as u64) from "libc.so.6" symbol "ptrace" returns i64
+/// @internal
+extern function registers(request as int,pid as int,addr as u64,data as bytes) from "libc.so.6" symbol "ptrace" returns i64
+/// @internal
+extern function execv(exe as cstr,argv as bytes) from "libc.so.6" returns i32
+
+/// This tiny launcher keeps the traced process under the runner from exec onward.
+/// @internal
+function launch(args)
+  _require(len(args) >= 2)
+  argv = bytes(len(args)*8,0)
+  for i = 1 to len(args)-1
+    by.writeU64LE(argv,(i-1)*8,child.strdup(args[i]))
+  end for
+  _require(traceOp(0,0,0,0) == 0)
+  execv(args[1],argv)
+  return error(7908,"Cannot start compiled debug program.")
+end function
+
+/// @internal
+function start(state, output, args, image)
+  job = child.start(state.root,proc.executablePath(),["--trace-child",output]+args,true)
+  return Target(job,job.pid,0,0,0,bytes(216,0),0,0,true,false,bytes(4,0),0)
+end function
+
+/// @internal
+function _wait(t)
+  rc = child.waitpid(t.pid,t.event,1)
+  if rc == 0 then return "wait" end if
+  _require(rc == t.pid)
+  if t.event[0] != 127 then
+    t.job.code = t.event[1]
+    if t.event[0] != 0 then t.job.code = 128 + (t.event[0] & 127) end if
+    return "exit"
+  end if
+  signal = t.event[1]
+  if signal != 5 then
+    _require(traceOp(7,t.pid,0,signal) == 0)
+    return "wait"
+  end if
+  if t.initial then
+    _require(traceOp(0x4200,t.pid,0,0x100000) == 0) // PTRACE_O_EXITKILL
+    t.initial = false
+    return "start"
+  end if
+  _require(registers(12,t.pid,0,t.regs) == 0)
+  t.pc = by.readU64LE(t.regs,128)
+  t.sp = by.readU64LE(t.regs,152)
+  return "line"
+end function
+
+/// @internal
+function _debugReg(t, slot, value)
+  // offsetof(struct user, u_debugreg[slot]) on Linux x86-64.
+  _require(traceOp(6,t.pid,848+8*slot,value) == 0)
+end function
+
+/// @internal
+function resume(t, sites, stepping)
+  if typeof(sites) == "array" then
+    _debugReg(t,7,0)
+    mask = 0
+    i = 0
+    for each pc in sites
+      _debugReg(t,i,pc)
+      mask = mask | (1 << (i*2))
+      i = i+1
+    end for
+    _debugReg(t,7,mask)
+  end if
+  request = 7
+  if stepping then request = 9 end if
+  t.stepping = stepping
+  _require(traceOp(request,t.pid,0,0) == 0)
+end function
+
+/// @internal
+function returnPC(t, address)
+  return traceOp(2,t.pid,address,0)
+end function
+
+/// @internal
+function close(t)
+  child.close(t.job)
+end function
+#else
+/// @internal
+extern function WaitForDebugEvent(data as bytes,timeout as u32) from "kernel32.dll" returns bool
+/// @internal
+extern function ContinueDebugEvent(pid as u32,tid as u32,status as u32) from "kernel32.dll" returns bool
+/// @internal
+extern function GetThreadContext(thread as ptr,context as ptr) from "kernel32.dll" returns bool
+/// @internal
+extern function SetThreadContext(thread as ptr,context as ptr) from "kernel32.dll" returns bool
+/// @internal
+extern function LocalAlloc(flags as int,size as u64) from "kernel32.dll" returns ptr
+/// @internal
+extern function LocalFree(mem as ptr) from "kernel32.dll" returns ptr
+/// @internal
+extern function _copyIn(dst as ptr,src as bytes,n as u64) from "kernel32.dll" symbol "RtlMoveMemory" returns void
+/// @internal
+extern function _copyOut(dst as bytes,src as ptr,n as u64) from "kernel32.dll" symbol "RtlMoveMemory" returns void
+/// @internal
+extern function ReadProcessMemory(process as ptr,address as ptr,data as bytes,size as u64,count as ptr) from "kernel32.dll" returns bool
+/// @internal
+extern function GetLastError() from "kernel32.dll" returns u32
+
+/// CONTEXT must be aligned on 16 bytes, unlike MiniLang byte sequences.
+/// @internal
+function _context(t,write)
+  mem = LocalAlloc(0,1232)
+  _require(mem != 0)
+  defer LocalFree(mem)
+  _copyIn(mem,t.regs,1232)
+  if write then
+    if not SetThreadContext(t.thread,mem) then return error(7908,"SetThreadContext failed ("+GetLastError()+")") end if
+  else
+    if not GetThreadContext(t.thread,mem) then return error(7908,"GetThreadContext failed ("+GetLastError()+")") end if
+    _copyOut(t.regs,mem,1232)
+  end if
+end function
+
+/// @internal
+function start(state,output,args,image)
+  job = child._start(state.root,output,args,true,true)
+  return Target(job,0,0,0,-image.base,bytes(1232,0),0,0,true,false,bytes(176,0),0)
+end function
+
+/// @internal
+function _wait(t)
+  if not WaitForDebugEvent(t.event,25) then
+    reason = GetLastError()
+    if reason != 121 then return error(7908,"WaitForDebugEvent failed ("+reason+")") end if
+    return "wait"
+  end if
+  kind = by.readU32LE(t.event,0)
+  t.pid = by.readU32LE(t.event,4)
+  tid = by.readU32LE(t.event,8)
+  status = 0x10002
+  if kind == 3 then
+    t.tid = tid
+    t.thread = by.readU64LE(t.event,32)
+    t.slide = t.slide+by.readU64LE(t.event,40)
+  end if
+  if kind == 3 or kind == 6 then
+    file = by.readU64LE(t.event,16)
+    if file != 0 then child.CloseHandle(file) end if
+  end if
+  if kind == 3 then
+    by.writeU32LE(t.regs,48,0x100011)
+    _context(t,false)
+    return "start"
+  end if
+  if kind == 5 then
+    t.job.code = by.readU32LE(t.event,16)
+    ContinueDebugEvent(t.pid,tid,status)
+    return "exit"
+  end if
+  if kind == 1 then
+    exception = by.readU32LE(t.event,16)
+    if tid == t.tid and exception == 0x80000003 and t.initial then
+      t.initial = false
+      _require(ContinueDebugEvent(t.pid,tid,status))
+      return "wait"
+    end if
+    if tid == t.tid and exception == 0x80000004 then
+      // CONTEXT_CONTROL | CONTEXT_DEBUG_REGISTERS on AMD64.
+      by.writeU32LE(t.regs,48,0x100011)
+      _context(t,false)
+      t.pc = by.readU64LE(t.regs,248)-t.slide
+      t.sp = by.readU64LE(t.regs,152)
+      return "line"
+    end if
+    status = 0x80010001
+    if by.readU32LE(t.event,168) == 0 then print "MINIIDE_DEBUG_SIGNAL\tWindows exception "+exception end if
+  end if
+  if not ContinueDebugEvent(t.pid,tid,status) then return error(7908,"ContinueDebugEvent failed ("+GetLastError()+")") end if
+  return "wait"
+end function
+
+/// @internal
+function resume(t,sites,stepping)
+  if typeof(sites) == "array" then
+    mask = 0
+    i = 0
+    for each pc in sites
+      by.writeU64LE(t.regs,72+8*i,pc+t.slide)
+      mask = mask | (1 << (i*2))
+      i = i+1
+    end for
+    by.writeU64LE(t.regs,112,mask)
+  end if
+  by.writeU64LE(t.regs,104,0)
+  flags = by.readU32LE(t.regs,68) & 0xfffffeff
+  if stepping then flags = flags | 256 end if
+  // Resume flag prevents immediately re-triggering the same execution breakpoint.
+  by.writeU32LE(t.regs,68,flags | 0x10000)
+  _context(t,true)
+  t.stepping = stepping
+  if not ContinueDebugEvent(t.pid,t.tid,0x10002) then return error(7908,"Resume failed ("+GetLastError()+")") end if
+end function
+
+/// @internal
+function returnPC(t,address)
+  data = bytes(8,0)
+  if not ReadProcessMemory(t.job.pid,address,data,8,void) then return 0 end if
+  pc = by.readU64LE(data,0)
+  if typeof(pc) != "int" then return 0 end if
+  return pc-t.slide
+end function
+
+/// @internal
+function close(t)
+  if t.job.code < 0 then
+    child.TerminateProcess(t.job.pid,1)
+    if t.tid != 0 then ContinueDebugEvent(t.pid,t.tid,0x10002) end if
+  end if
+  child.close(t.job)
+end function
+#endif
+
+/// @internal
+function wait(t,state)
+  while true
+    if t.poll == 0 or not t.stepping then
+      session.drain(t.job)
+      if session.read(state.control) == "stop" then return "stop" end if
+    end if
+    t.poll = (t.poll+1)%256
+    event = _wait(t)
+    if event != "wait" then return event end if
+#if TARGET_OS == "linux"
+    if not t.stepping then time.sleep(5) end if
+#endif
+  end while
+end function

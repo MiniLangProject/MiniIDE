@@ -10,8 +10,8 @@ Reachable from entry: **yes**
 
 ## Imports
 
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
-- `std/string_builder.ml` as `sb` → `../release_1_3_17_ml/std/string_builder.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
+- `std/string_builder.ml` as `sb` → `../MiniLangCompilerML/std/string_builder.ml` — external dependency
 
 ## Declarations
 
@@ -29,7 +29,7 @@ Resolve the configured API key without exposing it in logs.
 | `config` | `dynamic` | — | Configuration used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L410)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L422)
 
 <a id="function-function-ai-provider-chat-url-function-chat-url-config-src-ai-provider-ml-767594015"></a>
 ### _chat_url
@@ -45,7 +45,7 @@ Performs the _chat_url operation for the ai provider module.
 | `config` | `dynamic` | — | Configuration used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L339)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L345)
 
 <a id="function-function-ai-provider-close-http-function-close-http-handle-src-ai-provider-ml-1338463361"></a>
 ### _close_http
@@ -61,7 +61,7 @@ Closes http owned by the ai provider module.
 | `handle` | `dynamic` | — | Native or runtime handle used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L426)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L452)
 
 <a id="function-function-ai-provider-config-bool-function-config-bool-config-field-fallback-src-ai-provider-ml-9749655"></a>
 ### _config_bool
@@ -79,7 +79,7 @@ Performs the _config_bool operation for the ai provider module.
 | `fallback` | `dynamic` | — | Value returned when no explicit result is available. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L320)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L326)
 
 <a id="function-function-ai-provider-config-value-function-config-value-config-field-fallback-src-ai-provider-ml-1879287485"></a>
 ### _config_value
@@ -97,7 +97,7 @@ Performs the _config_value operation for the ai provider module.
 | `fallback` | `dynamic` | — | Value returned when no explicit result is available. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L305)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L311)
 
 <a id="function-function-ai-provider-env-value-function-env-value-name-src-ai-provider-ml-2114290784"></a>
 ### _env_value
@@ -113,7 +113,7 @@ Performs the _env_value operation for the ai provider module.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L396)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L402)
 
 <a id="function-function-ai-provider-find-json-close-function-find-json-close-text-open-pos-open-ch-close-ch-src-ai-provider-ml-1787631581"></a>
 ### _find_json_close
@@ -132,7 +132,7 @@ Finds json close used by the ai provider module.
 | `close_ch` | `dynamic` | — | close_ch value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L616)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L644)
 
 <a id="function-function-ai-provider-http-post-json-function-http-post-json-url-api-key-body-allow-insecure-tls-src-ai-provider-ml-1455452804"></a>
 ### _http_post_json
@@ -151,7 +151,7 @@ Performs the _http_post_json operation for the ai provider module.
 | `allow_insecure_tls` | `dynamic` | — | allow_insecure_tls value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L476)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L502)
 
 <a id="function-function-ai-provider-http-status-function-http-status-request-src-ai-provider-ml-1292696670"></a>
 ### _http_status
@@ -167,7 +167,7 @@ Performs the _http_status operation for the ai provider module.
 | `request` | `dynamic` | — | request value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L433)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L459)
 
 <a id="function-function-ai-provider-json-field-array-function-json-field-array-text-field-src-ai-provider-ml-1752461218"></a>
 ### _json_field_array
@@ -184,7 +184,7 @@ Performs the _json_field_array operation for the ai provider module.
 | `field` | `dynamic` | — | field value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L688)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L716)
 
 <a id="function-function-ai-provider-json-field-object-function-json-field-object-text-field-src-ai-provider-ml-2110787194"></a>
 ### _json_field_object
@@ -201,7 +201,7 @@ Performs the _json_field_object operation for the ai provider module.
 | `field` | `dynamic` | — | field value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L667)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L695)
 
 <a id="function-function-ai-provider-json-unescape-char-function-json-unescape-char-escaped-src-ai-provider-ml-2135545564"></a>
 ### _json_unescape_char
@@ -217,7 +217,7 @@ Performs the _json_unescape_char operation for the ai provider module.
 | `escaped` | `dynamic` | — | escaped value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L552)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L580)
 
 <a id="function-function-ai-provider-last-index-of-function-last-index-of-text-ch-before-src-ai-provider-ml-67430620"></a>
 ### _last_index_of
@@ -235,7 +235,7 @@ Return the last index of a character in a string.
 | `before` | `dynamic` | — | before value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L202)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L208)
 
 <a id="function-function-ai-provider-parse-json-string-at-function-parse-json-string-at-text-quote-pos-src-ai-provider-ml-619859293"></a>
 ### _parse_json_string_at
@@ -252,7 +252,7 @@ Parses json string at for the ai provider workflow.
 | `quote_pos` | `dynamic` | — | quote_pos value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L567)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L595)
 
 <a id="function-function-ai-provider-parse-url-function-parse-url-url-src-ai-provider-ml-919201054"></a>
 ### _parse_url
@@ -268,7 +268,7 @@ Parses url for the ai provider workflow.
 | `url` | `dynamic` | — | url value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L349)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L355)
 
 <a id="function-function-ai-provider-read-response-body-function-read-response-body-request-src-ai-provider-ml-816382882"></a>
 ### _read_response_body
@@ -284,7 +284,7 @@ Reads response body for the ai provider workflow.
 | `request` | `dynamic` | — | request value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L444)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L470)
 
 <a id="function-function-ai-provider-request-body-function-request-body-model-config-prompt-context-transcript-tool-results-include-tools-src-ai-provider-ml-656593570"></a>
 ### _request_body
@@ -306,7 +306,7 @@ Performs the _request_body operation for the ai provider module.
 | `include_tools` | `dynamic` | — | include_tools value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L280)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L286)
 
 <a id="function-function-ai-provider-rstrip-slashes-function-rstrip-slashes-text-src-ai-provider-ml-1115769106"></a>
 ### _rstrip_slashes
@@ -322,7 +322,7 @@ Performs the _rstrip_slashes operation for the ai provider module.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L329)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L335)
 
 <a id="function-function-ai-provider-short-text-function-short-text-text-limit-src-ai-provider-ml-1484199947"></a>
 ### _short_text
@@ -339,7 +339,7 @@ Performs the _short_text operation for the ai provider module.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L752)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L780)
 
 <a id="function-function-ai-provider-skip-json-ws-function-skip-json-ws-text-pos-src-ai-provider-ml-428885972"></a>
 ### _skip_json_ws
@@ -356,7 +356,7 @@ Performs the _skip_json_ws operation for the ai provider module.
 | `pos` | `dynamic` | — | pos value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L603)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L631)
 
 <a id="function-function-ai-provider-system-prompt-function-system-prompt-config-src-ai-provider-ml-1332759105"></a>
 ### _system_prompt
@@ -372,7 +372,7 @@ Performs the _system_prompt operation for the ai provider module.
 | `config` | `dynamic` | — | Configuration used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L236)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L242)
 
 <a id="function-function-ai-provider-tool-schema-json-function-tool-schema-json-config-src-ai-provider-ml-634524397"></a>
 ### _tool_schema_json
@@ -388,7 +388,7 @@ Performs the _tool_schema_json operation for the ai provider module.
 | `config` | `dynamic` | — | Configuration used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L252)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L258)
 
 <a id="function-function-ai-provider-u32le4-function-u32le4-buf-src-ai-provider-ml-398858038"></a>
 ### _u32le4
@@ -404,7 +404,7 @@ Read an unsigned 32-bit value from a little-endian byte buffer.
 | `buf` | `dynamic` | — | buf value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L193)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L199)
 
 <a id="function-function-ai-provider-write-tools-enabled-function-write-tools-enabled-config-src-ai-provider-ml-1929684389"></a>
 ### _write_tools_enabled
@@ -420,7 +420,7 @@ Writes tools enabled for the ai provider workflow.
 | `config` | `dynamic` | — | Configuration used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L227)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L233)
 
 <a id="function-function-ai-provider-write-u32-function-write-u32-buf-off-value-src-ai-provider-ml-880223884"></a>
 ### _write_u32
@@ -438,7 +438,7 @@ Writes an unsigned 32-bit value into an HTTP provider buffer.
 | `value` | `dynamic` | — | Value consumed or transformed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L183)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L189)
 
 <a id="function-function-ai-provider-chat-completion-function-chat-completion-project-root-config-prompt-context-transcript-tool-results-include-tools-src-ai-provider-ml-1888544053"></a>
 ### chat_completion
@@ -460,7 +460,7 @@ Send one OpenAI-compatible chat-completions request through native WinHTTP.
 | `include_tools` | `dynamic` | — | include_tools value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L767)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L795)
 
 <a id="extern_function-extern-function-ai-provider-getenvironmentvariablew-extern-function-getenvironmentvariablew-name-as-wstr-buffer-as-buffer-size-as-u32-from-kernel32-dll-symbol-getenvironmentvariablew-returns-u32-src-ai-provider-ml-343960555"></a>
 ### GetEnvironmentVariableW
@@ -480,7 +480,7 @@ Invokes the native GetEnvironmentVariableW entry point used by the ai provider m
 
 **Returns:** Native u32 result produced by the call.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L101)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L106)
 
 <a id="extern_function-extern-function-ai-provider-getlasterror-extern-function-getlasterror-from-kernel32-dll-returns-u32-src-ai-provider-ml-1173709987"></a>
 ### GetLastError
@@ -494,7 +494,7 @@ Invokes the native GetLastError entry point used by the ai provider module.
 
 **Returns:** Native u32 result produced by the call.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L104)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L109)
 
 - [ai.provider.HttpResult](Type-ai-provider-httpresult-567148605.md) — struct
 - [ai.provider.HttpUrl](Type-ai-provider-httpurl-1648467133.md) — struct
@@ -512,7 +512,7 @@ Escape text for a JSON string literal.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L215)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L221)
 
 <a id="function-function-ai-provider-json-field-string-function-json-field-string-text-field-src-ai-provider-ml-1893797196"></a>
 ### json_field_string
@@ -529,7 +529,7 @@ Performs the json_field_string operation for the ai provider module.
 | `field` | `dynamic` | — | field value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L650)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L678)
 
 <a id="function-function-ai-provider-parse-chat-content-function-parse-chat-content-response-src-ai-provider-ml-1621574084"></a>
 ### parse_chat_content
@@ -545,7 +545,7 @@ Parses chat content for the ai provider workflow.
 | `response` | `dynamic` | — | response value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L732)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L760)
 
 <a id="function-function-ai-provider-parse-tool-calls-function-parse-tool-calls-response-src-ai-provider-ml-2110867488"></a>
 ### parse_tool_calls
@@ -561,7 +561,7 @@ Parses tool calls for the ai provider workflow.
 | `response` | `dynamic` | — | response value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L708)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L736)
 
 - [ai.provider.ProviderResult](Type-ai-provider-providerresult-962181424.md) — struct
 <a id="constant-constant-ai-provider-security-flag-ignore-cert-cn-invalid-const-security-flag-ignore-cert-cn-invalid-4096-src-ai-provider-ml-1061786811"></a>
@@ -574,7 +574,7 @@ const SECURITY_FLAG_IGNORE_CERT_CN_INVALID = 4096
 Defines the security flag ignore cert cn invalid constant used by the ai provider module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L121)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L127)
 
 <a id="constant-constant-ai-provider-security-flag-ignore-cert-date-invalid-const-security-flag-ignore-cert-date-invalid-8192-src-ai-provider-ml-1582389284"></a>
 ### SECURITY_FLAG_IGNORE_CERT_DATE_INVALID
@@ -586,7 +586,7 @@ const SECURITY_FLAG_IGNORE_CERT_DATE_INVALID = 8192
 Defines the security flag ignore cert date invalid constant used by the ai provider module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L123)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L129)
 
 <a id="constant-constant-ai-provider-security-flag-ignore-cert-wrong-usage-const-security-flag-ignore-cert-wrong-usage-512-src-ai-provider-ml-459057222"></a>
 ### SECURITY_FLAG_IGNORE_CERT_WRONG_USAGE
@@ -598,7 +598,7 @@ const SECURITY_FLAG_IGNORE_CERT_WRONG_USAGE = 512
 Defines the security flag ignore cert wrong usage constant used by the ai provider module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L119)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L125)
 
 <a id="constant-constant-ai-provider-security-flag-ignore-unknown-ca-const-security-flag-ignore-unknown-ca-256-src-ai-provider-ml-1522937005"></a>
 ### SECURITY_FLAG_IGNORE_UNKNOWN_CA
@@ -610,7 +610,7 @@ const SECURITY_FLAG_IGNORE_UNKNOWN_CA = 256
 Defines the security flag ignore unknown ca constant used by the ai provider module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L117)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L123)
 
 - [ai.provider.ToolCall](Type-ai-provider-toolcall-1373709394.md) — struct
 <a id="constant-constant-ai-provider-winhttp-access-type-default-proxy-const-winhttp-access-type-default-proxy-0-src-ai-provider-ml-817384030"></a>
@@ -623,7 +623,7 @@ const WINHTTP_ACCESS_TYPE_DEFAULT_PROXY = 0
 Defines the winhttp access type default proxy constant used by the ai provider module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L107)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L113)
 
 <a id="constant-constant-ai-provider-winhttp-flag-secure-const-winhttp-flag-secure-8388608-src-ai-provider-ml-192516297"></a>
 ### WINHTTP_FLAG_SECURE
@@ -635,7 +635,7 @@ const WINHTTP_FLAG_SECURE = 8388608
 Defines the winhttp flag secure constant used by the ai provider module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L109)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L115)
 
 <a id="constant-constant-ai-provider-winhttp-option-security-flags-const-winhttp-option-security-flags-31-src-ai-provider-ml-425840114"></a>
 ### WINHTTP_OPTION_SECURITY_FLAGS
@@ -647,7 +647,7 @@ const WINHTTP_OPTION_SECURITY_FLAGS = 31
 Defines the winhttp option security flags constant used by the ai provider module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L111)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L117)
 
 <a id="constant-constant-ai-provider-winhttp-query-flag-number-const-winhttp-query-flag-number-536870912-src-ai-provider-ml-387339447"></a>
 ### WINHTTP_QUERY_FLAG_NUMBER
@@ -659,7 +659,7 @@ const WINHTTP_QUERY_FLAG_NUMBER = 536870912
 Defines the winhttp query flag number constant used by the ai provider module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L115)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L121)
 
 <a id="constant-constant-ai-provider-winhttp-query-status-code-const-winhttp-query-status-code-19-src-ai-provider-ml-1987788892"></a>
 ### WINHTTP_QUERY_STATUS_CODE
@@ -671,7 +671,7 @@ const WINHTTP_QUERY_STATUS_CODE = 19
 Defines the winhttp query status code constant used by the ai provider module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L113)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L119)
 
 <a id="extern_function-extern-function-ai-provider-winhttpclosehandle-extern-function-winhttpclosehandle-handle-as-ptr-from-winhttp-dll-returns-bool-src-ai-provider-ml-1510859011"></a>
 ### WinHttpCloseHandle
@@ -689,7 +689,7 @@ Invokes the native WinHttpCloseHandle entry point used by the ai provider module
 
 **Returns:** Native bool result produced by the call.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L95)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L100)
 
 <a id="extern_function-extern-function-ai-provider-winhttpconnect-extern-function-winhttpconnect-session-as-ptr-servername-as-wstr-serverport-as-int-reserved-as-u32-from-winhttp-dll-returns-ptr-src-ai-provider-ml-737991244"></a>
 ### WinHttpConnect
@@ -710,7 +710,7 @@ Invokes the native WinHttpConnect entry point used by the ai provider module.
 
 **Returns:** Native ptr result produced by the call.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L38)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L43)
 
 <a id="extern_function-extern-function-ai-provider-winhttpopen-extern-function-winhttpopen-agent-as-wstr-accesstype-as-int-proxyname-as-ptr-proxybypass-as-ptr-flags-as-u32-from-winhttp-dll-returns-ptr-src-ai-provider-ml-543643643"></a>
 ### WinHttpOpen
@@ -732,7 +732,7 @@ Invokes the native WinHttpOpen entry point used by the ai provider module.
 
 **Returns:** Native ptr result produced by the call.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L31)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L36)
 
 <a id="extern_function-extern-function-ai-provider-winhttpopenrequest-extern-function-winhttpopenrequest-connect-as-ptr-verb-as-wstr-objectname-as-wstr-version-as-ptr-referrer-as-ptr-accepttypes-as-ptr-flags-as-u32-from-winhttp-dll-returns-ptr-src-ai-provider-ml-1685871717"></a>
 ### WinHttpOpenRequest
@@ -756,7 +756,7 @@ Invokes the native WinHttpOpenRequest entry point used by the ai provider module
 
 **Returns:** Native ptr result produced by the call.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L48)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L53)
 
 <a id="extern_function-extern-function-ai-provider-winhttpquerydataavailable-extern-function-winhttpquerydataavailable-request-as-ptr-bytesavailable-as-bytes-from-winhttp-dll-returns-bool-src-ai-provider-ml-290385349"></a>
 ### WinHttpQueryDataAvailable
@@ -775,7 +775,7 @@ Invokes the native WinHttpQueryDataAvailable entry point used by the ai provider
 
 **Returns:** Native bool result produced by the call.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L84)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L89)
 
 <a id="extern_function-extern-function-ai-provider-winhttpqueryheaders-extern-function-winhttpqueryheaders-request-as-ptr-infolevel-as-u32-name-as-ptr-buffer-as-bytes-bufferlength-as-bytes-index-as-ptr-from-winhttp-dll-returns-bool-src-ai-provider-ml-365464287"></a>
 ### WinHttpQueryHeaders
@@ -798,7 +798,7 @@ Invokes the native WinHttpQueryHeaders entry point used by the ai provider modul
 
 **Returns:** Native bool result produced by the call.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L79)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L84)
 
 <a id="extern_function-extern-function-ai-provider-winhttpreaddata-extern-function-winhttpreaddata-request-as-ptr-buffer-as-bytes-bytestoread-as-u32-bytesread-as-bytes-from-winhttp-dll-returns-bool-src-ai-provider-ml-1479587127"></a>
 ### WinHttpReadData
@@ -819,7 +819,7 @@ Invokes the native WinHttpReadData entry point used by the ai provider module.
 
 **Returns:** Native bool result produced by the call.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L91)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L96)
 
 <a id="extern_function-extern-function-ai-provider-winhttpreceiveresponse-extern-function-winhttpreceiveresponse-request-as-ptr-reserved-as-ptr-from-winhttp-dll-returns-bool-src-ai-provider-ml-725102286"></a>
 ### WinHttpReceiveResponse
@@ -838,7 +838,7 @@ Invokes the native WinHttpReceiveResponse entry point used by the ai provider mo
 
 **Returns:** Native bool result produced by the call.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L63)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L68)
 
 <a id="extern_function-extern-function-ai-provider-winhttpsendrequest-extern-function-winhttpsendrequest-request-as-ptr-headers-as-wstr-headerslength-as-u32-optional-as-bytes-optionallength-as-u32-totallength-as-u32-context-as-ptr-from-winhttp-dll-returns-bool-src-ai-provider-ml-73140904"></a>
 ### WinHttpSendRequest
@@ -862,7 +862,7 @@ Invokes the native WinHttpSendRequest entry point used by the ai provider module
 
 **Returns:** Native bool result produced by the call.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L58)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L63)
 
 <a id="extern_function-extern-function-ai-provider-winhttpsetoption-extern-function-winhttpsetoption-handle-as-ptr-option-as-u32-buffer-as-bytes-bufferlength-as-u32-from-winhttp-dll-returns-bool-src-ai-provider-ml-1404857025"></a>
 ### WinHttpSetOption
@@ -883,4 +883,4 @@ Invokes the native WinHttpSetOption entry point used by the ai provider module.
 
 **Returns:** Native bool result produced by the call.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L70)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L75)

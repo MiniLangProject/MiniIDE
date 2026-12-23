@@ -12,7 +12,7 @@ struct MarkdownLineStyle
 Represents the markdown line style data used by the ui markdown module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L37)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L41)
 
 ## Members
 
@@ -26,7 +26,7 @@ end_pos
 Stores the end pos value associated with markdown line style.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L41)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L45)
 
 <a id="field-field-ui-markdown-markdownlinestyle-kind-kind-src-ui-markdown-ml-243892834"></a>
 ### kind
@@ -38,7 +38,7 @@ kind
 Stores the kind value associated with markdown line style.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L43)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L47)
 
 <a id="field-field-ui-markdown-markdownlinestyle-start-pos-start-pos-src-ui-markdown-ml-300718578"></a>
 ### start_pos
@@ -50,4 +50,4 @@ start_pos
 Stores the start pos value associated with markdown line style.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L39)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L43)

@@ -12,7 +12,7 @@ struct MarkdownDocument
 Represents the markdown document data used by the ui markdown module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L65)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L69)
 
 ## Members
 
@@ -26,7 +26,7 @@ anchors
 Stores the anchors value associated with markdown document.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L75)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L79)
 
 <a id="field-field-ui-markdown-markdowndocument-line-styles-line-styles-src-ui-markdown-ml-1801048298"></a>
 ### line_styles
@@ -38,7 +38,7 @@ line_styles
 Stores the line styles value associated with markdown document.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L71)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L75)
 
 <a id="field-field-ui-markdown-markdowndocument-links-links-src-ui-markdown-ml-347625542"></a>
 ### links
@@ -50,7 +50,7 @@ links
 Stores the links value associated with markdown document.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L73)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L77)
 
 <a id="field-field-ui-markdown-markdowndocument-spans-spans-src-ui-markdown-ml-1106529206"></a>
 ### spans
@@ -62,7 +62,7 @@ spans
 Stores the spans value associated with markdown document.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L69)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L73)
 
 <a id="field-field-ui-markdown-markdowndocument-text-text-src-ui-markdown-ml-215368400"></a>
 ### text
@@ -74,4 +74,4 @@ text
 Stores the text value associated with markdown document.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L67)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L71)

@@ -13,8 +13,10 @@ Reachable from entry: **yes**
 - `lang/index.ml` as `lang_index` → [src/lang/index.ml](File-src-lang-index-ml-680000828.md)
 - `lang/symbols.ml` as `symbols` → [src/lang/symbols.ml](File-src-lang-symbols-ml-2023047483.md)
 - `lang/syntax.ml` as `syntax` → [src/lang/syntax.ml](File-src-lang-syntax-ml-2103667443.md)
-- `std/fs.ml` as `fs` → `../release_1_3_17_ml/std/fs.ml` — external dependency
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
+- `project/project.ml` as `project_model` → [src/project/project.ml](File-src-project-project-ml-1533851532.md)
+- `project/sdk.ml` as `sdk` → [src/project/sdk.ml](File-src-project-sdk-ml-1751756627.md)
+- `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
 
 ## Declarations
 
@@ -39,7 +41,7 @@ Add a completion item.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L474)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L476)
 
 <a id="function-function-lang-service-add-duplicate-declaration-inspections-function-add-duplicate-declaration-inspections-snapshot-items-idx-limit-src-lang-service-ml-1560060041"></a>
 ### _add_duplicate_declaration_inspections
@@ -58,7 +60,7 @@ Add duplicate-declaration inspection findings.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1498)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1510)
 
 <a id="function-function-lang-service-add-test-item-function-add-test-item-items-name-kind-file-line-status-src-lang-service-ml-1733148742"></a>
 ### _add_test_item
@@ -79,7 +81,7 @@ Add a test item once.
 | `status` | `dynamic` | — | status value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1003)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1014)
 
 <a id="function-function-lang-service-compact-query-text-function-compact-query-text-value-src-lang-service-ml-637474462"></a>
 ### _compact_query_text
@@ -95,7 +97,7 @@ Return compact lower-case text for fuzzy matching.
 | `value` | `dynamic` | — | Value consumed or transformed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L424)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L426)
 
 <a id="function-function-lang-service-declaration-col-function-declaration-col-raw-name-src-lang-service-ml-899524804"></a>
 ### _declaration_col
@@ -112,7 +114,7 @@ Return a 1-based column for a declaration name.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L303)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L305)
 
 <a id="function-function-lang-service-declarations-for-file-function-declarations-for-file-snapshot-file-src-lang-service-ml-294379681"></a>
 ### _declarations_for_file
@@ -129,7 +131,7 @@ Return declaration-like symbols from a source file for inspections.
 | `file` | `dynamic` | — | file value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1420)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1432)
 
 <a id="function-function-lang-service-file-stem-function-file-stem-path-src-lang-service-ml-1136808830"></a>
 ### _file_stem
@@ -145,7 +147,7 @@ Return a lower-case file stem without extension.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L960)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L971)
 
 <a id="function-function-lang-service-find-word-function-find-word-line-word-start-src-lang-service-ml-1095589145"></a>
 ### _find_word
@@ -163,7 +165,7 @@ Find the next whole-word occurrence in a line.
 | `start` | `dynamic` | — | start value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L314)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L316)
 
 <a id="function-function-lang-service-has-completion-function-has-completion-items-label-src-lang-service-ml-516389585"></a>
 ### _has_completion
@@ -180,7 +182,7 @@ Return true when the completion item already exists.
 | `label` | `dynamic` | — | label value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L403)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L405)
 
 <a id="function-function-lang-service-has-declaration-name-function-has-declaration-name-items-name-src-lang-service-ml-1881915494"></a>
 ### _has_declaration_name
@@ -197,7 +199,7 @@ Return true when a declaration name has already been seen.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1483)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1495)
 
 <a id="function-function-lang-service-has-test-item-function-has-test-item-items-name-file-line-src-lang-service-ml-1709362210"></a>
 ### _has_test_item
@@ -216,7 +218,7 @@ Return true when a test item is already present.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L986)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L997)
 
 <a id="function-function-lang-service-has-text-function-has-text-items-value-src-lang-service-ml-1972179086"></a>
 ### _has_text
@@ -233,7 +235,7 @@ Return true when a string array contains a value.
 | `value` | `dynamic` | — | Value consumed or transformed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L773)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L785)
 
 <a id="function-function-lang-service-import-alias-used-function-import-alias-used-snapshot-file-alias-import-line-src-lang-service-ml-1228047089"></a>
 ### _import_alias_used
@@ -252,7 +254,7 @@ Return true when an import alias is used outside import declarations.
 | `import_line` | `dynamic` | — | import_line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1400)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1412)
 
 <a id="function-function-lang-service-is-abs-path-function-is-abs-path-path-src-lang-service-ml-518013358"></a>
 ### _is_abs_path
@@ -268,7 +270,7 @@ Return true when the path is absolute on Windows.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L939)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L952)
 
 <a id="function-function-lang-service-is-identifier-char-function-is-identifier-char-ch-src-lang-service-ml-1357713454"></a>
 ### _is_identifier_char
@@ -284,7 +286,7 @@ Return true when a character can continue a simple identifier.
 | `ch` | `dynamic` | — | ch value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L253)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L255)
 
 <a id="function-function-lang-service-is-identifier-start-function-is-identifier-start-ch-src-lang-service-ml-602087278"></a>
 ### _is_identifier_start
@@ -300,7 +302,7 @@ Return true when a character can start a simple identifier.
 | `ch` | `dynamic` | — | ch value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L242)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L244)
 
 <a id="function-function-lang-service-is-known-type-function-is-known-type-idx-name-src-lang-service-ml-1633181739"></a>
 ### _is_known_type
@@ -317,7 +319,7 @@ Return true when the project index declares the requested struct or class.
 | `name` | `dynamic` | — | Candidate type name. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L514)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L517)
 
 <a id="function-function-lang-service-is-query-subsequence-function-is-query-subsequence-haystack-needle-src-lang-service-ml-504485640"></a>
 ### _is_query_subsequence
@@ -334,7 +336,7 @@ Return true when needle appears as an ordered compact subsequence.
 | `needle` | `dynamic` | — | needle value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L437)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L439)
 
 <a id="function-function-lang-service-is-simple-identifier-function-is-simple-identifier-name-src-lang-service-ml-1014522174"></a>
 ### _is_simple_identifier
@@ -350,7 +352,7 @@ Return true when the requested rename target is a simple MiniLang identifier.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L263)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L265)
 
 <a id="function-function-lang-service-is-test-path-function-is-test-path-path-src-lang-service-ml-656582606"></a>
 ### _is_test_path
@@ -366,7 +368,7 @@ Return true when a file path should be treated as test-related.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1013)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1024)
 
 <a id="function-function-lang-service-is-test-symbol-function-is-test-symbol-name-src-lang-service-ml-26249496"></a>
 ### _is_test_symbol
@@ -382,7 +384,7 @@ Return true when a symbol name looks like a test.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1021)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1033)
 
 <a id="function-function-lang-service-is-word-char-function-is-word-char-ch-src-lang-service-ml-246911452"></a>
 ### _is_word_char
@@ -398,7 +400,7 @@ Return true when a character belongs to an identifier-like word.
 | `ch` | `dynamic` | — | ch value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L231)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L233)
 
 <a id="function-function-lang-service-join-path-function-join-path-root-path-src-lang-service-ml-939156386"></a>
 ### _join_path
@@ -415,7 +417,7 @@ Join a project root and relative path.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L949)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L962)
 
 <a id="function-function-lang-service-line-uses-import-alias-function-line-uses-import-alias-line-alias-src-lang-service-ml-1408189035"></a>
 ### _line_uses_import_alias
@@ -432,7 +434,7 @@ Return true when an import alias is used in a source line.
 | `alias` | `dynamic` | — | alias value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1377)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1389)
 
 <a id="function-function-lang-service-matches-prefix-function-matches-prefix-label-prefix-src-lang-service-ml-1614186871"></a>
 ### _matches_prefix
@@ -449,7 +451,7 @@ Return true when a label matches the requested prefix.
 | `prefix` | `dynamic` | — | prefix value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L416)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L418)
 
 <a id="function-function-lang-service-query-score-function-query-score-label-query-src-lang-service-ml-238113337"></a>
 ### _query_score
@@ -466,7 +468,7 @@ Return a match score for ranked project navigation.
 | `query` | `dynamic` | — | query value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L453)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L455)
 
 <a id="function-function-lang-service-receiver-type-function-receiver-type-idx-source-cursor-receiver-src-lang-service-ml-1219934668"></a>
 ### _receiver_type
@@ -485,7 +487,7 @@ Infer the receiver type from a class scope or a preceding typed declaration.
 | `receiver` | `dynamic` | — | Identifier before the completion dot. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L529)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L532)
 
 <a id="function-function-lang-service-rename-declaration-count-function-rename-declaration-count-snapshot-word-src-lang-service-ml-1757065963"></a>
 ### _rename_declaration_count
@@ -502,7 +504,7 @@ Count unambiguous project declarations eligible for a lexical rename.
 | `word` | `dynamic` | — | Simple declaration name. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1175)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1187)
 
 <a id="function-function-lang-service-rename-references-function-rename-references-snapshot-word-limit-src-lang-service-ml-1600009994"></a>
 ### _rename_references
@@ -520,7 +522,7 @@ Find exact identifier tokens, excluding strings and both comment forms.
 | `limit` | `dynamic` | — | Maximum references. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1194)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1206)
 
 <a id="function-function-lang-service-replace-segments-function-replace-segments-line-word-new-name-in-block-src-lang-service-ml-2126631790"></a>
 ### _replace_segments
@@ -539,7 +541,7 @@ Replace exact identifier segments on one line while carrying block-comment state
 | `in_block` | `dynamic` | — | Whether the preceding line opened a block comment. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1263)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1275)
 
 <a id="function-function-lang-service-replace-word-in-line-function-replace-word-in-line-line-word-new-name-src-lang-service-ml-1522200639"></a>
 ### _replace_word_in_line
@@ -557,7 +559,7 @@ Return a line with whole-word replacements outside line comments.
 | `new_name` | `dynamic` | — | new_name value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1253)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1265)
 
 <a id="function-function-lang-service-replace-word-in-text-function-replace-word-in-text-text-word-new-name-src-lang-service-ml-1301223170"></a>
 ### _replace_word_in_text
@@ -575,7 +577,7 @@ Return a source text with whole-word replacements outside line comments.
 | `new_name` | `dynamic` | — | new_name value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1287)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1299)
 
 <a id="function-function-lang-service-source-text-function-source-text-snapshot-path-src-lang-service-ml-194782002"></a>
 ### _source_text
@@ -592,7 +594,7 @@ Return an open buffer when present, otherwise the saved file.
 | `path` | `dynamic` | — | Source path. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L389)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L391)
 
 <a id="function-function-lang-service-strip-line-comment-function-strip-line-comment-line-src-lang-service-ml-1269545373"></a>
 ### _strip_line_comment
@@ -608,7 +610,7 @@ Strip a simple line comment before lexical searches.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L275)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L277)
 
 <a id="function-function-lang-service-take-word-function-take-word-text-start-src-lang-service-ml-1622021372"></a>
 ### _take_word
@@ -625,7 +627,7 @@ Read an identifier-like word at the requested position.
 | `start` | `dynamic` | — | start value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L285)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L287)
 
 <a id="function-function-lang-service-analyze-project-function-analyze-project-project-src-lang-service-ml-414889232"></a>
 ### analyze_project
@@ -641,7 +643,7 @@ Analyze a project and return the reusable language snapshot.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L332)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L334)
 
 <a id="function-function-lang-service-analyze-project-with-open-files-function-analyze-project-with-open-files-project-open-files-open-texts-src-lang-service-ml-2043420941"></a>
 ### analyze_project_with_open_files
@@ -659,7 +661,7 @@ Overlay open editor buffers on the project index for navigation and diagnostics.
 | `open_texts` | `dynamic` | — | Matching unsaved editor contents. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L340)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L342)
 
 <a id="function-function-lang-service-apply-rename-function-apply-rename-snapshot-word-new-name-limit-src-lang-service-ml-1667513802"></a>
 ### apply_rename
@@ -678,7 +680,7 @@ Apply a project-wide symbol rename to source files.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1310)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1322)
 
 <a id="function-function-lang-service-call-hierarchy-items-function-call-hierarchy-items-snapshot-word-limit-src-lang-service-ml-1305248162"></a>
 ### call_hierarchy_items
@@ -696,7 +698,7 @@ Return a simple call hierarchy for a symbol-like word.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1357)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1369)
 
 - [lang.service.CallHierarchyItem](Type-lang-service-callhierarchyitem-1476597962.md) — struct
 <a id="function-function-lang-service-code-inspection-items-function-code-inspection-items-snapshot-limit-src-lang-service-ml-1960242908"></a>
@@ -714,13 +716,13 @@ Return lightweight code-inspection findings.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1528)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1540)
 
-<a id="function-function-lang-service-completion-items-function-completion-items-snapshot-prefix-limit-src-lang-service-ml-369293454"></a>
+<a id="function-function-lang-service-completion-items-function-completion-items-snapshot-prefix-limit-modern-false-src-lang-service-ml-1234540395"></a>
 ### completion_items
 
 ```ml
-function completion_items(snapshot, prefix, limit)
+function completion_items(snapshot, prefix, limit, modern = false)
 ```
 
 Return rich completion items from a snapshot.
@@ -730,15 +732,16 @@ Return rich completion items from a snapshot.
 | `snapshot` | `dynamic` | — | snapshot value consumed by this operation. |
 | `prefix` | `dynamic` | — | prefix value consumed by this operation. |
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
+| `modern` | `dynamic` | <code>false</code> | Use the .ml2 dialect when true. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L485)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L488)
 
-<a id="function-function-lang-service-completion-items-for-source-function-completion-items-for-source-snapshot-prefix-source-cursor-limit-src-lang-service-ml-466100991"></a>
+<a id="function-function-lang-service-completion-items-for-source-function-completion-items-for-source-snapshot-prefix-source-cursor-limit-modern-false-src-lang-service-ml-467973246"></a>
 ### completion_items_for_source
 
 ```ml
-function completion_items_for_source(snapshot, prefix, source, cursor, limit)
+function completion_items_for_source(snapshot, prefix, source, cursor, limit, modern = false)
 ```
 
 Complete members of this, a typed variable, or a named project type.
@@ -750,9 +753,10 @@ Complete members of this, a typed variable, or a named project type.
 | `source` | `dynamic` | — | Current unsaved editor source. |
 | `cursor` | `dynamic` | — | Cursor offset in source. |
 | `limit` | `dynamic` | — | Maximum suggestions. |
+| `modern` | `dynamic` | <code>false</code> | Use the .ml2 dialect when true. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L570)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L582)
 
 <a id="function-function-lang-service-completion-labels-function-completion-labels-snapshot-prefix-limit-src-lang-service-ml-1358015706"></a>
 ### completion_labels
@@ -770,7 +774,7 @@ Return labels for the existing MiniIDE completion popup.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L629)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L641)
 
 - [lang.service.CompletionItem](Type-lang-service-completionitem-1503625119.md) — struct
 - [lang.service.DeclarationItem](Type-lang-service-declarationitem-521717985.md) — struct
@@ -789,7 +793,7 @@ Return project-analysis diagnostics.
 | `snapshot` | `dynamic` | — | snapshot value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L785)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L797)
 
 <a id="function-function-lang-service-file-items-function-file-items-snapshot-query-limit-src-lang-service-ml-1707250374"></a>
 ### file_items
@@ -807,7 +811,7 @@ Return project files from a snapshot.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L706)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L718)
 
 - [lang.service.FileItem](Type-lang-service-fileitem-2098269971.md) — struct
 <a id="function-function-lang-service-import-items-function-import-items-snapshot-query-limit-src-lang-service-ml-1960700654"></a>
@@ -826,7 +830,7 @@ Return project import edges from a snapshot.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L748)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L760)
 
 - [lang.service.ImportItem](Type-lang-service-importitem-1346914432.md) — struct
 - [lang.service.InspectionItem](Type-lang-service-inspectionitem-1693763663.md) — struct
@@ -848,7 +852,7 @@ Return lexical references for a symbol-like word.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1141)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1153)
 
 <a id="function-function-lang-service-related-test-file-function-related-test-file-snapshot-current-file-src-lang-service-ml-1176049633"></a>
 ### related_test_file
@@ -865,7 +869,7 @@ Return the first related test file for the requested source file.
 | `current_file` | `dynamic` | — | current_file value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1121)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1133)
 
 <a id="function-function-lang-service-related-test-items-function-related-test-items-snapshot-current-file-limit-src-lang-service-ml-1790392626"></a>
 ### related_test_items
@@ -883,7 +887,7 @@ Return tests related to the requested source file through imports.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1065)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1077)
 
 <a id="function-function-lang-service-rename-preview-items-function-rename-preview-items-snapshot-word-new-name-limit-src-lang-service-ml-23981446"></a>
 ### rename_preview_items
@@ -902,7 +906,7 @@ Return the references that would be affected by a symbol rename.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1230)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1242)
 
 - [lang.service.RenameApplyResult](Type-lang-service-renameapplyresult-1491867121.md) — struct
 - [lang.service.RenamePreviewItem](Type-lang-service-renamepreviewitem-1013352911.md) — struct
@@ -923,7 +927,7 @@ Resolve an instance member at the cursor to its indexed type member.
 | `cursor` | `dynamic` | — | Cursor offset in source. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L605)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L617)
 
 <a id="function-function-lang-service-symbol-info-function-symbol-info-snapshot-name-src-lang-service-ml-316283600"></a>
 ### symbol_info
@@ -940,7 +944,7 @@ Return symbol details for an exact symbol name.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L682)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L694)
 
 <a id="function-function-lang-service-symbol-items-function-symbol-items-snapshot-prefix-limit-src-lang-service-ml-1439355102"></a>
 ### symbol_items
@@ -958,7 +962,7 @@ Return project symbols from a snapshot.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L644)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L656)
 
 - [lang.service.SymbolInfoItem](Type-lang-service-symbolinfoitem-1516726409.md) — struct
 - [lang.service.SymbolItem](Type-lang-service-symbolitem-1078798049.md) — struct
@@ -977,7 +981,7 @@ Return test entry and test-like functions for a project snapshot.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1030)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L1042)
 
 - [lang.service.TestItem](Type-lang-service-testitem-446816593.md) — struct
 <a id="function-function-lang-service-todo-items-function-todo-items-snapshot-limit-src-lang-service-ml-237141062"></a>
@@ -995,7 +999,7 @@ Return TODO and FIXME comments across indexed source files.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L907)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L920)
 
 - [lang.service.TodoItem](Type-lang-service-todoitem-546419969.md) — struct
 <a id="function-function-lang-service-workspace-health-lines-function-workspace-health-lines-snapshot-src-lang-service-ml-1077255643"></a>
@@ -1012,4 +1016,4 @@ Return compact workspace-health lines for dashboards and status panels.
 | `snapshot` | `dynamic` | — | snapshot value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L848)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L861)

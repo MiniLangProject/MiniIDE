@@ -11,7 +11,7 @@ export GDK_BACKEND=x11 NO_AT_BRIDGE=1 G_DEBUG=fatal-criticals
 root=$(mktemp -d)
 export MINIIDE_STATE_DIR="$root/state"
 printf 'name=Inspector\nentry=main.ml2\noutput=build/d.exe\n' > "$root/Test.mlproj"
-printf 'compiler=%s/mlc_win64.py\n' "$(realpath "${MINILANG_ROOT:-../MiniLangCompilerPy}")" > "$root/.miniide.cfg"
+printf 'compiler=%s/build/mlc_linux_x64\n' "$(realpath "${MINILANG_ROOT:-../MiniLangCompilerML}")" > "$root/.miniide.cfg"
 cat > "$root/main.ml2" <<'ML'
 int main(dynamic args) {
     dynamic items = [10, 20];

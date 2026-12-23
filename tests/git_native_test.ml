@@ -7,11 +7,21 @@ import "../src/git/status.ml" as status_api
 import "../src/git/diff.ml" as diff_api
 import "../src/git/history.ml" as history_api
 
+import "./git_workbench_fixture.ml" as fixture
+import "../src/git/objects.ml" as objects
+
 function main(args)
   if len(args) < 2 then return 2 end if
+  if args[1] == "init" then fixture.create(args[0]); return 0 end if
   repo = repo_api.open(args[0])
   if typeof(repo) != "struct" then print "repository: " + repo.message; return 1 end if
   operation = args[1]
+  if operation == "cat" and len(args) == 3 then
+    entry = status_api.findTree(status_api.headEntries(repo),args[2])
+    if entry is void then return 1 end if
+    print decode(objects.read(repo,entry.oid).data,"utf-8")
+    return 0
+  end if
   if operation == "stage" then
     if len(args) < 3 then return 2 end if
     oid = index_api.stage(repo, args[2])

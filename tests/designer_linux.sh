@@ -9,7 +9,36 @@ cd "$(dirname "$0")/.."
 bin=${MINIIDE_OUT:-"$PWD/build/linux"}
 exe=${MINIIDE_DESIGNER_EXE:-"$bin/miniide"}
 temp=$(mktemp -d)
+trap 'rm -rf -- "$temp"' EXIT
 export GDK_BACKEND=x11 NO_AT_BRIDGE=1 G_DEBUG=fatal-criticals MINIIDE_STATE_DIR="$temp/state"
+# Verify the saved document with the same JSON implementation as the designer.
+compiler=$(realpath "${MINILANG_ROOT:-../MiniLangCompilerML}")
+cat > "$temp/check_form.ml" <<'ML'
+import std.json as json
+import std.fs as fs
+import std.string as s
+
+function main(args)
+  doc = json.tryParse(fs.readAllText(fs.joinPath(args[0],"form.mson")))
+  code = fs.readAllText(fs.joinPath(args[0],"form.ml2"))
+  if doc.get("codeBehind") != "form.ml2" or not s.contains(code,"int onButtonClick(dynamic ui, dynamic event)") then return 1 end if
+  top = doc.get("windows")[0].get("layout").get("children")
+  if len(top) != 2 then return 2 end if
+  button = top[0]
+  panel = top[1]
+  if panel.get("type") != "Panel" or panel.get("properties").get("x") != 0 then return 3 end if
+  grid = panel.get("children")
+  if len(grid) != 1 or grid[0].get("type") != "Grid" then return 4 end if
+  nested = grid[0].get("children")
+  if len(nested) != 2 or nested[1].get("type") != "Label" then return 5 end if
+  if nested[0].get("events").get("click") != "on_button2_click" or not s.contains(code,"int on_button2_click(") then return 6 end if
+  if button.get("type") != "Button" or button.get("events").get("click") != "onButtonClick" then return 7 end if
+  p = button.get("properties")
+  if p.get("x") != 156 or p.get("y") != 136 or p.get("text") != "Launch" then return 8 end if
+  return 0
+end function
+ML
+"$compiler/build/mlc_linux_x64" "$temp/check_form.ml" "$temp/check_form" -I "$compiler" --target linux-x64 --no-object-pipeline
 root="$temp/Example Project"
 mkdir -p "$root/src" "$MINIIDE_STATE_DIR"
 printf 'name=Forms\ntype=console\nentry=src/main.ml2\n' > "$root/Forms.mlproj"
@@ -62,26 +91,7 @@ sleep .5
 click 760 28
 xdotool key ctrl+s
 for i in {1..100}; do test -f "$root/form.mson" && break; sleep .1; done
-python3 - "$root" <<'PY'
-import json
-from pathlib import Path
-import sys
-root = Path(sys.argv[1])
-doc = json.loads((root / "form.mson").read_text())
-assert doc["codeBehind"] == "form.ml2"
-assert "int onButtonClick(dynamic ui, dynamic event)" in (root / "form.ml2").read_text()
-[button,panel] = doc["windows"][0]["layout"]["children"]
-assert panel["type"] == "Panel" and panel["properties"]["x"] == 0
-[grid] = panel["children"]
-assert grid["type"] == "Grid"
-[second,label] = grid["children"]
-assert label["type"] == "Label"
-assert second["events"]["click"] == "on_button2_click"
-assert "int on_button2_click(" in (root / "form.ml2").read_text()
-assert button["type"] == "Button" and button["events"]["click"] == "onButtonClick"
-p = button["properties"]
-assert (p["x"], p["y"], p["text"]) == (156, 136, "Launch"), p
-PY
+"$temp/check_form" "$root"
 click 1040 31
 for i in {1..50}; do
   if ! xdotool search --onlyvisible --name 'MiniGui Designer' >/dev/null; then break; fi

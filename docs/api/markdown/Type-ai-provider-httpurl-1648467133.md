@@ -12,7 +12,7 @@ struct HttpUrl
 Represents the http url data used by the ai provider module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L148)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L154)
 
 ## Members
 
@@ -26,7 +26,7 @@ error
 Stores the error value associated with http url.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L152)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L158)
 
 <a id="field-field-ai-provider-httpurl-host-host-src-ai-provider-ml-750113825"></a>
 ### host
@@ -38,7 +38,7 @@ host
 Stores the host value associated with http url.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L156)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L162)
 
 <a id="field-field-ai-provider-httpurl-ok-ok-src-ai-provider-ml-1221192913"></a>
 ### ok
@@ -50,7 +50,7 @@ ok
 Stores the ok value associated with http url.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L150)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L156)
 
 <a id="field-field-ai-provider-httpurl-path-path-src-ai-provider-ml-1096079571"></a>
 ### path
@@ -62,7 +62,7 @@ path
 Stores the path value associated with http url.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L160)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L166)
 
 <a id="field-field-ai-provider-httpurl-port-port-src-ai-provider-ml-1487857607"></a>
 ### port
@@ -74,7 +74,7 @@ port
 Stores the port value associated with http url.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L158)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L164)
 
 <a id="field-field-ai-provider-httpurl-scheme-scheme-src-ai-provider-ml-686257255"></a>
 ### scheme
@@ -86,7 +86,7 @@ scheme
 Stores the scheme value associated with http url.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L154)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L160)
 
 <a id="field-field-ai-provider-httpurl-secure-secure-src-ai-provider-ml-1888212667"></a>
 ### secure
@@ -98,4 +98,4 @@ secure
 Stores the secure value associated with http url.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L162)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L168)

@@ -12,7 +12,7 @@ struct ImportItem
 Represents the import item data used by the lang service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L176)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L178)
 
 ## Members
 
@@ -26,7 +26,7 @@ alias
 Stores the alias value associated with import item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L184)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L186)
 
 <a id="field-field-lang-service-importitem-line-line-src-lang-service-ml-1715542410"></a>
 ### line
@@ -38,7 +38,7 @@ line
 Stores the line value associated with import item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L180)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L182)
 
 <a id="field-field-lang-service-importitem-resolved-resolved-src-lang-service-ml-1483504766"></a>
 ### resolved
@@ -50,7 +50,7 @@ resolved
 Stores the resolved value associated with import item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L188)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L190)
 
 <a id="field-field-lang-service-importitem-resolved-path-resolved-path-src-lang-service-ml-275661954"></a>
 ### resolved_path
@@ -62,7 +62,7 @@ resolved_path
 Stores the resolved path value associated with import item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L186)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L188)
 
 <a id="field-field-lang-service-importitem-source-file-source-file-src-lang-service-ml-139037610"></a>
 ### source_file
@@ -74,7 +74,7 @@ source_file
 Stores the source file value associated with import item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L178)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L180)
 
 <a id="field-field-lang-service-importitem-target-target-src-lang-service-ml-1912721440"></a>
 ### target
@@ -86,4 +86,4 @@ target
 Stores the target value associated with import item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L182)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L184)

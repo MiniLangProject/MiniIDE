@@ -14,9 +14,9 @@ Reachable from entry: **yes**
 - `index.ml` as `index_api` → [src/git/index.ml](File-src-git-index-ml-1937934128.md)
 - `objects.ml` as `objects` → [src/git/objects.ml](File-src-git-objects-ml-412526168.md)
 - `repository.ml` as `repo_api` → [src/git/repository.ml](File-src-git-repository-ml-1206298382.md)
-- `std/bytes.ml` as `by` → `../release_1_3_17_ml/std/bytes.ml` — external dependency
-- `std/fs.ml` as `fs` → `../release_1_3_17_ml/std/fs.ml` — external dependency
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
+- `std/bytes.ml` as `by` → `../MiniLangCompilerML/std/bytes.ml` — external dependency
+- `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
 
 ## Declarations
 

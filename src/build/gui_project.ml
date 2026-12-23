@@ -11,11 +11,13 @@ import "project/sdk.ml" as sdk
 import "build/build_service.ml" as jobs
 
 /// Return true for a project with an MSON entry point.
+/// @param p Loaded project configuration.
 function enabled(p)
   return typeof(p) == "struct" and projects.has_ext(p.entry, ".mson")
 end function
 
 /// Open the editable code-behind on startup. A modal designer is opened explicitly.
+/// @param p Loaded project configuration.
 function code_file(p)
   entry = projects.project_entry_path(p)
   data = try(json.parse(fs.readAllText(entry)))
@@ -37,11 +39,14 @@ function generator()
 end function
 
 /// Keep Windows and Linux builds of a shared project independent.
+/// @param p Loaded project configuration.
 function generated(p)
   return projects.path_join(projects.dirname(projects.project_output_path(p)), "generated/application.gui.ml")
 end function
 
 /// Prepare the runtime and return a command for the asynchronous generation stage.
+/// @param p Loaded project configuration.
+/// @param debug_dir Directory for generated debugging files.
 function prepare(p, debug_dir = "")
   kit = sdk.minigui()
   if kit == "" or not fs.isFile(projects.path_join(kit, "MiniGuiLib/minigui.ml")) then return error(7640, "MiniGui SDK unavailable. Set MINIGUI_ROOT to the SDK folder.") end if
@@ -75,6 +80,8 @@ function prepare(p, debug_dir = "")
 end function
 
 /// Build the generated entry point using the same profile, output and import roots.
+/// @param p Loaded project configuration.
+/// @param compiler Selected compiler path.
 function compile_project(p, compiler)
   q = projects.with_compile_settings(p, generated(p), p.output)
   q.import_paths = sdk.source_paths(p)

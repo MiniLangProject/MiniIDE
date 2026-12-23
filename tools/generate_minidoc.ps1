@@ -26,13 +26,13 @@ if ([string]::IsNullOrWhiteSpace($CompilerRoot)) {
         Where-Object { $_.Name -match '^release_(\d+)_(\d+)_(\d+)_ml$' } |
         Sort-Object { [version]($_.Name -replace '^release_(\d+)_(\d+)_(\d+)_ml$', '$1.$2.$3') } -Descending |
         ForEach-Object { $_.FullName })
-    $CompilerRoot = @($env:MINILANG_ROOT) + $releases + @((Join-Path $workspace 'MiniLangCompilerML'), (Join-Path $workspace 'MiniLangCompilerPy')) |
+    $CompilerRoot = @($env:MINILANG_ROOT) + $releases + @((Join-Path $workspace 'MiniLangCompilerML')) |
         Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and (Test-Path -LiteralPath (Join-Path $_ 'std') -PathType Container) } |
         Select-Object -First 1
 }
 if ([string]::IsNullOrWhiteSpace($CompilerRoot)) { throw 'MiniLang compiler root was not found. Pass -CompilerRoot or set MINILANG_ROOT.' }
 
-$arguments = @('--config', (Join-Path $repo 'minidoc.toml'), '-I', ([IO.Path]::GetFullPath($CompilerRoot)))
+$arguments = @('--config', (Join-Path $repo 'minidoc.toml'), '-I', ((Resolve-Path -LiteralPath $CompilerRoot).Path))
 if ($Check) { $arguments += '--check' }
 Push-Location $repo
 try {

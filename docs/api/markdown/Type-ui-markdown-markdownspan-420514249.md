@@ -12,7 +12,7 @@ struct MarkdownSpan
 Represents the markdown span data used by the ui markdown module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L27)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L31)
 
 ## Members
 
@@ -26,7 +26,7 @@ end_pos
 Stores the end pos value associated with markdown span.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L31)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L35)
 
 <a id="field-field-ui-markdown-markdownspan-kind-kind-src-ui-markdown-ml-1493102693"></a>
 ### kind
@@ -38,7 +38,7 @@ kind
 Stores the kind value associated with markdown span.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L33)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L37)
 
 <a id="field-field-ui-markdown-markdownspan-start-pos-start-pos-src-ui-markdown-ml-593790097"></a>
 ### start_pos
@@ -50,4 +50,4 @@ start_pos
 Stores the start pos value associated with markdown span.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L29)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L33)

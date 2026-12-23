@@ -12,7 +12,7 @@ struct TreeNode
 One child in a Git tree being created.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L19)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L20)
 
 ## Members
 
@@ -26,7 +26,7 @@ directory
 Whether this node represents a subdirectory.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L23)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L24)
 
 <a id="field-field-git-commit-treenode-entry-entry-src-git-commit-ml-1476318126"></a>
 ### entry
@@ -38,7 +38,7 @@ entry
 Existing index entry for a file.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L25)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L26)
 
 <a id="field-field-git-commit-treenode-name-name-src-git-commit-ml-1738283844"></a>
 ### name
@@ -50,4 +50,4 @@ name
 Entry name within its parent tree.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L21)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L22)

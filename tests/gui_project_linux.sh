@@ -11,7 +11,7 @@ export GDK_BACKEND=x11 NO_AT_BRIDGE=1 G_DEBUG=fatal-criticals
 root=$(mktemp -d)
 export MINIIDE_STATE_DIR="$root/state"
 cp "$2/FormDemo.mlproj" "$2/form.mson" "$2/form.ml2" "$root/"
-printf 'compiler=%s/mlc_win64.py\n' "$(realpath "${MINILANG_ROOT:-../MiniLangCompilerPy}")" > "$root/.miniide.cfg"
+printf 'compiler=%s/build/mlc_linux_x64\n' "$(realpath "${MINILANG_ROOT:-../MiniLangCompilerML}")" > "$root/.miniide.cfg"
 sed -i '/gui.Control.setText/a\    print("Hello from the handler");' "$root/form.ml2"
 log="$root/build/miniide.log"
 "$bin/miniide" "$root" > "$root/app.log" 2>&1 &

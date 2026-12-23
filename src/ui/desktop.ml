@@ -102,6 +102,7 @@ function start()
 end function
 
 /// Look up a mounted MiniGui window.
+/// @param hwnd Window or control handle.
 function _window(hwnd)
   global _app
   for each item in _app.windows

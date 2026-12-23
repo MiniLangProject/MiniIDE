@@ -12,7 +12,7 @@ struct SourceFileInfo
 Represents the source file info data used by the lang index module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L27)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L28)
 
 ## Members
 
@@ -26,7 +26,7 @@ line_count
 Stores the line count value associated with source file info.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L33)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L34)
 
 <a id="field-field-lang-index-sourcefileinfo-path-path-src-lang-index-ml-1907678129"></a>
 ### path
@@ -38,7 +38,7 @@ path
 Stores the path value associated with source file info.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L29)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L30)
 
 <a id="field-field-lang-index-sourcefileinfo-relative-path-relative-path-src-lang-index-ml-1267589443"></a>
 ### relative_path
@@ -50,4 +50,4 @@ relative_path
 Stores the relative path value associated with source file info.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L31)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L32)

@@ -12,7 +12,7 @@ struct LanguageSnapshot
 Represents the language snapshot data used by the lang service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L218)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L220)
 
 ## Members
 
@@ -26,7 +26,7 @@ open_files
 Open source paths used in place of saved files.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L224)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L226)
 
 <a id="field-field-lang-service-languagesnapshot-open-texts-open-texts-src-lang-service-ml-1213934588"></a>
 ### open_texts
@@ -38,7 +38,7 @@ open_texts
 Current text for those paths.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L226)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L228)
 
 <a id="field-field-lang-service-languagesnapshot-project-project-src-lang-service-ml-27388566"></a>
 ### project
@@ -50,7 +50,7 @@ project
 Stores the project value associated with language snapshot.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L220)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L222)
 
 <a id="field-field-lang-service-languagesnapshot-project-index-project-index-src-lang-service-ml-1063823906"></a>
 ### project_index
@@ -62,4 +62,4 @@ project_index
 Stores the project index value associated with language snapshot.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L222)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L224)

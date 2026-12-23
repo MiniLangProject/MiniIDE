@@ -77,13 +77,14 @@ static gboolean ide_key(W window, GdkEventKey *ev, N owner) {
   enqueue(n, 256, key, 0, 0, ev->state);
   if (gtk_window_get_modal(GTK_WINDOW(window))) return key == 27;
   if ((ev->state & GDK_CONTROL_MASK) && (key == 190 || key == 191 || key == 220 || key == 'D' || key == 'H')) return TRUE;
-  if (editor_input(n, ev, key)) return TRUE;
+  gboolean primary = g_object_get_data(G_OBJECT(n->widget), "ide-editor") != NULL;
+  if (primary && editor_input(n, ev, key)) return TRUE;
   if (key >= 112 && key <= 123) return TRUE;
   if ((ev->state & GDK_MOD1_MASK) && key >= 37 && key <= 40) return TRUE;
   if ((ev->state & GDK_CONTROL_MASK) && key > 0 && key < 128) {
     if (key == 'I' && (ev->state & GDK_SHIFT_MASK)) return TRUE;
     if (strchr("OESFGPT ZY", key)) return TRUE;
-    if (focus && GTK_IS_TEXT_VIEW(focus) && gtk_text_view_get_editable(GTK_TEXT_VIEW(focus)))
+    if (primary && focus && GTK_IS_TEXT_VIEW(focus) && gtk_text_view_get_editable(GTK_TEXT_VIEW(focus)))
       return strchr("XCVA", key) != NULL;
   }
   return FALSE;
@@ -113,6 +114,7 @@ void ide_watch(N n, S role) {
     gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(n->mount), FALSE);
   if (GTK_IS_TEXT_VIEW(w)) {
     gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(w), GTK_WRAP_NONE);
+    if (!strcmp(role, "editor")) g_object_set_data(G_OBJECT(w), "ide-editor", GINT_TO_POINTER(1));
     if (!strcmp(role, "editor"))
       g_signal_connect(gtk_text_view_get_buffer(GTK_TEXT_VIEW(w)), "changed", G_CALLBACK(ide_changed), n);
     if (!strcmp(role, "gutter") && GTK_IS_SCROLLED_WINDOW(n->mount))
@@ -147,6 +149,13 @@ I ide_dimension(N n, B height) {
 }
 static GdkDevice *pointer_device(void) {
   return gdk_seat_get_pointer(gdk_display_get_default_seat(gdk_display_get_default()));
+}
+B ide_has_focus(N n) { return mg_alive(n) && gtk_widget_has_focus(n->widget); }
+B ide_pressed(N n) {
+  GdkModifierType state = 0;
+  GdkWindow *w = gtk_widget_get_window(n->widget);
+  if (w) gdk_window_get_device_position(w, pointer_device(), NULL, NULL, &state);
+  return (state & GDK_BUTTON1_MASK) && gtk_window_is_active(GTK_WINDOW(n->widget));
 }
 I ide_pointer_pos(N n, B vertical) {
   int x = 0, y = 0;
@@ -212,7 +221,7 @@ void ide_set_control_dark_theme(N n, B dark) {
 }
 void ide_set_control_font(N n, I font) {
   if (is(n, "MenuBar")) gtk_style_context_add_class(gtk_widget_get_style_context(n->widget), "ide-menu");
-  style(n->widget, "ide-font", font == 2 ? "* {font: 15px monospace;}" :
+  style(n->widget, "ide-font", font == 3 ? "* {font: 4px monospace;}" : font == 2 ? "* {font: 15px monospace;}" :
     "* {font: 13px sans-serif;} button {padding: 1px 5px; min-height: 16px; min-width: 10px;}");
 }
 void ide_tree_set_colors(N n, I bg, I fg, I line) {

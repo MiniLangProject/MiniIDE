@@ -13,7 +13,7 @@ export MINIIDE_STATE_DIR="$temp/state"
 root="$temp/Test Project"
 log="$root/build/miniide.log"
 mkdir -p "$root/src" "$root/tests" "$root/build"
-printf 'compiler=%s/mlc_win64.py\n' "$(realpath "${MINILANG_ROOT:-../MiniLangCompilerPy}")" > "$root/.miniide.cfg"
+printf 'compiler=%s/build/mlc_linux_x64\n' "$(realpath "${MINILANG_ROOT:-../MiniLangCompilerML}")" > "$root/.miniide.cfg"
 if [[ ${MINIIDE_MIXED:-0} == 1 ]]; then
   cp examples/mixed/Mixed.mlproj "$root/"
   cp examples/mixed/src/{distance.ml,main.ml2} "$root/src/"

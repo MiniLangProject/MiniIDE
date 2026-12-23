@@ -1001,8 +1001,24 @@ function client_size(hwnd)
   return [_read_s32(r, 8) - _read_s32(r, 0), _read_s32(r, 12) - _read_s32(r, 4)]
 end function
 
+/// Read the focused control on the current thread.
+/// @returns Handle of the focused control.
+extern function GetFocus() from "user32.dll" returns ptr
+
+/// Check whether the given control owns keyboard focus.
+/// @param hwnd Native window or control handle.
+function has_focus(hwnd)
+  return GetFocus() == hwnd
+end function
+
+/// Detect a primary button drag in the active IDE window.
+/// @param hwnd Native window or control handle.
+function pressed(hwnd)
+  return key_down(VK_LBUTTON) and is_foreground(hwnd)
+end function
+
 /// Return the current mouse position in client coordinates.
-/// @param hwnd hwnd value consumed by this operation.
+/// @param hwnd Native window or control handle.
 function mouse_client(hwnd)
   p = bytes(8, 0)
   ok = GetCursorPos(p)
@@ -1858,7 +1874,7 @@ end function
 /// Open compiler dialog.
 /// @param hwnd hwnd value consumed by this operation.
 function open_compiler_dialog(hwnd)
-  filter = _wide_alloc("MiniLang compilers (*.exe;*.py)\0*.exe;*.py\0All files (*.*)\0*.*\0\0")
+  filter = _wide_alloc("MiniLang compilers (*.exe)\0*.exe\0All files (*.*)\0*.*\0\0")
   title = _wide_alloc("Select Compiler")
   file_buf = GlobalAlloc(0x40, 8192)
   if file_buf is void then
@@ -2006,16 +2022,20 @@ end function
 extern function ShellExecuteW(hwnd as ptr, operation as wstr, file as wstr, parameters as ptr, directory as ptr, show as int) from "shell32.dll" returns ptr
 
 /// Open a file or URI using the desktop association.
+/// @param hwnd Window or control handle.
+/// @param path Local file path.
 function open_external(hwnd, path)
   ShellExecuteW(hwnd, "open", path, void, void, SW_SHOW)
 end function
 
 /// Read one pending window event.
+/// @param msg Native event buffer.
 function next_event(msg)
   return PeekMessageW(msg, void, 0, 0, PM_REMOVE)
 end function
 
 /// Pass unhandled input to the native widget.
+/// @param msg Native event buffer.
 function dispatch_event(msg)
   TranslateMessage(msg)
   DispatchMessageW(msg)

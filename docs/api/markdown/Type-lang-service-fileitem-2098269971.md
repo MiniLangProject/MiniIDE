@@ -12,7 +12,7 @@ struct FileItem
 Represents the file item data used by the lang service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L166)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L168)
 
 ## Members
 
@@ -26,7 +26,7 @@ line_count
 Stores the line count value associated with file item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L172)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L174)
 
 <a id="field-field-lang-service-fileitem-path-path-src-lang-service-ml-1826193335"></a>
 ### path
@@ -38,7 +38,7 @@ path
 Stores the path value associated with file item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L168)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L170)
 
 <a id="field-field-lang-service-fileitem-relative-path-relative-path-src-lang-service-ml-1452472101"></a>
 ### relative_path
@@ -50,4 +50,4 @@ relative_path
 Stores the relative path value associated with file item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L170)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L172)

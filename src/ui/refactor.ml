@@ -3,7 +3,7 @@
 package ui.refactor
 
 import std.fs as fs
-import std.process as proc
+import "lang/intellisense.ml" as hints
 import std.string as s
 import "editor/tools.ml" as edit_tools
 import "project/project.ml" as projects
@@ -21,31 +21,14 @@ const APPLY = 2202
 /// @internal
 const CANCEL = 2203
 
-/// Resolve helpers relative to MiniIDE rather than the project being edited.
-function _tools()
-  base = projects.dirname(proc.executablePath())
-  for i = 0 to 4
-    script = projects.path_join(base, "tools/refactor.py")
-    if fs.isFile(script) then
-      compiler = proc.environment("MINILANG_ROOT")
-      if typeof(compiler) != "string" or compiler == "" then compiler = projects.path_join(base, "../MiniLangCompilerPy") end if
-      if fs.isFile(projects.path_join(compiler, "mlc/frontend.py")) then
-        return [projects.abspath(script), projects.abspath(compiler)]
-      end if
-    end if
-    base = projects.dirname(base)
-  end for
-  return []
-end function
-
 /// Query the compiler frontend with open buffers layered over the project.
 /// @param st Synchronized IDE state.
 /// @param mode Requested operation.
 /// @param name Target identifier, empty for sorting imports.
 /// @param sel Selection as native offsets in the active document.
 function propose(st, mode, name, sel)
-  paths = _tools()
-  if len(paths) == 0 then return [false, "Install tools/refactor.py and set MINILANG_ROOT to MiniLangCompilerPy."] end if
+  tool = hints.executable()
+  if not fs.isFile(tool) then return [false, "Install minilang_lsp beside MiniIDE."] end if
   docs = []
   if mode == "rename" then
     for each file in st.project.files
@@ -57,8 +40,8 @@ function propose(st, mode, name, sel)
   for i = 0 to len(st.open_files) - 1
     if projects.is_source(st.open_files[i]) or projects.has_ext(st.open_files[i], ".mson") then buffers = buffers + [[st.open_files[i], st.open_texts[i]]] end if
   end for
-  request = [paths[1], st.project.root, st.current_file, mode, name, sel, docs, buffers, st.project.import_paths]
-  return edit_tools._invoke(st.project, paths[0], request, 15000)
+  request = ["refactor", st.project.root, st.current_file, mode, name, sel, docs, buffers, st.project.import_paths]
+  return edit_tools._invoke(st.project, tool, request, 15000)
 end function
 
 /// Request a name, show a read-only diff and return only explicitly approved patches.

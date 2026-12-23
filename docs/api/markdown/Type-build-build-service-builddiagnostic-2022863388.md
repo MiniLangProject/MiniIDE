@@ -12,7 +12,7 @@ struct BuildDiagnostic
 Represents the build diagnostic data used by the build build service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L113)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L131)
 
 ## Members
 
@@ -26,7 +26,7 @@ col
 Stores the col value associated with build diagnostic.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L123)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L141)
 
 <a id="field-field-build-build-service-builddiagnostic-file-file-src-build-build-service-ml-435288277"></a>
 ### file
@@ -38,7 +38,7 @@ file
 Stores the file value associated with build diagnostic.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L119)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L137)
 
 <a id="field-field-build-build-service-builddiagnostic-kind-kind-src-build-build-service-ml-1280045261"></a>
 ### kind
@@ -50,7 +50,7 @@ kind
 Stores the kind value associated with build diagnostic.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L115)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L133)
 
 <a id="field-field-build-build-service-builddiagnostic-line-line-src-build-build-service-ml-1455699853"></a>
 ### line
@@ -62,7 +62,7 @@ line
 Stores the line value associated with build diagnostic.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L121)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L139)
 
 <a id="field-field-build-build-service-builddiagnostic-message-message-src-build-build-service-ml-1800543417"></a>
 ### message
@@ -74,4 +74,4 @@ message
 Stores the message value associated with build diagnostic.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L117)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L135)

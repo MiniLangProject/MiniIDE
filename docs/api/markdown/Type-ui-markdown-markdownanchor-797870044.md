@@ -12,7 +12,7 @@ struct MarkdownAnchor
 Represents the markdown anchor data used by the ui markdown module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L57)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L61)
 
 ## Members
 
@@ -26,7 +26,7 @@ name
 Stores the name value associated with markdown anchor.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L59)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L63)
 
 <a id="field-field-ui-markdown-markdownanchor-start-pos-start-pos-src-ui-markdown-ml-677316042"></a>
 ### start_pos
@@ -38,4 +38,4 @@ start_pos
 Stores the start pos value associated with markdown anchor.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L61)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L65)

@@ -7,6 +7,7 @@ package git.commit
 import std.bytes as by
 import std.fs as fs
 import "atomic.ml" as atomic
+import "transaction.ml" as tx
 import std.string as s
 import std.time as time
 import "hash.ml" as hash
@@ -238,6 +239,42 @@ function updateRef(repo, refName, oldId, newId)
   return true
 end function
 
+/// @internal
+function _finishMerge(repo,state,head,mergeData,commitId)
+  // Keep the merge in progress if a concurrent edit or lock prevents publishing.
+  branchPath = tx.checked(repo.commonDir,head[2],true)
+  branchData = void
+  if fs.isFile(branchPath) then branchData = fs.readAllBytes(branchPath) end if
+  packedPath = tx.checked(repo.commonDir,"packed-refs")
+  packedData = void
+  if fs.isFile(packedPath) then packedData = fs.readAllBytes(packedPath) end if
+  headPath = tx.checked(repo.gitDir,"HEAD")
+  headData = fs.readAllBytes(headPath)
+  indexPath = tx.checked(repo.gitDir,"index")
+  current = fs.readAllBytes(indexPath)
+  if by.toHex(hash.digest(current,repo.algorithm)) != state.sourceHash then return commitError("The merge index changed. Retry.") end if
+  latest = repo_api.head(repo)
+  if latest[1] != head[1] or latest[2] != head[2] then return commitError("HEAD moved while committing.") end if
+  updates = [tx.guard(packedPath,packedData),tx.guard(headPath,headData),tx.guard(indexPath,current)]
+  for each name in ["MERGE_MSG","MERGE_MODE","AUTO_MERGE"]
+    path = tx.checked(repo.gitDir,name)
+    if fs.isFile(path) then updates = updates + [tx.change(path,fs.readAllBytes(path),void)] end if
+  end for
+  updates = updates + [tx.change(tx.checked(repo.gitDir,"MERGE_HEAD"),mergeData,void)]
+  return tx.apply(updates + [tx.change(branchPath,branchData,bytes(commitId+"\n"))])
+end function
+
+/// @internal
+function _identity(repo)
+  name = repo_api.configValue(repo, "user", "name")
+  email = repo_api.configValue(repo, "user", "email")
+  if validIdentity(name) == false or validIdentity(email) == false then return commitError("Set Git user.name and user.email before committing") end if
+  now = time.datetime.nowUnixMillisUtc()
+  if typeof(now) != "int" then return commitError("Could not read the current time") end if
+  seconds = (now - (now % 1000)) / 1000
+  return name + " <" + email + "> " + seconds + " +0000"
+end function
+
 /// Commit the exact staged index, leaving unstaged edits in the worktree.
 /// @param repo Open repository.
 /// @param message Commit message.
@@ -253,29 +290,40 @@ function create(repo, message)
   head = repo_api.head(repo)
   if typeof(head) == "error" then return head end if
   if head[2] == "" then return commitError("Commit on detached HEAD is not supported yet") end if
+  mergePath = tx.checked(repo.gitDir,"MERGE_HEAD")
+  mergeData = void
+  extra = ""
+  if fs.isFile(mergePath) then
+    mergeData = fs.readAllBytes(mergePath)
+    for each line in s.split(decode(mergeData,"utf-8"),"\n")
+      parent = s.trim(line)
+      if parent == "" then continue end if
+      if parent == head[1] or objects.read(repo,parent).kind != "commit" then return commitError("Invalid merge parent.") end if
+      extra = extra + "parent " + parent + "\n"
+    end for
+    if extra == "" or head[1] == "" then return commitError("Invalid merge state.") end if
+  end if
   treeId = writeTree(repo, state.entries)
   if typeof(treeId) == "error" then return treeId end if
   if head[1] != "" then
     previous = objects.read(repo, head[1])
     if typeof(previous) == "error" then return previous end if
     oldTreeId = status_api.commitTreeId(previous)
-    if oldTreeId == treeId then return commitError("The index has no changes to commit") end if
+    if oldTreeId == treeId and extra == "" then return commitError("The index has no changes to commit") end if
   else
     emptyTree = hash.objectId("tree", bytes(0, 0), repo.algorithm)
     if treeId == emptyTree then return commitError("The index has no changes to commit") end if
   end if
-  name = repo_api.configValue(repo, "user", "name")
-  email = repo_api.configValue(repo, "user", "email")
-  if validIdentity(name) == false or validIdentity(email) == false then return commitError("Set Git user.name and user.email before committing") end if
-  now = time.datetime.nowUnixMillisUtc()
-  if typeof(now) != "int" then return commitError("Could not read the current time") end if
-  seconds = (now - (now % 1000)) / 1000
-  identity = name + " <" + email + "> " + seconds + " +0000"
+  identity = _identity(repo)
   body = "tree " + treeId + "\n"
   if head[1] != "" then body = body + "parent " + head[1] + "\n" end if
-  body = body + "author " + identity + "\ncommitter " + identity + "\n\n" + s.trim(message) + "\n"
+  body = body + extra + "author " + identity + "\ncommitter " + identity + "\n\n" + s.trim(message) + "\n"
   commitId = objects.write(repo, "commit", bytes(body))
   if typeof(commitId) == "error" then return commitId end if
+  if typeof(mergeData) == "bytes" then
+    _finishMerge(repo,state,head,mergeData,commitId)
+    return commitId
+  end if
   updated = updateRef(repo, head[2], head[1], commitId)
   if typeof(updated) == "error" then return updated end if
   return commitId

@@ -12,8 +12,8 @@ Reachable from entry: **yes**
 
 - `lang/syntax.ml` as `syntax` → [src/lang/syntax.ml](File-src-lang-syntax-ml-2103667443.md)
 - `project/project.ml` as `project_model` → [src/project/project.ml](File-src-project-project-ml-1533851532.md)
-- `std/fs.ml` as `fs` → `../release_1_3_17_ml/std/fs.ml` — external dependency
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
+- `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
 
 ## Declarations
 
@@ -54,7 +54,7 @@ Add a completion item when it is not already present.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L354)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L453)
 
 <a id="function-function-lang-symbols-completion-has-function-completion-has-items-name-src-lang-symbols-ml-102265454"></a>
 ### _completion_has
@@ -71,7 +71,7 @@ Return true when a completion item is already present.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L339)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L438)
 
 <a id="function-function-lang-symbols-field-name-function-field-name-line-src-lang-symbols-ml-866005391"></a>
 ### _field_name
@@ -122,6 +122,24 @@ Return true when a character belongs to an editor word.
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L58)
 
+<a id="function-function-lang-symbols-modern-index-function-modern-index-path-text-items-src-lang-symbols-ml-595310121"></a>
+### _modern_index
+
+```ml
+function _modern_index(path, text, items)
+```
+
+Scan declarations even while a Modern buffer is incomplete. Track braced bodies independently of line breaks and ignore braces in literals/comments.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `path` | `dynamic` | — | Local file path. |
+| `text` | `dynamic` | — | Document contents. |
+| `items` | `dynamic` | — | Entries to search or extend. |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L125)
+
 <a id="function-function-lang-symbols-scan-source-function-scan-source-path-text-symbols-src-lang-symbols-ml-1586744268"></a>
 ### _scan_source
 
@@ -138,7 +156,7 @@ Scan source.
 | `symbols` | `dynamic` | — | symbols value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L124)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L220)
 
 <a id="function-function-lang-symbols-take-word-function-take-word-text-start-src-lang-symbols-ml-1057623360"></a>
 ### _take_word
@@ -171,7 +189,7 @@ Build index.
 | `project` | `dynamic` | — | project value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L225)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L322)
 
 <a id="function-function-lang-symbols-completions-function-completions-index-prefix-src-lang-symbols-ml-1287723581"></a>
 ### completions
@@ -188,15 +206,15 @@ Return completion items matching a word prefix.
 | `prefix` | `dynamic` | — | prefix value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L365)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L464)
 
 - [lang.symbols.Symbol](Type-lang-symbols-symbol-1041781040.md) — struct
 - [lang.symbols.SymbolIndex](Type-lang-symbols-symbolindex-695056204.md) — struct
-<a id="function-function-lang-symbols-variable-previews-function-variable-previews-text-src-lang-symbols-ml-1428875626"></a>
+<a id="function-function-lang-symbols-variable-previews-function-variable-previews-text-modern-false-src-lang-symbols-ml-1170551339"></a>
 ### variable_previews
 
 ```ml
-function variable_previews(text)
+function variable_previews(text, modern = false)
 ```
 
 Return source-level fields, parameters and assignments for the active file. Values are source expressions, not evaluated runtime values.
@@ -204,8 +222,9 @@ Return source-level fields, parameters and assignments for the active file. Valu
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `text` | `dynamic` | — | MiniLang source text. |
+| `modern` | `dynamic` | <code>false</code> | Use the .ml2 dialect when true. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L263)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/symbols.ml#L361)
 
 - [lang.symbols.VariablePreview](Type-lang-symbols-variablepreview-426358728.md) — struct

@@ -965,14 +965,13 @@ function _loop(d)
   end while
 end function
 
-/// Edit a supported MSON file or create a new form at the project root.
+/// Edit a supported MSON file or create a new form at the project root. Returns saved path, or an empty string if no files were written.
 /// @param root Project directory for new forms.
 /// @param path Existing MSON path or an empty string.
 /// @param font IDE font handle.
 /// @param dark Use dark preview colors when the surrounding IDE theme is dark.
 /// @param open_files Open source buffers excluded from automatic handler generation.
 /// @param open_texts Current editor source for preserving unsaved code-behind edits.
-/// @returns Saved path, or an empty string if no files were written.
 function show(root, path, font, dark = false, open_files = void, open_texts = void)
   global _pending_handlers
   _pending_handlers = []

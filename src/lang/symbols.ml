@@ -119,6 +119,9 @@ end function
 
 /// Scan declarations even while a Modern buffer is incomplete. Track braced
 /// bodies independently of line breaks and ignore braces in literals/comments.
+/// @param path Local file path.
+/// @param text Document contents.
+/// @param items Entries to search or extend.
 function _modern_index(path, text, items)
   previews = []
   owner = ""
@@ -354,6 +357,7 @@ end function
 /// Return source-level fields, parameters and assignments for the active file.
 /// Values are source expressions, not evaluated runtime values.
 /// @param text MiniLang source text.
+/// @param modern Use the .ml2 dialect when true.
 function variable_previews(text, modern = false)
   if modern then return _modern_index("", text, [])[1] end if
   if typeof(text) != "string" then return [] end if

@@ -12,7 +12,7 @@ struct RenamePreviewItem
 Represents the rename preview item data used by the lang service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L40)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L42)
 
 ## Members
 
@@ -26,7 +26,7 @@ col
 Stores the col value associated with rename preview item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L50)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L52)
 
 <a id="field-field-lang-service-renamepreviewitem-file-file-src-lang-service-ml-517978117"></a>
 ### file
@@ -38,7 +38,7 @@ file
 Stores the file value associated with rename preview item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L46)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L48)
 
 <a id="field-field-lang-service-renamepreviewitem-line-line-src-lang-service-ml-1030679685"></a>
 ### line
@@ -50,7 +50,7 @@ line
 Stores the line value associated with rename preview item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L48)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L50)
 
 <a id="field-field-lang-service-renamepreviewitem-new-name-new-name-src-lang-service-ml-706663925"></a>
 ### new_name
@@ -62,7 +62,7 @@ new_name
 Stores the new name value associated with rename preview item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L44)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L46)
 
 <a id="field-field-lang-service-renamepreviewitem-old-name-old-name-src-lang-service-ml-1410123611"></a>
 ### old_name
@@ -74,7 +74,7 @@ old_name
 Stores the old name value associated with rename preview item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L42)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L44)
 
 <a id="field-field-lang-service-renamepreviewitem-text-text-src-lang-service-ml-1166544695"></a>
 ### text
@@ -86,4 +86,4 @@ text
 Stores the text value associated with rename preview item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L52)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L54)

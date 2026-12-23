@@ -13,6 +13,8 @@ import "platform/win32.ml" as win
 #endif
 
 /// Settings are private to the user and project, independently of build products.
+/// @param ws Per-project session and recovery state.
+/// @param directory Debugger session directory.
 function settings_path(ws, directory)
   if typeof(ws) == "struct" and ws.dir != "" then return fs.joinPath(ws.dir, "debug.json") end if
   return fs.joinPath(directory, "settings.json")
@@ -34,11 +36,14 @@ function _load(path)
 end function
 
 /// Return saved conditions keyed by the same source locations used by F9.
+/// @param path Local file path.
 function conditions(path)
   return _load(path)[1]
 end function
 
 /// Return an empty string for unconditional breakpoints.
+/// @param items Entries to search or extend.
+/// @param key Breakpoint lookup key.
 function lookup(items, key)
   for each row in items
     if row[0] == key then return row[1] end if
@@ -47,6 +52,9 @@ function lookup(items, key)
 end function
 
 /// Save one condition, removing an old condition for the same location.
+/// @param path Local file path.
+/// @param key Breakpoint lookup key.
+/// @param expr Conditional expression, or empty to clear it.
 function set_condition(path, key, expr)
   data = _load(path)
   retained = []
@@ -77,6 +85,9 @@ function _event(dlg, msg, primary, cancel)
 end function
 
 /// Prompt for a side-effect-free expression at the selected source line.
+/// @param st Current IDE state.
+/// @param key Breakpoint lookup key.
+/// @param initial Initial expression shown in the input field.
 function condition(st, key, initial)
   dlg = desktop.dialog("Conditional Breakpoint", 588, 194)
   if dlg is void then return void end if
@@ -190,6 +201,10 @@ function _fill(view, rows, expanded, selected)
 end function
 
 /// Inspect local variables, expand captured objects and edit the watch list.
+/// @param st Current IDE state.
+/// @param directory Debugger session directory.
+/// @param path Local file path.
+/// @param initial Initial expression shown in the input field.
 function inspect(st, directory, path, initial)
   dlg = desktop.dialog("Debug Inspector", 760, 488)
   if dlg is void then return end if

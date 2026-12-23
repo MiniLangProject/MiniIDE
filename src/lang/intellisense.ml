@@ -1,5 +1,5 @@
 // Copyright 2026 Nils Kopal. SPDX-License-Identifier: Apache-2.0
-//! Debounced, single-flight requests to the MiniLang Python frontend.
+//! Debounced, single-flight requests to the MiniLang compiler frontend.
 package lang.intellisense
 
 import std.fs as fs
@@ -34,7 +34,6 @@ end struct
 
 _request = void
 _worker = void
-_tools = void
 
 /// @internal
 function supports(path)
@@ -73,23 +72,14 @@ function decode(output)
   return result
 end function
 
-// Resolve background tools relative to the installed IDE. Never select a
-// script from a newly opened project's tools/ directory automatically.
-/// @internal
-function _locate()
+/// Locate the bundled language service next to the executable.
+function executable()
   base = projects.dirname(process.executablePath())
-  for i = 0 to 3
-    tool = projects.path_join(base, "tools/intellisense.py")
-    if fs.isFile(tool) then
-      compiler = process.environment("MINILANG_ROOT")
-      if typeof(compiler) != "string" or compiler == "" then compiler = projects.path_join(base, "../MiniLangCompilerPy") end if
-      if fs.isFile(projects.path_join(compiler, "mlc/frontend.py")) then
-        return [projects.abspath(tool), projects.abspath(compiler), projects.abspath(base)]
-      end if
-    end if
-    base = projects.dirname(base)
-  end for
-  return []
+#if TARGET_OS == "windows"
+  return projects.path_join(base, "minilang_lsp.exe")
+#else
+  return projects.path_join(base, "minilang_lsp")
+#endif
 end function
 
 /// @internal
@@ -110,10 +100,9 @@ end function
 
 /// @internal
 function _start(project, req, now)
-  global _tools
   global _worker
-  if _tools is void then _tools = _locate() end if
-  if len(_tools) == 0 then return end if
+  tool = executable()
+  if not fs.isFile(tool) then return end if
   root = projects.abspath(project.root)
   build = projects.path_join(root, "build")
   if not jobs._ensure_dir(build) then return end if
@@ -122,13 +111,13 @@ function _start(project, req, now)
   log = base + ".log"
   written = try(fs.writeAllText(snapshot, req.text))
   if typeof(written) == "error" then return end if
-  args = jobs._q(root) + " " + jobs._q(_tools[1]) + " " + jobs._q(req.file) + " " + jobs._q(snapshot)
+  args = "--analyze " + jobs._q(root) + " " + jobs._q(req.file) + " " + jobs._q(snapshot)
   args = args + " " + req.line + " " + req.col
   if req.hover != "" then args = args + " --hover " + jobs._q(req.hover) end if
   for each path in sdk.source_paths(project)
     args = args + " --include " + jobs._q(projects.resolve_project_path(project, path))
   end for
-  job = jobs.start_tool(_tools[2], _tools[0], args, log)
+  job = jobs.start_tool(projects.dirname(tool), tool, args, log)
   worker = Worker(job, snapshot, log, now, req)
   if jobs.job_started(job) then
     _worker = worker

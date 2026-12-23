@@ -12,7 +12,7 @@ export GDK_BACKEND=x11 NO_AT_BRIDGE=1 G_DEBUG=fatal-criticals MINIIDE_STATE_DIR=
 root="$temp/Mixed Project"
 mkdir -p "$root"
 printf 'name=Rename\nentry=app.ml2\n' > "$root/Rename.mlproj"
-printf 'compiler=%s/mlc_win64.py\n' "$(realpath "${MINILANG_ROOT:-../MiniLangCompilerPy}")" > "$root/.miniide.cfg"
+printf 'compiler=%s/build/mlc_linux_x64\n' "$(realpath "${MINILANG_ROOT:-../MiniLangCompilerML}")" > "$root/.miniide.cfg"
 printf 'package util\nfunction answer()\n  return 42\nend function\n' > "$root/util.ml"
 printf 'import "util.ml" as util;\nint main(dynamic args) { return util.answer(); }\n' > "$root/app.ml2"
 printf 'package other\nfunction answer()\n  return "answer"\nend function\n' > "$root/other.ml"

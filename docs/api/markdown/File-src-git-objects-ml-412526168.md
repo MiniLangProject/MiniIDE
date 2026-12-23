@@ -13,10 +13,10 @@ Reachable from entry: **yes**
 - `atomic.ml` as `atomic` → [src/git/atomic.ml](File-src-git-atomic-ml-1631177797.md)
 - `deflate.ml` as `deflate` → [src/git/deflate.ml](File-src-git-deflate-ml-1200560269.md)
 - `hash.ml` as `hash` → [src/git/hash.ml](File-src-git-hash-ml-1954384778.md)
-- `std/bytes.ml` as `by` → `../release_1_3_17_ml/std/bytes.ml` — external dependency
-- `std/crypto.ml` as `crypto` → `../release_1_3_17_ml/std/crypto.ml` — external dependency
-- `std/fs.ml` as `fs` → `../release_1_3_17_ml/std/fs.ml` — external dependency
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
+- `std/bytes.ml` as `by` → `../MiniLangCompilerML/std/bytes.ml` — external dependency
+- `std/crypto.ml` as `crypto` → `../MiniLangCompilerML/std/crypto.ml` — external dependency
+- `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
 
 ## Declarations
 

@@ -20,6 +20,7 @@ function minigui()
 end function
 
 /// Give the project index, completion and compiler the same implicit SDK root.
+/// @param p Loaded project configuration.
 function source_paths(p)
   if not projects.has_ext(p.entry, ".mson") then return p.import_paths end if
   kit = minigui()

@@ -1,6 +1,6 @@
 [project]
 name = "MiniIDE"
-description = "API and implementation reference for the MiniLang Windows IDE: editing, builds, native debugging, language services, MiniPixels, MiniDoc, Git, diagnostics, Markdown, themes, and assistant integration."
+description = "MiniIDE for Windows and Linux. Covers the MiniGui workspace, editing, builds, debugging, language services, MiniPixels, MiniDoc, local Git operations, diagnostics, Markdown, themes and assistant integration."
 entry = "src/main.ml"
 source_roots = ["src"]
 include = ["src", "../MiniGui"]

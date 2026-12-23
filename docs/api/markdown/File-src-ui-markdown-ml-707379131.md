@@ -12,7 +12,7 @@ Reachable from entry: **yes**
 
 - `lang/syntax.ml` as `syntax` → [src/lang/syntax.ml](File-src-lang-syntax-ml-2103667443.md)
 - `platform/win32.ml` as `win` → [src/platform/win32.ml](File-src-platform-win32-ml-830830664.md)
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
 - `ui/theme.ml` as `theme` → [src/ui/theme.ml](File-src-ui-theme-ml-499196665.md)
 
 ## Declarations
@@ -31,7 +31,7 @@ Return the cached Markdown document for the active tab when valid.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L757)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L761)
 
 <a id="function-function-ui-markdown-active-is-markdown-function-active-is-markdown-st-src-ui-markdown-ml-172627552"></a>
 ### _active_is_markdown
@@ -47,7 +47,7 @@ Return true when the active tab displays Markdown content.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L109)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L113)
 
 <a id="function-function-ui-markdown-apply-rendered-markdown-line-styles-function-apply-rendered-markdown-line-styles-st-doc-src-ui-markdown-ml-672075576"></a>
 ### _apply_rendered_markdown_line_styles
@@ -64,7 +64,7 @@ Apply paragraph-level styles to rendered Markdown lines.
 | `doc` | `dynamic` | — | doc value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L852)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L856)
 
 <a id="function-function-ui-markdown-apply-rendered-markdown-styles-function-apply-rendered-markdown-styles-st-doc-src-ui-markdown-ml-9643728"></a>
 ### _apply_rendered_markdown_styles
@@ -81,7 +81,7 @@ Apply all rendered Markdown styles to the RichEdit control.
 | `doc` | `dynamic` | — | doc value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L873)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L877)
 
 <a id="function-function-ui-markdown-clear-markdown-cache-function-clear-markdown-cache-st-idx-src-ui-markdown-ml-1909610587"></a>
 ### _clear_markdown_cache
@@ -98,7 +98,7 @@ Clear the cached Markdown render for a tab.
 | `idx` | `dynamic` | — | idx value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L727)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L731)
 
 <a id="function-function-ui-markdown-editor-display-text-function-editor-display-text-text-src-ui-markdown-ml-1137133080"></a>
 ### _editor_display_text
@@ -114,7 +114,7 @@ Convert internal editor text to the display form expected by RichEdit.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L94)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L98)
 
 <a id="function-function-ui-markdown-empty-markdown-doc-function-empty-markdown-doc-src-ui-markdown-ml-1906094205"></a>
 ### _empty_markdown_doc
@@ -126,7 +126,7 @@ function _empty_markdown_doc()
 Return an empty Markdown document used as a non-void cache sentinel.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L79)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L83)
 
 <a id="function-function-ui-markdown-ensure-markdown-cache-slots-function-ensure-markdown-cache-slots-st-src-ui-markdown-ml-1387210300"></a>
 ### _ensure_markdown_cache_slots
@@ -142,7 +142,7 @@ Ensure the Markdown render cache matches the open tab list.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L710)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L714)
 
 <a id="function-function-ui-markdown-is-markdown-path-function-is-markdown-path-path-src-ui-markdown-ml-1985825494"></a>
 ### _is_markdown_path
@@ -158,7 +158,7 @@ Return true when a path names a Markdown document.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L101)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L105)
 
 <a id="function-function-ui-markdown-jump-to-markdown-anchor-function-jump-to-markdown-anchor-st-link-target-src-ui-markdown-ml-434629166"></a>
 ### _jump_to_markdown_anchor
@@ -175,7 +175,7 @@ Scroll the editor so a Markdown anchor is aligned near the top.
 | `link_target` | `dynamic` | — | link_target value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L981)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L985)
 
 <a id="function-function-ui-markdown-markdown-anchor-from-target-function-markdown-anchor-from-target-link-target-src-ui-markdown-ml-163559091"></a>
 ### _markdown_anchor_from_target
@@ -191,7 +191,7 @@ Extract an anchor name from a Markdown link target.
 | `link_target` | `dynamic` | — | link_target value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L968)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L972)
 
 <a id="function-function-ui-markdown-markdown-doc-for-active-tab-function-markdown-doc-for-active-tab-st-markdown-src-ui-markdown-ml-1834144957"></a>
 ### _markdown_doc_for_active_tab
@@ -208,7 +208,7 @@ Return the rendered Markdown document for the active tab.
 | `markdown` | `dynamic` | — | markdown value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L738)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L742)
 
 <a id="function-function-ui-markdown-markdown-fence-language-function-markdown-fence-language-line-src-ui-markdown-ml-651682749"></a>
 ### _markdown_fence_language
@@ -224,7 +224,7 @@ Extract the language name from a Markdown fenced code block.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L143)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L147)
 
 <a id="function-function-ui-markdown-markdown-fence-line-function-markdown-fence-line-line-src-ui-markdown-ml-1978912849"></a>
 ### _markdown_fence_line
@@ -240,7 +240,7 @@ Return true when a Markdown line starts or ends a fenced code block.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L136)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L140)
 
 <a id="function-function-ui-markdown-markdown-link-at-doc-function-markdown-link-at-doc-doc-char-pos-src-ui-markdown-ml-1486104876"></a>
 ### _markdown_link_at_doc
@@ -257,7 +257,7 @@ Return the Markdown link covering a document offset.
 | `char_pos` | `dynamic` | — | char_pos value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L941)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L945)
 
 <a id="function-function-ui-markdown-markdown-link-at-editor-function-markdown-link-at-editor-st-x-y-src-ui-markdown-ml-642002967"></a>
 ### _markdown_link_at_editor
@@ -275,7 +275,7 @@ Return the Markdown link under an editor mouse position.
 | `y` | `dynamic` | — | Vertical coordinate used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L958)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L962)
 
 <a id="function-function-ui-markdown-markdown-span-color-function-markdown-span-color-st-kind-src-ui-markdown-ml-1662927002"></a>
 ### _markdown_span_color
@@ -292,7 +292,7 @@ Return the RichEdit color for a rendered Markdown span kind.
 | `kind` | `dynamic` | — | kind value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L819)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L823)
 
 <a id="function-function-ui-markdown-markdown-span-size-function-markdown-span-size-kind-src-ui-markdown-ml-611531831"></a>
 ### _markdown_span_size
@@ -308,7 +308,7 @@ Return the font size for a rendered Markdown span kind.
 | `kind` | `dynamic` | — | kind value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L839)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L843)
 
 <a id="function-function-ui-markdown-md-add-anchor-function-md-add-anchor-anchors-name-start-pos-src-ui-markdown-ml-2043625009"></a>
 ### _md_add_anchor
@@ -326,7 +326,7 @@ Record a heading anchor and its rendered line location.
 | `start_pos` | `dynamic` | — | start_pos value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L190)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L194)
 
 <a id="function-function-ui-markdown-md-add-code-spans-function-md-add-code-spans-spans-base-pos-raw-lang-src-ui-markdown-ml-1588205142"></a>
 ### _md_add_code_spans
@@ -345,7 +345,7 @@ Style code block lines in rendered Markdown output.
 | `lang` | `dynamic` | — | lang value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L570)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L574)
 
 <a id="function-function-ui-markdown-md-add-line-style-function-md-add-line-style-styles-start-pos-end-pos-kind-src-ui-markdown-ml-1742630500"></a>
 ### _md_add_line_style
@@ -364,7 +364,7 @@ Add a style override for a rendered Markdown line.
 | `kind` | `dynamic` | — | kind value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L168)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L172)
 
 <a id="function-function-ui-markdown-md-add-link-function-md-add-link-links-start-pos-end-pos-link-target-src-ui-markdown-ml-316026041"></a>
 ### _md_add_link
@@ -383,7 +383,7 @@ Record a clickable link range in rendered Markdown output.
 | `link_target` | `dynamic` | — | link_target value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L179)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L183)
 
 <a id="function-function-ui-markdown-md-add-span-function-md-add-span-spans-start-pos-end-pos-kind-src-ui-markdown-ml-1015259915"></a>
 ### _md_add_span
@@ -402,7 +402,7 @@ Add a styled character span to a rendered Markdown document.
 | `kind` | `dynamic` | — | kind value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L157)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L161)
 
 <a id="function-function-ui-markdown-md-anchor-slug-function-md-anchor-slug-text-src-ui-markdown-ml-1900884120"></a>
 ### _md_anchor_slug
@@ -418,7 +418,7 @@ Convert heading text into a GitHub-style Markdown anchor slug.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L199)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L203)
 
 <a id="function-function-ui-markdown-md-append-block-inline-function-md-append-block-inline-text-spans-links-prefix-src-kind-src-ui-markdown-ml-1657224790"></a>
 ### _md_append_block_inline
@@ -439,7 +439,7 @@ Append a full logical Markdown line after parsing all inline markup.
 | `kind` | `dynamic` | — | kind value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L561)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L565)
 
 <a id="function-function-ui-markdown-md-append-inline-function-md-append-inline-text-spans-links-prefix-src-kind-src-ui-markdown-ml-189781734"></a>
 ### _md_append_inline
@@ -460,7 +460,7 @@ Append text after applying inline Markdown formatting.
 | `kind` | `dynamic` | — | kind value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L538)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L542)
 
 <a id="function-function-ui-markdown-md-append-plain-function-md-append-plain-text-line-src-ui-markdown-ml-1389532214"></a>
 ### _md_append_plain
@@ -477,7 +477,7 @@ Append plain text to the rendered Markdown output.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L316)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L320)
 
 <a id="function-function-ui-markdown-md-blank-function-md-blank-text-src-ui-markdown-ml-638761854"></a>
 ### _md_blank
@@ -493,7 +493,7 @@ Append a blank rendered line to a Markdown document.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L299)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L303)
 
 <a id="function-function-ui-markdown-md-display-pos-function-md-display-pos-doc-text-doc-pos-src-ui-markdown-ml-37748168"></a>
 ### _md_display_pos
@@ -510,7 +510,7 @@ Convert a document offset to a RichEdit display offset.
 | `doc_pos` | `dynamic` | — | doc_pos value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L769)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L773)
 
 <a id="function-function-ui-markdown-md-doc-pos-from-display-function-md-doc-pos-from-display-doc-text-display-pos-src-ui-markdown-ml-364857244"></a>
 ### _md_doc_pos_from_display
@@ -527,7 +527,7 @@ Convert a RichEdit display offset back to a document offset.
 | `display_pos` | `dynamic` | — | display_pos value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L789)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L793)
 
 <a id="function-function-ui-markdown-md-find-strong-close-function-md-find-strong-close-src-open-pos-src-ui-markdown-ml-2005534770"></a>
 ### _md_find_strong_close
@@ -544,7 +544,7 @@ Find the closing delimiter for a strong emphasis span.
 | `open_pos` | `dynamic` | — | open_pos value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L404)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L408)
 
 <a id="function-function-ui-markdown-md-heading-level-function-md-heading-level-line-src-ui-markdown-ml-2024944817"></a>
 ### _md_heading_level
@@ -560,7 +560,7 @@ Return the ATX heading level for a Markdown line.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L336)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L340)
 
 <a id="function-function-ui-markdown-md-heading-text-function-md-heading-text-line-src-ui-markdown-ml-27723801"></a>
 ### _md_heading_text
@@ -576,7 +576,7 @@ Extract the visible text from a Markdown heading line.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L351)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L355)
 
 <a id="function-function-ui-markdown-md-hex-string-function-md-hex-string-hex-text-src-ui-markdown-ml-1515469754"></a>
 ### _md_hex_string
@@ -592,7 +592,7 @@ Build a UTF-8 string from hex bytes while keeping this source file ASCII.
 | `hex_text` | `dynamic` | — | hex_text value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L252)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L256)
 
 <a id="function-function-ui-markdown-md-inline-function-md-inline-src-base-pos-spans-links-src-ui-markdown-ml-834404503"></a>
 ### _md_inline
@@ -611,7 +611,7 @@ Parse inline Markdown formatting into styled output spans.
 | `links` | `dynamic` | — | links value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L423)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L427)
 
 <a id="function-function-ui-markdown-md-is-digit-function-md-is-digit-ch-src-ui-markdown-ml-1742634188"></a>
 ### _md_is_digit
@@ -627,7 +627,7 @@ Return true when a Markdown parser character is an ASCII digit.
 | `ch` | `dynamic` | — | ch value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L326)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L330)
 
 <a id="function-function-ui-markdown-md-line-start-function-md-line-start-text-src-ui-markdown-ml-16103364"></a>
 ### _md_line_start
@@ -643,7 +643,7 @@ Return the current output offset at the start of a rendered line.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L308)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L312)
 
 <a id="function-function-ui-markdown-md-next-line-no-function-md-next-line-no-text-src-ui-markdown-ml-1459420916"></a>
 ### _md_next_line_no
@@ -659,7 +659,7 @@ Return the next rendered line number for Markdown output.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L228)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L232)
 
 <a id="function-function-ui-markdown-md-normalize-display-chars-function-md-normalize-display-chars-text-src-ui-markdown-ml-905366778"></a>
 ### _md_normalize_display_chars
@@ -675,7 +675,7 @@ Replace mojibake and typographic Unicode with ASCII-safe text.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L262)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L266)
 
 <a id="function-function-ui-markdown-md-ordered-prefix-function-md-ordered-prefix-line-src-ui-markdown-ml-1248416057"></a>
 ### _md_ordered_prefix
@@ -691,7 +691,7 @@ Return the length of a Markdown ordered-list prefix.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L360)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L364)
 
 <a id="function-function-ui-markdown-md-table-row-function-md-table-row-line-src-ui-markdown-ml-710353285"></a>
 ### _md_table_row
@@ -707,7 +707,7 @@ Return true when a Markdown line looks like a table row.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L388)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L392)
 
 <a id="function-function-ui-markdown-md-table-separator-function-md-table-separator-line-src-ui-markdown-ml-1582644947"></a>
 ### _md_table_separator
@@ -723,7 +723,7 @@ Return true when a Markdown line is a table separator row.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L373)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L377)
 
 <a id="function-function-ui-markdown-normalize-editor-text-function-normalize-editor-text-text-src-ui-markdown-ml-1158513032"></a>
 ### _normalize_editor_text
@@ -739,7 +739,7 @@ Normalize editor text so RichEdit and MiniLang use the same line endings.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L85)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L89)
 
 <a id="function-function-ui-markdown-open-markdown-link-at-function-open-markdown-link-at-st-x-y-src-ui-markdown-ml-1489022635"></a>
 ### _open_markdown_link_at
@@ -757,7 +757,7 @@ Open an external Markdown link or jump to an in-document anchor.
 | `y` | `dynamic` | — | Vertical coordinate used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1020)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1024)
 
 <a id="function-function-ui-markdown-render-markdown-document-function-render-markdown-document-markdown-src-ui-markdown-ml-1833221288"></a>
 ### _render_markdown_document
@@ -773,7 +773,7 @@ Render a Markdown document into text, styles, links, and anchors.
 | `markdown` | `dynamic` | — | markdown value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L593)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L597)
 
 <a id="function-function-ui-markdown-set-log-function-set-log-st-text-src-ui-markdown-ml-1299668227"></a>
 ### _set_log
@@ -790,7 +790,7 @@ Replace the result log text and refresh the log control.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L117)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L121)
 
 <a id="function-function-ui-markdown-strip-cr-function-strip-cr-line-src-ui-markdown-ml-699439131"></a>
 ### _strip_cr
@@ -806,7 +806,7 @@ Remove carriage returns from editor or log text.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L126)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L130)
 
 <a id="function-function-ui-markdown-strip-utf8-bom-function-strip-utf8-bom-text-src-ui-markdown-ml-1619882776"></a>
 ### _strip_utf8_bom
@@ -822,7 +822,7 @@ Remove a UTF-8 byte order mark from the start of text.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L241)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L245)
 
 <a id="function-function-ui-markdown-write-markdown-editor-function-write-markdown-editor-st-markdown-preserve-view-src-ui-markdown-ml-497295665"></a>
 ### _write_markdown_editor
@@ -840,7 +840,7 @@ Render and write Markdown content into the active editor control.
 | `preserve_view` | `dynamic` | — | preserve_view value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L898)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L902)
 
 <a id="function-function-ui-markdown-clear-cache-function-clear-cache-st-idx-src-ui-markdown-ml-843552369"></a>
 ### clear_cache
@@ -857,7 +857,7 @@ Clear the cached rendered Markdown document for a tab.
 | `idx` | `dynamic` | — | idx value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1048)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1052)
 
 <a id="function-function-ui-markdown-empty-doc-function-empty-doc-src-ui-markdown-ml-313004551"></a>
 ### empty_doc
@@ -869,7 +869,7 @@ function empty_doc()
 Return an empty rendered Markdown document for cache initialization.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1041)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1045)
 
 <a id="function-function-ui-markdown-jump-to-anchor-function-jump-to-anchor-st-target-src-ui-markdown-ml-166446753"></a>
 ### jump_to_anchor
@@ -886,7 +886,7 @@ Navigate to an anchor after a linked Markdown page has been opened.
 | `target` | `dynamic` | — | Link fragment beginning with #. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1079)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1083)
 
 <a id="function-function-ui-markdown-link-at-editor-function-link-at-editor-st-x-y-src-ui-markdown-ml-1515549927"></a>
 ### link_at_editor
@@ -904,7 +904,7 @@ Return the rendered Markdown link under an editor coordinate.
 | `y` | `dynamic` | — | Vertical coordinate used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1064)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1068)
 
 - [ui.markdown.MarkdownAnchor](Type-ui-markdown-markdownanchor-797870044.md) — struct
 - [ui.markdown.MarkdownDocument](Type-ui-markdown-markdowndocument-1251744316.md) — struct
@@ -927,7 +927,7 @@ Open or jump to the rendered Markdown link under an editor coordinate.
 | `y` | `dynamic` | — | Vertical coordinate used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1072)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1076)
 
 <a id="function-function-ui-markdown-render-function-render-markdown-src-ui-markdown-ml-1572734374"></a>
 ### render
@@ -943,7 +943,7 @@ Render Markdown source into a styled document model.
 | `markdown` | `dynamic` | — | markdown value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1036)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1040)
 
 <a id="function-function-ui-markdown-write-editor-function-write-editor-st-markdown-preserve-view-src-ui-markdown-ml-620052725"></a>
 ### write_editor
@@ -961,4 +961,4 @@ Write rendered Markdown into the RichEdit control.
 | `preserve_view` | `dynamic` | — | preserve_view value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1056)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/markdown.ml#L1060)

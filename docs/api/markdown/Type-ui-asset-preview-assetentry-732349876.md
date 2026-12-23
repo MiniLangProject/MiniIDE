@@ -12,7 +12,7 @@ struct AssetEntry
 One line in the generated native catalog.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/asset_preview.ml#L78)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/asset_preview.ml#L33)
 
 ## Members
 
@@ -26,7 +26,7 @@ detail
 Build report and pack-index detail.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/asset_preview.ml#L86)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/asset_preview.ml#L41)
 
 <a id="field-field-ui-asset-preview-assetentry-id-id-src-ui-asset-preview-ml-686469998"></a>
 ### id
@@ -38,7 +38,7 @@ id
 Asset identifier.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/asset_preview.ml#L80)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/asset_preview.ml#L35)
 
 <a id="field-field-ui-asset-preview-assetentry-kind-kind-src-ui-asset-preview-ml-789107260"></a>
 ### kind
@@ -50,7 +50,7 @@ kind
 Manifest asset type.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/asset_preview.ml#L82)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/asset_preview.ml#L37)
 
 <a id="field-field-ui-asset-preview-assetentry-path-path-src-ui-asset-preview-ml-1217006622"></a>
 ### path
@@ -62,4 +62,4 @@ path
 Absolute source or generated preview path.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/asset_preview.ml#L84)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/asset_preview.ml#L39)

@@ -60,7 +60,7 @@ function menu(edit_menu)
   win.menu_item(edit_menu, win.MF_STRING, COMMENT, "Toggle Comment\tCtrl+/")
   win.menu_item(edit_menu, win.MF_STRING, NEXT, "Select Next Occurrence\tCtrl+D")
   win.menu_item(edit_menu, win.MF_STRING, COLUMN_DOWN, "Extend Column\tAlt+Shift+Down")
-  win.menu_item(edit_menu, win.MF_STRING, SPLIT, "Toggle Reference Split\tCtrl+\\")
+  win.menu_item(edit_menu, win.MF_STRING, SPLIT, "Toggle Split Editor\tCtrl+\\")
 end function
 
 /// Translate a key event to an editor action, or return zero to continue dispatch.
@@ -272,7 +272,7 @@ function apply(editor, edit)
   win.edit_scroll_caret(editor)
 end function
 
-/// Pin the current buffer for side-by-side reference across tab switches.
+/// Pin a buffer. Only one pane can write a given document at a time.
 /// @param st Current IDE state.
 function split(st)
   global _pin
@@ -286,7 +286,7 @@ function split(st)
     _pinned_path = st.current_file
     _cache = ""
     _palette = ""
-    win.set_window_text(_caption, "   Reference   ·   " + project_model.basename(_pinned_path))
+
   else
     desktop.release(_pin)
     desktop.release(_caption)
@@ -313,6 +313,11 @@ function arrange(st, changed)
   end for
   if idx < 0 then return split(st) end if
   if changed then
+    locked = idx == st.active_tab or not typing.source(_pinned_path) or s.startsWith(_pinned_path, "miniide://")
+    win.edit_set_readonly(_pin, locked)
+    label = "   Editor   |   "
+    if locked then label = "   Reference   |   " end if
+    win.set_window_text(_caption, label + project_model.basename(_pinned_path))
     c = desktop.control(st.editor)
     x = c.baseX
     y = c.baseY
@@ -336,7 +341,37 @@ function arrange(st, changed)
     win.edit_set_background(_pin, theme.editor_bg(st))
     win.rich_set_all_color(_pin, theme.editor_fg(st))
     win.edit_set_scroll_pos(_pin, scroll[0], scroll[1])
+    win.edit_set_modified(_pin, false)
     desktop.colors(_caption, "#ffffff", "#225c88")
   end if
   return st
+end function
+
+/// Return the editable secondary tab, optionally requiring keyboard focus.
+/// @param st Current IDE state.
+/// @param focused Require keyboard focus in the pinned pane.
+function pinned(st, focused)
+  global _pin
+  global _pinned_path
+  if _pin is void or (focused and not win.has_focus(_pin)) then return -1 end if
+  if not typing.source(_pinned_path) or s.startsWith(_pinned_path, "miniide://") then return -1 end if
+  for i = 0 to len(st.open_files)-1
+    if i != st.active_tab and st.open_files[i] == _pinned_path then return i end if
+  end for
+  return -1
+end function
+
+/// Consume an edited secondary buffer and return its tab and normalized text.
+/// @param st Current IDE state.
+function pinChange(st)
+  global _pin
+  global _cache
+  if _pin is void or not win.edit_is_modified(_pin) then return void end if
+  idx = pinned(st, false)
+  if idx < 0 then return void end if
+  text = s.replaceAll(s.replaceAll(win.edit_get_text(_pin), "\r\n", "\n"), "\r", "\n")
+  win.edit_set_modified(_pin, false)
+  _cache = text
+  if st.open_texts[idx] != text then return [idx, text] end if
+  return void
 end function

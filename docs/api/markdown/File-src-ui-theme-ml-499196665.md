@@ -28,7 +28,7 @@ Return the border color for the active theme.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L59)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L63)
 
 <a id="function-function-ui-theme-chrome-bg-function-chrome-bg-st-src-ui-theme-ml-864302606"></a>
 ### chrome_bg
@@ -44,7 +44,7 @@ Return the toolbar and status chrome background color for the active theme.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L52)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L56)
 
 <a id="function-function-ui-theme-editor-bg-function-editor-bg-st-src-ui-theme-ml-317831456"></a>
 ### editor_bg
@@ -60,7 +60,7 @@ Return the editor background color for the active theme.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L31)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L35)
 
 <a id="function-function-ui-theme-editor-fg-function-editor-fg-st-src-ui-theme-ml-710347208"></a>
 ### editor_fg
@@ -76,7 +76,7 @@ Return the editor foreground color for the active theme.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L66)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L70)
 
 <a id="function-function-ui-theme-gutter-bg-function-gutter-bg-st-src-ui-theme-ml-1218004248"></a>
 ### gutter_bg
@@ -92,7 +92,7 @@ Return the line-number gutter background color for the active theme.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L38)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L42)
 
 <a id="function-function-ui-theme-is-dark-function-is-dark-st-src-ui-theme-ml-413933728"></a>
 ### is_dark
@@ -108,7 +108,7 @@ Return true when the active theme is dark.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L25)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L29)
 
 <a id="function-function-ui-theme-muted-fg-function-muted-fg-st-src-ui-theme-ml-1028002086"></a>
 ### muted_fg
@@ -124,7 +124,7 @@ Return the muted foreground color for secondary UI text.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L73)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L77)
 
 <a id="function-function-ui-theme-panel-bg-function-panel-bg-st-src-ui-theme-ml-909918194"></a>
 ### panel_bg
@@ -140,7 +140,7 @@ Return the side and result panel background color for the active theme.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L45)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L49)
 
 <a id="function-function-ui-theme-syntax-color-function-syntax-color-st-kind-src-ui-theme-ml-1973974280"></a>
 ### syntax_color
@@ -157,4 +157,4 @@ Return the syntax-highlight color for a token kind.
 | `kind` | `dynamic` | — | kind value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L81)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ui/theme.ml#L85)

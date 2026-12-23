@@ -35,6 +35,7 @@ function _key(path)
 end function
 
 /// Canonical editor representation, preserving the original disk line endings on save.
+/// @param text Document contents.
 function normalized(text)
   return s.replaceAll(s.replaceAll(text, "\r\n", "\n"), "\r", "\n")
 end function
@@ -85,6 +86,7 @@ function _make_dir(path)
 end function
 
 /// Keep private drafts outside the working tree and out of version control.
+/// @param root Project root directory.
 function create(root)
   root = projects.abspath(root)
   dir = proc.environment("MINIIDE_STATE_DIR")
@@ -113,12 +115,18 @@ function _history_path(ws, path)
 end function
 
 /// Read the version immediately before the most recent successful editor write.
+/// @param ws Per-project session and recovery state.
+/// @param path Local file path.
 function previous(ws, path)
   if ws.dir == "" then return error(7515, "Session storage is unavailable.") end if
   return fs.readAllText(_history_path(ws, path))
 end function
 
 /// Reject stale buffers even if a build or Save All triggered the write.
+/// @param ws Per-project session and recovery state.
+/// @param path Local file path.
+/// @param text Document contents.
+/// @param expected Last saved text used to detect external changes.
 function save(ws, path, text, expected)
   disk = try(fs.readAllText(path))
   if typeof(disk) != "string" then return error(7516, "File was moved, deleted or cannot be read: " + path) end if
@@ -150,6 +158,7 @@ function _allowed(ws, path)
 end function
 
 /// Session metadata contains only local project paths, never commands.
+/// @param ws Per-project session and recovery state.
 function load(ws)
   empty = [[], "", []]
   if ws.dir == "" then return empty end if
@@ -178,6 +187,9 @@ function load(ws)
 end function
 
 /// Capture unsaved text together with its original base for conflict checks.
+/// @param ws Per-project session and recovery state.
+/// @param st Current IDE state.
+/// @param discard Remove recovery drafts when true.
 function checkpoint(ws, st, discard)
   if ws.dir == "" then return false end if
   rows = []

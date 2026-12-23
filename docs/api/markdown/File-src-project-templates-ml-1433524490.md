@@ -10,8 +10,9 @@ Reachable from entry: **yes**
 
 ## Imports
 
-- `std/fs.ml` as `fs` → `../release_1_3_17_ml/std/fs.ml` — external dependency
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
+- `designer/form.ml` as `forms` → [src/designer/form.ml](File-src-designer-form-ml-1909357429.md)
+- `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
 
 ## Declarations
 
@@ -25,7 +26,7 @@ function _config_file()
 Build the default MiniIDE configuration file for a new project.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L93)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L110)
 
 <a id="function-function-project-templates-main-source-function-main-source-name-kind-src-project-templates-ml-820661422"></a>
 ### _main_source
@@ -42,7 +43,7 @@ Build the starter MiniLang source for a new project.
 | `kind` | `dynamic` | — | kind value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L63)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L80)
 
 <a id="function-function-project-templates-mkdir-function-mkdir-path-src-project-templates-ml-1182415932"></a>
 ### _mkdir
@@ -58,7 +59,7 @@ Create a directory when it does not already exist.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L41)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L54)
 
 <a id="function-function-project-templates-project-file-function-project-file-name-kind-src-project-templates-ml-2106513632"></a>
 ### _project_file
@@ -75,7 +76,7 @@ Build the project metadata file for a new project.
 | `kind` | `dynamic` | — | kind value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L79)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L96)
 
 <a id="function-function-project-templates-readme-function-readme-name-src-project-templates-ml-1892749422"></a>
 ### _readme
@@ -91,7 +92,7 @@ Build the starter README for a new project.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L99)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L116)
 
 <a id="function-function-project-templates-safe-name-function-safe-name-name-src-project-templates-ml-1281750568"></a>
 ### _safe_name
@@ -107,7 +108,7 @@ Convert a project name into a safe folder and module name.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L50)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L67)
 
 <a id="function-function-project-templates-test-source-function-test-source-name-src-project-templates-ml-1629336904"></a>
 ### _test_source
@@ -123,13 +124,13 @@ Build the starter MiniLang test source for a new project.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L72)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L89)
 
-<a id="function-function-project-templates-create-standard-project-function-create-standard-project-parent-name-kind-src-project-templates-ml-1923765942"></a>
+<a id="function-function-project-templates-create-standard-project-function-create-standard-project-parent-name-kind-modern-false-src-project-templates-ml-675363609"></a>
 ### create_standard_project
 
 ```ml
-function create_standard_project(parent, name, kind)
+function create_standard_project(parent, name, kind, modern = false)
 ```
 
 Create standard project.
@@ -139,9 +140,10 @@ Create standard project.
 | `parent` | `dynamic` | — | parent value consumed by this operation. |
 | `name` | `dynamic` | — | Name of the affected item. |
 | `kind` | `dynamic` | — | kind value consumed by this operation. |
+| `modern` | `dynamic` | <code>false</code> | Use the .ml2 dialect when true. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L107)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L125)
 
 <a id="extern_function-extern-function-project-templates-createdirectoryw-extern-function-createdirectoryw-path-as-wstr-securityattributes-as-ptr-from-kernel32-dll-symbol-createdirectoryw-returns-bool-src-project-templates-ml-93297033"></a>
 ### CreateDirectoryW
@@ -160,7 +162,7 @@ Creates the directory tree for a generated project template.
 
 **Returns:** Native bool result produced by the call.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L26)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L31)
 
 <a id="function-function-project-templates-path-join-function-path-join-a-b-src-project-templates-ml-1621208040"></a>
 ### path_join
@@ -177,4 +179,4 @@ Joins path fragments used while materializing a project template.
 | `b` | `dynamic` | — | b value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L31)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/templates.ml#L37)

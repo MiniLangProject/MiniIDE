@@ -496,6 +496,7 @@ function resolve_project_path(project, path)
 end function
 
 /// Keep Windows executables intact when opening shared projects on Linux.
+/// @param output Configured executable path.
 function target_output(output)
 #if TARGET_OS == "linux"
   output = s.replaceAll(output, "\\", "/")
@@ -508,11 +509,13 @@ function target_output(output)
 end function
 
 /// Recognize source dialects by extension, like the compiler in auto mode.
+/// @param path Local file path.
 function is_modern(path)
   return typeof(path) == "string" and s.endsWith(s.toLowerAscii(path), ".ml2")
 end function
 
 /// Return true for a Classic or Modern source file.
+/// @param path Local file path.
 function is_source(path)
   if typeof(path) != "string" then return false end if
   lower = s.toLowerAscii(path)
@@ -520,6 +523,7 @@ function is_source(path)
 end function
 
 /// Choose a suffix for generated files that should match another source.
+/// @param path Local file path.
 function source_extension(path)
   if is_modern(path) then return ".ml2" end if
   return ".ml"

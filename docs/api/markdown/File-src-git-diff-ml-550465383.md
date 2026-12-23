@@ -13,8 +13,8 @@ Reachable from entry: **yes**
 - `index.ml` as `index_api` → [src/git/index.ml](File-src-git-index-ml-1937934128.md)
 - `objects.ml` as `objects` → [src/git/objects.ml](File-src-git-objects-ml-412526168.md)
 - `status.ml` as `status_api` → [src/git/status.ml](File-src-git-status-ml-2032609028.md)
-- `std/fs.ml` as `fs` → `../release_1_3_17_ml/std/fs.ml` — external dependency
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
+- `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
 
 ## Declarations
 
@@ -64,7 +64,7 @@ Return a staged diff against the committed HEAD tree.
 | `path` | `dynamic` | — | Repository-relative file. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/diff.ml#L109)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/diff.ml#L113)
 
 <a id="function-function-git-diff-working-function-working-repo-path-src-git-diff-ml-2088694290"></a>
 ### working

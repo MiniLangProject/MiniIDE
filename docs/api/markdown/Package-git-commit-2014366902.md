@@ -8,6 +8,8 @@
 
 ## Symbols
 
+- [`git.commit._finishMerge`](File-src-git-commit-ml-443927633.md#function-function-git-commit-finishmerge-function-finishmerge-repo-state-head-mergedata-commitid-src-git-commit-ml-1502537202) — function
+- [`git.commit._identity`](File-src-git-commit-ml-443927633.md#function-function-git-commit-identity-function-identity-repo-src-git-commit-ml-1132056639) — function
 - [`git.commit.COMMIT_ERR`](File-src-git-commit-ml-443927633.md#constant-constant-git-commit-commit-err-const-commit-err-9407-src-git-commit-ml-921230226) — constant
 - [`git.commit.commitError`](File-src-git-commit-ml-443927633.md#function-function-git-commit-commiterror-function-commiterror-message-src-git-commit-ml-1190340918) — function
 - [`git.commit.create`](File-src-git-commit-ml-443927633.md#function-function-git-commit-create-function-create-repo-message-src-git-commit-ml-752807540) — function

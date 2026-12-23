@@ -10,7 +10,7 @@ Reachable from entry: **yes**
 
 ## Imports
 
-- `std/fs.ml` as `fs` → `../release_1_3_17_ml/std/fs.ml` — external dependency
+- `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
 
 ## Declarations
 
@@ -24,7 +24,7 @@ const ATOMIC_ERR = 9409
 File operation error code.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L29)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L40)
 
 <a id="extern_function-extern-function-git-atomic-closehandle-extern-function-closehandle-handle-as-ptr-from-kernel32-dll-returns-bool-src-git-atomic-ml-1577758793"></a>
 ### CloseHandle
@@ -40,7 +40,7 @@ Close a file handle.
 | `handle` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L20)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L30)
 
 <a id="extern_function-extern-function-git-atomic-createdirectoryw-extern-function-createdirectoryw-path-as-wstr-security-as-ptr-from-kernel32-dll-returns-bool-src-git-atomic-ml-655646096"></a>
 ### CreateDirectoryW
@@ -57,7 +57,7 @@ Create a Git object subdirectory.
 | `security` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L26)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L36)
 
 <a id="extern_function-extern-function-git-atomic-createfilew-extern-function-createfilew-path-as-wstr-access-as-u32-share-as-u32-security-as-ptr-creation-as-u32-flags-as-u32-template-as-ptr-from-kernel32-dll-returns-ptr-src-git-atomic-ml-550258411"></a>
 ### CreateFileW
@@ -79,7 +79,7 @@ Open a new lock or temporary file exclusively.
 | `template` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L11)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L21)
 
 <a id="function-function-git-atomic-ensuredirectory-function-ensuredirectory-path-src-git-atomic-ml-942725618"></a>
 ### ensureDirectory
@@ -95,7 +95,7 @@ Ensure a two-character Git loose-object directory exists.
 | `path` | `dynamic` | — | Absolute directory path. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L76)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L105)
 
 <a id="function-function-git-atomic-finish-function-finish-handle-data-src-git-atomic-ml-382337375"></a>
 ### finish
@@ -112,7 +112,7 @@ Write, flush, and close a reserved file handle.
 | `data` | `dynamic` | — | Complete file bytes. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L43)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L58)
 
 <a id="extern_function-extern-function-git-atomic-flushfilebuffers-extern-function-flushfilebuffers-handle-as-ptr-from-kernel32-dll-returns-bool-src-git-atomic-ml-1970424123"></a>
 ### FlushFileBuffers
@@ -128,7 +128,7 @@ Persist written bytes.
 | `handle` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L17)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L27)
 
 <a id="extern_function-extern-function-git-atomic-movefileexw-extern-function-movefileexw-source-as-wstr-destination-as-wstr-flags-as-u32-from-kernel32-dll-returns-bool-src-git-atomic-ml-18368985"></a>
 ### MoveFileExW
@@ -146,7 +146,7 @@ Publish a lock file through an atomic rename.
 | `flags` | `u32` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L23)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L33)
 
 <a id="function-function-git-atomic-publish-function-publish-source-destination-replaceexisting-src-git-atomic-ml-1430609367"></a>
 ### publish
@@ -164,7 +164,7 @@ Publish a flushed temporary file, optionally replacing the destination.
 | `replaceExisting` | `dynamic` | — | Whether an existing destination may be replaced. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L66)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L90)
 
 <a id="function-function-git-atomic-reserve-function-reserve-path-src-git-atomic-ml-1998354864"></a>
 ### reserve
@@ -180,7 +180,7 @@ Reserve a new durable lock or temporary file.
 | `path` | `dynamic` | — | Absolute path that must not exist yet. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L33)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L44)
 
 <a id="extern_function-extern-function-git-atomic-writefile-extern-function-writefile-handle-as-ptr-input-as-ptr-count-as-u32-actual-as-bytes-overlapped-as-ptr-from-kernel32-dll-returns-bool-src-git-atomic-ml-487075193"></a>
 ### WriteFile
@@ -200,4 +200,4 @@ Write a byte range to a file.
 | `overlapped` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L14)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/atomic.ml#L24)

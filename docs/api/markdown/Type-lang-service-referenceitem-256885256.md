@@ -12,7 +12,7 @@ struct ReferenceItem
 Represents the reference item data used by the lang service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L28)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L30)
 
 ## Members
 
@@ -26,7 +26,7 @@ col
 Stores the col value associated with reference item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L34)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L36)
 
 <a id="field-field-lang-service-referenceitem-file-file-src-lang-service-ml-1270534834"></a>
 ### file
@@ -38,7 +38,7 @@ file
 Stores the file value associated with reference item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L30)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L32)
 
 <a id="field-field-lang-service-referenceitem-line-line-src-lang-service-ml-862015978"></a>
 ### line
@@ -50,7 +50,7 @@ line
 Stores the line value associated with reference item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L32)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L34)
 
 <a id="field-field-lang-service-referenceitem-text-text-src-lang-service-ml-80133452"></a>
 ### text
@@ -62,4 +62,4 @@ text
 Stores the text value associated with reference item.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L36)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/service.ml#L38)

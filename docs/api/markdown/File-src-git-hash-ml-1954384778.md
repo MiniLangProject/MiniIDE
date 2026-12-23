@@ -10,8 +10,8 @@ Reachable from entry: **yes**
 
 ## Imports
 
-- `std/bytes.ml` as `by` → `../release_1_3_17_ml/std/bytes.ml` — external dependency
-- `std/crypto.ml` as `crypto` → `../release_1_3_17_ml/std/crypto.ml` — external dependency
+- `std/bytes.ml` as `by` → `../MiniLangCompilerML/std/bytes.ml` — external dependency
+- `std/crypto.ml` as `crypto` → `../MiniLangCompilerML/std/crypto.ml` — external dependency
 
 ## Declarations
 
@@ -30,7 +30,7 @@ Close a Windows cryptographic hash provider.
 | `flags` | `u32` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L18)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L22)
 
 <a id="extern_function-extern-function-git-hash-bcrypthash-extern-function-bcrypthash-handle-as-ptr-secret-as-ptr-secretlength-as-u32-input-as-ptr-inputlength-as-u32-output-as-ptr-outputlength-as-u32-from-bcrypt-dll-returns-i32-src-git-hash-ml-1142856597"></a>
 ### BCryptHash
@@ -52,7 +52,7 @@ Hash one byte sequence with a CNG provider.
 | `outputLength` | `u32` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L15)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L19)
 
 <a id="extern_function-extern-function-git-hash-bcryptopenalgorithmprovider-extern-function-bcryptopenalgorithmprovider-result-as-bytes-algorithm-as-wstr-implementation-as-ptr-flags-as-u32-from-bcrypt-dll-returns-i32-src-git-hash-ml-1727004739"></a>
 ### BCryptOpenAlgorithmProvider
@@ -71,7 +71,7 @@ Open a Windows cryptographic hash provider.
 | `flags` | `u32` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L12)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L16)
 
 <a id="function-function-git-hash-digest-function-digest-input-algorithm-src-git-hash-ml-2026389354"></a>
 ### digest
@@ -88,7 +88,7 @@ Return the object digest selected by this repository.
 | `algorithm` | `dynamic` | — | SHA-1 or SHA-256. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L41)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L52)
 
 <a id="constant-constant-git-hash-hash-err-const-hash-err-9401-src-git-hash-ml-733306906"></a>
 ### HASH_ERR
@@ -100,7 +100,7 @@ const HASH_ERR = 9401
 Hash error code.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L21)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L26)
 
 <a id="function-function-git-hash-objectid-function-objectid-kind-payload-algorithm-src-git-hash-ml-339696570"></a>
 ### objectId
@@ -118,7 +118,7 @@ Hash a Git object header and payload and return its hex object ID.
 | `algorithm` | `dynamic` | — | SHA-1 or SHA-256. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L51)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L62)
 
 <a id="function-function-git-hash-sha1-function-sha1-input-src-git-hash-ml-874228671"></a>
 ### sha1
@@ -134,4 +134,4 @@ Return SHA-1 bytes for traditional Git repositories.
 | `input` | `dynamic` | — | Bytes to hash. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L25)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/hash.ml#L30)

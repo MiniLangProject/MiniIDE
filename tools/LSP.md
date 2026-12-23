@@ -1,38 +1,39 @@
-# MiniLang language server
+# Native MiniLang language server
 
-Run the Python stdio server from the MiniIDE checkout. Use the same Python
-environment as MiniLangCompilerPy. A sibling compiler checkout is detected
-automatically. Set MINILANG_ROOT or pass --compiler-root to use another
-trusted compiler checkout.
+Build MiniIDE with `tools/build.ps1` or `tools/build_linux.sh`. The console
+executable next to MiniIDE links the self-hosted MiniLang parser directly.
+It can also run independently as a stdio LSP server.
 
-    python3 tools/minilang_lsp.py --compiler-root ../MiniLangCompilerPy --include src --include ../MiniGui
+    build/minilang_lsp.exe --compiler-root ../MiniLangCompilerML --include src --include ../MiniGui
+    build/linux/minilang_lsp --compiler-root ../MiniLangCompilerML --include src --include ../MiniGui
 
-On Windows use python instead of python3. In an LSP client use the interpreter
-as the command, the absolute script path as the first argument and stdio as
-the transport. Configure file associations for .ml and .ml2. Extra import
-roots can be supplied by repeating --include. Relative include roots are
-resolved from the server's working directory.
+In an LSP client use the executable as the command, stdio as the transport,
+and associate both .ml and .ml2 files. Additional import roots can be supplied
+by repeating `--include`. Relative roots resolve from the working directory.
+`MINILANG_ROOT` selects an SDK source tree for imported standard library symbols.
+The server can also discover a sibling MiniLangCompilerML source directory.
 
-The server and MiniIDE's built-in worker both use tools/intellisense.py.
-The server handles initialize, initialized, shutdown and exit, full-document
-textDocument/didOpen, didChange and didClose, and the following features.
+Both the editor worker and the stdio server use `src/lang/analysis.ml` and
+`src/lang/queries.ml`. The stdio server handles initialize, initialized,
+shutdown, exit and full-document didOpen, didChange and didClose notifications.
 
-- textDocument/publishDiagnostics reports parser errors on open and change
-  and clears them on close. It does not run code generation or a project build.
-- textDocument/completion offers matching declarations, locals, typed
-  members and imported symbols after a dot or a two-character prefix.
-- textDocument/hover shows signatures and adjacent source documentation for
-  resolved declarations.
-- textDocument/signatureHelp identifies the active argument using the
-  compiler's token stream, including nested calls.
+- publishDiagnostics reports parser errors on open and change and clears them
+  on close. It does not run code generation or a project build.
+- completion offers matching declarations, locals, typed members and
+  imported symbols after a dot or a two-character prefix.
+- hover shows signatures and adjacent source documentation for resolved
+  declarations.
+- signatureHelp identifies the active argument using the compiler's token
+  stream, including nested calls.
 
 Positions are zero-based UTF-16 code units. Use local file URIs and full
 document changes. The current document is analyzed in memory. Imports are
 read from disk. One workspace root is used per server. Requests are processed
-sequentially and analysis is synchronous within the server. Incremental
-range updates, cancellation of running work and LSP code actions are outside
-this implementation. MiniIDE provides its own quick fixes.
+sequentially with an 8 MiB limit per message. Incremental range updates,
+cancellation and LSP code actions are outside this implementation.
+MiniIDE provides its own quick fixes.
 
-Run the transport test from the MiniIDE checkout with
+Run the transport test from the MiniIDE checkout with one of these commands.
 
-    python3 tests/lsp_test.py ../MiniLangCompilerPy
+    ./tests/lsp_windows.ps1 (Resolve-Path build/minilang_lsp.exe).Path (Resolve-Path ../MiniLangCompilerML).Path
+    bash tests/lsp_linux.sh build/linux/minilang_lsp ../MiniLangCompilerML

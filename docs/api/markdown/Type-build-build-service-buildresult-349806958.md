@@ -12,7 +12,7 @@ struct BuildResult
 Represents the build result data used by the build build service module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L127)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L145)
 
 ## Members
 
@@ -26,7 +26,7 @@ diagnostics
 Stores the diagnostics value associated with build result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L135)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L153)
 
 <a id="field-field-build-build-service-buildresult-exit-code-exit-code-src-build-build-service-ml-966131579"></a>
 ### exit_code
@@ -38,7 +38,7 @@ exit_code
 Stores the exit code value associated with build result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L129)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L147)
 
 <a id="field-field-build-build-service-buildresult-log-path-log-path-src-build-build-service-ml-1775677127"></a>
 ### log_path
@@ -50,7 +50,7 @@ log_path
 Stores the log path value associated with build result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L131)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L149)
 
 <a id="field-field-build-build-service-buildresult-log-text-log-text-src-build-build-service-ml-440292735"></a>
 ### log_text
@@ -62,4 +62,4 @@ log_text
 Stores the log text value associated with build result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L133)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/build/build_service.ml#L151)

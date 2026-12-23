@@ -3,6 +3,10 @@
 //! MiniGui workspace composition and responsive docking.
 package ui.workspace
 
+import std.string as s
+import "ui/terminal.ml" as terminal
+import "ui/preferences.ml" as prefs
+import "ui/theme.ml" as theme
 import MiniGuiLib.presentation as dock
 import "ui/desktop.ml" as desktop
 #if TARGET_OS == "linux"
@@ -31,6 +35,8 @@ struct Chrome
   git,
   refactor,
   debugPopup,
+  top, treeX, treeWidth, outputY, outputHeight, overview, mapVisible,
+  treeGrip, panelGrip,
 end struct
 
 /// Build the workspace menu and command row.
@@ -46,7 +52,11 @@ function create(hwnd, font, commands, git, refactor, debugPopup)
   for each command in commands
     actions = actions + [desktop.widget(hwnd, "action", command[0], "  " + command[1], font)]
   end for
-  return Chrome(menu, actions, 280, 210, git, refactor, debugPopup)
+  overview = desktop.widget(hwnd, "gutter", 0, "", win.make_font(-4, "Consolas", false))
+  desktop.visible(overview, false)
+  treeGrip = desktop.widget(hwnd, "label", 0, "", font)
+  panelGrip = desktop.widget(hwnd, "label", 0, "", font)
+  return Chrome(menu, actions, 280, 210, git, refactor, debugPopup, TOP, PAD, 264, 0, 0, overview, false, treeGrip, panelGrip)
 end function
 
 /// Apply theme colors to the command row, status and output controls.
@@ -68,6 +78,9 @@ function applyColors(st, dark)
   for each handle in [st.result_list, st.autocomplete_list, st.assistant_input]
     desktop.colors(handle, ink, panel)
   end for
+  terminal.colors(st, ink, panel)
+  desktop.colors(st.chrome.treeGrip, ink, "#7896ad")
+  desktop.colors(st.chrome.panelGrip, ink, "#7896ad")
   desktop.colors(st.status, "#ffffff", "#225c88")
   buttonColor = "#e0e5ec"
   if dark then buttonColor = "#3b3e45" end if
@@ -116,31 +129,46 @@ end function
 /// @param st Current IDE state.
 /// @param markdown Whether the editor displays a rendered Markdown document.
 function arrange(st, markdown)
+  global _redocked
+  _redocked = false
   size = win.client_size(st.hwnd)
   width = size[0]
   height = size[1]
   if width < 1 or height < 1 then return st end if
-  if width == st.last_w and height == st.last_h then return st end if
+  if width == st.last_w and height == st.last_h and not _dragged(st) then return st end if
   st.last_w = width
   st.last_h = height
   chrome = st.chrome
-  chrome.left = dock.clamp(width div 4, 130, 320)
-  if width < 480 then chrome.left = PAD end if
-  chrome.bottom = dock.clamp(height div 4, 128, 270)
-  regions = dock.arrangeDock(0, 0, width, height, [
+  settings = prefs.layout()
+  side = "left"
+  edge = "bottom"
+  if settings[0] == 1 then side = "right" end if
+  if settings[1] == 1 then edge = "top" end if
+  treeSize = dock.clamp(width div 4, 130, 320)
+  if settings[3] > 0 then treeSize = dock.clamp(80 + 80*settings[3], 130, width - 320) end if
+  if width < 480 then treeSize = PAD end if
+  panelSize = dock.clamp(height div 4, 128, 270) - 23
+  if settings[4] > 0 then panelSize = dock.clamp(100 + 60*settings[4], 105, height - 250) end if
+  chrome.mapVisible = settings[2] == 1 and not markdown and width - treeSize >= 580
+  regions = dock.arrangeDock(0, 0, width, height - 23, [
     dock.DockChild("commands", "top", 0, TOP, true),
-    dock.DockChild("output", "bottom", 0, chrome.bottom, true),
-    dock.DockChild("project", "left", chrome.left, 0, true),
+    dock.DockChild("output", edge, 0, panelSize, true),
+    dock.DockChild("project", side, treeSize, 0, true),
     dock.DockChild("documents", "top", 0, TABS, true),
     dock.DockChild("gutter", "left", GUTTER, 0, markdown == false),
+    dock.DockChild("overview", "right", 96, 0, chrome.mapVisible),
     dock.DockChild("editor", "fill", 0, 0, true),
   ])
   desktop.bounds(chrome.menu, PAD, 6, width - PAD * 2, 24)
   _actions(chrome, width)
   tree = dock.region(regions, "project")
   desktop.visible(st.tree, tree.width > PAD)
-  desktop.bounds(st.tree, PAD, tree.y, tree.width - 2 * PAD, tree.height - PAD)
+  chrome.treeX = tree.x + PAD
+  chrome.treeWidth = tree.width - 2 * PAD
+  if tree.width > PAD then desktop.bounds(st.tree, chrome.treeX, tree.y, chrome.treeWidth, tree.height - PAD) end if
   tabs = dock.region(regions, "documents")
+  chrome.left = tabs.x
+  chrome.top = tabs.y
   desktop.bounds(st.tabbar, tabs.x, tabs.y, tabs.width - PAD, tabs.height)
   desktop.visible(st.line_numbers, markdown == false)
   if markdown == false then
@@ -149,17 +177,33 @@ function arrange(st, markdown)
   end if
   editor = dock.region(regions, "editor")
   desktop.bounds(st.editor, editor.x, editor.y, editor.width - PAD, editor.height - PAD)
+  desktop.visible(chrome.overview, chrome.mapVisible)
+  if chrome.mapVisible then
+    mini = dock.region(regions, "overview")
+    desktop.bounds(chrome.overview, mini.x, mini.y, mini.width - PAD, mini.height - PAD)
+  end if
   output = dock.region(regions, "output")
+  chrome.bottom = height - editor.y - editor.height
+  chrome.outputY = output.y
+  chrome.outputHeight = output.height
+  gripX = tree.x + tree.width - 6
+  if settings[0] == 1 then gripX = tree.x + 2 end if
+  desktop.visible(chrome.treeGrip, tree.width > PAD)
+  desktop.bounds(chrome.treeGrip, gripX, tree.y + tree.height div 2 - 32, 4, 64)
+  gripY = output.y - 6
+  if settings[1] == 1 then gripY = output.y + output.height - 4 end if
+  desktop.bounds(chrome.panelGrip, width div 2 - 40, gripY, 80, 3)
   x = PAD
   gap = 4
-  cell = dock.clamp((width - 2 * PAD - 5 * gap) div 6, 1, 106)
+  cell = dock.clamp((width - 2 * PAD - (len(st.panel.tabs)-1) * gap) div len(st.panel.tabs), 1, 106)
   for each button in st.panel.tabs
     desktop.bounds(button, x, output.y, cell, 27)
     x = x + cell + gap
   end for
   y = output.y + 31
-  h = output.height - 31 - 28
+  h = output.height - 31 - 5
   w = width - 2 * PAD
+  terminal.arrange(PAD, y, w, h)
   desktop.bounds(st.log, PAD, y, w, h)
   desktop.bounds(st.panel.activity, PAD, y, w, h)
   desktop.bounds(st.panel_title, PAD, y, w, 22)
@@ -169,4 +213,108 @@ function arrange(st, markdown)
   desktop.bounds(st.assistant_send, width - PAD - 76, y + h - 28, 76, 28)
   desktop.bounds(st.status, 0, height - 23, width, 23)
   return st
+end function
+
+/// Test the project tree rectangle after docking.
+/// @param st Current IDE state.
+/// @param x Horizontal client coordinate.
+/// @param y Vertical client coordinate.
+function inTree(st, x, y)
+  c = st.chrome
+  return x >= c.treeX and x < c.treeX + c.treeWidth and y >= c.top and y < st.last_h - c.bottom
+end function
+
+_mapText = void
+_mapHeight = -1
+_mapFirst = -1
+_mapTheme = ""
+_mapStep = 1
+
+/// Sample source lines at a fixed stride and mark the first visible line.
+/// @param st Current IDE state.
+/// @param first First visible source line, starting at zero.
+function updateMap(st, first)
+  global _mapText
+  global _mapHeight
+  global _mapFirst
+  global _mapTheme
+  global _mapStep
+  if not st.chrome.mapVisible then return end if
+  handle = st.chrome.overview
+  height = desktop.control(handle).baseHeight
+  text = ""
+  if st.active_tab >= 0 then text = st.open_texts[st.active_tab] end if
+  if _mapText == text and _mapHeight == height and _mapTheme == st.theme_mode and _mapFirst == first then return end if
+  _mapText = text
+  _mapHeight = height
+  _mapFirst = first
+  _mapTheme = st.theme_mode
+  rows = dock.clamp(height div 6, 1, 320)
+  lines = s.split(text, "\n")
+  _mapStep = (len(lines) + rows - 1) div rows
+  if _mapStep < 1 then _mapStep = 1 end if
+  preview = ""
+  for i = 0 to rows - 1
+    n = i * _mapStep
+    if n >= len(lines) then break end if
+    if i > 0 then preview = preview + "\r\n" end if
+    if first div _mapStep == i then preview = preview + "> " else preview = preview + "  " end if
+    preview = preview + s.replaceAll(s.substr(lines[n], 0, 36), "\t", "  ")
+  end for
+  win.set_window_text(handle, preview)
+  win.edit_set_background(handle, theme.gutter_bg(st))
+  win.rich_set_all_color(handle, theme.muted_fg(st))
+  start = win.edit_line_index(handle, first div _mapStep)
+  if start >= 0 then
+    finish = win.edit_line_index(handle, first div _mapStep + 1)
+    if finish < 0 then finish = len(preview) end if
+    win.rich_set_color(handle, start, finish, theme.syntax_color(st, "keyword"))
+  end if
+end function
+
+/// Map the clicked minimap row to a one-based document line.
+/// @param st Current IDE state.
+/// @param y Vertical client coordinate.
+function mapLine(st, y)
+  global _mapStep
+  return 1 + _mapStep * win.edit_line_from_pos(st.chrome.overview, 2, y)
+end function
+
+_drag = 0
+_redocked = false
+
+/// Indicate a changed editor rectangle even when the window size stayed constant.
+function redocked()
+  global _redocked
+  return _redocked
+end function
+
+/// Track a drag only when the initial press is on one of the divider handles.
+/// @param st Current IDE state.
+function _dragged(st)
+  global _drag
+  global _redocked
+  down = win.pressed(st.hwnd)
+  if not down and _drag == 0 then return false end if
+  if down and _drag == -1 then return false end if
+  point = win.mouse_client(st.hwnd)
+  x = point[0]
+  y = point[1]
+  if down and _drag == 0 then
+    _drag = -1
+    for each grip in [st.chrome.treeGrip, st.chrome.panelGrip]
+      c = desktop.control(grip)
+      if x >= c.baseX - 2 and x < c.baseX + c.baseWidth + 2 and y >= c.baseY - 2 and y < c.baseY + c.baseHeight + 2 then
+        if grip == st.chrome.treeGrip then _drag = 1 else _drag = 2 end if
+      end if
+    end for
+  end if
+  if _drag > 0 then win.set_cursor_hand() end if
+  if down then return false end if
+  mode = _drag
+  _drag = 0
+  if mode < 1 then return false end if
+  prefs.drop(st, mode == 1, x, y)
+  _redocked = true
+  return true
 end function

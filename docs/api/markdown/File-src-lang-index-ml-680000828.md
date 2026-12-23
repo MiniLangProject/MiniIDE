@@ -12,8 +12,9 @@ Reachable from entry: **yes**
 
 - `lang/symbols.ml` as `symbols` → [src/lang/symbols.ml](File-src-lang-symbols-ml-2023047483.md)
 - `project/project.ml` as `project_model` → [src/project/project.ml](File-src-project-project-ml-1533851532.md)
-- `std/fs.ml` as `fs` → `../release_1_3_17_ml/std/fs.ml` — external dependency
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
+- `project/sdk.ml` as `sdk` → [src/project/sdk.ml](File-src-project-sdk-ml-1751756627.md)
+- `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
 
 ## Declarations
 
@@ -34,7 +35,7 @@ Add a source file entry.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L101)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L110)
 
 <a id="function-function-lang-index-bare-target-function-bare-target-line-src-lang-index-ml-1445434037"></a>
 ### _bare_target
@@ -50,7 +51,7 @@ Return the unquoted import target from an import line.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L127)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L136)
 
 <a id="function-function-lang-index-import-alias-function-import-alias-line-src-lang-index-ml-185330319"></a>
 ### _import_alias
@@ -66,7 +67,7 @@ Return an import alias if present.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L140)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L149)
 
 <a id="function-function-lang-index-is-abs-function-is-abs-path-src-lang-index-ml-1313277050"></a>
 ### _is_abs
@@ -82,7 +83,7 @@ Return true when the path is absolute on Windows.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L68)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L71)
 
 <a id="function-function-lang-index-line-count-function-line-count-text-src-lang-index-ml-1898115136"></a>
 ### _line_count
@@ -98,7 +99,7 @@ Return the number of display lines in a source string.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L90)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L99)
 
 <a id="function-function-lang-index-module-to-path-function-module-to-path-target-src-lang-index-ml-1712063478"></a>
 ### _module_to_path
@@ -114,7 +115,7 @@ Return a module target converted to a likely source path.
 | `target` | `dynamic` | — | target value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L149)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L158)
 
 <a id="function-function-lang-index-quoted-target-function-quoted-target-line-src-lang-index-ml-1100050989"></a>
 ### _quoted_target
@@ -130,7 +131,7 @@ Return the quoted import path from an import line.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L116)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L125)
 
 <a id="function-function-lang-index-relative-function-relative-root-path-src-lang-index-ml-1091799556"></a>
 ### _relative
@@ -147,26 +148,26 @@ Return path relative to the project root when possible.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L78)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L81)
 
-<a id="function-function-lang-index-resolve-candidate-function-resolve-candidate-root-current-file-import-paths-candidate-src-lang-index-ml-1019115604"></a>
-### _resolve_candidate
+<a id="function-function-lang-index-resolve-sources-function-resolve-sources-root-current-file-import-paths-candidates-src-lang-index-ml-1446610951"></a>
+### _resolve_sources
 
 ```ml
-function _resolve_candidate(root, current_file, import_paths, candidate)
+function _resolve_sources(root, current_file, import_paths, candidates)
 ```
 
-Try to resolve an import candidate against the current file, root, and import paths.
+Collect distinct sources across all include roots, as the compiler does.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `root` | `dynamic` | — | root value consumed by this operation. |
-| `current_file` | `dynamic` | — | current_file value consumed by this operation. |
-| `import_paths` | `dynamic` | — | import_paths value consumed by this operation. |
-| `candidate` | `dynamic` | — | candidate value consumed by this operation. |
+| `root` | `dynamic` | — | Project root directory. |
+| `current_file` | `dynamic` | — | Current source path. |
+| `import_paths` | `dynamic` | — | Directories searched for imported modules. |
+| `candidates` | `dynamic` | — | Candidate source paths. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L160)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L172)
 
 <a id="function-function-lang-index-scan-imports-function-scan-imports-root-current-file-import-paths-text-src-lang-index-ml-1891734858"></a>
 ### _scan_imports
@@ -185,7 +186,7 @@ Parse imports from a source file.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L188)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L204)
 
 <a id="function-function-lang-index-strip-line-comment-function-strip-line-comment-line-src-lang-index-ml-1330377413"></a>
 ### _strip_line_comment
@@ -201,7 +202,7 @@ Return text before a line comment.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L107)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L116)
 
 <a id="function-function-lang-index-build-project-index-function-build-project-index-p-src-lang-index-ml-1893272859"></a>
 ### build_project_index
@@ -217,7 +218,7 @@ Build a project-wide index.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L213)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L235)
 
 - [lang.index.ImportRef](Type-lang-index-importref-1227774507.md) — struct
 - [lang.index.ProjectIndex](Type-lang-index-projectindex-2144172196.md) — struct
@@ -236,4 +237,4 @@ Return a compact summary for logs and status panels.
 | `idx` | `dynamic` | — | idx value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L249)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/lang/index.ml#L272)

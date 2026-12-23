@@ -44,7 +44,14 @@ I ide_finish(I fd, const unsigned char *data, I size) {
     return close(fd) == 0 && ok;
 }
 I ide_publish(const char *source, const char *path, I replace) {
-    return renameat2(AT_FDCWD, source, AT_FDCWD, path, replace ? 0 : RENAME_NOREPLACE) == 0;
+    if (replace) return rename(source, path) == 0;
+    if (renameat2(AT_FDCWD, source, AT_FDCWD, path, RENAME_NOREPLACE) == 0) return 1;
+    // DrvFS can lack RENAME_NOREPLACE. A link publishes the complete file
+    // without overwriting an existing destination, even with concurrent writers.
+    if (errno != EINVAL && errno != EOPNOTSUPP && errno != ENOSYS) return 0;
+    if (link(source, path) != 0) return 0;
+    unlink(source);
+    return 1;
 }
 I ide_git_sha1(const void *data, I length, void *out) {
     GChecksum *sum = g_checksum_new(G_CHECKSUM_SHA1);

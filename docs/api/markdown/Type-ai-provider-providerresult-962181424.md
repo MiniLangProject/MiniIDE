@@ -12,7 +12,7 @@ struct ProviderResult
 Represents the provider result data used by the ai provider module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L126)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L132)
 
 ## Members
 
@@ -26,7 +26,7 @@ log
 Stores the log value associated with provider result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L132)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L138)
 
 <a id="field-field-ai-provider-providerresult-ok-ok-src-ai-provider-ml-982803850"></a>
 ### ok
@@ -38,7 +38,7 @@ ok
 Stores the ok value associated with provider result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L128)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L134)
 
 <a id="field-field-ai-provider-providerresult-text-text-src-ai-provider-ml-1561025672"></a>
 ### text
@@ -50,7 +50,7 @@ text
 Stores the text value associated with provider result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L130)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L136)
 
 <a id="field-field-ai-provider-providerresult-tool-calls-tool-calls-src-ai-provider-ml-602758418"></a>
 ### tool_calls
@@ -62,4 +62,4 @@ tool_calls
 Stores the tool calls value associated with provider result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L134)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L140)

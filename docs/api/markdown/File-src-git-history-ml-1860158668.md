@@ -12,7 +12,7 @@ Reachable from entry: **yes**
 
 - `objects.ml` as `objects` → [src/git/objects.ml](File-src-git-objects-ml-412526168.md)
 - `repository.ml` as `repo_api` → [src/git/repository.ml](File-src-git-repository-ml-1206298382.md)
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
 
 ## Declarations
 

@@ -12,7 +12,7 @@ Reachable from entry: **yes**
 
 - `help/language.ml` as `help_lang` → [src/help/language.ml](File-src-help-language-ml-591952903.md)
 - `project/project.ml` as `project_model` → [src/project/project.ml](File-src-project-project-ml-1533851532.md)
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
 
 ## Declarations
 

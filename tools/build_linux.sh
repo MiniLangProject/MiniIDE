@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 out="${MINIIDE_OUT:-$root/build/linux}"
 gui=${MINIGUI_ROOT:-"$root/../MiniGui"}
-compiler=${MINILANG_ROOT:-"$root/../MiniLangCompilerPy"}
+compiler=${MINILANG_ROOT:-"$root/../MiniLangCompilerML"}
 mkdir -p "$out"
 cc -std=c11 -O2 -fPIC -shared -Wall native/linux/services.c \
   $(pkg-config --cflags --libs libsoup-3.0) -o "$out/libminiide.so"
@@ -19,8 +19,29 @@ cc -std=c11 -O2 -fPIC -shared -Wall native/linux/services.c \
     $(pkg-config --libs "${packages[@]}") -lm -o "$out/libminigui_gtk.so"
 )
 if [[ ${1:-} != --native-only ]]; then
-  python3 "$compiler/mlc_win64.py" "$compiler/tools/mlfmt.ml" "$out/mlfmt" -I "$compiler" --target linux-x64
-  python3 "$compiler/mlc_win64.py" "$gui/tools/minigui.ml" "$out/minigui" -I "$gui" -I "$compiler" --target linux-x64
-  python3 "$compiler/mlc_win64.py" src/main.ml "$out/miniide" \
-    -I src -I "$gui" -I "$compiler" --target linux-x64
+  compiler=$(realpath "$compiler")
+  mlc="$compiler/build/mlc_linux_x64"
+  pixels=${MINIPIXELS_ROOT:-"$root/../MiniPixels"}
+  compile() {
+    local source=$1 target=$2
+    shift 2
+    local pipeline=--no-object-pipeline
+    if [[ $source == src/main.ml ]]; then pipeline=--object-pipeline; fi
+    "$mlc" "$source" "$out/$target" -I src -I "$gui" -I "$compiler" --target linux-x64 "$pipeline" "$@"
+  }
+  compile "$compiler/tools/mlfmt.ml" mlfmt
+  compile "$gui/tools/minigui.ml" minigui
+  compile tools/minilang_lsp.ml minilang_lsp
+  compile tools/miniide_debug.ml miniide_debug
+  compile tools/miniide_git.ml miniide_git
+  audio="$pixels/build/native-audio/linux-x64/libminipixels_audio.so"
+  gpu="$pixels/build/native-gpu/linux-x64/libminipixels_gpu.so"
+  if [[ -f $audio && -f $pixels/src/minipixels/tools/generator.ml ]]; then
+    cp "$audio" "$out/"
+    if [[ -f $gpu ]]; then cp "$gpu" "$out/"; fi
+    compile tools/miniide_pixels.ml miniide_pixels -I "$pixels/src"
+  else
+    echo "Optional MiniPixels SDK or audio runtime missing. Skipping MiniPixels adapter." >&2
+  fi
+  compile src/main.ml miniide
 fi

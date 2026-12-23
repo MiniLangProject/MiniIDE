@@ -484,6 +484,7 @@ end function
 /// @param snapshot snapshot value consumed by this operation.
 /// @param prefix prefix value consumed by this operation.
 /// @param limit limit value consumed by this operation.
+/// @param modern Use the .ml2 dialect when true.
 function completion_items(snapshot, prefix, limit, modern = false)
   if typeof(limit) != "int" or limit <= 0 then limit = 24 end if
   if typeof(prefix) != "string" then prefix = "" end if
@@ -577,6 +578,7 @@ end function
 /// @param source Current unsaved editor source.
 /// @param cursor Cursor offset in source.
 /// @param limit Maximum suggestions.
+/// @param modern Use the .ml2 dialect when true.
 function completion_items_for_source(snapshot, prefix, source, cursor, limit, modern = false)
   if typeof(prefix) != "string" then prefix = "" end if
   if prefix == "" then return completion_items(snapshot, prefix, limit, modern) end if

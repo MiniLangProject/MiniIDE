@@ -12,7 +12,7 @@ struct HttpResult
 Represents the http result data used by the ai provider module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L166)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L172)
 
 ## Members
 
@@ -26,7 +26,7 @@ body
 Stores the body value associated with http result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L172)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L178)
 
 <a id="field-field-ai-provider-httpresult-error-error-src-ai-provider-ml-223746437"></a>
 ### error
@@ -38,7 +38,7 @@ error
 Stores the error value associated with http result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L174)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L180)
 
 <a id="field-field-ai-provider-httpresult-log-log-src-ai-provider-ml-315276901"></a>
 ### log
@@ -50,7 +50,7 @@ log
 Stores the log value associated with http result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L176)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L182)
 
 <a id="field-field-ai-provider-httpresult-ok-ok-src-ai-provider-ml-61788777"></a>
 ### ok
@@ -62,7 +62,7 @@ ok
 Stores the ok value associated with http result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L168)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L174)
 
 <a id="field-field-ai-provider-httpresult-status-status-src-ai-provider-ml-1534485345"></a>
 ### status
@@ -74,4 +74,4 @@ status
 Stores the status value associated with http result.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L170)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L176)

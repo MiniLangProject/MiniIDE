@@ -121,6 +121,7 @@ end function
 /// @param parent parent value consumed by this operation.
 /// @param name Name of the affected item.
 /// @param kind kind value consumed by this operation.
+/// @param modern Use the .ml2 dialect when true.
 function create_standard_project(parent, name, kind, modern = false)
   if typeof(parent) != "string" or parent == "" then parent = "." end if
   name = _safe_name(name)

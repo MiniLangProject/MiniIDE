@@ -16,12 +16,45 @@ Reachable from entry: **yes**
 - `objects.ml` as `objects` → [src/git/objects.ml](File-src-git-objects-ml-412526168.md)
 - `repository.ml` as `repo_api` → [src/git/repository.ml](File-src-git-repository-ml-1206298382.md)
 - `status.ml` as `status_api` → [src/git/status.ml](File-src-git-status-ml-2032609028.md)
-- `std/bytes.ml` as `by` → `../release_1_3_17_ml/std/bytes.ml` — external dependency
-- `std/fs.ml` as `fs` → `../release_1_3_17_ml/std/fs.ml` — external dependency
-- `std/string.ml` as `s` → `../release_1_3_17_ml/std/string.ml` — external dependency
-- `std/time.ml` as `time` → `../release_1_3_17_ml/std/time.ml` — external dependency
+- `std/bytes.ml` as `by` → `../MiniLangCompilerML/std/bytes.ml` — external dependency
+- `std/fs.ml` as `fs` → `../MiniLangCompilerML/std/fs.ml` — external dependency
+- `std/string.ml` as `s` → `../MiniLangCompilerML/std/string.ml` — external dependency
+- `std/time.ml` as `time` → `../MiniLangCompilerML/std/time.ml` — external dependency
+- `transaction.ml` as `tx` → [src/git/transaction.ml](File-src-git-transaction-ml-86729804.md)
 
 ## Declarations
+
+<a id="function-function-git-commit-finishmerge-function-finishmerge-repo-state-head-mergedata-commitid-src-git-commit-ml-1502537202"></a>
+### _finishMerge
+
+```ml
+function _finishMerge(repo, state, head, mergeData, commitId)
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `repo` | `dynamic` | — |  |
+| `state` | `dynamic` | — |  |
+| `head` | `dynamic` | — |  |
+| `mergeData` | `dynamic` | — |  |
+| `commitId` | `dynamic` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L243)
+
+<a id="function-function-git-commit-identity-function-identity-repo-src-git-commit-ml-1132056639"></a>
+### _identity
+
+```ml
+function _identity(repo)
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `repo` | `dynamic` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L268)
 
 <a id="constant-constant-git-commit-commit-err-const-commit-err-9407-src-git-commit-ml-921230226"></a>
 ### COMMIT_ERR
@@ -33,7 +66,7 @@ const COMMIT_ERR = 9407
 Commit error code.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L39)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L40)
 
 <a id="function-function-git-commit-commiterror-function-commiterror-message-src-git-commit-ml-1190340918"></a>
 ### commitError
@@ -49,7 +82,7 @@ Build a Git commit error.
 | `message` | `dynamic` | — | Diagnostic text. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L43)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L44)
 
 <a id="function-function-git-commit-create-function-create-repo-message-src-git-commit-ml-752807540"></a>
 ### create
@@ -66,7 +99,7 @@ Commit the exact staged index, leaving unstaged edits in the worktree.
 | `message` | `dynamic` | — | Commit message. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L240)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L281)
 
 <a id="function-function-git-commit-modenumber-function-modenumber-text-src-git-commit-ml-1291244056"></a>
 ### modeNumber
@@ -82,7 +115,7 @@ Parse an octal Git mode from a committed tree.
 | `text` | `dynamic` | — | Octal mode string. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L49)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L50)
 
 <a id="function-function-git-commit-modetext-function-modetext-mode-src-git-commit-ml-231040104"></a>
 ### modeText
@@ -98,7 +131,7 @@ Render a numeric index mode as Git tree octal text.
 | `mode` | `dynamic` | — | Numeric file mode. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L62)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L63)
 
 <a id="function-function-git-commit-nodeless-function-nodeless-left-right-src-git-commit-ml-299550606"></a>
 ### nodeLess
@@ -115,7 +148,7 @@ Compare tree child names by Git's directory-aware ordering.
 | `right` | `dynamic` | — | Second node. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L121)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L122)
 
 <a id="function-function-git-commit-stagedeletion-function-stagedeletion-repo-path-src-git-commit-ml-2077409864"></a>
 ### stageDeletion
@@ -132,7 +165,7 @@ Stage removal of a tracked worktree path.
 | `path` | `dynamic` | — | Repository-relative path. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L76)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L77)
 
 - [git.commit.TreeNode](Type-git-commit-treenode-718733052.md) — struct
 - [git.commit.TreeRecord](Type-git-commit-treerecord-600935477.md) — struct
@@ -151,7 +184,7 @@ Restore one staged path from HEAD without touching its worktree file.
 | `path` | `dynamic` | — | Repository-relative path. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L91)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L92)
 
 <a id="function-function-git-commit-updateref-function-updateref-repo-refname-oldid-newid-src-git-commit-ml-1688006246"></a>
 ### updateRef
@@ -170,7 +203,7 @@ Write a ref through a durable lock, checking HEAD has not moved.
 | `newId` | `dynamic` | — | New commit ID. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L216)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L217)
 
 <a id="function-function-git-commit-valididentity-function-valididentity-value-src-git-commit-ml-1010577742"></a>
 ### validIdentity
@@ -186,7 +219,7 @@ Reject names that could inject a second commit header.
 | `value` | `dynamic` | — | Git identity field. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L204)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L205)
 
 <a id="function-function-git-commit-writetree-function-writetree-repo-entries-prefix-depth-0-src-git-commit-ml-213366048"></a>
 ### writeTree
@@ -205,4 +238,4 @@ Build one tree object from sorted stage-zero index entries.
 | `depth` | `dynamic` | <code>0</code> | Recursion guard. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L134)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/git/commit.ml#L135)

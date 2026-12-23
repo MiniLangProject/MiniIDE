@@ -12,7 +12,7 @@ struct ToolCall
 Represents the tool call data used by the ai provider module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L138)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L144)
 
 ## Members
 
@@ -26,7 +26,7 @@ arguments
 Stores the arguments value associated with tool call.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L144)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L150)
 
 <a id="field-field-ai-provider-toolcall-id-id-src-ai-provider-ml-2023405990"></a>
 ### id
@@ -38,7 +38,7 @@ id
 Stores the id value associated with tool call.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L140)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L146)
 
 <a id="field-field-ai-provider-toolcall-name-name-src-ai-provider-ml-96941094"></a>
 ### name
@@ -50,4 +50,4 @@ name
 Stores the name value associated with tool call.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L142)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/provider.ml#L148)

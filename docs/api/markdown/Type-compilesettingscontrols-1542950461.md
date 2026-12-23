@@ -12,7 +12,7 @@ struct CompileSettingsControls
 Represents the compile settings controls data used by the main module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L357)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L343)
 
 ## Members
 
@@ -26,7 +26,7 @@ compiler_edit
 Stores the compiler edit value associated with compile settings controls.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L371)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L357)
 
 <a id="field-field-compilesettingscontrols-dlg-dlg-src-main-ml-411310696"></a>
 ### dlg
@@ -38,7 +38,7 @@ dlg
 Stores the dlg value associated with compile settings controls.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L359)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L345)
 
 <a id="field-field-compilesettingscontrols-entry-edit-entry-edit-src-main-ml-735223434"></a>
 ### entry_edit
@@ -50,7 +50,7 @@ entry_edit
 Stores the entry edit value associated with compile settings controls.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L361)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L347)
 
 <a id="field-field-compilesettingscontrols-extra-edit-extra-edit-src-main-ml-327406566"></a>
 ### extra_edit
@@ -62,7 +62,7 @@ extra_edit
 Stores the extra edit value associated with compile settings controls.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L375)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L361)
 
 <a id="field-field-compilesettingscontrols-max-edit-max-edit-src-main-ml-1780558870"></a>
 ### max_edit
@@ -74,7 +74,7 @@ max_edit
 Stores the max edit value associated with compile settings controls.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L373)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L359)
 
 <a id="field-field-compilesettingscontrols-output-edit-output-edit-src-main-ml-148072164"></a>
 ### output_edit
@@ -86,7 +86,7 @@ output_edit
 Stores the output edit value associated with compile settings controls.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L363)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L349)
 
 <a id="field-field-compilesettingscontrols-run-args-edit-run-args-edit-src-main-ml-703746840"></a>
 ### run_args_edit
@@ -98,7 +98,7 @@ run_args_edit
 Stores the run args edit value associated with compile settings controls.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L367)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L353)
 
 <a id="field-field-compilesettingscontrols-test-entry-edit-test-entry-edit-src-main-ml-972584320"></a>
 ### test_entry_edit
@@ -110,7 +110,7 @@ test_entry_edit
 Stores the test entry edit value associated with compile settings controls.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L365)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L351)
 
 <a id="field-field-compilesettingscontrols-working-dir-edit-working-dir-edit-src-main-ml-1139597236"></a>
 ### working_dir_edit
@@ -122,4 +122,4 @@ working_dir_edit
 Stores the working dir edit value associated with compile settings controls.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L369)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L355)

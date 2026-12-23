@@ -28,9 +28,10 @@ MiniIDE uses `//!` file comments and `///` declaration comments with structured
 contracts. Its strict [`minidoc.toml`](minidoc.toml) configuration fails on
 missing or malformed documentation.
 
-The MiniLang compiler is **not** part of this repository. MiniIDE can invoke
-the self-hosted `mlc_win64.exe` or the Python `mlc_win64.py` compiler. Python
-must be on `PATH` when a Python tool or compiler is selected.
+MiniIDE, its language services, the debugger and the integration tests use
+the self-hosted MiniLang compiler. Building and running the IDE requires
+neither Python nor an installed Git client. The optional Git interoperability
+test explicitly compares native operations with a separate Git installation.
 
 ## Current Status
 
@@ -57,8 +58,8 @@ Modern files and tests. Set `entry` and `testEntry` in the project file to
 the actual filenames, including the suffix. Dotted source imports search
 for both suffixes. Use a quoted relative path such as
 `import "../src/distance.ml" as distance;` to identify a specific module
-when multiple sources match. Use MiniLangCompilerPy with Modern support
-(tested with 1.3.40) for mixed projects and language features.
+when multiple sources match. The self-hosted MiniLang 1.3.37 compiler supports
+both dialects in the same project.
 
 ## Editing and recovery
 
@@ -68,7 +69,7 @@ when multiple sources match. Use MiniLangCompilerPy with Modern support
 | `Ctrl+D` | Select the next occurrence for simultaneous editing |
 | `Alt+Shift+Arrows` | Extend a rectangular selection |
 | `Esc` | Leave simultaneous editing or dismiss suggestions |
-| `Ctrl+\\` | Pin or close a read-only reference beside the current tab |
+| `Ctrl+\\` | Pin or close a second editor beside the current tab |
 | `Ctrl+H` | Replace in the current document |
 | `Ctrl+Shift+F` / `Ctrl+Shift+H` | Find or replace across project sources |
 | `Ctrl+Alt+F` | Format the current buffer with `mlfmt` |
@@ -90,9 +91,17 @@ Confirming discard on normal exit clears them. A save checks for external
 changes first. **File > Reload from Disk** reads the external version.
 **File > Restore Previous Save** loads the backup for review in the editor.
 
+The native search engine supports literals, multiline anchors, word boundaries,
+character classes, alternation, capturing groups, greedy and lazy repetitions,
+and numbered backreferences in search and replacement (`\1` to `\9`).
+Use `(?=...)` and `(?!...)` for lookahead or `(?<=...)` and `(?<!...)` for
+fixed-width lookbehind. For example, `(?<=let )\w+(?= =)` selects the name
+in `let total = 42`. Case folding covers ASCII. The editor limits
+the cost of backtracking and previews up to 500 matches.
+
 ## Code assistance
 
-The background Python worker uses the compiler parser on the active buffer.
+The native minilang_lsp worker parses the active buffer with the MiniLang frontend.
 Typing a dot or a prefix brings up suggestions. `Ctrl+Space` also invokes
 completion. The status bar shows signatures, the current argument and hover
 documentation. **Edit > Live Compiler Problems** lists parser errors.
@@ -156,40 +165,43 @@ imports in place.
 
 ## Linux build and run
 
-Place MiniIDE, MiniGui 0.4.0 and MiniLangCompilerPy side by side. The Linux
-build uses MiniGui's GTK backend sources and the Python compiler's Linux
-target. The compiler entry point is named `mlc_win64.py` on both hosts.
+Place MiniIDE, MiniGui 0.4.0 and MiniLangCompilerML side by side. The Linux
+build uses MiniGui's GTK backend and `MiniLangCompilerML/build/mlc_linux_x64`.
 For other checkout locations, set `MINIGUI_ROOT` and `MINILANG_ROOT` to
 absolute paths. On Ubuntu 24.04 x86-64, run these commands from MiniIDE.
 
 ```bash
-sudo apt install build-essential pkg-config python3 libgtk-3-dev \
+sudo apt install build-essential pkg-config libgtk-3-dev \
   libgtksourceview-4-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev
 bash tools/build_linux.sh
 ./build/linux/miniide ./examples/hello
 ```
 
-Keep `miniide`, `minigui`, `mlfmt`, `libminiide.so` and the matching `libminigui_gtk.so` together.
+Keep `miniide`, `minigui`, `mlfmt`, `minilang_lsp`, `miniide_debug`, `miniide_git`,
+`libminiide.so` and the matching `libminigui_gtk.so` together.
 The build compiles MiniIDE's editor extensions into the MiniGui backend.
 Use `bash tools/build_linux.sh --native-only` to rebuild both libraries.
-Projects can set `compiler=/absolute/path/to/MiniLangCompilerPy/mlc_win64.py`
+Projects can set `compiler=/absolute/path/to/MiniLangCompilerML/build/mlc_linux_x64`
 in `.miniide.cfg`. A shared project output such as `build/app.exe` becomes
 `build/linux/app` on Linux. Clean, Run and Tests use the corresponding Linux
 paths. MiniIDE accepts both slash styles in project files.
 
 For Linux tests, install the following additional packages. The UI test
 starts its own Xvfb display and uses a temporary project. The integration
-tests exercise GDB, the instrumented debugger, selected tests and Git.
+tests exercise both built-in debuggers, selected tests and Git. If GDB is
+available, the test runner also checks the optional GDB backend.
 
 ```bash
-sudo apt install git gdb python3-pil xvfb xauth xdotool
+sudo apt install xvfb xauth xdotool
 bash tests/run_linux.sh
 ```
 
 The GTK tests can also run individually via `bash tests/linux_smoke.sh`,
 `bash tests/editor_linux.sh`, `bash tests/designer_linux.sh`,
-`bash tests/session_linux.sh`, `bash tests/debugger_linux.sh` and
-`bash tests/refactor_linux.sh`. Set `MINIIDE_OUT` to use an alternate build directory.
+`bash tests/session_linux.sh`, `bash tests/debugger_linux.sh`,
+`bash tests/refactor_linux.sh` and `bash tests/workspace_linux.sh`. The workspace
+test uses the `git_workbench_test` fixture built by `bash tests/run_linux.sh --core`.
+Set `MINIIDE_OUT` to use an alternate build directory.
 
 ## Features
 
@@ -199,8 +211,8 @@ The GTK tests can also run individually via `bash tests/linux_smoke.sh`,
 - Native source editor with dirty-file tracking and draft recovery.
 - MiniLang syntax highlighting.
 - Build, rebuild, clean, stop, run, and run-tests commands.
-- Native GDB debugging with compiler-emitted source symbols, breakpoints,
-  stepping, and navigable call stacks; the probe debugger provides runtime values,
+- Built-in x64 debugging with compiler-emitted source symbols, breakpoints,
+  stepping and navigable call stacks. The probe debugger provides runtime values,
   expandable objects, conditional breakpoints and watches.
 - Individual zero-argument test functions with a running result list and a
   command to rerun all cases still failing.
@@ -222,7 +234,7 @@ The GTK tests can also run individually via `bash tests/linux_smoke.sh`,
   assignment expressions. These are source previews, not runtime values.
 - Go to line and go to definition.
 - Find, find-next, and completion. Project member chains and member navigation
-  use the MiniLang Python compiler parser; rename previews exclude comments and
+  use the self-hosted MiniLang parser. Rename previews exclude comments and
   strings and reject ambiguous declarations.
 - Standard project wizard with console/library project type selection.
 - Tree context actions for creating test files, renaming, and deleting items.
@@ -231,7 +243,7 @@ The GTK tests can also run individually via `bash tests/linux_smoke.sh`,
 - Dark and light theme support.
 - Rendered Markdown tabs for local help and language-reference content.
 - MiniPixels manifest projects with validation, asset packing, build and run
-  through the MiniPixels project driver.
+  through the native MiniPixels adapter.
 - MiniPixels asset catalog in an IDE tab and native image, sprite-frame, text,
   audio, and video preview window. The catalog decodes unprotected MPX1 pack
   payloads and shows packed image frames. Sprite frames can play in the gallery.
@@ -242,13 +254,40 @@ The GTK tests can also run individually via `bash tests/linux_smoke.sh`,
   and first-parent history. It reads loose and packed Git objects without
   invoking Git or Python at runtime.
 
-## Bottom panels and diagnostics
+## Workspace and terminal
 
-The bottom area has **Console**, **Log**, **Problems**, **Git**, **Results**, and
-**Assistant** tabs. Console shows compiler, program, and test output. Log shows
+Use **Configuration > Workspace Layout** to place the tree on either side
+and the tool panel above or below the editor. Drag a blue divider grip to
+the opposite edge to move a panel. Releasing it snaps to the nearest size.
+Choose **Reset** then **Apply** to restore automatic sizing. **Toggle Minimap**
+shows a sampled source overview when there is room. Click a line to jump there.
+
+Press `Ctrl+\` on a `.ml` or `.ml2` file, then open a different document
+on the left. Edit the pinned source on the right, use `Ctrl+S` to save the
+focused source or `Ctrl+Shift+S` to save all. The pinned view is read-only
+when both panes display the same file or the pinned file is another type.
+The split hides temporarily when less than 480 pixels are available.
+Language tools and refactoring use the active tab on the left.
+
+**Configuration > Keyboard Shortcuts** assigns command palette actions
+to `Ctrl+Shift` plus B, J, K, L, N, Q, R or W. Select **Unassigned** to
+clear a binding. The layout and shortcuts are stored in the user's
+per-project session directory.
+
+**Terminal** starts a persistent `cmd.exe` on Windows or `/bin/sh` on Linux
+in the project directory on the first submitted command. Use Enter or **Run**
+to submit a line. **Stop** ends the shell independently of any running build.
+The shell uses a pair of pipes on Windows and a Unix socket on Linux.
+MiniIDE keeps the most recent 128 Ki characters in memory. Full-screen programs and interactive TTY prompts need
+an external terminal. Closing the workspace ends the managed shell.
+
+## Panels and diagnostics
+
+The tool area has **Console**, **Log**, **Problems**, **Git**, **Results**,
+**Assistant** and **Terminal** tabs. Console shows compiler, program, and test output. Log shows
 timestamped IDE events and caught errors. Problems, Git, and Results retain
 their latest list when you switch tabs; background build output does not take
-focus from the selected tab. All six tabs are available in the command palette.
+focus from the selected tab. All seven tabs are available in the command palette.
 
 The diagnostic log is stored at `<project>/build/miniide.log`, with one rotated
 backup at `miniide.log.1` after the active file exceeds 2 MiB. The Log tab
@@ -259,6 +298,37 @@ disabled after three identical errors so the other panels remain usable. A
 fatal startup error reports the log location in its dialog. The IDE records
 operation names and error messages without deliberately logging editor text
 or assistant keys.
+
+## Git workbench
+
+MiniIDE reads objects, index entries, local refs and working files directly
+through its MiniLang repository modules. Comparisons support UTF-8 text up to
+1 MiB, 30,000 lines and 500 changes.
+
+- **Visual Diff** compares the index to the working file including unsaved edits.
+  Review individual changes side by side, select either version or edit the
+  result. **Apply to editor** creates an undoable edit. Save separately.
+- **Visual Staged Diff** compares HEAD and the index. **Commit Browser**
+  opens the latest 100 commits, their changed files and first-parent diffs.
+- **Local Branches** creates, renames, switches or deletes merged local branches.
+  Save edits first. Switching requires a clean index and clean tracked files.
+- **Fetch Current Branch from Origin** updates `origin/<current branch>` in
+  the background. Your working tree and index stay untouched. To bring those
+  changes into the editor, choose **Merge Branch** or **Rebase Current Branch**.
+- **Push Current Branch to Origin** asks you to review the branch, commit and
+  destination before publishing committed changes. It creates a new branch or
+  fast-forwards the existing branch. MiniIDE refuses to overwrite divergent history.
+- **Merge Branch** integrates a selected local or origin branch. A fast-forward
+  advances the current branch. Divergent histories produce a two-parent commit.
+- **Rebase Current Branch** replays up to 500 unsigned, linear local commits on
+  the selected tip. Review the destination carefully before rewriting history.
+  Both operations require a clean checkout and a unique merge base. Disjoint
+  text edits can be combined. If changes conflict, the branch, index and files
+  remain unchanged. After a successful update `ORIG_HEAD` records the prior tip.
+- **Resolve Conflicts** lists unmerged files. Choose current, incoming, both
+  or a manual result for every marked region. Apply and save the result,
+  then confirm **Mark Resolved** on that tab to stage it. Use **Commit Staged Changes**
+  to finish an existing merge. Resolve binary conflicts separately.
 
 ## Native Git
 
@@ -272,18 +342,29 @@ first-parent commits. These commands are also in the command palette.
 The engine in `src/git/` is written in MiniLang. It understands SHA-1 and
 SHA-256 object IDs, loose objects, version-two pack indexes with Git deltas,
 Git index versions 2 and 3, local refs, and basic `.gitignore` rules. It writes
-blobs, trees, commits, the index, and branch refs. Git and Python are not used
-by these IDE commands. Remote fetch/push, merge, rebase, hooks, reflogs,
-submodules, and Git index version 4 are not implemented. Git attributes and
-advanced ignore/configuration rules are not fully supported; use Git itself
-for repositories that depend on them.
+blobs, trees, commits, the index, and branch refs. Branch
+checkout handles ordinary files, checks for local edits and collisions,
+and restores its backups if the update fails. Filters, hooks, reflogs, checkout
+of symlinks or submodules, and index version 4 are outside this implementation.
+
+The worker `miniide_git` supports an existing `origin` in the repository
+configuration. Use a local directory, a local `file:///` URL or the final
+Smart HTTPS URL. Local pushes require a bare repository. SSH, URL redirects,
+embedded credentials and force pushes are unsupported. Transfers are limited
+to 100,000 objects and 128 MiB of unpacked data.
+
+Public fetches need no credentials. For HTTPS Basic authentication, set
+`MINIIDE_GIT_URL` to the exact origin URL without a trailing slash,
+`MINIIDE_GIT_USERNAME` to your user name and `MINIIDE_GIT_TOKEN` to a token
+before launching MiniIDE. Child processes can inherit environment variables.
+Use scoped tokens only in trusted workspaces and keep secrets out of project files.
 
 ## MiniPixels and MiniDoc
 
 Open a folder containing `minipixels.json`, or select that manifest with
 **File > Open Project**. MiniIDE reads the project name and main source from the
 manifest and shows source, manifest, and asset files in the tree. **Build**,
-**Rebuild**, and **Run** use MiniPixels' Python driver for these projects.
+**Rebuild**, and **Run** use the native miniide_pixels adapter for these projects.
 **File > MiniPixels** also offers **Validate**, **Pack Assets**, **Asset Catalog**,
 and **Visual Preview**. The catalog is generated in `build/miniide-assets/`;
 its Markdown view and native visual gallery open in MiniIDE. The gallery shows
@@ -291,11 +372,26 @@ source images, generated procedural sprites, individual sprite-sheet frames,
 text or JSON snippets, and native audio/video controls. Double-clicking an
 image, audio, or video file in the project tree opens the same native preview.
 The Open Externally button is available when Windows' embedded media control
-cannot decode a format. Sprite-frame extraction uses Pillow from MiniPixels'
-`requirements.txt`. **Play Frames** cycles source or packed sprite frames. For
+cannot decode a format. Sprite-frame extraction uses the MiniPixels PNG decoder.
+**Play Frames** cycles source or packed sprite frames. For
 MPX1 packs, the catalog validates the index and decodes raw, Deflate, RLE, and
-LZ4 payloads into previews. Protected MPX3 index contents remain encrypted, so
-the catalog shows the build report and pack status instead.
+LZ4 payloads into previews. Packed MPT1 translations appear as JSON. For
+protected packs the preview uses source files and available build reports.
+
+To enable this adapter install MiniPixels with its native audio runtime in
+a sibling `MiniPixels` directory or set `MINIPIXELS_ROOT` before building.
+Include the GPU runtime on Linux when building games. The adapter writes MPX1
+by default. Set `assetProtection.enabled` to `true` for encrypted and signed
+MPX3 v6 output. Provide a MiniPixels P-256 PKCS#8 signing key with its public
+point using `MINIPIXELS_ASSET_SIGNING_KEY_FILE` or `assetProtection.signingKey`
+(default `.minipixels/asset-signing-key.pem`). The inline
+`MINIPIXELS_ASSET_SIGNING_KEY` environment variable takes precedence.
+Keep the private signing key out of source control. The generated game carries
+the public key and its per-build AES key. Always distribute the game and pack
+from the same build. The writer verifies the signed index with the SDK before
+publishing it. Streaming media uses independently authenticated 256 KiB chunks.
+Compiled constants, Steam packaging and automatic media runtime installation
+are unavailable through this adapter.
 
 ## Debugging and individual tests
 
@@ -309,10 +405,14 @@ The flag requires an unpacked build.
 
 **Debug > Start Debugging** (`Ctrl+F6`) builds an instrumented copy of
 the project. **Debug > Start Native Debugging** (`Ctrl+Shift+F6`) compiles
-with `--debug-info` and uses GDB on `PATH`. Both modes support generated
+with `--debug-info` and reads DWARF source lines directly from the x64 binary.
+Both modes support generated
 MiniGui entry points and use `build/miniide-debug/` for the debug executable,
-control files and inspection snapshots. GDB can only report variables for
-which the compiler emits symbols. Use the instrumented mode for local values.
+control files and inspection snapshots. The native mode follows the initial
+thread and uses up to four hardware breakpoints at the first instruction
+mapped to each selected line. Stepping through external routines can be slow.
+Use the instrumented mode for local values, watches and additional breakpoints.
+The runner retains an optional `gdb` command for compatibility.
 
 | Shortcut | Action |
 | --- | --- |
@@ -337,17 +437,13 @@ function containing the caret in an isolated project copy. It expects no
 parameters and treats a false result, nonzero integer result, or process error
 as a failure. Results accumulate in a clickable list for the current project
 session. **Rerun Failed Test Cases** repeats all cases still failing. The
-individual runner requires Python; the selected ML or Python compiler performs
-the build.
+native `miniide_debug` runner handles both test selection and debugging.
+Instrumentation operates at line granularity.
 
-The MiniPixels driver is discovered in a sibling `MiniPixels` checkout. It
-handles `minipixels.json`, `assets.mpx`, generated modules, protected packs,
-and native runtime artifacts. For MiniPixels builds with no compiler override,
-MiniIDE selects the newest `release_*_py` compiler found in the workspace for
-MiniPixels builds, then falls back to the sibling Python checkout. Ordinary
-projects prefer the newest `release_*_ml` compiler. Select either compiler in
-**Configuration > Use MiniLang ML Compiler** or **Use MiniLang Python Compiler**;
-the choice is stored in `.miniide.cfg` and overrides automatic selection.
+**Configuration > Select Compiler** saves the path to the native compiler in
+`.miniide.cfg`. With no override, discovery checks `MINILANG_ROOT`, versioned
+`release_*_ml` directories and the sibling `MiniLangCompilerML` checkout.
+Old script paths are ignored when opening a project.
 
 **Help > Generate Project MiniDoc** generates Markdown and HTML documentation
 under `build/minidoc/`; **View Project MiniDoc** opens its Markdown index in
@@ -400,10 +496,9 @@ Generated output belongs in `build/` folders and is ignored by Git.
 
 ## External Compiler Dependency
 
-MiniIDE builds projects with a self-hosted compiler or the
-Python `mlc_win64.py` compiler. The AST based editor queries and source
-instrumentation need the Python compiler frontend even when the ML compiler
-performs the final build.
+MiniIDE builds projects with the self-hosted MiniLang compiler. The native
+language and debug helpers link its parser at build time. Keep the standard
+library sources available for resolving imports.
 
 The repository deliberately does not vendor the compiler sources or compiler
 build output. For local development, use one of these layouts:
@@ -429,32 +524,32 @@ machine-specific paths.
 
 - Windows x64.
 - PowerShell.
-- Git, for repository development and the native Git integration test oracle.
-- MiniLang Python compiler and standard library (tested with 1.3.40).
+- MiniLangCompilerML, including its compiler sources, standard library
+  and `build/mlc_win64.exe` (tested with 1.3.37).
 - MiniGui 0.4.0 including its Windows x64 native extension.
-- Python for MiniPixels integration, AST editor queries, the debugger, and
-  individual test cases. Pillow is needed for image and sprite previews.
-- GDB on `PATH` for native source-level debugging; MSVC x64 `link.exe` only
+- MSVC x64 `link.exe` only
   when Windows PDB generation is enabled.
 - RichEdit/MSFTEDIT support, available on normal Windows installations.
 
 ## Windows build
 
-Place MiniIDE, MiniGui and MiniLangCompilerPy side by side. From MiniIDE run
+Place MiniIDE, MiniGui and MiniLangCompilerML side by side. From MiniIDE run
 
 ```powershell
 pwsh .\tools\build.ps1
 ```
 
 The build imports MiniGuiLib from the sibling MiniGui directory and places
-`minigui_extra.dll` next to `build\MiniIDE.exe`. Keep both files together
-when distributing or moving MiniIDE. If the DLL is missing, the script runs
+`minigui_extra.dll` next to `build\MiniIDE.exe`. Keep them together with
+`minigui.exe`, `mlfmt.exe`, `miniide_debug.exe`, `miniide_git.exe` and `minilang_lsp.exe`
+when distributing or moving MiniIDE. For MiniPixels projects, also include
+`miniide_pixels.exe` and `minipixels_audio.dll`. If the MiniGui DLL is missing, the script runs
 MiniGui's `native\windows\build.ps1`, which needs Visual Studio C++ x64 build
 tools and may download the WebView2 SDK. A MiniGui release containing the
 DLL avoids that build step.
 
 Pass `-MiniGuiRoot` and `-Compiler` to select other paths for MiniGui and
-`mlc_win64.py`. Use `-Name MiniIDE_dev.exe` to build while MiniIDE is running.
+`mlc_win64.exe`. Use `-Name MiniIDE_dev.exe` to build while MiniIDE is running.
 
 The IDE project file uses `build\MiniIDE_dev.exe` as its normal development
 output so that a running `build\MiniIDE.exe` is not overwritten from inside the
@@ -499,7 +594,7 @@ The full test runner:
 - compiles and runs focused command palette metadata/search tests;
 - compiles and runs focused Markdown renderer tests;
 - exercises packed MiniPixels decoding, compiler AST queries, individual test
-  execution, and the debugger control protocol when Python is available;
+  execution, and the native debugger control protocol;
 - compiles and runs project-loader tests;
 - compiles MiniIDE to an isolated temporary executable;
 - opens a hidden MiniGui workspace and exercises native control events;
@@ -535,7 +630,7 @@ runArgs=
 workingDir=.
 importPath=src
 importPath=..\MiniGui
-importPath=..\MiniLangCompilerPy
+importPath=..\MiniLangCompilerML
 ```
 
 Common keys:

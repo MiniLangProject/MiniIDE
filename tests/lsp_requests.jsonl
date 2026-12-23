@@ -1,0 +1,14 @@
+{"jsonrpc":"2.0","method":"initialize","id":1,"params":{"rootUri":"file:///tmp/miniide%20language%20test"}}
+{"jsonrpc":"2.0","method":"initialized","params":{}}
+{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///tmp/miniide%20language%20test/main.ml2","text":"/// Summe zweier Zahlen.\nint add(int a, int b) { return a+b; }\nint run() { return add(1, 2); }","version":1}}}
+{"jsonrpc":"2.0","method":"textDocument/hover","id":2,"params":{"textDocument":{"uri":"file:///tmp/miniide%20language%20test/main.ml2"},"position":{"line":2,"character":21}}}
+{"jsonrpc":"2.0","method":"textDocument/signatureHelp","id":3,"params":{"textDocument":{"uri":"file:///tmp/miniide%20language%20test/main.ml2"},"position":{"line":2,"character":26}}}
+{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///tmp/miniide%20language%20test/main.ml2","version":3},"contentChanges":[{"text":"import std.string as s;\nvoid test() { print(\"🌳\"); s.tr"}]}}
+{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///tmp/miniide%20language%20test/main.ml2","version":2},"contentChanges":[{"text":"old"}]}}
+{"jsonrpc":"2.0","method":"textDocument/completion","id":4,"params":{"textDocument":{"uri":"file:///tmp/miniide%20language%20test/main.ml2"},"position":{"line":1,"character":31}}}
+{"jsonrpc":"2.0","method":"textDocument/didClose","params":{"textDocument":{"uri":"file:///tmp/miniide%20language%20test/main.ml2"}}}
+{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///tmp/miniide%20language%20test/helpers.ml","version":1,"text":"function test(args)\n  print (;\nend function\n"}}}
+{"jsonrpc":"2.0","method":"textDocument/didClose","params":{"textDocument":{"uri":"file:///tmp/miniide%20language%20test/helpers.ml"}}}
+{"jsonrpc":"2.0","method":"unknown","id":5,"params":{}}
+{"jsonrpc":"2.0","method":"shutdown","id":6,"params":{}}
+{"jsonrpc":"2.0","method":"exit","params":{}}

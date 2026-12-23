@@ -12,7 +12,7 @@ struct ProjectFile
 Represents the project file data used by the project project module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L33)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L38)
 
 ## Members
 
@@ -26,7 +26,7 @@ depth
 Stores the depth value associated with project file.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L41)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L46)
 
 <a id="field-field-project-project-projectfile-is-dir-is-dir-src-project-project-ml-1707363617"></a>
 ### is_dir
@@ -38,7 +38,7 @@ is_dir
 Indicates whether is dir is active for the project file value.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L39)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L44)
 
 <a id="field-field-project-project-projectfile-name-name-src-project-project-ml-316319055"></a>
 ### name
@@ -50,7 +50,7 @@ name
 Stores the name value associated with project file.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L37)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L42)
 
 <a id="field-field-project-project-projectfile-path-path-src-project-project-ml-1493888735"></a>
 ### path
@@ -62,4 +62,4 @@ path
 Stores the path value associated with project file.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L35)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/project/project.ml#L40)

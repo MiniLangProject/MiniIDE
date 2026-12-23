@@ -15,6 +15,9 @@
 param(
   [switch]$Fast,
   [switch]$SkipUi,
+  [switch]$UiOnly,
+  [string]$BuiltIDE,
+  [switch]$UseBuiltTools,
   [switch]$KeepArtifacts
 )
 
@@ -22,41 +25,13 @@ $ErrorActionPreference = "Stop"
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Workspace = (Resolve-Path (Join-Path $Root "..")).Path
 $TempRoot = Join-Path $env:TEMP ("mide-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
-$Compiler = Join-Path $Workspace "MiniLangCompilerML\build\mlc_win64.exe"
 $MiniGuiRoot = Join-Path $Workspace 'MiniGui'
-& (Join-Path $Root 'tools\prepare_minigui.ps1') -MiniGuiRoot $MiniGuiRoot
-$CompilerPrefixArgs = @()
-$CompilerInclude = Join-Path $Workspace "MiniLangCompilerML"
+$CompilerInclude = $env:MINILANG_ROOT
+if (!$CompilerInclude) { $CompilerInclude = Join-Path $Workspace "MiniLangCompilerML" }
+$Compiler = Join-Path $CompilerInclude "build\mlc_win64.exe"
 $CompilerConfigPath = $Compiler
-$ReleaseMl = Join-Path $Workspace "release_1_3_16_ml"
-$ReleasePy = Join-Path $Workspace "release_1_3_16_py"
-$mlReleases = @(Get-ChildItem -LiteralPath $Workspace -Directory -Filter 'release_*_ml' |
-  Where-Object { $_.Name -match '^release_(\d+)_(\d+)_(\d+)_ml$' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'build\mlc_win64.exe')) } |
-  Sort-Object { [version]($_.Name -replace '^release_(\d+)_(\d+)_(\d+)_ml$', '$1.$2.$3') } -Descending)
-if ($mlReleases.Count -gt 0) { $ReleaseMl = $mlReleases[0].FullName }
-$pyReleases = @(Get-ChildItem -LiteralPath $Workspace -Directory -Filter 'release_*_py' |
-  Where-Object { $_.Name -match '^release_(\d+)_(\d+)_(\d+)_py$' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'mlc_win64.py')) } |
-  Sort-Object { [version]($_.Name -replace '^release_(\d+)_(\d+)_(\d+)_py$', '$1.$2.$3') } -Descending)
-if ($pyReleases.Count -gt 0) { $ReleasePy = $pyReleases[0].FullName }
-if (Test-Path -LiteralPath (Join-Path $ReleaseMl "build\mlc_win64.exe")) {
-  $Compiler = Join-Path $ReleaseMl "build\mlc_win64.exe"
-  $CompilerInclude = $ReleaseMl
-  $CompilerConfigPath = $Compiler
-}
-$PythonExe = (Get-Command python -ErrorAction SilentlyContinue).Source
-$PythonCompiler = $env:MINILANG_PY_COMPILER
-if ([string]::IsNullOrWhiteSpace($PythonCompiler)) {
-  $PythonCompiler = Join-Path $ReleasePy "mlc_win64.py"
-  if (-not (Test-Path -LiteralPath $PythonCompiler)) {
-    $PythonCompiler = Join-Path $Workspace "MiniLangCompilerPy\mlc_win64.py"
-  }
-}
-if ($PythonExe -and (Test-Path -LiteralPath $PythonExe) -and (Test-Path -LiteralPath $PythonCompiler)) {
-  $Compiler = $PythonExe
-  $CompilerPrefixArgs = @($PythonCompiler)
-  $CompilerInclude = Split-Path -Parent $PythonCompiler
-  $CompilerConfigPath = $PythonCompiler
-}
+$CompilerPrefixArgs = @()
+& (Join-Path $Root 'tools\prepare_minigui.ps1') -MiniGuiRoot $MiniGuiRoot
 $MiniIdeExe = Join-Path $Root "build\MiniIDE.exe"
 $CompiledMiniIdeExe = $null
 
@@ -113,6 +88,7 @@ function Remove-BuildTmpDir($Path) {
 function Invoke-Checked($File, [string[]]$Arguments, $WorkingDirectory) {
   Push-Location $WorkingDirectory
   try {
+    if ($Arguments[0] -notlike "*src*main.ml") { $Arguments += "--no-object-pipeline" }
     & $File @CompilerPrefixArgs @Arguments
     $exit = $LASTEXITCODE
   }
@@ -769,7 +745,9 @@ function Test-MiniPixelsCatalog {
   $png = [Convert]::FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP438DwHwAGgAJ/zxIJ8QAAAABJRU5ErkJggg==")
   [IO.File]::WriteAllBytes((Join-Path $assets "player.png"), $png)
   [IO.File]::WriteAllText((Join-Path $assets "strings.json"), '{"hello":"Hello"}')
-  @{ name = "Catalog Test"; main = "src/main.ml"; assets = @(
+  New-Item -ItemType Directory -Force -Path (Join-Path $fixture "src") | Out-Null
+  [IO.File]::WriteAllText((Join-Path $fixture "src/main.ml"), "function main()`n  return 0`nend function`n")
+  @{ name = "CatalogTest"; main = "src/main.ml"; window = @{ title = "Catalog"; width = 320; height = 180; scale = 2 }; assets = @(
       @{ id = "player"; type = "image"; path = "assets/player.png"; sheet = @{ frameWidth = 1; frameHeight = 1 } },
       @{ id = "badge"; type = "procedural"; kind = "checker"; width = 4; height = 4 },
       @{ id = "strings"; type = "text"; path = "assets/strings.json" }
@@ -779,7 +757,7 @@ function Test-MiniPixelsCatalog {
   @{ container = @(@{ id = "player"; storedBytes = 12; codec = "deflate" }); totals = @{ sourceBytes = $png.Length; containerBytes = 12 } } |
     ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $fixture "build\asset-report.json") -Encoding UTF8
   $out = Join-Path $fixture "build\catalog"
-  & $PythonExe (Join-Path $Root "tools\minipixels_catalog.py") (Join-Path $fixture "minipixels.json") $out | Out-Null
+  & (Join-Path $Root "build\miniide_pixels.exe") catalog (Join-Path $fixture "minipixels.json") $out | Out-Null
   Assert-True ($LASTEXITCODE -eq 0) "MiniPixels catalog generator failed."
   $md = Get-Content -LiteralPath (Join-Path $out "Catalog.md") -Raw
   $html = Get-Content -LiteralPath (Join-Path $out "index.html") -Raw
@@ -795,6 +773,59 @@ function Test-MiniPixelsCatalog {
   Invoke-Checked $Compiler $previewArgs $Root | Out-Null
   & $previewExe (Join-Path $out "Catalog.tsv") (Join-Path $assets "player.png")
   Assert-True ($LASTEXITCODE -eq 0) "Native image preview or catalog parsing failed."
+
+  # A separate output folder ensures the source previews cannot mask a failed decode.
+  $adapter = Join-Path $Root "build\miniide_pixels.exe"
+  $manifest = Join-Path $fixture "minipixels.json"
+  $packed = Join-Path $fixture "build\packed-catalog"
+  & $adapter pack $manifest | Out-Null
+  Assert-True ($LASTEXITCODE -eq 0) "MiniPixels pack failed."
+  & $adapter catalog $manifest $packed | Out-Null
+  Assert-True ($LASTEXITCODE -eq 0) "MiniPixels packed previews failed."
+  $rows = Get-Content -LiteralPath (Join-Path $packed "Catalog.tsv") -Raw
+  Assert-True ($rows.Contains("player / packed frame 0`tframe`t") -and $rows.Contains("badge / packed`tprocedural`t")) "Packed previews are missing."
+  foreach ($name in 'player-packed-frame-000.png', 'badge-packed.png') {
+    $image = Join-Path $packed "previews\$name"
+    Assert-True ((Get-Item -LiteralPath $image).Length -gt 8) "Empty packed image $name."
+  }
+  $decoded = [IO.File]::ReadAllText((Join-Path $packed "previews\strings-packed.json"))
+  Assert-True ($decoded -eq '{"hello":"Hello"}') "Packed JSON did not round-trip."
+
+  $pixels = $env:MINIPIXELS_ROOT
+  if (!$pixels) { $pixels = Join-Path $Workspace 'MiniPixels' }
+  $sdkSources = Join-Path $pixels 'src'
+  if (!(Test-Path -LiteralPath $sdkSources)) { return }
+  $configuration = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json -AsHashtable
+  $configuration.assetProtection = @{enabled = $true}
+  $configuration.assets += @{id = 'streamed'; type = 'audio'; path = 'assets/test.wav'}
+  $wave = Join-Path $assets 'test.wav'
+  $data = [byte[]]::new(340321)
+  $data[262144] = 77
+  [IO.File]::WriteAllBytes($wave,$data)
+  $configuration | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $manifest -Encoding utf8
+  $key = [Security.Cryptography.ECDsa]::Create([Security.Cryptography.ECCurve+NamedCurves]::nistP256)
+  $prior = $env:MINIPIXELS_ASSET_SIGNING_KEY
+  try {
+    $env:MINIPIXELS_ASSET_SIGNING_KEY = $key.ExportPkcs8PrivateKeyPem()
+    & $adapter pack $manifest
+    Assert-True ($LASTEXITCODE -eq 0) "Protected MiniPixels pack failed."
+    $hash = (Get-FileHash -LiteralPath (Join-Path $fixture 'build/assets.mpx')).Hash
+    $env:MINIPIXELS_ASSET_SIGNING_KEY = 'invalid'
+    & $adapter pack $manifest | Out-Null
+    Assert-True ($LASTEXITCODE -ne 0) "Invalid signing key accepted."
+    $configuration.assetProtection.enabled = 'true'
+    $configuration | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $manifest -Encoding utf8
+    & $adapter pack $manifest | Out-Null
+    Assert-True ($LASTEXITCODE -ne 0) "Invalid protection settings produced a plaintext pack."
+    Assert-True ((Get-FileHash -LiteralPath (Join-Path $fixture 'build/assets.mpx')).Hash -eq $hash) "Previous pack was replaced on failure."
+  } finally {
+    $env:MINIPIXELS_ASSET_SIGNING_KEY = $prior
+    $key.Dispose()
+  }
+  $reader = Join-Path $Root 'build/protected_assets_test.exe'
+  Invoke-Checked $Compiler @('tests/protected_assets_test.ml',$reader,'-I',$sdkSources,'-I',$CompilerInclude,'-I',(Join-Path $fixture 'build/generated')) $Root | Out-Null
+  & $reader $wave
+  Assert-True ($LASTEXITCODE -eq 0) "Generated MPX3 loader failed."
 }
 
 # Compile and run focused Markdown renderer regression tests.
@@ -969,7 +1000,10 @@ public static class MiniIdeUiSmoke {
         $hasEditor = (($candidateClasses | Where-Object { $_ -like "RICHEDIT*" }).Count -ge 1)
         $hasTabStrip = ([MiniIdeUiSmoke]::GetDlgItem($candidate, 1005) -ne [IntPtr]::Zero)
         $hasCompileButton = ([MiniIdeUiSmoke]::GetDlgItem($candidate, 1002) -ne [IntPtr]::Zero)
-        if ($hasTree -and $hasEditor -and $hasTabStrip -and $hasCompileButton) {
+        # Activity log and editor handles exist before the output tabs do.
+        $startup = Join-Path $projectRoot 'build/miniide.log'
+        $ready = (Test-Path -LiteralPath $startup) -and ((Get-Content -LiteralPath $startup -Raw) -match 'IDE ready')
+        if ($hasTree -and $hasEditor -and $hasTabStrip -and $hasCompileButton -and $ready) {
           $hwnd = $candidate
           $classes = $candidateClasses
           break
@@ -1004,6 +1038,24 @@ public static class MiniIdeUiSmoke {
     [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1135, [IntPtr]0) | Out-Null
     Start-Sleep -Milliseconds 100
     Assert-True ([MiniIdeUiSmoke]::PanelVisible([MiniIdeUiSmoke]::GetDlgItem($hwnd, 1077))) "Assistant tab did not show its input."
+    [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1763, [IntPtr]0) | Out-Null
+    Start-Sleep -Milliseconds 250
+    $terminal = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1766)
+    Assert-True ([MiniIdeUiSmoke]::PanelVisible($terminal)) "Terminal command field missing."
+    $command = [System.Text.StringBuilder]::new("echo healthy > terminal-test.txt")
+    [MiniIdeUiSmoke]::SendMessageText($terminal, 0x000C, [IntPtr]0, $command) | Out-Null
+    [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1764, [IntPtr]0) | Out-Null
+    $marker = Join-Path $projectRoot 'terminal-test.txt'
+    for ($i = 0; $i -lt 80 -and -not (Test-Path -LiteralPath $marker); $i++) { Start-Sleep -Milliseconds 100 }
+    Assert-True (Test-Path -LiteralPath $marker) "Terminal did not run the submitted command."
+    Assert-True ((Get-Content -LiteralPath $marker -Raw).Trim() -eq "healthy") "Unexpected terminal output."
+    [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1765, [IntPtr]0) | Out-Null
+    Start-Sleep -Milliseconds 250
+    foreach ($id in @(1761, 1705, 1705, 1761)) {
+      [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]$id, [IntPtr]0) | Out-Null
+      Start-Sleep -Milliseconds 150
+    }
+    Assert-True (-not $p.HasExited) "Workspace commands crashed MiniIDE."
     [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1130, [IntPtr]0) | Out-Null
     Start-Sleep -Milliseconds 250
     Assert-True (-not [MiniIdeUiSmoke]::PanelVisible($activityLog)) "Console tab did not hide the Log view."
@@ -1199,35 +1251,35 @@ public static class MiniIdeUiSmoke {
     $titleAfterDark = [MiniIdeUiSmoke]::Text($hwnd)
     Assert-True ($titleAfterDark -notmatch "\*MiniLang Language Reference\.md") "Language reference was marked dirty after switching to the dark theme."
 
-    if (Get-Command git -ErrorAction SilentlyContinue) {
-      [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1120, [IntPtr]0) | Out-Null
-      Start-Sleep -Milliseconds 250
+    [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1120, [IntPtr]0) | Out-Null
+    Start-Sleep -Milliseconds 250
+    $p.Refresh()
+    Assert-True (-not $p.HasExited) "Git Changes crashed MiniIDE for a project outside a repository."
+    $fixtureGit = Join-Path $Root 'build\git_native_test.exe'
+    & $fixtureGit $projectRoot init
+    Assert-True ($LASTEXITCODE -eq 0) "Native repository init failed."
+    & $fixtureGit $projectRoot stage (Join-Path $projectRoot 'src\main.ml') | Out-Null
+    Assert-True ($LASTEXITCODE -eq 0) "Native staging failed."
+    & $fixtureGit $projectRoot commit | Out-Null
+    Assert-True ($LASTEXITCODE -eq 0) "Native initial commit failed."
+    [IO.File]::WriteAllText((Join-Path $projectRoot "git-ui.txt"), "untracked`n")
+    [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1120, [IntPtr]0) | Out-Null
+    $gitRows = -1
+    $gitChange = ""
+    for ($i = 0; $i -lt 50; $i++) {
+      Start-Sleep -Milliseconds 100
       $p.Refresh()
-      Assert-True (-not $p.HasExited) "Git Changes crashed MiniIDE for a project outside a repository."
-      & git init -b main $projectRoot | Out-Null
-      & git -C $projectRoot config user.name "MiniIDE UI Test"
-      & git -C $projectRoot config user.email "miniide-ui@example.invalid"
-      & git -C $projectRoot add src/main.ml
-      & git -C $projectRoot commit -m initial | Out-Null
-      [IO.File]::WriteAllText((Join-Path $projectRoot "git-ui.txt"), "untracked`n")
-      [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1120, [IntPtr]0) | Out-Null
-      $gitRows = -1
-      $gitChange = ""
-      for ($i = 0; $i -lt 50; $i++) {
-        Start-Sleep -Milliseconds 100
-        $p.Refresh()
-        Assert-True (-not $p.HasExited) "Git Changes command crashed MiniIDE."
-        $gitList = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1090)
-        if ($gitList -ne [IntPtr]::Zero) { $gitRows = [MiniIdeUiSmoke]::SendMessage($gitList, 0x018B, [IntPtr]0, [IntPtr]0).ToInt32() }
-        if ($gitRows -ge 1) {
-          $gitChange = (@(0..($gitRows - 1) | ForEach-Object { [MiniIdeUiSmoke]::ListItem($gitList, $_) }) | Where-Object { $_ -like '*git-ui.txt' } | Select-Object -First 1)
-        }
-        if ($gitChange) { break }
+      Assert-True (-not $p.HasExited) "Git Changes command crashed MiniIDE."
+      $gitList = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1090)
+      if ($gitList -ne [IntPtr]::Zero) { $gitRows = [MiniIdeUiSmoke]::SendMessage($gitList, 0x018B, [IntPtr]0, [IntPtr]0).ToInt32() }
+      if ($gitRows -ge 1) {
+        $gitChange = (@(0..($gitRows - 1) | ForEach-Object { [MiniIdeUiSmoke]::ListItem($gitList, $_) }) | Where-Object { $_ -like '*git-ui.txt' } | Select-Object -First 1)
       }
-      Assert-True $gitChange "Git Changes panel did not show the untracked file. Rows=$gitRows"
+      if ($gitChange) { break }
     }
+    Assert-True $gitChange "Git Changes panel did not show the untracked file. Rows=$gitRows"
 
-    if (Get-Command gdb -ErrorAction SilentlyContinue) {
+    & {
       $nativeLog = Join-Path $projectRoot "build\last_debug.log"
       $nativeExe = Join-Path $projectRoot "build\miniide-debug\native.exe"
       [MiniIdeUiSmoke]::PostMessage($hwnd, 0x0111, [IntPtr]1117, [IntPtr]0) | Out-Null
@@ -1300,11 +1352,22 @@ $priorState = $env:MINIIDE_STATE_DIR
 $env:MINIIDE_STATE_DIR = Join-Path $TempRoot 'state'
 
 try {
+  if ($UiOnly) {
+    if ($SkipUi -or !$BuiltIDE) { throw 'Use -UiOnly with -BuiltIDE and without -SkipUi.' }
+    $script:CompiledMiniIdeExe = (Resolve-Path -LiteralPath $BuiltIDE).Path
+    Invoke-Checked $Compiler @('tests/git_native_test.ml','build/git_native_test.exe','-I','src','-I',$CompilerInclude) $Root | Out-Null
+    Step "UI background compile smoke" { Test-UiBuildSmoke }
+    Write-Host "[test] OK"
+    return
+  }
   Step "static wiring" { Test-StaticWiring }
+  if (!$UseBuiltTools) {
+    Step "native tools" { & (Join-Path $Root 'tools\build.ps1') -Compiler $Compiler -ToolsOnly }
+  }
   Step "diagnostic logging" { Test-DiagnosticLogging }
   Step "command palette" { Test-CommandPalette }
   Step "symbols and syntax" { Test-Symbols }
-  foreach ($area in @("modern", "session", "editor", "designer", "intellisense", "gui_project")) {
+  foreach ($area in @("modern", "session", "editor", "designer", "intellisense", "gui_project", "terminal", "editor_tools", "git_workbench", "git_remote", "git_integrate", "debugger", "language_tools")) {
     Step "$area regression" {
       $testExe = Join-Path $Root "build\${area}_test.exe"
       $fixture = Join-Path $TempRoot $area
@@ -1312,46 +1375,44 @@ try {
       $testArgs = @(".\tests\${area}_test.ml", $testExe, "-I", ".\src", "-I", $MiniGuiRoot, "-I", $CompilerInclude, "--subsystem", "console")
       Invoke-Checked $Compiler $testArgs $Root | Out-Null
       $fixtureArgs = @($fixture, (Join-Path $MiniGuiRoot 'examples\hello-gui\app.mson'))
-      if ($area -eq 'gui_project' -and $PythonExe -and (Test-Path -LiteralPath $PythonCompiler)) {
-        $generator = Join-Path $Root 'build\minigui.exe'
-        & $PythonExe $PythonCompiler (Join-Path $MiniGuiRoot 'tools\minigui.ml') $generator -I $MiniGuiRoot -I (Split-Path -Parent $PythonCompiler)
-        Assert-True ($LASTEXITCODE -eq 0) "Generator build failed."
-        $fixtureArgs += $PythonCompiler
-      }
+      if ($area -eq 'gui_project') { $fixtureArgs += $Compiler }
+      if ($area -like 'git_*') { $fixtureArgs = @($fixture) }
+      if ($area -eq 'language_tools') { $fixtureArgs = @($fixture, $CompilerInclude) }
+      if ($area -eq 'debugger') { $fixtureArgs = @((Join-Path $Root 'build\miniide_debug.exe'), $Compiler, $fixture) }
       & $testExe @fixtureArgs
       Assert-True ($LASTEXITCODE -eq 0) "$area regression failed ($LASTEXITCODE)."
     }
   }
-  Step "compiler discovery" { Test-CompilerDiscovery }
-  if ($PythonExe) { Step "MiniPixels catalog" { Test-MiniPixelsCatalog } }
-  if ($PythonExe -and (Test-Path -LiteralPath $PythonCompiler)) {
-    Step "Python integration helpers" {
-      & $PythonExe (Join-Path $Root "tests\tools_integration_test.py") $Root $PythonCompiler
-      Assert-True ($LASTEXITCODE -eq 0) "Python integration helpers failed."
-      & $PythonExe (Join-Path $Root "tests\editor_tools_test.py")
-      Assert-True ($LASTEXITCODE -eq 0) "Editor tools failed."
-      & $PythonExe (Join-Path $Root "tests\intellisense_tools_test.py") (Split-Path -Parent $PythonCompiler)
-      Assert-True ($LASTEXITCODE -eq 0) "IntelliSense tools failed."
-      & $PythonExe (Join-Path $Root "tests\lsp_test.py") (Split-Path -Parent $PythonCompiler)
-      Assert-True ($LASTEXITCODE -eq 0) "LSP server failed."
-      foreach ($helper in @("refactor", "debugger")) {
-        & $PythonExe (Join-Path $Root "tests\${helper}_test.py") (Split-Path -Parent $PythonCompiler)
-        Assert-True ($LASTEXITCODE -eq 0) "$helper integration failed."
-      }
+  Step "native LSP transport" {
+    & (Join-Path $Root 'tests\lsp_windows.ps1') (Join-Path $Root 'build\minilang_lsp.exe') $CompilerInclude
+  }
+  Step "compile and run refactored examples" {
+    foreach ($name in 'classic.ml', 'modern.ml2', 'method.ml2', 'block.ml2') {
+      $source = Join-Path $TempRoot "language_tools\$name"
+      $output = "$source.exe"
+      Invoke-Checked $Compiler @($source, $output, '-I', $CompilerInclude) $Root | Out-Null
+      $observed = & $output
+      Assert-True ($LASTEXITCODE -eq 0 -and $observed -eq '42') "Refactoring changed $name output."
     }
+  }
+  Step "compiler discovery" { Test-CompilerDiscovery }
+  if (Test-Path -LiteralPath (Join-Path $Root 'build\miniide_pixels.exe')) {
+    Step "MiniPixels catalog" { Test-MiniPixelsCatalog }
   }
   Step "markdown renderer" { Test-MarkdownRenderer }
   Step "project loader" { Test-ProjectLoader }
   Step "project index" { Test-ProjectIndex }
   Step "language service" { Test-LanguageService }
-  $NativeGitCompiler = Join-Path $ReleaseMl "build\mlc_win64.exe"
-  if ((Test-Path -LiteralPath $NativeGitCompiler) -and (Get-Command git -ErrorAction SilentlyContinue)) {
-    Step "native MiniLang Git integration" {
-      & (Join-Path $Root "tests\git_native_integration.ps1") -Compiler $NativeGitCompiler -CompilerInclude $ReleaseMl
-      Assert-True ($LASTEXITCODE -eq 0) "Native MiniLang Git integration failed."
-    }
+  Step "native MiniLang Git integration" {
+    & (Join-Path $Root "tests\git_native_integration.ps1") -Compiler $Compiler -CompilerInclude $CompilerInclude
+    $gitArgs = @("tests/git_native_test.ml","build/git_native_test.exe","-I","src","-I",$CompilerInclude)
+    Invoke-Checked $Compiler $gitArgs $Root | Out-Null
   }
-  Step "compile MiniIDE to temp" { Test-CompileMiniIde }
+  if ($BuiltIDE) {
+    $script:CompiledMiniIdeExe = (Resolve-Path -LiteralPath $BuiltIDE).Path
+  } else {
+    Step "compile MiniIDE to temp" { Test-CompileMiniIde }
+  }
   if (-not $SkipUi) {
     Step "UI background compile smoke" { Test-UiBuildSmoke }
   }
