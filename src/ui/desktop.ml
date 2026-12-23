@@ -362,3 +362,9 @@ function widget(hwnd, kind, id, text, font, x = 0, y = 0, w = 10, h = 10)
   if font is void == false then win.set_control_font(c.handle, font) end if
   return c.handle
 end function
+
+/// Return the current MiniGui application for additional workspace controls.
+function application()
+  global _app
+  return _app
+end function

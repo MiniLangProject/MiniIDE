@@ -575,8 +575,8 @@ function _md_add_code_spans(spans, base_pos, raw, lang)
   // Walk collections defensively because project data can be partially populated.
   if typeof(spans) != "array" then spans = [] end if
   lower = s.toLowerAscii(s.trim(lang))
-  if lower != "ml" and lower != "minilang" then return spans end if
-  segments = syntax.line_segments(raw)
+  if lower != "ml" and lower != "ml2" and lower != "minilang" then return spans end if
+  segments = syntax.line_segments(raw, lower == "ml2")
   if typeof(segments) != "array" then return spans end if
   if len(segments) <= 0 then return spans end if
   offset = 0

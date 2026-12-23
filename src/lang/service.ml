@@ -348,7 +348,7 @@ function analyze_project_with_open_files(project, open_files, open_texts)
     path = open_files[i]
     text = open_texts[i]
     if typeof(path) != "string" or typeof(text) != "string" then continue end if
-    if s.endsWith(s.toLowerAscii(path), ".ml") == false then continue end if
+    if project_model.is_source(path) == false then continue end if
     retained_symbols = []
     if len(idx.symbols) > 0 then
       for si = 0 to len(idx.symbols) - 1
@@ -483,13 +483,13 @@ end function
 /// @param snapshot snapshot value consumed by this operation.
 /// @param prefix prefix value consumed by this operation.
 /// @param limit limit value consumed by this operation.
-function completion_items(snapshot, prefix, limit)
+function completion_items(snapshot, prefix, limit, modern = false)
   if typeof(limit) != "int" or limit <= 0 then limit = 24 end if
   if typeof(prefix) != "string" then prefix = "" end if
   prefix = s.trim(prefix)
   items = []
 
-  kws = syntax.keywords()
+  kws = syntax.keywords(modern)
   if len(kws) > 0 then
     for i = 0 to len(kws) - 1
       items = _add_completion(items, kws[i], kws[i], "keyword", "", 0, prefix, limit)
@@ -544,6 +544,14 @@ function _receiver_type(idx, source, cursor, receiver)
     else if s.startsWith(line, "end class") or s.startsWith(line, "end struct") or s.startsWith(line, "end interface") then
       current_type = ""
     end if
+    modern_decl = s.indexOf(line, " " + receiver, 0)
+    if modern_decl > 0 then
+      before_name = s.trim(s.substr(line, 0, modern_decl))
+      start_type = s.lastIndexOf(before_name, " ") + 1
+      if s.lastIndexOf(before_name, "(") + 1 > start_type then start_type = s.lastIndexOf(before_name, "(") + 1 end if
+      declared_type = _take_word(before_name, start_type)
+      if _is_known_type(idx, declared_type) then inferred = declared_type end if
+    end if
     typed = s.indexOf(line, receiver + " as ", 0)
     if typed >= 0 then
       boundary = typed == 0
@@ -568,19 +576,19 @@ end function
 /// @param source Current unsaved editor source.
 /// @param cursor Cursor offset in source.
 /// @param limit Maximum suggestions.
-function completion_items_for_source(snapshot, prefix, source, cursor, limit)
+function completion_items_for_source(snapshot, prefix, source, cursor, limit, modern = false)
   if typeof(prefix) != "string" then prefix = "" end if
-  if prefix == "" then return completion_items(snapshot, prefix, limit) end if
+  if prefix == "" then return completion_items(snapshot, prefix, limit, modern) end if
   dot = -1
   for i = 0 to len(prefix) - 1
     if prefix[i] == "." then dot = i end if
   end for
-  if dot < 0 then return completion_items(snapshot, prefix, limit) end if
+  if dot < 0 then return completion_items(snapshot, prefix, limit, modern) end if
   receiver = s.substr(prefix, 0, dot)
   member_prefix = s.substr(prefix, dot + 1, len(prefix) - dot - 1)
   idx = snapshot.project_index
   owner = _receiver_type(idx, source, cursor, receiver)
-  if owner == "" then return completion_items(snapshot, prefix, limit) end if
+  if owner == "" then return completion_items(snapshot, prefix, limit, modern) end if
   if typeof(limit) != "int" or limit <= 0 then limit = 24 end if
   items = []
   owner_prefix = owner + "."
@@ -821,6 +829,7 @@ function diagnostics(snapshot)
       imp = idx.unresolved_imports[i]
       if typeof(imp) != "struct" then continue end if
       msg = "Unresolved import: " + imp.target
+      if imp.ambiguous then msg = "Ambiguous import: " + imp.target + ". Use a quoted .ml or .ml2 path." end if
       items = items + [DiagnosticItem("warning", msg, imp.file, imp.line + 1, 1)]
     end for
   end if
@@ -1011,8 +1020,9 @@ end function
 /// @param path Path of the file or directory used by the operation.
 function _is_test_path(path)
   if typeof(path) != "string" then return false end if
-  lower = s.toLowerAscii(path)
-  return s.indexOf(lower, "\\tests\\", 0) >= 0 or s.indexOf(lower, "/tests/", 0) >= 0 or s.endsWith(lower, "_test.ml") or s.endsWith(lower, "\\test.ml")
+  lower = s.replaceAll(s.toLowerAscii(path), "\\", "/")
+  if s.endsWith(lower, ".ml2") then lower = s.substr(lower, 0, len(lower) - 1) end if
+  return s.indexOf("/" + lower, "/tests/", 0) >= 0 or s.endsWith(lower, "_test.ml") or s.endsWith("/" + lower, "/test.ml")
 end function
 
 /// Return true when a symbol name looks like a test.

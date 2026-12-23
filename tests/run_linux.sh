@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 compiler=${MINILANG_ROOT:-"$PWD/../MiniLangCompilerPy"}
 gui=${MINIGUI_ROOT:-"$PWD/../MiniGui"}
-bin="$PWD/build/linux"
+bin="${MINIIDE_OUT:-$PWD/build/linux}"
 if [[ ! -x "$bin/miniide" ]]; then bash tools/build_linux.sh; fi
 temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
@@ -12,9 +12,11 @@ build_test() {
   python3 "$compiler/mlc_win64.py" "tests/${1}_test.ml" "$bin/${1}_test" \
     -I src -I "$gui" -I "$compiler" --target linux-x64
 }
-for name in logging commands symbols git_hash git_deflate; do
+export MINIIDE_STATE_DIR="$temp/state"
+for name in logging commands symbols git_hash git_deflate modern session editor designer intellisense; do
   build_test "$name"
-  "$bin/${name}_test" "$temp"
+  mkdir -p "$temp/$name"
+  "$bin/${name}_test" "$temp/$name" "$gui/examples/hello-gui/app.mson"
 done
 build_test git_native
 repo="$temp/example repo"
@@ -33,4 +35,11 @@ echo modified >> "$repo/src/foo.ml"
 native_git status | grep -Fx ' M src/foo.ml'
 native_git stale-save "$repo/src/foo.ml"
 python3 tests/tools_integration_test.py . "$compiler/mlc_win64.py"
+python3 tests/editor_tools_test.py
+python3 tests/intellisense_tools_test.py "$compiler"
+python3 tests/lsp_test.py "$compiler"
 bash tests/linux_smoke.sh
+MINIIDE_MIXED=1 bash tests/linux_smoke.sh
+bash tests/editor_linux.sh
+bash tests/designer_linux.sh
+bash tests/session_linux.sh

@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+import "distance.ml" as distance;
+
+int main(dynamic args)
+{
+    int km = 12;
+    int meters = distance.toMeters(km);
+    print(meters);
+    return 0;
+}

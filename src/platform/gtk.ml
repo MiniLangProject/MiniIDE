@@ -273,7 +273,7 @@ function open_project_dialog(hwnd)
 end function
 
 function open_minilang_file_dialog(hwnd)
-  return gui.mg_file_dialog(hwnd, 0, "Select Main File", "MiniLang|*.ml|All files|*", "", "")
+  return gui.mg_file_dialog(hwnd, 0, "Select Main File", "MiniLang|*.ml;*.ml2|All files|*", "", "")
 end function
 
 function open_compiler_dialog(hwnd)

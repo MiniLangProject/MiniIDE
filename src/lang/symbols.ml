@@ -117,6 +117,99 @@ function _add_symbol(symbols, name, kind, file, line)
   return symbols + [Symbol(name, kind, file, line)]
 end function
 
+/// Scan declarations even while a Modern buffer is incomplete. Track braced
+/// bodies independently of line breaks and ignore braces in literals/comments.
+function _modern_index(path, text, items)
+  previews = []
+  owner = ""
+  owner_depth = -1
+  callable = ""
+  method_depth = -1
+  depth = 0
+  parens = 0
+  in_block = false
+  head = []
+  start = 0
+  lines = s.split(s.replaceAll(text, "\r\n", "\n"), "\n")
+  for line_no = 0 to len(lines) - 1
+    parsed = syntax.line_segments_with_state(lines[line_no], in_block, true)
+    in_block = parsed[1]
+    for each token in parsed[0]
+      if token.kind == "comment" or token.kind == "text" then continue end if
+      word = token.text
+      if word == "(" then parens = parens + 1 end if
+      if word == ")" and parens > 0 then parens = parens - 1 end if
+      if word != "{" and word != "}" and (word != ";" or parens > 0) then
+        if len(head) == 0 then start = line_no end if
+        if len(head) < 256 then head = head + [word] end if
+        continue
+      end if
+      if word == "}" then
+        if depth == method_depth then callable = ""; method_depth = -1 end if
+        if depth == owner_depth then owner = ""; owner_depth = -1 end if
+        if depth > 0 then depth = depth - 1 end if
+        head = []
+        continue
+      end if
+      if word == "{" then depth = depth + 1 end if
+      if len(head) == 0 then continue end if
+      n = len(head)
+      pos = 0
+      while pos < n and s.indexOf(" public private static protected final abstract inline override extern async iterator binary synchronized ", " " + head[pos] + " ", 0) >= 0
+        pos = pos + 1
+      end while
+      if pos >= n then head = []; continue end if
+      kind = head[pos]
+      if kind == "import" then head = []; continue end if
+      if pos + 1 < n and (kind == "class" or kind == "struct" or kind == "interface" or kind == "enum" or kind == "package" or kind == "namespace" or kind == "const") then
+        name = head[pos + 1]
+        if word == "{" and kind != "namespace" then
+          owner = name
+          owner_depth = depth
+        end if
+        if callable == "" then items = _add_symbol(items, name, kind, path, start) end if
+        head = []
+        continue
+      end if
+      stop = n
+      for j = pos to n - 1
+        if head[j] == "=" or head[j] == "(" then stop = j; break end if
+      end for
+      if stop <= pos then head = []; continue end if
+      name = head[stop - 1]
+      if stop < n and head[stop] == "(" and stop >= pos + 2 and callable == "" then
+        qualified = name
+        if owner != "" then
+          qualified = owner + "." + name
+          items = _add_symbol(items, qualified, "method", path, start)
+        end if
+        items = _add_symbol(items, name, "function", path, start)
+        if word == "{" then callable = qualified; method_depth = depth end if
+        for j = stop + 1 to n - 1
+          if head[j] == "," or head[j] == ")" then
+            if j > stop + 1 then previews = previews + [VariablePreview(qualified + "." + head[j - 1], "parameter", start, s.trim(lines[start]))] end if
+            if head[j] == ")" then break end if
+          end if
+        end for
+      else if word == ";" and (stop == n or head[stop] == "=") and (stop > pos + 1 or stop < n) then
+        if kind != "return" and kind != "break" and kind != "continue" and kind != "yield" and _is_word_char(name[0]) then
+          category = "variable"
+          if callable != "" then
+            name = callable + "." + name
+          else
+            if owner != "" then name = owner + "." + name; category = "field" end if
+            items = _add_symbol(items, name, category, path, start)
+          end if
+          previews = previews + [VariablePreview(name, category, start, s.trim(lines[start]))]
+        end if
+      end if
+      head = []
+    end for
+  end for
+  return [items, previews]
+end function
+
+
 /// Scan source.
 /// @param path Path of the file or directory used by the operation.
 /// @param text Text consumed by the operation.
@@ -124,6 +217,7 @@ end function
 function _scan_source(path, text, symbols)
   // Walk collections defensively because project data can be partially populated.
   if typeof(text) != "string" then return symbols end if
+  if project_model.is_modern(path) then return _modern_index(path, text, symbols)[0] end if
   lines = s.split(s.replaceAll(text, "\r\n", "\n"), "\n")
   if typeof(lines) != "array" then return symbols end if
   if len(lines) <= 0 then return symbols end if
@@ -232,7 +326,7 @@ function build_index(project)
     for i = 0 to len(files) - 1
       f = files[i]
       if typeof(f) != "struct" or f.is_dir then continue end if
-      if s.endsWith(s.toLowerAscii(f.path), ".ml") == false then continue end if
+      if project_model.is_source(f.path) == false then continue end if
       text = fs.readAllText(f.path)
       if typeof(text) == "string" then
         symbols = _scan_source(f.path, text, symbols)
@@ -248,7 +342,7 @@ function build_index(project)
       imported = project_model.scan_files(base)
       for fi = 0 to len(imported) - 1
         file = imported[fi]
-        if file.is_dir or s.endsWith(s.toLowerAscii(file.path), ".ml") == false then continue end if
+        if file.is_dir or project_model.is_source(file.path) == false then continue end if
         text = fs.readAllText(file.path)
         if typeof(text) == "string" then symbols = _scan_source(file.path, text, symbols) end if
       end for
@@ -260,7 +354,8 @@ end function
 /// Return source-level fields, parameters and assignments for the active file.
 /// Values are source expressions, not evaluated runtime values.
 /// @param text MiniLang source text.
-function variable_previews(text)
+function variable_previews(text, modern = false)
+  if modern then return _modern_index("", text, [])[1] end if
   if typeof(text) != "string" then return [] end if
   lines = s.split(s.replaceAll(text, "\r\n", "\n"), "\n")
   result = []

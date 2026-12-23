@@ -9,6 +9,7 @@ import argparse
 import re
 import sys
 from dataclasses import dataclass
+from itertools import chain
 from pathlib import Path
 
 
@@ -22,16 +23,34 @@ class MemberInfo:
 
 
 def load_frontend(compiler_root: Path):
-    sys.path.insert(0, str(compiler_root.resolve()))
+    root = str(compiler_root.resolve())
+    if root not in sys.path:
+        sys.path.insert(0, root)
     from mlc import frontend, minilang_parser  # type: ignore[import-not-found]
+    if hasattr(minilang_parser, "set_compile_target"):
+        minilang_parser.set_compile_target("windows" if sys.platform == "win32" else "linux")
     return frontend, minilang_parser
 
 
+def parse_buffer(frontend, parser, text: str, filename: Path, *, collect=False):
+    """Run the compiler's grammar on an editor snapshot with its original path."""
+    modern = filename.suffix.lower() == ".ml2"
+    normalized = text if modern else frontend.normalize_code_for_tokenizer(text)
+    if modern:
+        from mlc import modern_lexer, modern_parser
+        grammar, tokenize = modern_parser, modern_lexer.tokenize
+    else:
+        grammar, tokenize = parser, parser.tokenize
+    prepared = grammar.preprocess_compile_directives(normalized, str(filename))
+    tokens = tokenize(prepared)
+    options = dict(collect_errors=True, max_errors=12) if collect else {}
+    instance = grammar.Parser(tokens, normalized, str(filename), **options)
+    ast = instance.parse_program()
+    return normalized, ast, tokens, getattr(instance, "errors", [])
+
+
 def parse_text(frontend, parser, text: str, filename: Path):
-    normalized = frontend.normalize_code_for_tokenizer(text)
-    prepared = parser.preprocess_compile_directives(normalized, str(filename))
-    ast = parser.Parser(parser.tokenize(prepared), normalized, str(filename)).parse_program()
-    return normalized, ast
+    return parse_buffer(frontend, parser, text, filename)[:2]
 
 
 def line_at(text: str, position: int | None) -> int:
@@ -41,6 +60,12 @@ def line_at(text: str, position: int | None) -> int:
 def field_line(text: str, struct_pos: int | None, name: str) -> int:
     lines = text.splitlines()
     start = line_at(text, struct_pos)
+    if "{" in lines[start - 1] or (start < len(lines) and lines[start].lstrip().startswith("{")):
+        body = text.find("{", struct_pos or 0)
+        end = text.find("}", body)
+        match = re.search(r"\b" + re.escape(name) + r"\s*(?:;|=)", text[body:end])
+        if match:
+            return line_at(text, body + match.start())
     pattern = re.compile(r"^\s*(?:(?:public|private|protected|static)\s+)*" + re.escape(name) + r"\b")
     for index in range(start, min(len(lines), start + 300)):
         line = lines[index]
@@ -82,17 +107,24 @@ def build_types(project: Path, current: Path, current_text: str, frontend, parse
     types: dict[str, dict[str, MemberInfo]] = {}
     ast_by_file = {}
     visited = 0
-    for source in project.rglob("*.ml"):
-        relative = source.relative_to(project)
-        if any(part.lower() in ("build", "dist", ".git") for part in relative.parts):
+    sources = (source for source in project.rglob("*.ml*")
+               if source.suffix.lower() in {".ml", ".ml2"} and source.is_file())
+    for source in chain((current,), sources):
+        if source.resolve() in ast_by_file:
+            continue
+        if source != current and any(part.lower() in ("build", "dist", ".git") for part in source.relative_to(project).parts):
             continue
         visited += 1
         if visited > 2000:
             break
         try:
             text = current_text if source.resolve() == current.resolve() else source.read_text(encoding="utf-8")
-            normalized, ast = parse_text(frontend, parser, text, source)
-        except (OSError, UnicodeError, ValueError, Exception):
+            if source == current:
+                # Member queries often run just after typing the dot.
+                normalized, ast, _, _ = parse_buffer(frontend, parser, text, source, collect=True)
+            else:
+                normalized, ast = parse_text(frontend, parser, text, source)
+        except Exception:
             if source.resolve() == current.resolve():
                 raise
             continue
@@ -109,8 +141,6 @@ def build_types(project: Path, current: Path, current_text: str, frontend, parse
                     method.name, "method", type_name(method.return_type), source, line_at(normalized, method.pos)
                 )
             types[stmt.name] = members
-    if current.resolve() not in ast_by_file:
-        ast_by_file[current.resolve()] = parse_text(frontend, parser, current_text, current)
     return types, ast_by_file[current.resolve()]
 
 
@@ -126,6 +156,17 @@ def enclosing_function(ast, normalized: str, cursor_line: int, parser):
             if start > cursor_line:
                 continue
             end_marker = normalized.find("end function", function.pos or 0)
+            if str(getattr(function, "_filename", "")).lower().endswith(".ml2"):
+                depth = 0
+                end_marker = -1
+                for match in re.finditer(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|[{}]', normalized[function.pos or 0:], re.S):
+                    if match[0] == "{":
+                        depth += 1
+                    if match[0] == "}":
+                        depth -= 1
+                        if depth == 0:
+                            end_marker = match.start() + (function.pos or 0)
+                            break
             end = line_at(normalized, end_marker) if end_marker >= 0 else len(normalized.splitlines())
             if cursor_line <= end and (chosen is None or start >= line_at(normalized, chosen.pos)):
                 chosen = function

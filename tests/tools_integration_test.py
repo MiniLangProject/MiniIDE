@@ -115,11 +115,29 @@ def test_case(root: Path, repo: Path, compiler: Path):
         assert f"MINIIDE_TEST_RESULT\t{'passed' if expected == 0 else 'failed'}" in result.stdout
 
 
-def test_debug(root: Path, repo: Path, compiler: Path):
-    project = root / "debug"
+def test_modern_case(root: Path, repo: Path, compiler: Path):
+    project = root / "mixed project"
     project.mkdir()
-    source = project / "main.ml"
+    module = project / "sample_test.ml2"
+    module.write_text(
+        'import "helper.ml" as helper;\n'
+        'bool testMixed() { return helper.answer() == 42; }\n'
+        'int main(dynamic args) { return 0; }\n', encoding="utf-8")
+    (project / "helper.ml").write_text(
+        'package helper\nfunction answer()\n  return 42\nend function\n', encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, str(repo / "tools" / "run_test_case.py"), str(project), str(module), "testMixed", str(compiler)],
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
+    assert result.returncode == 0 and "MINIIDE_TEST_RESULT\tpassed" in result.stdout, result.stdout
+
+
+def test_debug(root: Path, repo: Path, compiler: Path, modern=False):
+    project = root / ("debug-modern" if modern else "debug")
+    project.mkdir()
+    source = project / ("main.ml2" if modern else "main.ml")
     source.write_text(
+        "int add(int x) {\n  int y = x + 1;\n  return y;\n}\n"
+        "int main(dynamic args) {\n  int z = add(2);\n  print(z);\n  return 0;\n}\n" if modern else
         "function add(x as int)\n  y = x + 1\n  return y\nend function\n"
         "function main(args)\n  z = add(2)\n  print z\n  return 0\nend function\n",
         encoding="utf-8",
@@ -135,17 +153,17 @@ def test_debug(root: Path, repo: Path, compiler: Path):
     breakpoints = project / "build" / "miniide-debug" / "breakpoints.txt"
     try:
         first = wait_line(lines, "MINIIDE_DEBUG_BREAK")
-        assert "\tmain.ml\t5\tmain\t" in first, first
+        assert f"\t{source.name}\t5\tmain\t" in first, first
         control.write_text("step", encoding="utf-8")
         second = wait_line(lines, "MINIIDE_DEBUG_BREAK")
-        assert "\tmain.ml\t6\tmain\t" in second, second
+        assert f"\t{source.name}\t6\tmain\t" in second, second
         control.write_text("step", encoding="utf-8")
         third = wait_line(lines, "MINIIDE_DEBUG_BREAK")
-        assert "\tmain.ml\t1\tadd\t" in third and "x=2" in third, third
-        breakpoints.write_text("\nmain.ml:7\n", encoding="utf-8")
+        assert f"\t{source.name}\t1\tadd\t" in third and "x=2" in third, third
+        breakpoints.write_text(f"\n{source.name}:7\n", encoding="utf-8")
         control.write_text("continue", encoding="utf-8")
         fourth = wait_line(lines, "MINIIDE_DEBUG_BREAK")
-        assert "\tmain.ml\t7\tmain\t" in fourth and "z=3" in fourth, fourth
+        assert f"\t{source.name}\t7\tmain\t" in fourth and "z=3" in fourth, fourth
         control.write_text("continue", encoding="utf-8")
         assert "MINIIDE_DEBUG_EXIT\t0" in wait_line(lines, "MINIIDE_DEBUG_EXIT")
         assert process.wait(timeout=5) == 0
@@ -232,7 +250,9 @@ def main() -> int:
         test_pack(root, repo)
         test_semantic(root, repo, compiler)
         test_case(root, repo, compiler)
+        test_modern_case(root, repo, compiler)
         test_debug(root, repo, compiler)
+        test_debug(root, repo, compiler, modern=True)
         test_native_debug(root, repo, compiler)
     print("Python integration tools tests OK")
     return 0

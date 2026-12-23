@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+import "../src/distance.ml" as distance;
+
+bool testDistance()
+{
+    return distance.toMeters(12) == 12000;
+}
+
+int main(dynamic args)
+{
+    if (!testDistance()) { return 1; }
+    print("Distance test passed");
+    return 0;
+}

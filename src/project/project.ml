@@ -214,7 +214,7 @@ function _scan_dir(path, depth, out_files, inside_assets)
       if fs.isDir(full) then
         dirs = dirs + [nm]
       else
-        if inside_assets or has_ext(nm, ".ml") or has_ext(nm, ".mlproj") or has_ext(nm, ".md") or has_ext(nm, ".png") or has_ext(nm, ".jpg") or has_ext(nm, ".jpeg") or has_ext(nm, ".wav") or has_ext(nm, ".mp3") or has_ext(nm, ".mp4") or has_ext(nm, ".webm") or has_ext(nm, ".ogg") or has_ext(nm, ".json") or has_ext(nm, ".toml") or nm == "minidoc.toml" then
+        if inside_assets or is_source(nm) or has_ext(nm, ".mson") or has_ext(nm, ".mlproj") or has_ext(nm, ".md") or has_ext(nm, ".png") or has_ext(nm, ".jpg") or has_ext(nm, ".jpeg") or has_ext(nm, ".wav") or has_ext(nm, ".mp3") or has_ext(nm, ".mp4") or has_ext(nm, ".webm") or has_ext(nm, ".ogg") or has_ext(nm, ".json") or has_ext(nm, ".toml") or nm == "minidoc.toml" then
           files = files + [nm]
         end if
       end if
@@ -505,4 +505,22 @@ function target_output(output)
   end if
 #endif
   return output
+end function
+
+/// Recognize source dialects by extension, like the compiler in auto mode.
+function is_modern(path)
+  return typeof(path) == "string" and s.endsWith(s.toLowerAscii(path), ".ml2")
+end function
+
+/// Return true for a Classic or Modern source file.
+function is_source(path)
+  if typeof(path) != "string" then return false end if
+  lower = s.toLowerAscii(path)
+  return s.endsWith(lower, ".ml") or s.endsWith(lower, ".ml2")
+end function
+
+/// Choose a suffix for generated files that should match another source.
+function source_extension(path)
+  if is_modern(path) then return ".ml2" end if
+  return ".ml"
 end function

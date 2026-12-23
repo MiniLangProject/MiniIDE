@@ -545,7 +545,7 @@ function Test-StaticWiring {
   Assert-True ($main.Contains("ctrl and _key_pressed(st, win.VK_P)")) "Ctrl+P Quick Open hotkey wiring is missing."
   Assert-True ($main.Contains("ID_EDIT_COMPLETE")) "Autocomplete command is missing."
   Assert-True ($main.Contains("ID_AUTOCOMPLETE_LIST")) "Autocomplete popup list is missing."
-  Assert-True ($main.Contains("lang_service.completion_items_for_source(snapshot, prefix, display_text, sel[0], 24)")) "Autocomplete must use contextual language service completion items."
+  Assert-True ($main.Contains("lang_service.completion_items_for_source(snapshot, prefix, display_text, sel[0], 24, project_model.is_modern(st.current_file))")) "Autocomplete must use contextual language service completion items."
   Assert-True ($main.Contains("_accept_autocomplete")) "Autocomplete accept handler is missing."
   Assert-True ($main.Contains("_completion_display_text")) "Autocomplete popup must render rich completion display text."
   Assert-True ($main.Contains("_project_relative_path(st, item.file)")) "Autocomplete popup must show symbol source locations."
@@ -1292,18 +1292,37 @@ public static class MiniIdeUiSmoke {
 
 Push-Location $Root
 New-CleanDir $TempRoot
+$priorState = $env:MINIIDE_STATE_DIR
+$env:MINIIDE_STATE_DIR = Join-Path $TempRoot 'state'
 
 try {
   Step "static wiring" { Test-StaticWiring }
   Step "diagnostic logging" { Test-DiagnosticLogging }
   Step "command palette" { Test-CommandPalette }
   Step "symbols and syntax" { Test-Symbols }
+  foreach ($area in @("modern", "session", "editor", "designer", "intellisense")) {
+    Step "$area regression" {
+      $testExe = Join-Path $Root "build\${area}_test.exe"
+      $fixture = Join-Path $TempRoot $area
+      New-Item -ItemType Directory -Path $fixture -Force | Out-Null
+      $testArgs = @(".\tests\${area}_test.ml", $testExe, "-I", ".\src", "-I", $MiniGuiRoot, "-I", $CompilerInclude, "--subsystem", "console")
+      Invoke-Checked $Compiler $testArgs $Root | Out-Null
+      & $testExe $fixture (Join-Path $MiniGuiRoot 'examples\hello-gui\app.mson')
+      Assert-True ($LASTEXITCODE -eq 0) "$area regression failed ($LASTEXITCODE)."
+    }
+  }
   Step "compiler discovery" { Test-CompilerDiscovery }
   if ($PythonExe) { Step "MiniPixels catalog" { Test-MiniPixelsCatalog } }
   if ($PythonExe -and (Test-Path -LiteralPath $PythonCompiler)) {
     Step "Python integration helpers" {
       & $PythonExe (Join-Path $Root "tests\tools_integration_test.py") $Root $PythonCompiler
       Assert-True ($LASTEXITCODE -eq 0) "Python integration helpers failed."
+      & $PythonExe (Join-Path $Root "tests\editor_tools_test.py")
+      Assert-True ($LASTEXITCODE -eq 0) "Editor tools failed."
+      & $PythonExe (Join-Path $Root "tests\intellisense_tools_test.py") (Split-Path -Parent $PythonCompiler)
+      Assert-True ($LASTEXITCODE -eq 0) "IntelliSense tools failed."
+      & $PythonExe (Join-Path $Root "tests\lsp_test.py") (Split-Path -Parent $PythonCompiler)
+      Assert-True ($LASTEXITCODE -eq 0) "LSP server failed."
     }
   }
   Step "markdown renderer" { Test-MarkdownRenderer }
@@ -1324,6 +1343,7 @@ try {
   Write-Host "[test] OK"
 }
 finally {
+  $env:MINIIDE_STATE_DIR = $priorState
   if (-not $KeepArtifacts) {
     if (Test-Path -LiteralPath $TempRoot) {
       Remove-WithRetry $TempRoot

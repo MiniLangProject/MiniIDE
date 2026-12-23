@@ -47,6 +47,8 @@ struct ImportRef
   resolved_path,
   /// Stores the resolved value associated with import ref.
   resolved,
+  /// Multiple candidate dialects for a dotted import.
+  ambiguous,
 end struct
 
 /// Represents the project index data used by the lang index module.
@@ -154,7 +156,6 @@ end function
 /// @param target target value consumed by this operation.
 function _module_to_path(target)
   if typeof(target) != "string" or target == "" then return "" end if
-  if s.endsWith(s.toLowerAscii(target), ".ml") then return target end if
 #if TARGET_OS == "linux"
   return s.replaceAll(target, ".", "/") + ".ml"
 #else
@@ -162,32 +163,32 @@ function _module_to_path(target)
 #endif
 end function
 
-/// Try to resolve an import candidate against the current file, root, and import paths.
-/// @param root root value consumed by this operation.
-/// @param current_file current_file value consumed by this operation.
-/// @param import_paths import_paths value consumed by this operation.
-/// @param candidate candidate value consumed by this operation.
-function _resolve_candidate(root, current_file, import_paths, candidate)
-  if typeof(candidate) != "string" or candidate == "" then return "" end if
-  if _is_abs(candidate) and fs.exists(candidate) then return project_model.abspath(candidate) end if
-
-  local_path = project_model.path_join(project_model.dirname(current_file), candidate)
-  if fs.exists(local_path) then return project_model.abspath(local_path) end if
-
-  root_path = project_model.path_join(root, candidate)
-  if fs.exists(root_path) then return project_model.abspath(root_path) end if
-
-  if typeof(import_paths) == "array" and len(import_paths) > 0 then
-    for i = 0 to len(import_paths) - 1
-      base = import_paths[i]
+/// Collect distinct sources across all include roots, as the compiler does.
+function _resolve_sources(root, current_file, import_paths, candidates)
+  bases = [project_model.dirname(current_file), root]
+  if typeof(import_paths) == "array" then
+    for each base in import_paths
       if typeof(base) != "string" or base == "" then continue end if
-      if _is_abs(base) == false then base = project_model.path_join(root, base) end if
-      full = project_model.path_join(base, candidate)
-      if fs.exists(full) then return project_model.abspath(full) end if
+      if not _is_abs(base) then base = project_model.path_join(root, base) end if
+      bases = bases + [base]
     end for
   end if
-
-  return ""
+  found = ""
+  for each candidate in candidates
+    for each directory in bases
+      path = candidate
+      if not _is_abs(candidate) then path = project_model.path_join(directory, candidate) end if
+      if not fs.isFile(path) then continue end if
+      full = project_model.abspath(path)
+#if TARGET_OS == "windows"
+      if found != "" and s.toLowerAscii(found) != s.toLowerAscii(full) then return ["", true] end if
+#else
+      if found != "" and found != full then return ["", true] end if
+#endif
+      found = full
+    end for
+  end for
+  return [found, false]
 end function
 
 /// Parse imports from a source file.
@@ -204,15 +205,21 @@ function _scan_imports(root, current_file, import_paths, text)
   for i = 0 to len(lines) - 1
     line = s.trim(_strip_line_comment(lines[i]))
     if s.startsWith(line, "import ") == false then continue end if
+    if s.endsWith(line, ";") then line = s.trim(s.substr(line, 0, len(line) - 1)) end if
     target = _quoted_target(line)
     if target == "" then target = _bare_target(line) end if
     if target == "" then continue end if
     alias = _import_alias(line)
-    candidate = target
-    if s.indexOf(line, "\"", 0) < 0 then candidate = _module_to_path(target) end if
-    resolved_path = _resolve_candidate(root, current_file, import_paths, candidate)
+    candidates = [target]
+    if s.indexOf(line, "\"", 0) < 0 then
+      candidate = _module_to_path(target)
+      candidates = [candidate, candidate + "2"]
+    end if
+    match = _resolve_sources(root, current_file, import_paths, candidates)
+    resolved_path = match[0]
+    ambiguous = match[1]
     resolved = resolved_path != ""
-    result = result + [ImportRef(current_file, i, target, alias, resolved_path, resolved)]
+    result = result + [ImportRef(current_file, i, target, alias, resolved_path, resolved, ambiguous)]
   end for
 
   return result
@@ -237,7 +244,7 @@ function build_project_index(p)
     for i = 0 to len(project_files) - 1
       f = project_files[i]
       if typeof(f) != "struct" or f.is_dir then continue end if
-      if s.endsWith(s.toLowerAscii(f.path), ".ml") == false then continue end if
+      if project_model.is_source(f.path) == false then continue end if
       text = fs.readAllText(f.path)
       if typeof(text) != "string" then continue end if
       files = _add_source_file(files, root, f.path, text)

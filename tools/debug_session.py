@@ -54,7 +54,68 @@ def quote(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
+def instrument_modern(text: str, relative: str, frontend, parser) -> tuple[str, int]:
+    """Insert probes at Modern statement offsets. Never split a for header or string."""
+    from semantic_query import parse_buffer
+    from mlc.modern_lexer import MODERN_KEYWORDS
+
+    normalized, ast, tokens, _ = parse_buffer(frontend, parser, text, Path(relative))
+    edits: dict[int, str] = {}
+    locations = {token.pos: i for i, token in enumerate(tokens)}
+    total = 0
+
+    def snapshot(names):
+        fields = []
+        for name in names:
+            if name != "this" and re.fullmatch(r"[A-Za-z_]\w*", name):
+                fields.extend((quote(name), ("@" if name in MODERN_KEYWORDS else "") + name))
+        return "[" + ", ".join(fields) + "]"
+
+    for fn, owner in function_nodes(ast, parser):
+        if not fn.body or fn.pos is None:
+            continue
+        opening = next((i for i, t in enumerate(tokens)
+                        if t.pos >= fn.pos and t.value in ("{", ";")), None)
+        if opening is None or tokens[opening].value != "{":
+            continue
+        name = (owner + "." if owner else "") + fn.name
+        args = f"{quote(relative)}, {quote(name)}"
+        first = line_at(normalized, fn.pos)
+        edits[tokens[opening].end] = (
+            f" miniide_debug_probe.enter({args}); defer miniide_debug_probe.leave(); "
+            f"miniide_debug_probe.hit({quote(relative)}, {first}, {quote(name)}, {snapshot(fn.params[:8])}); "
+        )
+        total += 1
+        seen = {first}
+        for statement in walk(fn.body):
+            pos = statement.pos
+            index = locations.get(pos)
+            if index is None or index <= opening or tokens[index - 1].value not in ("{", "}", ";"):
+                continue
+            # The compiler lowers for-loop headers into several synthetic statements.
+            if tokens[index - 1].value == ";" and normalized[normalized.rfind("\n", 0, pos) + 1:pos].strip():
+                continue
+            number = line_at(normalized, pos)
+            if number in seen or tokens[index].value in ("else", "}", "case", "default"):
+                continue
+            names = scalar_names(fn, statement, normalized)
+            edits[pos] = f"miniide_debug_probe.hit({quote(relative)}, {number}, {quote(name)}, {snapshot(names)}); "
+            total += 1
+            seen.add(number)
+    if not edits:
+        return text, 0
+    insertion = 1 if normalized.startswith("\ufeff") else 0
+    if tokens and tokens[0].value == "package":
+        insertion = next(t.end for t in tokens if t.value == ";")
+    edits[insertion] = '\nimport "miniide_debug_probe.ml" as miniide_debug_probe;\n'
+    for pos in sorted(edits, reverse=True):
+        normalized = normalized[:pos] + edits[pos] + normalized[pos:]
+    return normalized, total
+
+
 def instrument_source(text: str, relative: str, frontend, parser) -> tuple[str, int]:
+    if Path(relative).suffix.lower() == ".ml2":
+        return instrument_modern(text, relative, frontend, parser)
     normalized, ast = parse_text(frontend, parser, text, Path(relative))
     lines = text.splitlines(keepends=True)
     before: dict[int, list[str]] = {}
@@ -231,7 +292,9 @@ def debug_project(project: Path, entry: Path, compiler: Path, includes: list[Pat
     frontend, parser = load_frontend(frontend_root)
     count = 0
     probes = 0
-    for source in project.rglob("*.ml"):
+    for source in project.rglob("*"):
+        if source.suffix.lower() not in {".ml", ".ml2"} or not source.is_file():
+            continue
         relative = source.relative_to(project)
         if any(part.lower() in SKIP_DIRS for part in relative.parts):
             continue

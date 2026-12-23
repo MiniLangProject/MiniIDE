@@ -44,9 +44,14 @@ B ide_key_down(I key) {
   if (key == 18) return !!(last_event.state & GDK_MOD1_MASK);
   return last_event.type == 256 && last_event.arg == key;
 }
+#include "editor_input.h"
+
 static int key_code(guint k) {
   if (k >= GDK_KEY_F1 && k <= GDK_KEY_F12) return k - GDK_KEY_F1 + 112;
   switch (k) {
+  case GDK_KEY_period: return 190;
+  case GDK_KEY_slash: case GDK_KEY_KP_Divide: return 191;
+  case GDK_KEY_backslash: return 220;
   case GDK_KEY_Escape: return 27;
   case GDK_KEY_Return: case GDK_KEY_KP_Enter: return 13;
   case GDK_KEY_BackSpace: return 8;
@@ -71,6 +76,8 @@ static gboolean ide_key(W window, GdkEventKey *ev, N owner) {
   int key = key_code(ev->keyval);
   enqueue(n, 256, key, 0, 0, ev->state);
   if (gtk_window_get_modal(GTK_WINDOW(window))) return key == 27;
+  if ((ev->state & GDK_CONTROL_MASK) && (key == 190 || key == 191 || key == 220 || key == 'D' || key == 'H')) return TRUE;
+  if (editor_input(n, ev, key)) return TRUE;
   if (key >= 112 && key <= 123) return TRUE;
   if ((ev->state & GDK_MOD1_MASK) && key >= 37 && key <= 40) return TRUE;
   if ((ev->state & GDK_CONTROL_MASK) && key > 0 && key < 128) {
@@ -338,7 +345,11 @@ void ide_rich_set_format(N n, I x, I y, I color, I twips, B bold, B italic, B un
   GtkTextIter a = at(n,x), b = at(n,y);
   gtk_text_buffer_apply_tag(buf,tag,&a,&b);
 }
-void ide_rich_set_color(N n, I x, I y, I color) { ide_rich_set_format(n,x,y,color,0,0,0,0); }
+void ide_rich_set_color(N n, I x, I y, I color) {
+  GtkTextIter a = at(n,x), b = at(n,y);
+  gtk_text_buffer_remove_all_tags(buffer_for(n), &a, &b);
+  ide_rich_set_format(n,x,y,color,0,0,0,0);
+}
 static I item_id(N n, GtkTreeIter *it) {
   if (n->tree_items)
     for (guint i = 0; i < n->tree_items->len; i++)

@@ -120,7 +120,7 @@ end function
 /// @param parent parent value consumed by this operation.
 /// @param name Name of the affected item.
 /// @param kind kind value consumed by this operation.
-function create_standard_project(parent, name, kind)
+function create_standard_project(parent, name, kind, modern = false)
   if typeof(parent) != "string" or parent == "" then parent = "." end if
   name = _safe_name(name)
   if typeof(kind) != "string" or kind == "" then kind = "console" end if
@@ -138,10 +138,22 @@ function create_standard_project(parent, name, kind)
   _mkdir(path_join(root, "assets\\icons"))
   _mkdir(path_join(root, "build"))
 
-  fs.writeAllText(path_join(root, name + ".mlproj"), _project_file(name, kind))
+  manifest = _project_file(name, kind)
+  if modern then
+    manifest = s.replaceAll(manifest, "main.ml\n", "main.ml2\n")
+    manifest = s.replaceAll(manifest, "main_test.ml\n", "main_test.ml2\n")
+  end if
+  fs.writeAllText(path_join(root, name + ".mlproj"), manifest)
   fs.writeAllText(path_join(root, ".miniide.cfg"), _config_file())
-  fs.writeAllText(path_join(root, "src\\main.ml"), _main_source(name, kind))
-  fs.writeAllText(path_join(root, "tests\\main_test.ml"), _test_source(name))
+  if modern then
+    source = "int main(dynamic args) {\n    print(\"Hello from " + name + "\");\n    return 0;\n}\n"
+    if kind == "library" then source = "package " + name + ";\n\nstring hello() {\n    return \"Hello from " + name + "\";\n}\n" end if
+    fs.writeAllText(path_join(root, "src\\main.ml2"), source)
+    fs.writeAllText(path_join(root, "tests\\main_test.ml2"), "int main(dynamic args) {\n    print(\"Running tests for " + name + "\");\n    return 0;\n}\n")
+  else
+    fs.writeAllText(path_join(root, "src\\main.ml"), _main_source(name, kind))
+    fs.writeAllText(path_join(root, "tests\\main_test.ml"), _test_source(name))
+  end if
   fs.writeAllText(path_join(root, "README.md"), _readme(name))
   return root
 end function

@@ -256,7 +256,7 @@ end function
 function _is_source_file(path)
   if typeof(path) != "string" then return false end if
   lower = s.toLowerAscii(path)
-  if s.endsWith(lower, ".ml") then return true end if
+  if projects.is_source(lower) or s.endsWith(lower, ".mson") then return true end if
   if s.endsWith(lower, ".mlproj") then return true end if
   return false
 end function

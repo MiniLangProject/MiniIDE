@@ -25,6 +25,9 @@ I ide_mtime(const char *path) {
     if (stat(path, &s)) return -1;
     return s.st_mtim.tv_sec * 1000000000LL + s.st_mtim.tv_nsec;
 }
+I ide_reserve_private(const char *path) {
+    return open(path, O_WRONLY | O_CLOEXEC | O_CREAT | O_EXCL, 0600);
+}
 I ide_reserve(const char *path) {
     return open(path, O_WRONLY | O_CLOEXEC | O_CREAT | O_EXCL, 0666);
 }
@@ -139,4 +142,18 @@ const char *ide_post(const char *url, const char *key, const char *body, I insec
     g_object_unref(msg);
     g_object_unref(session);
     return result;
+}
+
+// Session files are private to the desktop user. Never replace a symlink,
+// a read-only source or an executable with an incorrectly permissioned file.
+I ide_private_dir(const char *path) {
+    struct stat st;
+    if (g_mkdir_with_parents(path, 0700) || lstat(path, &st)) return 0;
+    return S_ISDIR(st.st_mode) && st.st_uid == geteuid() && !(st.st_mode & 0077);
+}
+I ide_prepare_save(const char *temp, const char *path) {
+    struct stat st;
+    if (lstat(path, &st) || !S_ISREG(st.st_mode) || access(path, W_OK) || st.st_nlink != 1)
+        return 0;
+    return chmod(temp, st.st_mode & 0777) == 0;
 }

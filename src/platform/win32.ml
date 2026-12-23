@@ -1890,7 +1890,7 @@ end function
 /// Open MiniLang file dialog.
 /// @param hwnd hwnd value consumed by this operation.
 function open_minilang_file_dialog(hwnd)
-  filter = _wide_alloc("MiniLang files (*.ml)\0*.ml\0All files (*.*)\0*.*\0\0")
+  filter = _wide_alloc("MiniLang files (*.ml, *.ml2)\0*.ml;*.ml2\0All files (*.*)\0*.*\0\0")
   title = _wide_alloc("Select Main File")
   file_buf = GlobalAlloc(0x40, 8192)
   if file_buf is void then

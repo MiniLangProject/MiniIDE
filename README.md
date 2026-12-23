@@ -44,6 +44,78 @@ RichTextBox with a separate folding and breakpoint margin. GTK 3 and RichEdit
 provide native text operations on Linux and Windows respectively. On Linux,
 Open Externally launches the desktop media player for audio and video.
 
+## Classic and Modern MiniLang
+
+Open [Mixed.mlproj](examples/mixed/Mixed.mlproj) to try a Modern `.ml2` entry
+point, a Classic `.ml` module and a Modern test. **Run** prints `12000`.
+**Run Tests** checks the conversion. Place the caret on `toMeters` and press
+`F12` to navigate across dialects.
+
+MiniIDE selects syntax per file. New Project offers console and library
+templates for both dialects. The project tree can also create individual
+Modern files and tests. Set `entry` and `testEntry` in the project file to
+the actual filenames, including the suffix. Dotted source imports search
+for both suffixes. Use a quoted relative path such as
+`import "../src/distance.ml" as distance;` to identify a specific module
+when multiple sources match. Use MiniLangCompilerPy with Modern support
+(tested with 1.3.40) for mixed projects and language features.
+
+## Editing and recovery
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+/` | Toggle line comments |
+| `Ctrl+D` | Select the next occurrence for simultaneous editing |
+| `Alt+Shift+Arrows` | Extend a rectangular selection |
+| `Esc` | Leave simultaneous editing or dismiss suggestions |
+| `Ctrl+\\` | Pin or close a read-only reference beside the current tab |
+| `Ctrl+H` | Replace in the current document |
+| `Ctrl+Shift+F` / `Ctrl+Shift+H` | Find or replace across project sources |
+| `Ctrl+Alt+F` | Format the current buffer with `mlfmt` |
+| `Ctrl+.` | Review a compiler-assisted quick fix |
+
+The editor pairs delimiters and quotes and indents new lines according to
+the source dialect. Simultaneous input currently supports ASCII characters.
+The search dialog supports regular expressions and case-sensitive matching.
+Project replacements require confirmation and appear as unsaved tabs. Review
+the changes and use **Save All** when ready. Each affected file needs a tab
+within the 32-tab limit.
+
+MiniIDE periodically stores open project tabs, carets, breakpoints and
+unsaved text in a per-project directory under `%LOCALAPPDATA%\\MiniIDE` on
+Windows or `~/.miniide` on Linux. Set `MINIIDE_STATE_DIR` to choose another
+private location. Drafts and one previous file version are plain text.
+Reopening a project after a crash restores available drafts to the editor.
+Confirming discard on normal exit clears them. A save checks for external
+changes first. **File > Reload from Disk** reads the external version.
+**File > Restore Previous Save** loads the backup for review in the editor.
+
+## Code assistance
+
+The background Python worker uses the compiler parser on the active buffer.
+Typing a dot or a prefix brings up suggestions. `Ctrl+Space` also invokes
+completion. The status bar shows signatures, the current argument and hover
+documentation. **Edit > Live Compiler Problems** lists parser errors.
+Quick fixes can insert a missing Modern semicolon or suggest an unambiguous
+import. Run a build for full compiler diagnostics. The same analysis is
+available to external clients through the [stdio language server](tools/LSP.md).
+
+## MiniGui designer
+
+Open **File > MiniGui Designer** (`Ctrl+Shift+M`) or open a supported
+`.mson` file from the project tree. Drag a control onto the form, move
+or resize it on a Canvas and apply its properties in the inspector.
+Undo, redo and preview are available in the designer. Preview does not
+execute project code. Saving a new form creates the MSON file and a
+`.ml2` code-behind file with a button handler. Subsequent layout saves
+leave that code file alone. Use the MiniGui CLI to generate or build the
+form. The designer leaves the current project entry point unchanged.
+
+The designer supports one window with a flat Canvas or VerticalStack,
+up to 64 controls and a client area up to 660 by 428 pixels. It supports
+Button, Label, TextBox, CheckBox, RadioButton, ComboBox, ListBox,
+ProgressBar and PasswordBox. Other layouts open in the source editor.
+
 ## Linux build and run
 
 Place MiniIDE, MiniGui 0.4.0 and MiniLangCompilerPy side by side. The Linux
@@ -59,7 +131,7 @@ bash tools/build_linux.sh
 ./build/linux/miniide ./examples/hello
 ```
 
-Keep `miniide`, `libminiide.so` and the matching `libminigui_gtk.so` together.
+Keep `miniide`, `mlfmt`, `libminiide.so` and the matching `libminigui_gtk.so` together.
 The build compiles MiniIDE's editor extensions into the MiniGui backend.
 Use `bash tools/build_linux.sh --native-only` to rebuild both libraries.
 Projects can set `compiler=/absolute/path/to/MiniLangCompilerPy/mlc_win64.py`
@@ -76,14 +148,16 @@ sudo apt install git gdb python3-pil xvfb xauth xdotool
 bash tests/run_linux.sh
 ```
 
-Run `bash tests/linux_smoke.sh` for the GTK test alone after building.
+The GTK tests can also run individually via `bash tests/linux_smoke.sh`,
+`bash tests/editor_linux.sh`, `bash tests/designer_linux.sh` and
+`bash tests/session_linux.sh`. Set `MINIIDE_OUT` to use an alternate build directory.
 
 ## Features
 
 - Native MiniGui application written in MiniLang.
 - MiniGui TreeView with project icons and context menus.
 - MiniGui TabControl for open documents.
-- RichEdit-based source editor with dirty-file tracking.
+- Native source editor with dirty-file tracking and draft recovery.
 - MiniLang syntax highlighting.
 - Build, rebuild, clean, stop, run, and run-tests commands.
 - Native GDB debugging with compiler-emitted source symbols, breakpoints,
@@ -559,8 +633,7 @@ Edit menu:
 - `Complete` / `Ctrl+Space`: show MiniLang keyword and project-symbol
   completions with symbol-kind and source-location labels plus prefix,
   substring, and fuzzy matches.
-- `Format Document`: trim trailing whitespace and collapse excessive blank
-  lines.
+- `Format Document` / `Ctrl+Alt+F` formats the current source with `mlfmt`.
 - `Window: Close Other Tabs` and `Window: Close All Tabs` are available from
   the command palette and tab context menu.
 - `Output: Copy`, `Output: Select All`, and `Output: Clear` are available
@@ -602,7 +675,7 @@ Navigation menu:
 - `Code Inspections`: list lightweight project findings such as duplicate
   declarations, unused import aliases, and possibly unused symbols, with
   severity totals in the panel title.
-- `Search Word in Project`: search the current word across project `.ml` files.
+- `Search Word in Project`: search the current word across project `.ml` and `.ml2` files.
 - `Problems`: show diagnostics from project analysis, code inspections, missing
   configured entry files, missing working directories, missing import paths,
   duplicate import aliases, and the last build log, with severity totals in the

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
-out="$root/build/linux"
+out="${MINIIDE_OUT:-$root/build/linux}"
 gui=${MINIGUI_ROOT:-"$root/../MiniGui"}
 compiler=${MINILANG_ROOT:-"$root/../MiniLangCompilerPy"}
 mkdir -p "$out"
@@ -19,6 +19,7 @@ cc -std=c11 -O2 -fPIC -shared -Wall native/linux/services.c \
     $(pkg-config --libs "${packages[@]}") -lm -o "$out/libminigui_gtk.so"
 )
 if [[ ${1:-} != --native-only ]]; then
+  python3 "$compiler/mlc_win64.py" "$compiler/tools/mlfmt.ml" "$out/mlfmt" -I "$compiler" --target linux-x64
   python3 "$compiler/mlc_win64.py" src/main.ml "$out/miniide" \
     -I src -I "$gui" -I "$compiler" --target linux-x64
 fi

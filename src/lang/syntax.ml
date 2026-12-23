@@ -38,8 +38,21 @@ _keywords = [
 "async", "await", "yield", "defer", "synchronized", "operator", "iterator", "div"
 ]
 
+// Keep Modern-only keywords out of Classic completion lists. In particular
+// @new is an escaped identifier and must remain distinct from the keyword.
+_modern_keywords = [
+  "package", "namespace", "import", "as", "extern", "from", "symbol", "out", "static", "inline",
+  "dynamic", "checked", "void", "null", "new", "true", "false", "this", "int", "bool", "float",
+  "string", "bytes", "array", "ptr", "const", "global", "print", "if", "else", "for", "foreach",
+  "while", "do", "in", "return", "break", "continue", "switch", "case", "default", "match", "is",
+  "class", "interface", "implements", "extends", "abstract", "final", "override", "public", "private",
+  "protected", "struct", "binary", "enum", "async", "await", "yield", "defer", "synchronized",
+  "operator", "iterator", "div", "u8", "i8", "u16", "i16", "u32", "i32", "u64", "i64"
+]
+
 /// Return the MiniLang keywords known by the syntax highlighter.
-function keywords()
+function keywords(modern = false)
+  if modern then return _modern_keywords end if
   return _keywords
 end function
 
@@ -99,7 +112,7 @@ end function
 /// Tokenize one MiniLang source line and carry a block comment across lines.
 /// @param line line value consumed by this operation.
 /// @param in_block Whether an earlier line opened a block comment.
-function line_segments_with_state(line, in_block)
+function line_segments_with_state(line, in_block, modern = false)
   // Keep validation near the top so callers can treat invalid input as a no-op.
   if typeof(line) != "string" then return [[], in_block] end if
   segments = []
@@ -159,6 +172,16 @@ function line_segments_with_state(line, in_block)
       continue
     end if
 
+    if modern and ch == "@" and i + 1 < n and _is_ident_start(line[i + 1]) then
+      start_id = i
+      i = i + 2
+      while i < n and _is_ident_part(line[i])
+        i = i + 1
+      end while
+      segments = _push_seg(segments, s.substr(line, start_id, i - start_id), "ident")
+      continue
+    end if
+
     if _is_ident_start(ch) then
       start_i = i
       i = i + 1
@@ -167,7 +190,13 @@ function line_segments_with_state(line, in_block)
       end while
       word = s.substr(line, start_i, i - start_i)
       kind = "ident"
-      if _is_keyword(word) then kind = "keyword" end if
+      if modern then
+        for each kw in _modern_keywords
+          if word == kw then kind = "keyword"; break end if
+        end for
+      else if _is_keyword(word) then
+        kind = "keyword"
+      end if
       segments = _push_seg(segments, word, kind)
       continue
     end if
@@ -177,6 +206,7 @@ function line_segments_with_state(line, in_block)
       i = i + 1
       while i < n
         cc2 = line[i]
+        if modern and cc2 == "." and i + 1 < n and line[i + 1] == "." then break end if
         if _is_ident_part(cc2) or cc2 == "." then
           i = i + 1
         else
@@ -197,6 +227,17 @@ function line_segments_with_state(line, in_block)
       continue
     end if
 
+    if modern and i + 1 < n then
+      pair = s.substr(line, i, 2)
+      if pair == ".." or pair == "<<" or pair == ">>" then
+        if i + 2 < n and line[i + 2] == "=" then pair = pair + "=" end if
+      end if
+      if len(pair) == 3 or s.indexOf(" ?. ?? => && || ++ -- += -= *= /= %= &= |= ^= == != <= >= << >> ", " " + pair + " ", 0) >= 0 then
+        segments = _push_seg(segments, pair, "operator")
+        i = i + len(pair)
+        continue
+      end if
+    end if
     segments = _push_seg(segments, ch, "operator")
     i = i + 1
   end while
@@ -205,6 +246,6 @@ end function
 
 /// Tokenize a standalone MiniLang source line into syntax-highlight segments.
 /// @param line line value consumed by this operation.
-function line_segments(line)
-  return line_segments_with_state(line, false)[0]
+function line_segments(line, modern = false)
+  return line_segments_with_state(line, false, modern)[0]
 end function

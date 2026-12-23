@@ -53,14 +53,29 @@ def run_case(root: Path, source: Path, function: str, compiler: Path, includes: 
     executable = output_dir / ("selected_test.exe" if sys.platform == "win32" else "selected_test")
     mirror = output_dir / "mirror"
     copied = 0
-    for candidate in root.rglob("*.ml"):
+    for candidate in root.rglob("*"):
+        if candidate.suffix.lower() not in {".ml", ".ml2"} or not candidate.is_file():
+            continue
         relative = candidate.relative_to(root)
         if any(part.lower() in ("build", "dist", ".git") for part in relative.parts):
             continue
         destination = mirror / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         text = candidate.read_text(encoding="utf-8")
-        if candidate == source:
+        if candidate == source and source.suffix.lower() == ".ml2":
+            from debug_session import python_frontend_root
+            from semantic_query import load_frontend, parse_buffer
+            workspace = compiler.parent.parent if compiler.suffix == ".py" else compiler.parent.parent.parent
+            frontend, parser = load_frontend(python_frontend_root(workspace, compiler))
+            _, ast, tokens, _ = parse_buffer(frontend, parser, text, source)
+            for decl in ast:
+                if isinstance(decl, parser.FunctionDef) and decl.name == "main":
+                    name = next(t for t in tokens if t.pos >= decl.pos and t.value == "main")
+                    text = text[:name.pos] + "miniide_original_main" + text[name.end:]
+                    break
+            if not any(t.value == "package" for t in tokens):
+                text = "package miniide_selected_case;\n" + text.lstrip("\ufeff")
+        elif candidate == source:
             text = re.sub(
                 r"(?m)^(\s*(?:(?:public|private|static|inline)\s+)*function\s+)main(?=\s*\()",
                 r"\1miniide_original_main",

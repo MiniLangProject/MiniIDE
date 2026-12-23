@@ -1,0 +1,7 @@
+name=Mixed
+type=console
+entry=src\main.ml2
+output=build\Mixed.exe
+testEntry=tests\distance_test.ml2
+workingDir=.
+importPath=src
