@@ -64,8 +64,26 @@ wait_for() {
 wait_for grep -F 'IDE ready' "$log"
 win=$(xdotool search --onlyvisible --all --pid "$pid" --name MiniIDE | head -1)
 xdotool windowfocus "$win"
+if command -v xprop >/dev/null; then
+  # Verify that hovering over the Build icon maps a real GTK tooltip.
+  has_tip() {
+    local id
+    for id in $(xdotool search --onlyvisible --pid "$pid"); do
+      if xprop -id "$id" _NET_WM_WINDOW_TYPE | grep -q '_NET_WM_WINDOW_TYPE_TOOLTIP'; then return 0; fi
+    done
+    return 1
+  }
+  xdotool mousemove --window "$win" 280 50
+  wait_for has_tip
+  xdotool mousemove --window "$win" 500 170
+fi
 xdotool key ctrl+End
 xdotool type --delay 35 '// saved from GTK'
+xdotool key ctrl+r
+wait_for xdotool search --onlyvisible --all --pid "$pid" --name 'Unsaved Changes'
+prompt=$(xdotool search --onlyvisible --all --pid "$pid" --name 'Unsaved Changes' | head -1)
+xdotool windowfocus "$prompt" key Escape sleep .35 windowfocus "$win"
+xdotool getwindowname "$win" | grep -Fq "*$entry"
 xdotool key ctrl+s
 wait_for grep -F '// saved from GTK' "$root/src/$entry"
 xdotool key F5

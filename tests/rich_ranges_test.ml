@@ -3,11 +3,21 @@
 import "ui/desktop.ml" as desktop
 import "platform/win32.ml" as win
 import std.string as s
+import std.bytes as by
 import "ui/output.ml" as transcript
 
 struct Appearance
   theme_mode
 end struct
+
+// Query TVIF_CHILDREN, which determines whether the tree draws an expander.
+function childIndicator(tree,handle)
+  item = bytes(64,0)
+  by.writeU32LE(item,0,0x40)
+  by.writeU64LE(item,8,handle)
+  if win.SendMessageWBytes(tree,0x113E,0,item) == 0 then return -1 end if
+  return by.readU32LE(item,44)
+end function
 
 function colorAt(control,line)
   pos = win.edit_line_index(control,line)
@@ -31,6 +41,16 @@ function main(args)
   shifted = desktop.menuAnchor(menu,2)
   if shifted[0] != nav[0]+20 or shifted[1] != 38 then return 13 end if
   print "Menu item anchors OK"
+  tree = desktop.widget(hwnd,"tree",1000,"",void)
+  root = win.tree_insert(tree,win.TVI_ROOT,"Project",-1,2)
+  if childIndicator(tree,root) != 0 then return 14 end if
+  folder = win.tree_insert(tree,root,"empty",0,1)
+  if childIndicator(tree,root) != 1 or childIndicator(tree,folder) != 0 then return 15 end if
+  child = win.tree_insert(tree,folder,"main.ml",1,0)
+  if childIndicator(tree,folder) != 1 then return 16 end if
+  win.SendMessageW(tree,win.TVM_DELETEITEM,0,child)
+  if childIndicator(tree,folder) != 0 then return 17 end if
+  print "Project tree expanders follow actual child items"
   ed = desktop.widget(hwnd,"editor",0,"",win.make_font(-16,"Consolas",false),0,0,800,600)
   win.set_window_text(ed,s.repeat("function main(args)\r\n  print 42\r\nend function\r\n",3300))
   win.edit_setsel(ed,3,7)

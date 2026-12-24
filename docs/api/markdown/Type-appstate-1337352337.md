@@ -26,7 +26,19 @@ active_tab
 Stores the active tab value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L173)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L177)
+
+<a id="field-field-appstate-agent-agent-src-main-ml-1828683336"></a>
+### agent
+
+```ml
+agent
+```
+
+Background MiniLLM session.
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L119)
 
 <a id="field-field-appstate-assistant-config-assistant-config-src-main-ml-238781010"></a>
 ### assistant_config
@@ -38,7 +50,7 @@ assistant_config
 Stores the assistant config value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L139)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L143)
 
 <a id="field-field-appstate-assistant-input-assistant-input-src-main-ml-1538990972"></a>
 ### assistant_input
@@ -51,6 +63,18 @@ Stores the assistant input value associated with app state.
 
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L113)
+
+<a id="field-field-appstate-assistant-new-assistant-new-src-main-ml-921832392"></a>
+### assistant_new
+
+```ml
+assistant_new
+```
+
+Start a new MiniLLM conversation.
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L117)
 
 <a id="field-field-appstate-assistant-output-assistant-output-src-main-ml-366421320"></a>
 ### assistant_output
@@ -86,7 +110,7 @@ assistant_transcript
 Stores the assistant transcript value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L141)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L145)
 
 <a id="field-field-appstate-autocomplete-items-autocomplete-items-src-main-ml-1386120098"></a>
 ### autocomplete_items
@@ -98,7 +122,7 @@ autocomplete_items
 Stores the autocomplete items value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L231)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L235)
 
 <a id="field-field-appstate-autocomplete-list-autocomplete-list-src-main-ml-1130445040"></a>
 ### autocomplete_list
@@ -122,7 +146,7 @@ autocomplete_prefix
 Stores the autocomplete prefix value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L233)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L237)
 
 <a id="field-field-appstate-bookmarks-bookmarks-src-main-ml-1112540664"></a>
 ### bookmarks
@@ -134,7 +158,7 @@ bookmarks
 Stores the bookmarks value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L183)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L187)
 
 <a id="field-field-appstate-build-extra-args-build-extra-args-src-main-ml-1637795818"></a>
 ### build_extra_args
@@ -146,7 +170,7 @@ build_extra_args
 Stores the build extra args value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L133)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L137)
 
 <a id="field-field-appstate-build-job-build-job-src-main-ml-1142633340"></a>
 ### build_job
@@ -158,7 +182,7 @@ build_job
 Stores the build job value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L235)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L239)
 
 <a id="field-field-appstate-build-keep-going-build-keep-going-src-main-ml-234047086"></a>
 ### build_keep_going
@@ -170,7 +194,7 @@ build_keep_going
 Stores the build keep going value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L127)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L131)
 
 <a id="field-field-appstate-build-last-log-build-last-log-src-main-ml-1432398856"></a>
 ### build_last_log
@@ -182,7 +206,7 @@ build_last_log
 Stores the build last log value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L241)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L245)
 
 <a id="field-field-appstate-build-last-poll-ms-build-last-poll-ms-src-main-ml-859464120"></a>
 ### build_last_poll_ms
@@ -194,7 +218,7 @@ build_last_poll_ms
 Stores the build last poll ms value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L245)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L249)
 
 <a id="field-field-appstate-build-log-prefix-build-log-prefix-src-main-ml-1012858256"></a>
 ### build_log_prefix
@@ -206,7 +230,7 @@ build_log_prefix
 Stores the build log prefix value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L243)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L247)
 
 <a id="field-field-appstate-build-max-errors-build-max-errors-src-main-ml-378023214"></a>
 ### build_max_errors
@@ -218,7 +242,7 @@ build_max_errors
 Stores the build max errors value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L129)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L133)
 
 <a id="field-field-appstate-build-mode-build-mode-src-main-ml-1856905704"></a>
 ### build_mode
@@ -230,7 +254,7 @@ build_mode
 Stores the build mode value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L237)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L241)
 
 <a id="field-field-appstate-build-profile-build-profile-src-main-ml-1298563232"></a>
 ### build_profile
@@ -242,7 +266,7 @@ build_profile
 Stores the build profile value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L135)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L139)
 
 <a id="field-field-appstate-build-running-build-running-src-main-ml-300912140"></a>
 ### build_running
@@ -254,7 +278,7 @@ build_running
 Stores the build running value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L239)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L243)
 
 <a id="field-field-appstate-build-subsystem-build-subsystem-src-main-ml-24476072"></a>
 ### build_subsystem
@@ -266,7 +290,7 @@ build_subsystem
 Stores the build subsystem value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L131)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L135)
 
 <a id="field-field-appstate-chrome-chrome-src-main-ml-1430218160"></a>
 ### chrome
@@ -302,7 +326,7 @@ compiler_path
 Stores the compiler path value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L125)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L129)
 
 <a id="field-field-appstate-config-menu-config-menu-src-main-ml-1731929820"></a>
 ### config_menu
@@ -326,7 +350,7 @@ context_tab
 Stores the context tab value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L215)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L219)
 
 <a id="field-field-appstate-current-file-current-file-src-main-ml-2075358216"></a>
 ### current_file
@@ -338,7 +362,7 @@ current_file
 Stores the current file value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L175)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L179)
 
 <a id="field-field-appstate-current-sel-current-sel-src-main-ml-1880275720"></a>
 ### current_sel
@@ -350,7 +374,7 @@ current_sel
 Stores the current sel value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L177)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L181)
 
 <a id="field-field-appstate-debug-breakpoints-debug-breakpoints-src-main-ml-311414812"></a>
 ### debug_breakpoints
@@ -362,7 +386,7 @@ debug_breakpoints
 Source breakpoint keys for the current project.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L283)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L287)
 
 <a id="field-field-appstate-debug-file-debug-file-src-main-ml-1750453372"></a>
 ### debug_file
@@ -374,7 +398,7 @@ debug_file
 Current stopped source file.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L287)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L291)
 
 <a id="field-field-appstate-debug-last-event-debug-last-event-src-main-ml-1831884794"></a>
 ### debug_last_event
@@ -386,7 +410,7 @@ debug_last_event
 Last debugger event already handled by the editor.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L285)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L289)
 
 <a id="field-field-appstate-debug-line-debug-line-src-main-ml-649653316"></a>
 ### debug_line
@@ -398,7 +422,7 @@ debug_line
 Current stopped source line.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L289)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L293)
 
 <a id="field-field-appstate-debug-paused-debug-paused-src-main-ml-1415642452"></a>
 ### debug_paused
@@ -410,7 +434,7 @@ debug_paused
 Whether the debugged program waits at a source probe.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L295)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L299)
 
 <a id="field-field-appstate-debug-stack-debug-stack-src-main-ml-1882074240"></a>
 ### debug_stack
@@ -422,7 +446,7 @@ debug_stack
 Instrumented call stack at the current stop.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L291)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L295)
 
 <a id="field-field-appstate-debug-values-debug-values-src-main-ml-786330416"></a>
 ### debug_values
@@ -434,7 +458,7 @@ debug_values
 Runtime scalar previews at the current stop.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L293)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L297)
 
 <a id="field-field-appstate-edit-menu-edit-menu-src-main-ml-1678434000"></a>
 ### edit_menu
@@ -470,7 +494,7 @@ file_clipboard_path
 Stores the file clipboard path value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L217)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L221)
 
 <a id="field-field-appstate-file-menu-file-menu-src-main-ml-1709054708"></a>
 ### file_menu
@@ -494,7 +518,7 @@ font_code
 Stores the font code value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L121)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L125)
 
 <a id="field-field-appstate-font-ui-font-ui-src-main-ml-581042904"></a>
 ### font_ui
@@ -506,7 +530,7 @@ font_ui
 Stores the font ui value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L119)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L123)
 
 <a id="field-field-appstate-help-menu-help-menu-src-main-ml-1314986176"></a>
 ### help_menu
@@ -530,7 +554,7 @@ highlight_pending
 Stores the highlight pending value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L195)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L199)
 
 <a id="field-field-appstate-hwnd-hwnd-src-main-ml-288159326"></a>
 ### hwnd
@@ -554,7 +578,7 @@ last_context_ms
 Stores the last context ms value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L219)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L223)
 
 <a id="field-field-appstate-last-edit-ms-last-edit-ms-src-main-ml-987566764"></a>
 ### last_edit_ms
@@ -566,7 +590,7 @@ last_edit_ms
 Stores the last edit ms value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L191)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L195)
 
 <a id="field-field-appstate-last-editor-text-last-editor-text-src-main-ml-1008504296"></a>
 ### last_editor_text
@@ -578,7 +602,7 @@ last_editor_text
 Stores the last editor text value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L185)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L189)
 
 <a id="field-field-appstate-last-first-visible-line-last-first-visible-line-src-main-ml-393999548"></a>
 ### last_first_visible_line
@@ -590,7 +614,7 @@ last_first_visible_line
 Stores the last first visible line value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L203)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L207)
 
 <a id="field-field-appstate-last-h-last-h-src-main-ml-38456746"></a>
 ### last_h
@@ -602,7 +626,7 @@ last_h
 Stores the last h value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L211)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L215)
 
 <a id="field-field-appstate-last-highlight-first-line-last-highlight-first-line-src-main-ml-480706796"></a>
 ### last_highlight_first_line
@@ -614,7 +638,7 @@ last_highlight_first_line
 Stores the last highlight first line value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L189)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L193)
 
 <a id="field-field-appstate-last-highlight-text-last-highlight-text-src-main-ml-50123684"></a>
 ### last_highlight_text
@@ -626,7 +650,7 @@ last_highlight_text
 Stores the last highlight text value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L187)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L191)
 
 <a id="field-field-appstate-last-line-numbers-count-last-line-numbers-count-src-main-ml-581088984"></a>
 ### last_line_numbers_count
@@ -638,7 +662,7 @@ last_line_numbers_count
 Stores the last line numbers count value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L199)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L203)
 
 <a id="field-field-appstate-last-line-numbers-text-last-line-numbers-text-src-main-ml-965570440"></a>
 ### last_line_numbers_text
@@ -650,7 +674,7 @@ last_line_numbers_text
 Stores the last line numbers text value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L197)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L201)
 
 <a id="field-field-appstate-last-live-diagnostics-ms-last-live-diagnostics-ms-src-main-ml-1944362086"></a>
 ### last_live_diagnostics_ms
@@ -662,7 +686,7 @@ last_live_diagnostics_ms
 Stores the last live diagnostics ms value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L251)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L255)
 
 <a id="field-field-appstate-last-scroll-ms-last-scroll-ms-src-main-ml-202692770"></a>
 ### last_scroll_ms
@@ -674,7 +698,7 @@ last_scroll_ms
 Stores the last scroll ms value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L205)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L209)
 
 <a id="field-field-appstate-last-search-text-last-search-text-src-main-ml-1188277542"></a>
 ### last_search_text
@@ -686,7 +710,7 @@ last_search_text
 Stores the last search text value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L221)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L225)
 
 <a id="field-field-appstate-last-status-text-last-status-text-src-main-ml-1269881734"></a>
 ### last_status_text
@@ -698,7 +722,7 @@ last_status_text
 Stores the last status text value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L201)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L205)
 
 <a id="field-field-appstate-last-undo-ms-last-undo-ms-src-main-ml-2058093616"></a>
 ### last_undo_ms
@@ -710,7 +734,7 @@ last_undo_ms
 Stores the last undo ms value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L193)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L197)
 
 <a id="field-field-appstate-last-w-last-w-src-main-ml-1194043808"></a>
 ### last_w
@@ -722,7 +746,7 @@ last_w
 Stores the last w value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L209)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L213)
 
 <a id="field-field-appstate-line-numbers-line-numbers-src-main-ml-470592210"></a>
 ### line_numbers
@@ -746,7 +770,7 @@ line_numbers_pending
 Stores the line numbers pending value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L207)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L211)
 
 <a id="field-field-appstate-live-diagnostics-key-live-diagnostics-key-src-main-ml-1334218378"></a>
 ### live_diagnostics_key
@@ -758,7 +782,7 @@ live_diagnostics_key
 Stores the live diagnostics key value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L249)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L253)
 
 <a id="field-field-appstate-live-diagnostics-text-live-diagnostics-text-src-main-ml-1113457272"></a>
 ### live_diagnostics_text
@@ -770,7 +794,7 @@ live_diagnostics_text
 Stores the live diagnostics text value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L247)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L251)
 
 <a id="field-field-appstate-log-log-src-main-ml-264629544"></a>
 ### log
@@ -806,7 +830,7 @@ nav_back
 Stores the nav back value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L179)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L183)
 
 <a id="field-field-appstate-nav-forward-nav-forward-src-main-ml-566474228"></a>
 ### nav_forward
@@ -818,7 +842,7 @@ nav_forward
 Stores the nav forward value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L181)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L185)
 
 <a id="field-field-appstate-nav-menu-nav-menu-src-main-ml-1799850270"></a>
 ### nav_menu
@@ -842,7 +866,7 @@ open_dirty
 Stores the open dirty value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L155)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L159)
 
 <a id="field-field-appstate-open-files-open-files-src-main-ml-179287312"></a>
 ### open_files
@@ -854,7 +878,7 @@ open_files
 Stores the open files value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L149)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L153)
 
 <a id="field-field-appstate-open-folds-open-folds-src-main-ml-863693950"></a>
 ### open_folds
@@ -866,7 +890,7 @@ open_folds
 Stores the open folds value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L161)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L165)
 
 <a id="field-field-appstate-open-markdown-docs-open-markdown-docs-src-main-ml-2146677668"></a>
 ### open_markdown_docs
@@ -878,7 +902,7 @@ open_markdown_docs
 Stores the open markdown docs value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L165)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L169)
 
 <a id="field-field-appstate-open-markdown-sources-open-markdown-sources-src-main-ml-461059888"></a>
 ### open_markdown_sources
@@ -890,7 +914,7 @@ open_markdown_sources
 Stores the open markdown sources value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L163)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L167)
 
 <a id="field-field-appstate-open-markdown-view-sources-open-markdown-view-sources-src-main-ml-469116418"></a>
 ### open_markdown_view_sources
@@ -902,7 +926,7 @@ open_markdown_view_sources
 Stores the open markdown view sources value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L169)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L173)
 
 <a id="field-field-appstate-open-markdown-view-themes-open-markdown-view-themes-src-main-ml-457575832"></a>
 ### open_markdown_view_themes
@@ -914,7 +938,7 @@ open_markdown_view_themes
 Stores the open markdown view themes value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L171)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L175)
 
 <a id="field-field-appstate-open-markdown-views-open-markdown-views-src-main-ml-121336844"></a>
 ### open_markdown_views
@@ -926,7 +950,7 @@ open_markdown_views
 Stores the open markdown views value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L167)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L171)
 
 <a id="field-field-appstate-open-redo-open-redo-src-main-ml-480909868"></a>
 ### open_redo
@@ -938,7 +962,7 @@ open_redo
 Stores the open redo value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L159)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L163)
 
 <a id="field-field-appstate-open-saved-texts-open-saved-texts-src-main-ml-1468334886"></a>
 ### open_saved_texts
@@ -950,7 +974,7 @@ open_saved_texts
 Stores the open saved texts value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L153)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L157)
 
 <a id="field-field-appstate-open-texts-open-texts-src-main-ml-945974042"></a>
 ### open_texts
@@ -962,7 +986,7 @@ open_texts
 Stores the open texts value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L151)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L155)
 
 <a id="field-field-appstate-open-undo-open-undo-src-main-ml-1200129120"></a>
 ### open_undo
@@ -974,7 +998,7 @@ open_undo
 Stores the open undo value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L157)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L161)
 
 <a id="field-field-appstate-panel-panel-src-main-ml-39116200"></a>
 ### panel
@@ -986,7 +1010,7 @@ panel
 Switchable bottom output panel state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L297)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L301)
 
 <a id="field-field-appstate-panel-title-panel-title-src-main-ml-229546704"></a>
 ### panel_title
@@ -1010,7 +1034,7 @@ prev_keys
 Stores the prev keys value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L213)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L217)
 
 <a id="field-field-appstate-project-project-src-main-ml-1697929788"></a>
 ### project
@@ -1022,7 +1046,7 @@ project
 Stores the project value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L123)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L127)
 
 <a id="field-field-appstate-result-cols-result-cols-src-main-ml-1205716388"></a>
 ### result_cols
@@ -1034,7 +1058,7 @@ result_cols
 Stores the result cols value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L229)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L233)
 
 <a id="field-field-appstate-result-files-result-files-src-main-ml-161731586"></a>
 ### result_files
@@ -1046,7 +1070,7 @@ result_files
 Stores the result files value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L225)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L229)
 
 <a id="field-field-appstate-result-lines-result-lines-src-main-ml-1327431074"></a>
 ### result_lines
@@ -1058,7 +1082,7 @@ result_lines
 Stores the result lines value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L227)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L231)
 
 <a id="field-field-appstate-result-list-result-list-src-main-ml-57862216"></a>
 ### result_list
@@ -1082,7 +1106,7 @@ result_mode
 Stores the result mode value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L223)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L227)
 
 <a id="field-field-appstate-running-running-src-main-ml-623191252"></a>
 ### running
@@ -1094,7 +1118,7 @@ running
 Stores the running value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L253)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L257)
 
 <a id="field-field-appstate-status-status-src-main-ml-507211412"></a>
 ### status
@@ -1106,7 +1130,7 @@ status
 Stores the status value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L117)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L121)
 
 <a id="field-field-appstate-tabbar-tabbar-src-main-ml-309025960"></a>
 ### tabbar
@@ -1130,7 +1154,7 @@ test_case_failed
 Whether the last individual test failed.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L261)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L265)
 
 <a id="field-field-appstate-test-case-file-test-case-file-src-main-ml-1184023072"></a>
 ### test_case_file
@@ -1142,7 +1166,7 @@ test_case_file
 Last individually selected test file.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L255)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L259)
 
 <a id="field-field-appstate-test-case-line-test-case-line-src-main-ml-1907992136"></a>
 ### test_case_line
@@ -1154,7 +1178,7 @@ test_case_line
 Source line of the selected test function.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L259)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L263)
 
 <a id="field-field-appstate-test-case-name-test-case-name-src-main-ml-175239542"></a>
 ### test_case_name
@@ -1166,7 +1190,7 @@ test_case_name
 Last individually selected test function.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L257)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L261)
 
 <a id="field-field-appstate-test-failed-files-test-failed-files-src-main-ml-235342792"></a>
 ### test_failed_files
@@ -1178,7 +1202,7 @@ test_failed_files
 Files of individual test cases currently failing.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L271)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L275)
 
 <a id="field-field-appstate-test-failed-lines-test-failed-lines-src-main-ml-265182392"></a>
 ### test_failed_lines
@@ -1190,7 +1214,7 @@ test_failed_lines
 Source lines of individual test cases currently failing.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L275)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L279)
 
 <a id="field-field-appstate-test-failed-names-test-failed-names-src-main-ml-979866364"></a>
 ### test_failed_names
@@ -1202,7 +1226,7 @@ test_failed_names
 Names of individual test cases currently failing.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L273)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L277)
 
 <a id="field-field-appstate-test-rerun-files-test-rerun-files-src-main-ml-1536909526"></a>
 ### test_rerun_files
@@ -1214,7 +1238,7 @@ test_rerun_files
 Files queued for a rerun of failed cases.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L277)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L281)
 
 <a id="field-field-appstate-test-rerun-lines-test-rerun-lines-src-main-ml-529726366"></a>
 ### test_rerun_lines
@@ -1226,7 +1250,7 @@ test_rerun_lines
 Source lines queued for a rerun of failed cases.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L281)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L285)
 
 <a id="field-field-appstate-test-rerun-names-test-rerun-names-src-main-ml-578419964"></a>
 ### test_rerun_names
@@ -1238,7 +1262,7 @@ test_rerun_names
 Names queued for a rerun of failed cases.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L279)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L283)
 
 <a id="field-field-appstate-test-result-cols-test-result-cols-src-main-ml-559641036"></a>
 ### test_result_cols
@@ -1250,7 +1274,7 @@ test_result_cols
 Source columns for collected test results.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L269)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L273)
 
 <a id="field-field-appstate-test-result-files-test-result-files-src-main-ml-1252381156"></a>
 ### test_result_files
@@ -1262,7 +1286,7 @@ test_result_files
 Source files for collected test results.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L265)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L269)
 
 <a id="field-field-appstate-test-result-lines-test-result-lines-src-main-ml-383808884"></a>
 ### test_result_lines
@@ -1274,7 +1298,7 @@ test_result_lines
 Source lines for collected test results.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L267)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L271)
 
 <a id="field-field-appstate-test-result-rows-test-result-rows-src-main-ml-817165040"></a>
 ### test_result_rows
@@ -1286,7 +1310,7 @@ test_result_rows
 Individual test results collected during the current project session.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L263)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L267)
 
 <a id="field-field-appstate-theme-mode-theme-mode-src-main-ml-2111748042"></a>
 ### theme_mode
@@ -1298,7 +1322,7 @@ theme_mode
 Stores the theme mode value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L137)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L141)
 
 <a id="field-field-appstate-tree-tree-src-main-ml-113805440"></a>
 ### tree
@@ -1322,7 +1346,7 @@ tree_handles
 Stores the tree handles value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L143)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L147)
 
 <a id="field-field-appstate-tree-images-tree-images-src-main-ml-1308768680"></a>
 ### tree_images
@@ -1346,7 +1370,7 @@ tree_is_dir
 Stores the tree is dir value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L147)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L151)
 
 <a id="field-field-appstate-tree-paths-tree-paths-src-main-ml-331973598"></a>
 ### tree_paths
@@ -1358,4 +1382,4 @@ tree_paths
 Stores the tree paths value associated with app state.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L145)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L149)

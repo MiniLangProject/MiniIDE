@@ -5,6 +5,7 @@ assets/minidoc.js
 dependencies.html
 diagnostics.html
 file-src-ai-assistant-ml-1857925730.html
+file-src-ai-channel-ml-995916935.html
 file-src-ai-provider-ml-178084207.html
 file-src-build-build-service-ml-412506232.html
 file-src-build-gui-project-ml-1764321063.html
@@ -95,6 +96,7 @@ graph-imports.html
 index.html
 metrics.html
 package-ai-assistant-1815574817.html
+package-ai-channel-1720390890.html
 package-ai-provider-736276914.html
 package-build-build-service-580912349.html
 package-build-gui-project-238501812.html
@@ -184,9 +186,7 @@ search-index.json
 symbols.html
 tests.html
 type-ai-assistant-assistantconfig-1459215933.html
-type-ai-provider-httpresult-567148605.html
-type-ai-provider-httpurl-1648467133.html
-type-ai-provider-providerresult-962181424.html
+type-ai-provider-client-2006761123.html
 type-ai-provider-toolcall-1373709394.html
 type-appstate-1337352337.html
 type-build-build-service-builddiagnostic-2022863388.html

@@ -4,6 +4,7 @@
 
 - [(global)](Package-global-1952375359.md)
 - [ai.assistant](Package-ai-assistant-1815574817.md)
+- [ai.channel](Package-ai-channel-1720390890.md)
 - [ai.provider](Package-ai-provider-736276914.md)
 - [build.build_service](Package-build-build-service-580912349.md)
 - [build.gui_project](Package-build-gui-project-238501812.md)

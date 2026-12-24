@@ -131,6 +131,10 @@ const WM_NOTIFY = 0x004E
 const IDC_ARROW = 32512
 /// Defines the idc ibeam constant used by the platform win32 module.
 const IDC_IBEAM = 32513
+/// Horizontal divider movement.
+const IDC_SIZEWE = 32644
+/// Vertical divider movement.
+const IDC_SIZENS = 32645
 /// Defines the idc hand constant used by the platform win32 module.
 const IDC_HAND = 32649
 
@@ -186,6 +190,8 @@ const VK_G = 0x47
 const VK_O = 0x4F
 /// Defines the vk p constant used by the platform win32 module.
 const VK_P = 0x50
+/// Virtual key for Reload Project.
+const VK_R = 0x52
 /// Defines the vk s constant used by the platform win32 module.
 const VK_S = 0x53
 /// Defines the vk t constant used by the platform win32 module.
@@ -319,8 +325,6 @@ const TVIF_IMAGE = 0x0002
 const TVIF_PARAM = 0x0004
 /// Defines the tvif selectedimage constant used by the platform win32 module.
 const TVIF_SELECTEDIMAGE = 0x0020
-/// Defines the tvif children constant used by the platform win32 module.
-const TVIF_CHILDREN = 0x0040
 
 /// Defines the tcs focusnever constant used by the platform win32 module.
 const TCS_FOCUSNEVER = 0x8000
@@ -1074,6 +1078,31 @@ function set_cursor_hand()
   set_system_cursor(IDC_HAND)
 end function
 
+/// @internal
+extern function SetCapture(hwnd as ptr) from "user32.dll" returns ptr
+/// @internal
+extern function GetCapture() from "user32.dll" returns ptr
+/// @internal
+extern function ReleaseCapture() from "user32.dll" returns bool
+
+/// @internal
+function divider_cursor(hwnd, mode)
+  if mode == 1 then set_system_cursor(IDC_SIZEWE)
+  else if mode == 2 then set_system_cursor(IDC_SIZENS)
+  else set_cursor_arrow()
+  end if
+end function
+
+/// @internal
+function divider_capture(hwnd, mode)
+  if mode != 0 then
+    SetCapture(hwnd)
+  else if GetCapture() == hwnd then
+    ReleaseCapture()
+  end if
+  divider_cursor(hwnd,mode)
+end function
+
 /// Convert a client coordinate to a screen coordinate.
 /// @param hwnd hwnd value consumed by this operation.
 /// @param x Horizontal coordinate used by the operation.
@@ -1560,16 +1589,17 @@ end function
 /// @param parent parent value consumed by this operation.
 /// @param text Text consumed by the operation.
 /// @param param param value consumed by this operation.
-/// @param has_children has_children value consumed by this operation.
 /// @param image image value consumed by this operation.
-function tree_insert(hwnd, parent, text, param, has_children, image)
+function tree_insert(hwnd, parent, text, param, image)
   if hwnd is void then return 0 end if
   text_ptr = _wide_alloc(text)
   if text_ptr is void then return 0 end if
   item = bytes(88, 0)
   _write_ptr(item, 0, parent)
   _write_ptr(item, 8, TVI_LAST)
-  mask = TVIF_TEXT | TVIF_PARAM | TVIF_CHILDREN
+  // The tree is fully populated. Let the control infer expanders from
+  // actual child items instead of advertising lazy children on every folder.
+  mask = TVIF_TEXT | TVIF_PARAM
   if image >= 0 then mask = mask | TVIF_IMAGE | TVIF_SELECTEDIMAGE end if
   _write_u32(item, 16, mask)
   _write_ptr(item, 40, text_ptr)
@@ -1578,9 +1608,6 @@ function tree_insert(hwnd, parent, text, param, has_children, image)
     _write_u32(item, 52, image)
     _write_u32(item, 56, image)
   end if
-  child_flag = 0
-  if has_children then child_flag = 1 end if
-  _write_u32(item, 60, child_flag)
   _write_ptr(item, 64, param)
   handle = SendMessageWBytes(hwnd, TVM_INSERTITEMW, 0, item)
   _wide_free(text_ptr)

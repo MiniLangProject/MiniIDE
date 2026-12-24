@@ -34,6 +34,7 @@ if [[ ${1:-} != --native-only ]]; then
   compile tools/minilang_lsp.ml minilang_lsp
   compile tools/miniide_debug.ml miniide_debug
   compile tools/miniide_git.ml miniide_git
+  bash tools/build_agent.sh
   audio="$pixels/build/native-audio/linux-x64/libminipixels_audio.so"
   gpu="$pixels/build/native-gpu/linux-x64/libminipixels_gpu.so"
   if [[ -f $audio && -f $pixels/src/minipixels/tools/generator.ml ]]; then

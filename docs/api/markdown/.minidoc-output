@@ -3,6 +3,7 @@ assets/graph-imports.svg
 Dependencies.md
 Diagnostics.md
 File-src-ai-assistant-ml-1857925730.md
+File-src-ai-channel-ml-995916935.md
 File-src-ai-provider-ml-178084207.md
 File-src-build-build-service-ml-412506232.md
 File-src-build-gui-project-ml-1764321063.md
@@ -92,6 +93,7 @@ Graph-Calls.md
 Graph-Imports.md
 Metrics.md
 Package-ai-assistant-1815574817.md
+Package-ai-channel-1720390890.md
 Package-ai-provider-736276914.md
 Package-build-build-service-580912349.md
 Package-build-gui-project-238501812.md
@@ -181,9 +183,7 @@ README.md
 Symbols.md
 Tests.md
 Type-ai-assistant-assistantconfig-1459215933.md
-Type-ai-provider-httpresult-567148605.md
-Type-ai-provider-httpurl-1648467133.md
-Type-ai-provider-providerresult-962181424.md
+Type-ai-provider-client-2006761123.md
 Type-ai-provider-toolcall-1373709394.md
 Type-appstate-1337352337.md
 Type-build-build-service-builddiagnostic-2022863388.md

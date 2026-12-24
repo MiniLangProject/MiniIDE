@@ -30,6 +30,7 @@ try {
     Build-MiniIdeProgram 'tools/minilang_lsp.ml' 'minilang_lsp.exe'
     Build-MiniIdeProgram 'tools/miniide_debug.ml' 'miniide_debug.exe'
     Build-MiniIdeProgram 'tools/miniide_git.ml' 'miniide_git.exe'
+    & "$PSScriptRoot/build_agent.ps1" -Compiler $Compiler -Output build
     $audio = Join-Path $MiniPixelsRoot 'build/native-audio/windows-x64/minipixels_audio.dll'
     if ((Test-Path -LiteralPath $audio) -and (Test-Path -LiteralPath (Join-Path $MiniPixelsRoot 'src/minipixels/tools/generator.ml'))) {
         Copy-Item -LiteralPath $audio -Destination 'build/minipixels_audio.dll' -Force

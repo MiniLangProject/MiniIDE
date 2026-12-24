@@ -16,6 +16,7 @@ param(
   [switch]$Fast,
   [switch]$SkipUi,
   [switch]$UiOnly,
+  [switch]$AgentOnly,
   [string]$BuiltIDE,
   [switch]$UseBuiltTools,
   [switch]$KeepArtifacts
@@ -139,6 +140,7 @@ function Test-StaticWiring {
   $service = Get-Content -LiteralPath (Join-Path $Root "src\lang\service.ml") -Raw
   $commands = Get-Content -LiteralPath (Join-Path $Root "src\ui\commands.ml") -Raw
   $assistant = Get-Content -LiteralPath (Join-Path $Root "src\ai\assistant.ml") -Raw
+  $agent = Get-Content -LiteralPath (Join-Path $Root "tools\miniide_agent.ml") -Raw
   $provider = Get-Content -LiteralPath (Join-Path $Root "src\ai\provider.ml") -Raw
   $projectConfig = Get-Content -LiteralPath (Join-Path $Root "src\project\config.ml") -Raw
   $win32 = Get-Content -LiteralPath (Join-Path $Root "src\platform\win32.ml") -Raw
@@ -294,8 +296,6 @@ function Test-StaticWiring {
   Assert-True ($main.Contains("_open_assistant_settings_window")) "Assistant settings window is missing."
   Assert-True ($main.Contains("_populate_provider_combo")) "Assistant provider type dropdown is missing."
   Assert-True ($main.Contains("_populate_api_key_mode_combo")) "Assistant API key source dropdown is missing."
-  Assert-True ($main.Contains("ai.allowInsecureTls")) "Assistant config must persist the self-signed TLS option."
-  Assert-True ($main.Contains("ID_AI_ALLOW_INSECURE_TLS")) "Assistant settings must expose the self-signed TLS toggle."
   Assert-True ($main.Contains("ID_AI_KEY_MODE")) "Assistant settings must expose the API key source selector."
   Assert-True ($main.Contains("ID_AI_API_KEY_EDIT")) "Assistant settings must expose the direct API key input."
   Assert-True ($main.Contains("cid == ID_AI_ENABLED")) "Assistant settings toggles must be handled through WM_COMMAND command IDs."
@@ -305,45 +305,28 @@ function Test-StaticWiring {
   Assert-True ($main.Contains('import "ai/assistant.ml" as assistant')) "Assistant module import is missing."
   Assert-True ($main.Contains('import "ai/provider.ml" as ai_provider')) "Assistant provider module import is missing."
   Assert-True ($main.Contains("assistant.tool_context")) "Assistant tool context must be delegated to the AI module."
-  Assert-True ($main.Contains("ai_provider.chat_completion")) "Assistant provider calls must be wired to the send action."
-  Assert-True ($main.Contains("_assistant_execute_tool_calls")) "Assistant must execute model-requested tools."
-  Assert-True ($main.Contains("_assistant_path_inside_project")) "Assistant file tools must guard project-root boundaries."
-  Assert-True ($main.Contains("_assistant_write_project_file")) "Assistant write tools must be able to update project files."
+  Assert-True ($main.Contains("ai_provider.start")) "Assistant provider calls must be wired to the send action."
+  Assert-True ($main.Contains("_assistant_execute_tool_call")) "Assistant must execute model-requested tools."
+  Assert-True ($main.Contains("assistant.resolve")) "Assistant file tools must guard project-root boundaries."
+  Assert-True ($main.Contains("_assistant_edit")) "Assistant write tools must be able to update project files."
   Assert-True ($main.Contains("_assistant_sync_written_file")) "Assistant writes must synchronize open editor tabs."
   Assert-True ($main.Contains("_assistant_diagnostics_text")) "Assistant must expose diagnostics as a read-only tool."
   Assert-True ($main.Contains("_assistant_symbols_text")) "Assistant must expose symbol search as a read-only tool."
   Assert-True ($main.Contains("_assistant_references_text")) "Assistant must expose references as a read-only tool."
   Assert-True ($main.Contains("_assistant_selection_text")) "Assistant must expose current editor selection as a read-only tool."
-  Assert-True ($main.Contains("ASSISTANT_MAX_TOOL_ROUNDS = 12")) "Assistant tool loop must allow multi-step agent work while staying bounded."
-  Assert-True ($main.Contains("include_tools, false") -or $main.Contains("accumulated_tool_results, false")) "Assistant must force a final answer without more tools after the round limit."
-  Assert-True ($main.Contains('"Tools"')) "Assistant transcript must show local tool execution results."
+  Assert-True ($agent.Contains("settings.maxToolCalls = 12")) "Missing bound on agent actions."
+  Assert-True ($main.Contains("_assistant_review") -and $main.Contains("session.save(")) "Changes require approval and conflict checks."
+  Assert-True ($main.Contains("ai_provider.poll") -and $main.Contains("ai_provider.stop")) "Assistant must remain interruptible."
   Assert-True ($assistant.Contains("function open_tabs_text")) "Assistant must expose open-tab context."
   Assert-True ($assistant.Contains("function open_tab_contents_text")) "Assistant must expose open-tab contents."
   Assert-True ($assistant.Contains("function project_files_text")) "Assistant must expose project-file context."
   Assert-True ($assistant.Contains("function build_log_text")) "Assistant must expose the latest build log."
   Assert-True ($assistant.Contains("help_lang.read_reference")) "Assistant must expose MiniLang help context."
-  Assert-True ($provider.Contains("function chat_completion")) "OpenAI-compatible provider call helper is missing."
-  Assert-True ($provider.Contains("/chat/completions")) "Provider call must use the OpenAI-compatible chat completions endpoint."
-  Assert-True ($provider.Contains('\"tools\"')) "Provider call must advertise OpenAI-compatible tool schemas."
-  Assert-True ($provider.Contains('\"tool_choice\":\"auto\"')) "Provider call must let the model choose tools."
-  Assert-True ($provider.Contains("miniide_write_project_file")) "Provider schema must expose project-file write tools in write mode."
-  Assert-True ($provider.Contains("Write tools are disabled")) "Provider prompt must keep read-only mode safe."
-  Assert-True ($provider.Contains("function parse_tool_calls")) "Provider call must parse tool calls from assistant responses."
-  Assert-True ($provider.Contains("struct ToolCall")) "Provider call must return structured tool calls."
-  Assert-True ($provider.Contains("miniide_read_project_file")) "Provider tool schema must include bounded project-file reads."
-  Assert-True ($provider.Contains("miniide_get_diagnostics")) "Provider tool schema must include diagnostics."
-  Assert-True ($provider.Contains("miniide_search_symbols")) "Provider tool schema must include symbol search."
-  Assert-True ($provider.Contains("miniide_find_references")) "Provider tool schema must include references."
-  Assert-True ($provider.Contains("miniide_get_selection")) "Provider tool schema must include current selection."
-  Assert-True ($provider.Contains("WinHttpOpen")) "Provider call must use native WinHTTP networking."
-  Assert-True ($provider.Contains("WinHttpSendRequest")) "Provider call must send requests through WinHTTP."
-  Assert-True ($provider.Contains("WinHttpSetOption")) "Provider call must support configurable WinHTTP security options."
-  Assert-True ($provider.Contains("SECURITY_FLAG_IGNORE_UNKNOWN_CA")) "Provider call must support self-signed TLS for private clusters."
-  Assert-True ($provider.Contains("GetEnvironmentVariableW")) "Provider call must read the API key from an environment variable."
-  Assert-True ($provider.Contains("api_key_mode")) "Provider call must support selectable API key sources."
-  Assert-True ($provider.Contains("Direct API key is empty")) "Provider call must validate direct API key configuration."
-  Assert-True ($provider.Contains("Authorization: Bearer ")) "Provider call must send a bearer authorization header."
-  Assert-True ($provider.Contains("function parse_chat_content")) "Provider call must parse chat completion content."
+  Assert-True ($agent.Contains('chat.Agent.create') -and $agent.Contains('chat.Chat.open')) "MiniLLM agent integration missing."
+  Assert-True ($provider.Contains("jobs.start_tool") -and !$provider.Contains("WinHttp")) "Networking must stay outside the GUI."
+  foreach ($tool in 'read_project_file','get_diagnostics','search_symbols','find_references','get_selection','write_project_file','replace_in_project_file','build','run_tests') {
+    Assert-True ($agent.Contains("miniide_$tool") -and $main.Contains("miniide_$tool")) "Missing MiniLLM tool $tool"
+  }
   Assert-True (-not $provider.ToLowerInvariant().Contains("powershell")) "Provider must not shell out through PowerShell."
   Assert-True (-not $provider.Contains("Invoke-RestMethod")) "Provider must not use Invoke-RestMethod."
   Assert-True (-not $build.Contains("start_hidden_command")) "Build service should not expose the old assistant process helper."
@@ -1087,6 +1070,10 @@ public static class MiniIdeUiSmoke {
 "@
 
   $projectRoot = New-TestProject
+  if ($AgentOnly) {
+    . "$Root/tests/agent_smoke.ps1"
+    $listener = Start-AgentFixture $projectRoot
+  }
   $p = Start-Process -FilePath $exe -ArgumentList @($projectRoot) -WindowStyle Hidden -PassThru
   $childPids = @()
   try {
@@ -1130,6 +1117,10 @@ public static class MiniIdeUiSmoke {
     $activityLog = [MiniIdeUiSmoke]::GetDlgItem($hwnd, 1136)
     Assert-True ($activityLog -ne [IntPtr]::Zero) "Diagnostic Log control missing."
     Assert-True ([MiniIdeUiSmoke]::ClassName($hwnd) -eq 'MiniGuiWindow') "Expected a MiniGui workspace window."
+    if ($AgentOnly) {
+      Test-AgentChat $listener $hwnd $p $projectRoot
+      return
+    }
     # BM_CLICK exercises the real MiniGui event binding and the queued command.
     [MiniIdeUiSmoke]::PostMessage([MiniIdeUiSmoke]::GetDlgItem($hwnd, 1131), 0x00F5, [IntPtr]0, [IntPtr]0) | Out-Null
     Start-Sleep -Milliseconds 250
@@ -1176,6 +1167,12 @@ public static class MiniIdeUiSmoke {
       Assert-True ([MiniIdeUiSmoke]::SendMessage($button,0xF6,0,0) -ne 0) "Missing button bitmap $id."
     }
     Assert-True (![MiniIdeUiSmoke]::IsWindowEnabled($stopButton)) "Stop must be disabled when idle."
+    # A tooltip window can exist even if Windows rejected its TOOLINFO.
+    $toolbarTips = @([MiniIdeUiSmoke]::TopWindowsForPid($p.Id) | Where-Object {
+      [MiniIdeUiSmoke]::ClassName($_) -eq 'tooltips_class32' -and
+        [MiniIdeUiSmoke]::SendMessage($_,0x40D,0,0).ToInt32() -eq 10 # TTM_GETTOOLCOUNT
+    })
+    Assert-True ($toolbarTips.Count -eq 1) "Expected a registered tooltip for each of the ten toolbar buttons."
     $tree = [MiniIdeUiSmoke]::GetDlgItem($hwnd,1000)
     $rootNode = [MiniIdeUiSmoke]::SendMessage($tree,0x110A,0,0)
     Assert-True ($rootNode -ne 0 -and ([MiniIdeUiSmoke]::SendMessage($tree,0x1127,$rootNode,32).ToInt64() -band 32) -eq 0) "New projects must start collapsed."
@@ -1204,6 +1201,7 @@ public static class MiniIdeUiSmoke {
     }
     $childPids = @($children | ForEach-Object { $_.ProcessId })
     Assert-True $buildDone "Build command did not produce a successful output executable and log."
+    Assert-True ([MiniIdeUiSmoke]::SendMessage($toolbarTips[0],0x40D,0,0).ToInt32() -eq 10) "Toolbar tips lost or duplicated after Build."
 
     for ($i = 0; $i -lt 20; $i++) {
       $children = @(Get-CimInstance Win32_Process | Where-Object { $_.ParentProcessId -eq $p.Id })
@@ -1491,6 +1489,7 @@ public static class MiniIdeUiSmoke {
     Test-UnsavedChanges $p $hwnd $projectRoot
   }
   finally {
+    if ($AgentOnly) { $listener.Stop() }
     foreach ($cpid in $childPids) {
       try { Stop-Process -Id $cpid -Force -ErrorAction SilentlyContinue } catch {}
     }
@@ -1508,10 +1507,12 @@ $priorState = $env:MINIIDE_STATE_DIR
 $env:MINIIDE_STATE_DIR = Join-Path $TempRoot 'state'
 
 try {
-  if ($UiOnly) {
+  if ($UiOnly -or $AgentOnly) {
     if ($SkipUi -or !$BuiltIDE) { throw 'Use -UiOnly with -BuiltIDE and without -SkipUi.' }
     $script:CompiledMiniIdeExe = (Resolve-Path -LiteralPath $BuiltIDE).Path
-    Invoke-Checked $Compiler @('tests/git_native_test.ml','build/git_native_test.exe','-I','src','-I',$CompilerInclude) $Root | Out-Null
+    if (!$AgentOnly) {
+      Invoke-Checked $Compiler @('tests/git_native_test.ml','build/git_native_test.exe','-I','src','-I',$CompilerInclude) $Root | Out-Null
+    }
     Step "UI background compile smoke" { Test-UiBuildSmoke }
     Write-Host "[test] OK"
     return
@@ -1523,7 +1524,7 @@ try {
   Step "diagnostic logging" { Test-DiagnosticLogging }
   Step "command palette" { Test-CommandPalette }
   Step "symbols and syntax" { Test-Symbols }
-  foreach ($area in @("modern", "session", "editor", "rich_ranges", "designer", "intellisense", "gui_project", "terminal", "editor_tools", "git_workbench", "git_remote", "git_integrate", "git_ssh", "debugger", "language_tools")) {
+  foreach ($area in @("modern", "session", "assistant", "editor", "rich_ranges", "designer", "intellisense", "gui_project", "terminal", "editor_tools", "git_workbench", "git_remote", "git_integrate", "git_ssh", "debugger", "language_tools")) {
     Step "$area regression" {
       $testExe = Join-Path $Root "build\${area}_test.exe"
       $fixture = Join-Path $TempRoot $area

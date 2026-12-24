@@ -143,6 +143,8 @@ end function
 /// @param markdown Whether the editor displays a rendered Markdown document.
 function arrange(st, markdown)
   global _redocked
+  global _treeEdge
+  global _panelEdge
   _redocked = false
   size = win.client_size(st.hwnd)
   width = size[0]
@@ -206,6 +208,10 @@ function arrange(st, markdown)
   gripY = output.y - 6
   if settings[1] == 1 then gripY = output.y + output.height - 4 end if
   desktop.bounds(chrome.panelGrip, width div 2 - 40, gripY, 80, 3)
+  // Keep the visual grips small, but make the entire empty gap draggable.
+  _treeEdge = [gripX-2,tree.y,tree.y+tree.height-PAD,tree.width > PAD]
+  _panelEdge = [output.y-PAD,output.y]
+  if settings[1] == 1 then _panelEdge = [output.y+output.height-5,output.y+output.height] end if
   x = PAD
   gap = 4
   cell = dock.clamp((width - 2 * PAD - (len(st.panel.tabs)-1) * gap) div len(st.panel.tabs), 1, 106)
@@ -222,7 +228,8 @@ function arrange(st, markdown)
   desktop.bounds(st.panel_title, PAD, y, w, 22)
   desktop.bounds(st.result_list, PAD, y + 22, w, h - 22)
   desktop.bounds(st.assistant_output, PAD, y + 22, w, h - 54)
-  desktop.bounds(st.assistant_input, PAD, y + h - 28, w - 84, 28)
+  desktop.bounds(st.assistant_input, PAD, y + h - 28, w - 184, 28)
+  desktop.bounds(st.assistant_new, width - PAD - 176, y + h - 28, 94, 28)
   desktop.bounds(st.assistant_send, width - PAD - 76, y + h - 28, 76, 28)
   desktop.bounds(st.status, 0, height - 23, width, 23)
 #if TARGET_OS == "windows"
@@ -305,6 +312,9 @@ function mapLine(st, y)
 end function
 
 _drag = 0
+_origin = 0
+_treeEdge = [0,0,0,false]
+_panelEdge = [0,0]
 _redocked = false
 
 /// Indicate a changed editor rectangle even when the window size stayed constant.
@@ -313,31 +323,62 @@ function redocked()
   return _redocked
 end function
 
-/// Track a drag only when the initial press is on one of the divider handles.
+/// @internal
+function _divider(x,y,width)
+  global _treeEdge
+  global _panelEdge
+  if x < 0 or x >= width then return 0 end if
+  if _treeEdge[3] and x >= _treeEdge[0] and x < _treeEdge[0]+PAD and y >= _treeEdge[1] and y < _treeEdge[2] then return 1 end if
+  if y >= _panelEdge[0] and y < _panelEdge[1] then return 2 end if
+  return 0
+end function
+
+/// @internal
+function dividerPointer(st,msg)
+  global _drag
+  global _origin
+  if _drag != 0 then return true end if
+  source = win.msg_hwnd(msg)
+  x = win.msg_lparam_x(msg)
+  y = win.msg_lparam_y(msg)
+  if source == st.chrome.treeGrip or source == st.chrome.panelGrip then
+    c = desktop.control(source)
+    x = x+c.baseX
+    y = y+c.baseY
+  else if source != st.hwnd then
+    return false
+  end if
+  mode = _divider(x,y,st.last_w)
+  if mode != 0 and win.msg_message(msg) == win.WM_LBUTTONDOWN then
+    _drag = mode
+    _origin = x
+    if mode == 2 then _origin = y end if
+    win.divider_capture(st.hwnd,mode)
+  else
+    win.divider_cursor(st.hwnd,mode)
+  end if
+  return mode != 0
+end function
+
+/// Finish a drag only after the pointer has moved in the selected direction.
 /// @param st Current IDE state.
 function _dragged(st)
   global _drag
+  global _origin
   global _redocked
-  down = win.pressed(st.hwnd)
-  if not down and _drag == 0 then return false end if
-  if down and _drag == -1 then return false end if
+  if _drag == 0 or win.pressed(st.hwnd) then return false end if
+  mode = _drag
+  _drag = 0
+  win.divider_capture(st.hwnd,0)
   point = win.mouse_client(st.hwnd)
   x = point[0]
   y = point[1]
-  if down and _drag == 0 then
-    _drag = -1
-    for each grip in [st.chrome.treeGrip, st.chrome.panelGrip]
-      c = desktop.control(grip)
-      if x >= c.baseX - 2 and x < c.baseX + c.baseWidth + 2 and y >= c.baseY - 2 and y < c.baseY + c.baseHeight + 2 then
-        if grip == st.chrome.treeGrip then _drag = 1 else _drag = 2 end if
-      end if
-    end for
+  axis = x
+  if mode == 2 then axis = y end if
+  if axis > _origin-4 and axis < _origin+4 then
+    win.divider_cursor(st.hwnd,_divider(x,y,st.last_w))
+    return false
   end if
-  if _drag > 0 then win.set_cursor_hand() end if
-  if down then return false end if
-  mode = _drag
-  _drag = 0
-  if mode < 1 then return false end if
   prefs.drop(st, mode == 1, x, y)
   _redocked = true
   return true

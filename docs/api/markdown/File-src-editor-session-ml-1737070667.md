@@ -80,11 +80,11 @@ function _make_dir(path)
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/session.ml#L79)
 
-<a id="function-function-editor-session-publish-function-publish-path-text-original-void-src-editor-session-ml-1903894505"></a>
+<a id="function-function-editor-session-publish-function-publish-path-text-original-void-replace-true-src-editor-session-ml-117887006"></a>
 ### _publish
 
 ```ml
-function _publish(path, text, original = void)
+function _publish(path, text, original = void, replace = true)
 ```
 
 | Parameter | Type | Default | Description |
@@ -92,6 +92,7 @@ function _publish(path, text, original = void)
 | `path` | `dynamic` | — |  |
 | `text` | `dynamic` | — |  |
 | `original` | `dynamic` | <code>void</code> |  |
+| `replace` | `dynamic` | <code>true</code> |  |
 
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/editor/session.ml#L44)

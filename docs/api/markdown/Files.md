@@ -4,8 +4,9 @@
 
 | File | Package | Reachable | Symbols |
 | --- | --- | --- | ---: |
-| [src/ai/assistant.ml](File-src-ai-assistant-ml-1857925730.md) | `ai.assistant` | yes | 25 |
-| [src/ai/provider.ml](File-src-ai-provider-ml-178084207.md) | `ai.provider` | yes | 74 |
+| [src/ai/assistant.ml](File-src-ai-assistant-ml-1857925730.md) | `ai.assistant` | yes | 26 |
+| [src/ai/channel.ml](File-src-ai-channel-ml-995916935.md) | `ai.channel` | yes | 2 |
+| [src/ai/provider.ml](File-src-ai-provider-ml-178084207.md) | `ai.provider` | yes | 16 |
 | [src/build/build_service.ml](File-src-build-build-service-ml-412506232.md) | `build.build_service` | yes | 108 |
 | [src/build/gui_project.ml](File-src-build-gui-project-ml-1764321063.md) | `build.gui_project` | yes | 6 |
 | [src/debug/dwarf.ml](File-src-debug-dwarf-ml-79269401.md) | `debug.dwarf` | no | 33 |
@@ -62,11 +63,11 @@
 | [src/lang/service.ml](File-src-lang-service-ml-621944297.md) | `lang.service` | yes | 142 |
 | [src/lang/symbols.ml](File-src-lang-symbols-ml-2023047483.md) | `lang.symbols` | yes | 24 |
 | [src/lang/syntax.ml](File-src-lang-syntax-ml-2103667443.md) | `lang.syntax` | yes | 15 |
-| [src/main.ml](File-src-main-ml-186468670.md) | `(global)` | yes | 782 |
+| [src/main.ml](File-src-main-ml-186468670.md) | `(global)` | yes | 784 |
 | [src/platform/child.ml](File-src-platform-child-ml-513694659.md) | `platform.child` | yes | 28 |
-| [src/platform/gtk.ml](File-src-platform-gtk-ml-1446483025.md) | `platform.gtk` | no | 177 |
+| [src/platform/gtk.ml](File-src-platform-gtk-ml-1446483025.md) | `platform.gtk` | no | 180 |
 | [src/platform/rich_ranges.ml](File-src-platform-rich-ranges-ml-1752967518.md) | `platform.rich_ranges` | yes | 26 |
-| [src/platform/win32.ml](File-src-platform-win32-ml-830830664.md) | `platform.win32` | yes | 431 |
+| [src/platform/win32.ml](File-src-platform-win32-ml-830830664.md) | `platform.win32` | yes | 438 |
 | [src/project/config.ml](File-src-project-config-ml-1589199733.md) | `project.config` | yes | 6 |
 | [src/project/project.ml](File-src-project-project-ml-1533851532.md) | `project.project` | yes | 47 |
 | [src/project/rename.ml](File-src-project-rename-ml-1096511433.md) | `project.rename` | yes | 6 |
@@ -87,5 +88,5 @@
 | [src/ui/refactor.ml](File-src-ui-refactor-ml-625155442.md) | `ui.refactor` | yes | 5 |
 | [src/ui/terminal.ml](File-src-ui-terminal-ml-503677160.md) | `ui.terminal` | yes | 22 |
 | [src/ui/theme.ml](File-src-ui-theme-ml-499196665.md) | `ui.theme` | yes | 9 |
-| [src/ui/toolbar.ml](File-src-ui-toolbar-ml-132779991.md) | `ui.toolbar` | yes | 13 |
-| [src/ui/workspace.ml](File-src-ui-workspace-ml-497727125.md) | `ui.workspace` | yes | 40 |
+| [src/ui/toolbar.ml](File-src-ui-toolbar-ml-132779991.md) | `ui.toolbar` | yes | 17 |
+| [src/ui/workspace.ml](File-src-ui-workspace-ml-497727125.md) | `ui.workspace` | yes | 45 |

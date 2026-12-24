@@ -19,6 +19,7 @@ package ai.assistant
 // Assistant configuration and IDE context assembly for MiniIDE.
 
 import std.string as s
+import "git/transaction.ml" as paths
 import "project/project.ml" as project_model
 import "help/language.ml" as help_lang
 
@@ -40,8 +41,6 @@ struct AssistantConfig
   model,
   /// Stores the tool mode value associated with assistant config.
   tool_mode,
-  /// Stores the allow insecure tls value associated with assistant config.
-  allow_insecure_tls,
   /// Stores the include tabs value associated with assistant config.
   include_tabs,
   /// Stores the include project value associated with assistant config.
@@ -54,6 +53,7 @@ end struct
 /// @param value Value consumed or transformed by the operation.
 function normalize_provider(value)
   value = s.toLowerAscii(s.trim(value))
+  if value == "minillm" or value == "local" then return "minillm" end if
   if value == "openai-compatible" or value == "compatible" then return "openai-compatible" end if
   return "openai"
 end function
@@ -99,6 +99,35 @@ function relative_path(root, path)
   return path
 end function
 
+/// @internal
+function resolve(root, path)
+  if typeof(path) != "string" then return "" end if
+  name = s.replaceAll(path, "\\", "/")
+  for each part in s.split(name, "/")
+    if s.startsWith(part, ".") then return "" end if
+  end for
+  allowed = false
+  for each ext in [".ml",".ml2",".mlproj",".mson",".md",".txt",".mlgui",".miniui",".mlform"]
+    if s.endsWith(s.toLowerAscii(name),ext) then allowed = true end if
+  end for
+  if not allowed then return "" end if
+  target = try(paths.checked(project_model.abspath(root), name))
+  if typeof(target) != "string" then return "" end if
+  return target
+end function
+
+/// @internal
+function allowed(root, path)
+  if path == "" then return false end if
+  target = resolve(root, relative_path(root,path))
+  if target == "" then return false end if
+#if TARGET_OS == "linux"
+  return target == project_model.abspath(path)
+#else
+  return s.toLowerAscii(target) == s.toLowerAscii(project_model.abspath(path))
+#endif
+end function
+
 /// Return open tabs in the compact form sent to assistant tooling.
 /// @param root root value consumed by this operation.
 /// @param open_files open_files value consumed by this operation.
@@ -108,6 +137,7 @@ function open_tabs_text(root, open_files, open_dirty, active_tab)
   text = "open_tabs:\n"
   if typeof(open_files) != "array" or len(open_files) <= 0 then return text + "- none\n" end if
   for i = 0 to len(open_files) - 1
+    if not allowed(root,open_files[i]) then continue end if
     marker = " "
     if i == active_tab then marker = "*" end if
     dirty = ""
@@ -124,6 +154,7 @@ end function
 /// @param open_texts open_texts value consumed by this operation.
 function active_file_text(root, current_file, active_tab, open_texts)
   if typeof(current_file) != "string" or current_file == "" then return "active_file: none\n" end if
+  if not allowed(root,current_file) then return "active_file: unavailable\n" end if
   text_len = 0
   content = ""
   if typeof(open_texts) == "array" and active_tab >= 0 and active_tab < len(open_texts) then
@@ -145,6 +176,7 @@ function open_tab_contents_text(root, open_files, open_texts, limit_each)
   if typeof(open_files) != "array" or typeof(open_texts) != "array" or len(open_files) <= 0 then return text + "- none\n" end if
   for i = 0 to len(open_files) - 1
     if i >= len(open_texts) then continue end if
+    if not allowed(root,open_files[i]) then continue end if
     text = text + "\n--- " + relative_path(root, open_files[i]) + " ---\n"
     text = text + excerpt(open_texts[i], limit_each) + "\n"
   end for
@@ -164,6 +196,7 @@ function project_files_text(root, project_files, limit)
     if count >= limit then break end if
     f = project_files[i]
     if typeof(f) != "struct" or f.is_dir then continue end if
+    if not allowed(root,f.path) then continue end if
     text = text + "- " + relative_path(root, f.path) + "\n"
     count = count + 1
   end for
@@ -222,10 +255,9 @@ function tool_context(project_value, compiler_path, config, current_file, open_f
   text = text + active_file_text(project_root, current_file, active_tab, open_texts) + "\n"
   if config.include_tabs then
     text = text + open_tabs_text(project_root, open_files, open_dirty, active_tab) + "\n"
-    text = text + open_tab_contents_text(project_root, open_files, open_texts, 3000) + "\n"
   end if
   if config.include_project then text = text + project_files_text(project_root, project_files, 80) + "\n" end if
-  if config.include_help then text = text + help_text(project_root, compiler_path) + "\n" end if
-  text = text + build_log_text(latest_build_log) + "\n"
+  if config.include_help then text = text + excerpt(help_text(project_root, compiler_path), 1000) + "\n" end if
+  if latest_build_log != "" then text = text + "Build log available via miniide_get_build_log.\n" end if
   return text
 end function

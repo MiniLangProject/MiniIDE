@@ -41,7 +41,7 @@ function normalized(text)
 end function
 
 /// @internal
-function _publish(path, text, original = void)
+function _publish(path, text, original = void, replace = true)
   // Reserve beside the destination; publishing must never delete it first.
   temp = path + ".miniide.tmp"
   // An interrupted save can leave a temporary file. Never reuse or remove it.
@@ -70,7 +70,7 @@ function _publish(path, text, original = void)
     if (GetFileAttributesW(path) & 1025) != 0 then fs.delete(temp); return error(7513, "Read-only file or link: " + path) end if
 #endif
   end if
-  result = try(atomic.publish(temp, path, true))
+  result = try(atomic.publish(temp, path, replace))
   if typeof(result) == "error" then fs.delete(temp); return error(7514, "Could not replace " + path) end if
   return true
 end function

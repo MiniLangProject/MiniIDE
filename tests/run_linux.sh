@@ -27,9 +27,10 @@ build_test() {
     --target linux-x64 --no-object-pipeline
 }
 export MINIIDE_STATE_DIR="$temp/state"
-for name in logging commands symbols git_hash git_deflate modern session editor designer editor_tools terminal git_workbench git_integrate git_remote git_ssh; do
+for name in logging commands symbols git_hash git_deflate modern session assistant editor designer editor_tools terminal git_workbench git_integrate git_remote git_ssh; do
   build_test "$name"
   mkdir -p "$temp/$name"
+  if [[ $name == assistant ]]; then ln -s "$temp/session/editor.ml2" "$temp/assistant/linked.ml"; fi
   if [[ $name == designer ]]; then
     "$bin/designer_test" "$temp/designer" "$gui/examples/hello-gui/app.mson"
   else

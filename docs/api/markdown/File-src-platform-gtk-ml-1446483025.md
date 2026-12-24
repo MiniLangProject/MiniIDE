@@ -22,7 +22,7 @@ _app
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L236)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L241)
 
 <a id="extern_function-extern-function-platform-gtk-append-output-extern-function-append-output-hwnd-as-ptr-text-as-cstr-from-origin-libminigui-gtk-so-symbol-ide-append-output-returns-void-src-platform-gtk-ml-1230764031"></a>
 ### append_output
@@ -37,7 +37,7 @@ extern function append_output(hwnd as ptr, text as cstr) from "$ORIGIN/libminigu
 | `text` | `cstr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L184)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L189)
 
 <a id="function-function-platform-gtk-attach-function-attach-app-src-platform-gtk-ml-1683836602"></a>
 ### attach
@@ -53,7 +53,7 @@ Attach the MiniGui application to the shared controller loop.
 | `app` | `dynamic` | — | MiniGui application instance. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L240)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L245)
 
 <a id="function-function-platform-gtk-client-size-function-client-size-hwnd-src-platform-gtk-ml-936125604"></a>
 ### client_size
@@ -69,7 +69,7 @@ Measure the usable width and height in client pixels.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L276)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L281)
 
 <a id="function-function-platform-gtk-combo-add-function-combo-add-hwnd-value-src-platform-gtk-ml-1563794771"></a>
 ### combo_add
@@ -86,7 +86,7 @@ Append a choice to the drop-down list.
 | `value` | `dynamic` | — | Display text for the new item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L421)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L426)
 
 <a id="function-function-platform-gtk-combo-getsel-function-combo-getsel-hwnd-src-platform-gtk-ml-606198178"></a>
 ### combo_getsel
@@ -102,7 +102,7 @@ Read the index of the selected choice.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L427)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L432)
 
 <a id="function-function-platform-gtk-combo-setsel-function-combo-setsel-hwnd-value-src-platform-gtk-ml-1732453731"></a>
 ### combo_setsel
@@ -119,7 +119,7 @@ Select an option in the drop-down list.
 | `value` | `dynamic` | — | Zero-based selection index. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L434)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L439)
 
 <a id="extern_function-extern-function-platform-gtk-completion-keys-extern-function-completion-keys-active-as-bool-from-origin-libminigui-gtk-so-symbol-ide-completion-keys-returns-void-src-platform-gtk-ml-407844480"></a>
 ### completion_keys
@@ -147,7 +147,7 @@ extern function create_directory(path as cstr) from "$ORIGIN/libminiide.so" symb
 | `path` | `cstr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L232)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L237)
 
 <a id="extern_function-extern-function-platform-gtk-create-menu-extern-function-create-menu-from-origin-libminigui-gtk-so-symbol-ide-create-menu-returns-ptr-src-platform-gtk-ml-1765662797"></a>
 ### create_menu
@@ -157,7 +157,7 @@ extern function create_menu() from "$ORIGIN/libminigui_gtk.so" symbol "ide_creat
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L220)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L225)
 
 <a id="extern_function-extern-function-platform-gtk-create-popup-menu-extern-function-create-popup-menu-from-origin-libminigui-gtk-so-symbol-ide-create-popup-menu-returns-ptr-src-platform-gtk-ml-2136179424"></a>
 ### create_popup_menu
@@ -167,7 +167,7 @@ extern function create_popup_menu() from "$ORIGIN/libminigui_gtk.so" symbol "ide
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L222)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L227)
 
 <a id="extern_function-extern-function-platform-gtk-cursor-extern-function-cursor-arg0-as-cstr-from-origin-libminigui-gtk-so-symbol-ide-cursor-returns-void-src-platform-gtk-ml-2082420543"></a>
 ### cursor
@@ -181,7 +181,7 @@ extern function cursor(arg0 as cstr) from "$ORIGIN/libminigui_gtk.so" symbol "id
 | `arg0` | `cstr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L122)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L123)
 
 <a id="function-function-platform-gtk-destroy-menu-function-destroy-menu-hwnd-src-platform-gtk-ml-1859834194"></a>
 ### destroy_menu
@@ -197,7 +197,7 @@ Release the native popup menu.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L367)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L372)
 
 <a id="extern_function-extern-function-platform-gtk-destroymenu-extern-function-destroymenu-arg0-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-destroymenu-returns-void-src-platform-gtk-ml-1078425172"></a>
 ### DestroyMenu
@@ -211,7 +211,7 @@ extern function DestroyMenu(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" symbol
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L230)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L235)
 
 <a id="extern_function-extern-function-platform-gtk-dimension-extern-function-dimension-arg0-as-ptr-arg1-as-bool-from-origin-libminigui-gtk-so-symbol-ide-dimension-returns-int-src-platform-gtk-ml-949761"></a>
 ### dimension
@@ -226,7 +226,7 @@ extern function dimension(arg0 as ptr, arg1 as bool) from "$ORIGIN/libminigui_gt
 | `arg1` | `bool` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L118)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L119)
 
 <a id="function-function-platform-gtk-dispatch-event-function-dispatch-event-msg-src-platform-gtk-ml-160275892"></a>
 ### dispatch_event
@@ -242,7 +242,37 @@ GTK has already dispatched native events during Application.pump.
 | `msg` | `dynamic` | — | Native event buffer. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L258)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L263)
+
+<a id="extern_function-extern-function-platform-gtk-divider-capture-extern-function-divider-capture-hwnd-as-ptr-mode-as-int-from-origin-libminigui-gtk-so-symbol-ide-divider-capture-returns-void-src-platform-gtk-ml-22751252"></a>
+### divider_capture
+
+```ml
+extern function divider_capture(hwnd as ptr, mode as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_divider_capture" returns void
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `hwnd` | `ptr` | — |  |
+| `mode` | `int` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L127)
+
+<a id="extern_function-extern-function-platform-gtk-divider-cursor-extern-function-divider-cursor-hwnd-as-ptr-mode-as-int-from-origin-libminigui-gtk-so-symbol-ide-divider-cursor-returns-void-src-platform-gtk-ml-1529601590"></a>
+### divider_cursor
+
+```ml
+extern function divider_cursor(hwnd as ptr, mode as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_divider_cursor" returns void
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `hwnd` | `ptr` | — |  |
+| `mode` | `int` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L125)
 
 <a id="extern_function-extern-function-platform-gtk-edit-char-from-pos-extern-function-edit-char-from-pos-arg0-as-ptr-arg1-as-int-arg2-as-int-from-origin-libminigui-gtk-so-symbol-ide-edit-char-from-pos-returns-int-src-platform-gtk-ml-244542600"></a>
 ### edit_char_from_pos
@@ -258,7 +288,7 @@ extern function edit_char_from_pos(arg0 as ptr, arg1 as int, arg2 as int) from "
 | `arg2` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L174)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L179)
 
 <a id="extern_function-extern-function-platform-gtk-edit-copy-extern-function-edit-copy-arg0-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-edit-copy-returns-void-src-platform-gtk-ml-2100469105"></a>
 ### edit_copy
@@ -272,7 +302,7 @@ extern function edit_copy(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" symbol "
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L186)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L191)
 
 <a id="extern_function-extern-function-platform-gtk-edit-cut-extern-function-edit-cut-arg0-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-edit-cut-returns-void-src-platform-gtk-ml-1940716360"></a>
 ### edit_cut
@@ -286,7 +316,7 @@ extern function edit_cut(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" symbol "i
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L188)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L193)
 
 <a id="extern_function-extern-function-platform-gtk-edit-first-visible-line-extern-function-edit-first-visible-line-arg0-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-edit-first-visible-line-returns-int-src-platform-gtk-ml-1879683393"></a>
 ### edit_first_visible_line
@@ -300,7 +330,7 @@ extern function edit_first_visible_line(arg0 as ptr) from "$ORIGIN/libminigui_gt
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L178)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L183)
 
 <a id="function-function-platform-gtk-edit-get-scroll-pos-function-edit-get-scroll-pos-hwnd-src-platform-gtk-ml-41914202"></a>
 ### edit_get_scroll_pos
@@ -316,7 +346,7 @@ Read the horizontal and vertical text view offsets.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L303)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L308)
 
 <a id="extern_function-extern-function-platform-gtk-edit-get-text-extern-function-edit-get-text-arg0-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-edit-get-text-returns-cstr-src-platform-gtk-ml-1247982696"></a>
 ### edit_get_text
@@ -330,7 +360,7 @@ extern function edit_get_text(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" symb
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L148)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L153)
 
 <a id="function-function-platform-gtk-edit-getsel-function-edit-getsel-hwnd-src-platform-gtk-ml-1150580712"></a>
 ### edit_getsel
@@ -346,7 +376,7 @@ Read both ends of the text selection.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L297)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L302)
 
 <a id="extern_function-extern-function-platform-gtk-edit-is-modified-extern-function-edit-is-modified-arg0-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-edit-is-modified-returns-bool-src-platform-gtk-ml-1412709220"></a>
 ### edit_is_modified
@@ -360,7 +390,7 @@ extern function edit_is_modified(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" s
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L162)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L167)
 
 <a id="extern_function-extern-function-platform-gtk-edit-line-count-extern-function-edit-line-count-arg0-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-edit-line-count-returns-int-src-platform-gtk-ml-386535597"></a>
 ### edit_line_count
@@ -374,7 +404,7 @@ extern function edit_line_count(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" sy
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L168)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L173)
 
 <a id="extern_function-extern-function-platform-gtk-edit-line-from-char-extern-function-edit-line-from-char-arg0-as-ptr-arg1-as-int-from-origin-libminigui-gtk-so-symbol-ide-edit-line-from-char-returns-int-src-platform-gtk-ml-1197502625"></a>
 ### edit_line_from_char
@@ -389,7 +419,7 @@ extern function edit_line_from_char(arg0 as ptr, arg1 as int) from "$ORIGIN/libm
 | `arg1` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L172)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L177)
 
 <a id="extern_function-extern-function-platform-gtk-edit-line-from-pos-extern-function-edit-line-from-pos-arg0-as-ptr-arg1-as-int-arg2-as-int-from-origin-libminigui-gtk-so-symbol-ide-edit-line-from-pos-returns-int-src-platform-gtk-ml-490257658"></a>
 ### edit_line_from_pos
@@ -405,7 +435,7 @@ extern function edit_line_from_pos(arg0 as ptr, arg1 as int, arg2 as int) from "
 | `arg2` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L176)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L181)
 
 <a id="extern_function-extern-function-platform-gtk-edit-line-index-extern-function-edit-line-index-arg0-as-ptr-arg1-as-int-from-origin-libminigui-gtk-so-symbol-ide-edit-line-index-returns-int-src-platform-gtk-ml-539636550"></a>
 ### edit_line_index
@@ -420,7 +450,7 @@ extern function edit_line_index(arg0 as ptr, arg1 as int) from "$ORIGIN/libminig
 | `arg1` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L170)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L175)
 
 <a id="extern_function-extern-function-platform-gtk-edit-line-offset-extern-function-edit-line-offset-hwnd-as-ptr-line-as-int-from-origin-libminigui-gtk-so-symbol-ide-edit-line-offset-returns-int-src-platform-gtk-ml-878489625"></a>
 ### edit_line_offset
@@ -435,7 +465,7 @@ extern function edit_line_offset(hwnd as ptr, line as int) from "$ORIGIN/libmini
 | `line` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L180)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L185)
 
 <a id="extern_function-extern-function-platform-gtk-edit-paste-extern-function-edit-paste-arg0-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-edit-paste-returns-void-src-platform-gtk-ml-121429645"></a>
 ### edit_paste
@@ -449,7 +479,7 @@ extern function edit_paste(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" symbol 
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L190)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L195)
 
 <a id="extern_function-extern-function-platform-gtk-edit-replace-sel-extern-function-edit-replace-sel-arg0-as-ptr-arg1-as-cstr-from-origin-libminigui-gtk-so-symbol-ide-edit-replace-sel-returns-void-src-platform-gtk-ml-861369948"></a>
 ### edit_replace_sel
@@ -464,7 +494,7 @@ extern function edit_replace_sel(arg0 as ptr, arg1 as cstr) from "$ORIGIN/libmin
 | `arg1` | `cstr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L194)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L199)
 
 <a id="extern_function-extern-function-platform-gtk-edit-row-extern-function-edit-row-hwnd-as-ptr-line-as-int-from-origin-libminigui-gtk-so-symbol-ide-edit-row-returns-cstr-src-platform-gtk-ml-1124627572"></a>
 ### edit_row
@@ -479,7 +509,7 @@ extern function edit_row(hwnd as ptr, line as int) from "$ORIGIN/libminigui_gtk.
 | `line` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L182)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L187)
 
 <a id="extern_function-extern-function-platform-gtk-edit-scroll-caret-extern-function-edit-scroll-caret-arg0-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-edit-scroll-caret-returns-void-src-platform-gtk-ml-1395158193"></a>
 ### edit_scroll_caret
@@ -493,7 +523,7 @@ extern function edit_scroll_caret(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" 
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L154)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L159)
 
 <a id="extern_function-extern-function-platform-gtk-edit-scroll-lines-extern-function-edit-scroll-lines-arg0-as-ptr-arg1-as-int-arg2-as-int-from-origin-libminigui-gtk-so-symbol-ide-edit-scroll-lines-returns-void-src-platform-gtk-ml-1131169158"></a>
 ### edit_scroll_lines
@@ -509,7 +539,7 @@ extern function edit_scroll_lines(arg0 as ptr, arg1 as int, arg2 as int) from "$
 | `arg2` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L160)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L165)
 
 <a id="extern_function-extern-function-platform-gtk-edit-select-all-extern-function-edit-select-all-arg0-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-edit-select-all-returns-void-src-platform-gtk-ml-415698468"></a>
 ### edit_select_all
@@ -523,7 +553,7 @@ extern function edit_select_all(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" sy
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L192)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L197)
 
 <a id="extern_function-extern-function-platform-gtk-edit-set-background-extern-function-edit-set-background-arg0-as-ptr-arg1-as-int-from-origin-libminigui-gtk-so-symbol-ide-edit-set-background-returns-void-src-platform-gtk-ml-244212651"></a>
 ### edit_set_background
@@ -538,7 +568,7 @@ extern function edit_set_background(arg0 as ptr, arg1 as int) from "$ORIGIN/libm
 | `arg1` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L144)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L149)
 
 <a id="extern_function-extern-function-platform-gtk-edit-set-modified-extern-function-edit-set-modified-arg0-as-ptr-arg1-as-bool-from-origin-libminigui-gtk-so-symbol-ide-edit-set-modified-returns-void-src-platform-gtk-ml-1446509157"></a>
 ### edit_set_modified
@@ -553,7 +583,7 @@ extern function edit_set_modified(arg0 as ptr, arg1 as bool) from "$ORIGIN/libmi
 | `arg1` | `bool` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L164)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L169)
 
 <a id="extern_function-extern-function-platform-gtk-edit-set-readonly-extern-function-edit-set-readonly-arg0-as-ptr-arg1-as-bool-from-origin-libminigui-gtk-so-symbol-ide-edit-set-readonly-returns-void-src-platform-gtk-ml-79822380"></a>
 ### edit_set_readonly
@@ -568,7 +598,7 @@ extern function edit_set_readonly(arg0 as ptr, arg1 as bool) from "$ORIGIN/libmi
 | `arg1` | `bool` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L166)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L171)
 
 <a id="extern_function-extern-function-platform-gtk-edit-set-redraw-extern-function-edit-set-redraw-arg0-as-ptr-arg1-as-bool-from-origin-libminigui-gtk-so-symbol-ide-edit-set-redraw-returns-void-src-platform-gtk-ml-1462897717"></a>
 ### edit_set_redraw
@@ -583,7 +613,7 @@ extern function edit_set_redraw(arg0 as ptr, arg1 as bool) from "$ORIGIN/libmini
 | `arg1` | `bool` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L196)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L201)
 
 <a id="extern_function-extern-function-platform-gtk-edit-set-scroll-pos-extern-function-edit-set-scroll-pos-arg0-as-ptr-arg1-as-int-arg2-as-int-from-origin-libminigui-gtk-so-symbol-ide-edit-set-scroll-pos-returns-void-src-platform-gtk-ml-1719242922"></a>
 ### edit_set_scroll_pos
@@ -599,7 +629,7 @@ extern function edit_set_scroll_pos(arg0 as ptr, arg1 as int, arg2 as int) from 
 | `arg2` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L158)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L163)
 
 <a id="extern_function-extern-function-platform-gtk-edit-setsel-extern-function-edit-setsel-arg0-as-ptr-arg1-as-int-arg2-as-int-from-origin-libminigui-gtk-so-symbol-ide-edit-setsel-returns-void-src-platform-gtk-ml-1266353023"></a>
 ### edit_setsel
@@ -615,7 +645,7 @@ extern function edit_setsel(arg0 as ptr, arg1 as int, arg2 as int) from "$ORIGIN
 | `arg2` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L152)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L157)
 
 <a id="extern_function-extern-function-platform-gtk-editor-length-extern-function-editor-length-hwnd-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-editor-length-returns-int-src-platform-gtk-ml-980228777"></a>
 ### editor_length
@@ -639,7 +669,7 @@ const EN_CHANGE = 768
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L90)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L91)
 
 <a id="function-function-platform-gtk-event-modifier-function-event-modifier-vk-src-platform-gtk-ml-971195666"></a>
 ### event_modifier
@@ -667,7 +697,7 @@ extern function focus_control(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" symb
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L124)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L129)
 
 <a id="function-function-platform-gtk-get-control-text-function-get-control-text-hwnd-src-platform-gtk-ml-1959226838"></a>
 ### get_control_text
@@ -683,7 +713,7 @@ Read the current text from a MiniGui control.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L361)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L366)
 
 <a id="extern_function-extern-function-platform-gtk-has-focus-extern-function-has-focus-hwnd-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-has-focus-returns-bool-src-platform-gtk-ml-1763855349"></a>
 ### has_focus
@@ -701,7 +731,7 @@ Query keyboard focus on the underlying GTK widget.
 
 **Returns:** True for the focused control.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L283)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L288)
 
 <a id="constant-constant-platform-gtk-idyes-const-idyes-6-src-platform-gtk-ml-314261066"></a>
 ### IDYES
@@ -727,7 +757,7 @@ extern function invalidate(arg0 as ptr, arg1 as ptr, arg2 as bool) from "$ORIGIN
 | `arg2` | `bool` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L128)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L133)
 
 <a id="function-function-platform-gtk-is-alive-function-is-alive-hwnd-src-platform-gtk-ml-1622797210"></a>
 ### is_alive
@@ -743,7 +773,7 @@ Check whether the native control still exists.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L355)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L360)
 
 <a id="extern_function-extern-function-platform-gtk-key-down-extern-function-key-down-arg0-as-int-from-origin-libminigui-gtk-so-symbol-ide-key-down-returns-bool-src-platform-gtk-ml-1180021854"></a>
 ### key_down
@@ -757,7 +787,7 @@ extern function key_down(arg0 as int) from "$ORIGIN/libminigui_gtk.so" symbol "i
 | `arg0` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L110)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L111)
 
 <a id="constant-constant-platform-gtk-lbn-dblclk-const-lbn-dblclk-2-src-platform-gtk-ml-1806454950"></a>
 ### LBN_DBLCLK
@@ -767,7 +797,7 @@ const LBN_DBLCLK = 2
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L89)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L90)
 
 <a id="constant-constant-platform-gtk-lbn-selchange-const-lbn-selchange-1-src-platform-gtk-ml-539238299"></a>
 ### LBN_SELCHANGE
@@ -777,7 +807,7 @@ const LBN_SELCHANGE = 1
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L88)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L89)
 
 <a id="function-function-platform-gtk-listbox-add-function-listbox-add-hwnd-value-src-platform-gtk-ml-1515649013"></a>
 ### listbox_add
@@ -794,7 +824,7 @@ Append a row to the list.
 | `value` | `dynamic` | — | Display text for the new item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L401)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L406)
 
 <a id="function-function-platform-gtk-listbox-getsel-function-listbox-getsel-hwnd-src-platform-gtk-ml-1036918298"></a>
 ### listbox_getsel
@@ -810,7 +840,7 @@ Read the selected list row index.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L407)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L412)
 
 <a id="function-function-platform-gtk-listbox-reset-function-listbox-reset-hwnd-src-platform-gtk-ml-2019570068"></a>
 ### listbox_reset
@@ -826,7 +856,7 @@ Remove list rows before repopulating a results view.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L379)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L384)
 
 <a id="function-function-platform-gtk-listbox-setsel-function-listbox-setsel-hwnd-value-src-platform-gtk-ml-1631933091"></a>
 ### listbox_setsel
@@ -843,7 +873,7 @@ Select a list row by index.
 | `value` | `dynamic` | — | Zero-based selection index. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L414)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L419)
 
 <a id="function-function-platform-gtk-make-font-function-make-font-height-face-bold-src-platform-gtk-ml-1562809804"></a>
 ### make_font
@@ -861,7 +891,7 @@ Select the GTK style for interface text, code or the minimap.
 | `bold` | `dynamic` | — | Weight hint from the shared interface. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L319)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L324)
 
 <a id="constant-constant-platform-gtk-mb-defbutton2-const-mb-defbutton2-256-src-platform-gtk-ml-287200221"></a>
 ### MB_DEFBUTTON2
@@ -908,7 +938,7 @@ extern function menu_item(arg0 as ptr, arg1 as int, arg2 as int, arg3 as cstr) f
 | `arg3` | `cstr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L224)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L229)
 
 <a id="extern_function-extern-function-platform-gtk-menu-offset-extern-function-menu-offset-bar-as-ptr-index-as-int-from-origin-libminigui-gtk-so-symbol-ide-menu-offset-returns-int-src-platform-gtk-ml-1290961857"></a>
 ### menu_offset
@@ -940,7 +970,7 @@ extern function menu_submenu(arg0 as ptr, arg1 as int, arg2 as ptr, arg3 as cstr
 | `arg3` | `cstr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L226)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L231)
 
 <a id="function-function-platform-gtk-message-box-function-message-box-hwnd-message-title-flags-src-platform-gtk-ml-1301495880"></a>
 ### message_box
@@ -959,7 +989,7 @@ Show an informational dialog or a confirmation prompt.
 | `flags` | `dynamic` | — | Button and icon options. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L330)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L335)
 
 <a id="constant-constant-platform-gtk-mf-popup-const-mf-popup-16-src-platform-gtk-ml-846671897"></a>
 ### MF_POPUP
@@ -969,7 +999,7 @@ const MF_POPUP = 16
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L93)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L94)
 
 <a id="constant-constant-platform-gtk-mf-separator-const-mf-separator-2048-src-platform-gtk-ml-16403094"></a>
 ### MF_SEPARATOR
@@ -979,7 +1009,7 @@ const MF_SEPARATOR = 2048
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L92)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L93)
 
 <a id="constant-constant-platform-gtk-mf-string-const-mf-string-0-src-platform-gtk-ml-1594223644"></a>
 ### MF_STRING
@@ -989,7 +1019,7 @@ const MF_STRING = 0
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L91)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L92)
 
 <a id="extern_function-extern-function-platform-gtk-modal-extern-function-modal-arg0-as-ptr-arg1-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-modal-returns-void-src-platform-gtk-ml-936110677"></a>
 ### modal
@@ -1004,7 +1034,7 @@ extern function modal(arg0 as ptr, arg1 as ptr) from "$ORIGIN/libminigui_gtk.so"
 | `arg1` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L114)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L115)
 
 <a id="function-function-platform-gtk-mouse-client-function-mouse-client-hwnd-src-platform-gtk-ml-468112638"></a>
 ### mouse_client
@@ -1020,7 +1050,7 @@ Read pointer coordinates relative to the window.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L291)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L296)
 
 <a id="function-function-platform-gtk-msg-command-id-function-msg-command-id-msg-src-platform-gtk-ml-501691712"></a>
 ### msg_command_id
@@ -1036,7 +1066,7 @@ Extract the command identifier from a translated control event.
 | `msg` | `dynamic` | — | Native event buffer. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L264)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L269)
 
 <a id="function-function-platform-gtk-msg-command-notify-function-msg-command-notify-msg-src-platform-gtk-ml-342519004"></a>
 ### msg_command_notify
@@ -1052,7 +1082,7 @@ Read the notification code from a command message.
 | `msg` | `dynamic` | — | Native event buffer. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L270)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L275)
 
 <a id="extern_function-extern-function-platform-gtk-msg-hwnd-extern-function-msg-hwnd-arg0-as-bytes-from-origin-libminigui-gtk-so-symbol-ide-msg-hwnd-returns-ptr-src-platform-gtk-ml-612025227"></a>
 ### msg_hwnd
@@ -1066,7 +1096,7 @@ extern function msg_hwnd(arg0 as bytes) from "$ORIGIN/libminigui_gtk.so" symbol 
 | `arg0` | `bytes` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L100)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L101)
 
 <a id="extern_function-extern-function-platform-gtk-msg-lparam-x-extern-function-msg-lparam-x-arg0-as-bytes-from-origin-libminigui-gtk-so-symbol-ide-msg-lparam-x-returns-int-src-platform-gtk-ml-1781816673"></a>
 ### msg_lparam_x
@@ -1080,7 +1110,7 @@ extern function msg_lparam_x(arg0 as bytes) from "$ORIGIN/libminigui_gtk.so" sym
 | `arg0` | `bytes` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L106)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L107)
 
 <a id="extern_function-extern-function-platform-gtk-msg-lparam-y-extern-function-msg-lparam-y-arg0-as-bytes-from-origin-libminigui-gtk-so-symbol-ide-msg-lparam-y-returns-int-src-platform-gtk-ml-722877446"></a>
 ### msg_lparam_y
@@ -1094,7 +1124,7 @@ extern function msg_lparam_y(arg0 as bytes) from "$ORIGIN/libminigui_gtk.so" sym
 | `arg0` | `bytes` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L108)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L109)
 
 <a id="extern_function-extern-function-platform-gtk-msg-message-extern-function-msg-message-arg0-as-bytes-from-origin-libminigui-gtk-so-symbol-ide-msg-message-returns-int-src-platform-gtk-ml-575333264"></a>
 ### msg_message
@@ -1108,7 +1138,7 @@ extern function msg_message(arg0 as bytes) from "$ORIGIN/libminigui_gtk.so" symb
 | `arg0` | `bytes` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L102)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L103)
 
 <a id="extern_function-extern-function-platform-gtk-msg-wparam-u32-extern-function-msg-wparam-u32-arg0-as-bytes-from-origin-libminigui-gtk-so-symbol-ide-msg-wparam-u32-returns-int-src-platform-gtk-ml-1084193164"></a>
 ### msg_wparam_u32
@@ -1122,7 +1152,7 @@ extern function msg_wparam_u32(arg0 as bytes) from "$ORIGIN/libminigui_gtk.so" s
 | `arg0` | `bytes` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L104)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L105)
 
 <a id="function-function-platform-gtk-next-event-function-next-event-msg-src-platform-gtk-ml-1055136280"></a>
 ### next_event
@@ -1138,7 +1168,7 @@ Pump MiniGui callbacks and return one translated event at a time.
 | `msg` | `dynamic` | — | Native event buffer. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L247)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L252)
 
 <a id="function-function-platform-gtk-open-compiler-dialog-function-open-compiler-dialog-hwnd-src-platform-gtk-ml-574284262"></a>
 ### open_compiler_dialog
@@ -1154,7 +1184,7 @@ Select a local compiler executable or script.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L349)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L354)
 
 <a id="extern_function-extern-function-platform-gtk-open-external-extern-function-open-external-arg0-as-ptr-arg1-as-cstr-from-origin-libminigui-gtk-so-symbol-ide-open-external-returns-void-src-platform-gtk-ml-559269320"></a>
 ### open_external
@@ -1169,7 +1199,7 @@ extern function open_external(arg0 as ptr, arg1 as cstr) from "$ORIGIN/libminigu
 | `arg1` | `cstr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L116)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L117)
 
 <a id="function-function-platform-gtk-open-minilang-file-dialog-function-open-minilang-file-dialog-hwnd-src-platform-gtk-ml-95991914"></a>
 ### open_minilang_file_dialog
@@ -1185,7 +1215,7 @@ Choose a classic or modern MiniLang entry point.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L343)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L348)
 
 <a id="function-function-platform-gtk-open-project-dialog-function-open-project-dialog-hwnd-src-platform-gtk-ml-636961636"></a>
 ### open_project_dialog
@@ -1201,7 +1231,7 @@ Choose a MiniIDE project or a MiniPixels manifest.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L337)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L342)
 
 <a id="extern_function-extern-function-platform-gtk-output-bottom-extern-function-output-bottom-control-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-output-bottom-returns-void-src-platform-gtk-ml-2059941549"></a>
 ### output_bottom
@@ -1230,7 +1260,7 @@ extern function pointer_pos(arg0 as ptr, arg1 as bool) from "$ORIGIN/libminigui_
 | `arg1` | `bool` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L120)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L121)
 
 <a id="extern_function-extern-function-platform-gtk-post-event-extern-function-post-event-arg0-as-ptr-arg1-as-int-arg2-as-int-arg3-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-post-event-returns-void-src-platform-gtk-ml-180274752"></a>
 ### post_event
@@ -1247,7 +1277,7 @@ extern function post_event(arg0 as ptr, arg1 as int, arg2 as int, arg3 as ptr) f
 | `arg3` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L96)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L97)
 
 <a id="extern_function-extern-function-platform-gtk-pressed-extern-function-pressed-hwnd-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-pressed-returns-bool-src-platform-gtk-ml-705306784"></a>
 ### pressed
@@ -1265,7 +1295,7 @@ Check the primary mouse button in the active IDE window.
 
 **Returns:** True during a foreground pointer drag.
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L287)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L292)
 
 <a id="extern_function-extern-function-platform-gtk-raise-control-extern-function-raise-control-arg0-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-raise-control-returns-void-src-platform-gtk-ml-1369354871"></a>
 ### raise_control
@@ -1279,7 +1309,7 @@ extern function raise_control(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" symb
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L126)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L131)
 
 <a id="extern_function-extern-function-platform-gtk-remove-directory-extern-function-remove-directory-path-as-cstr-from-origin-libminiide-so-symbol-ide-rmdir-returns-bool-src-platform-gtk-ml-1275822360"></a>
 ### remove_directory
@@ -1293,7 +1323,7 @@ extern function remove_directory(path as cstr) from "$ORIGIN/libminiide.so" symb
 | `path` | `cstr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L234)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L239)
 
 <a id="function-function-platform-gtk-rgb-function-rgb-r-g-b-src-platform-gtk-ml-774784820"></a>
 ### rgb
@@ -1311,7 +1341,7 @@ Pack red, green and blue components for the shared theme.
 | `b` | `dynamic` | — | Blue component from 0 to 255. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L311)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L316)
 
 <a id="extern_function-extern-function-platform-gtk-rich-set-all-color-extern-function-rich-set-all-color-arg0-as-ptr-arg1-as-int-from-origin-libminigui-gtk-so-symbol-ide-rich-set-all-color-returns-void-src-platform-gtk-ml-66318188"></a>
 ### rich_set_all_color
@@ -1326,7 +1356,7 @@ extern function rich_set_all_color(arg0 as ptr, arg1 as int) from "$ORIGIN/libmi
 | `arg1` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L198)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L203)
 
 <a id="extern_function-extern-function-platform-gtk-rich-set-color-extern-function-rich-set-color-arg0-as-ptr-arg1-as-int-arg2-as-int-arg3-as-int-from-origin-libminigui-gtk-so-symbol-ide-rich-set-color-returns-void-src-platform-gtk-ml-223281805"></a>
 ### rich_set_color
@@ -1343,7 +1373,7 @@ extern function rich_set_color(arg0 as ptr, arg1 as int, arg2 as int, arg3 as in
 | `arg3` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L202)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L207)
 
 <a id="extern_function-extern-function-platform-gtk-rich-set-format-extern-function-rich-set-format-arg0-as-ptr-arg1-as-int-arg2-as-int-arg3-as-int-arg4-as-int-arg5-as-bool-arg6-as-bool-arg7-as-bool-from-origin-libminigui-gtk-so-symbol-ide-rich-set-format-returns-void-src-platform-gtk-ml-1670290872"></a>
 ### rich_set_format
@@ -1364,7 +1394,7 @@ extern function rich_set_format(arg0 as ptr, arg1 as int, arg2 as int, arg3 as i
 | `arg7` | `bool` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L200)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L205)
 
 <a id="extern_function-extern-function-platform-gtk-scroll-pos-extern-function-scroll-pos-arg0-as-ptr-arg1-as-bool-from-origin-libminigui-gtk-so-symbol-ide-scroll-pos-returns-int-src-platform-gtk-ml-1064797811"></a>
 ### scroll_pos
@@ -1379,7 +1409,7 @@ extern function scroll_pos(arg0 as ptr, arg1 as bool) from "$ORIGIN/libminigui_g
 | `arg1` | `bool` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L156)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L161)
 
 <a id="extern_function-extern-function-platform-gtk-selection-end-extern-function-selection-end-arg0-as-ptr-arg1-as-bool-from-origin-libminigui-gtk-so-symbol-ide-selection-end-returns-int-src-platform-gtk-ml-416318105"></a>
 ### selection_end
@@ -1394,7 +1424,7 @@ extern function selection_end(arg0 as ptr, arg1 as bool) from "$ORIGIN/libminigu
 | `arg1` | `bool` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L150)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L155)
 
 <a id="extern_function-extern-function-platform-gtk-set-control-dark-theme-extern-function-set-control-dark-theme-arg0-as-ptr-arg1-as-bool-from-origin-libminigui-gtk-so-symbol-ide-set-control-dark-theme-returns-void-src-platform-gtk-ml-289330731"></a>
 ### set_control_dark_theme
@@ -1409,7 +1439,7 @@ extern function set_control_dark_theme(arg0 as ptr, arg1 as bool) from "$ORIGIN/
 | `arg1` | `bool` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L138)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L143)
 
 <a id="extern_function-extern-function-platform-gtk-set-control-font-extern-function-set-control-font-arg0-as-ptr-arg1-as-int-from-origin-libminigui-gtk-so-symbol-ide-set-control-font-returns-void-src-platform-gtk-ml-1552662573"></a>
 ### set_control_font
@@ -1424,7 +1454,7 @@ extern function set_control_font(arg0 as ptr, arg1 as int) from "$ORIGIN/libmini
 | `arg1` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L140)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L145)
 
 <a id="function-function-platform-gtk-set-cursor-arrow-function-set-cursor-arrow-src-platform-gtk-ml-1712932107"></a>
 ### set_cursor_arrow
@@ -1436,7 +1466,7 @@ function set_cursor_arrow()
 Restore the default pointer shape.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L389)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L394)
 
 <a id="function-function-platform-gtk-set-cursor-hand-function-set-cursor-hand-src-platform-gtk-ml-362614333"></a>
 ### set_cursor_hand
@@ -1448,7 +1478,7 @@ function set_cursor_hand()
 Indicate a clickable target with the pointer cursor.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L384)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L389)
 
 <a id="function-function-platform-gtk-set-cursor-ibeam-function-set-cursor-ibeam-src-platform-gtk-ml-1600873699"></a>
 ### set_cursor_ibeam
@@ -1460,7 +1490,7 @@ function set_cursor_ibeam()
 Use the text insertion cursor over selectable text.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L394)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L399)
 
 <a id="extern_function-extern-function-platform-gtk-set-window-dark-mode-extern-function-set-window-dark-mode-arg0-as-ptr-arg1-as-bool-from-origin-libminigui-gtk-so-symbol-ide-set-window-dark-mode-returns-void-src-platform-gtk-ml-1115313116"></a>
 ### set_window_dark_mode
@@ -1475,7 +1505,7 @@ extern function set_window_dark_mode(arg0 as ptr, arg1 as bool) from "$ORIGIN/li
 | `arg1` | `bool` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L136)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L141)
 
 <a id="extern_function-extern-function-platform-gtk-set-window-text-extern-function-set-window-text-arg0-as-ptr-arg1-as-cstr-from-origin-libminigui-gtk-so-symbol-ide-set-window-text-returns-void-src-platform-gtk-ml-839474859"></a>
 ### set_window_text
@@ -1490,7 +1520,7 @@ extern function set_window_text(arg0 as ptr, arg1 as cstr) from "$ORIGIN/libmini
 | `arg1` | `cstr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L146)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L151)
 
 <a id="extern_function-extern-function-platform-gtk-show-window-extern-function-show-window-arg0-as-ptr-arg1-as-int-from-origin-libminigui-gtk-so-symbol-ide-show-window-returns-void-src-platform-gtk-ml-498291661"></a>
 ### show_window
@@ -1505,7 +1535,7 @@ extern function show_window(arg0 as ptr, arg1 as int) from "$ORIGIN/libminigui_g
 | `arg1` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L130)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L135)
 
 <a id="extern_function-extern-function-platform-gtk-sleep-ms-extern-function-sleep-ms-arg0-as-int-from-origin-libminigui-gtk-so-symbol-ide-sleep-ms-returns-void-src-platform-gtk-ml-1661125356"></a>
 ### sleep_ms
@@ -1519,7 +1549,7 @@ extern function sleep_ms(arg0 as int) from "$ORIGIN/libminigui_gtk.so" symbol "i
 | `arg0` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L134)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L139)
 
 <a id="constant-constant-platform-gtk-sw-maximize-const-sw-maximize-3-src-platform-gtk-ml-1776672853"></a>
 ### SW_MAXIMIZE
@@ -1565,7 +1595,7 @@ extern function tab_clear(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" symbol "
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L216)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L221)
 
 <a id="extern_function-extern-function-platform-gtk-tab-hit-test-extern-function-tab-hit-test-arg0-as-ptr-arg1-as-int-arg2-as-int-from-origin-libminigui-gtk-so-symbol-ide-tab-hit-test-returns-int-src-platform-gtk-ml-944751629"></a>
 ### tab_hit_test
@@ -1581,7 +1611,7 @@ extern function tab_hit_test(arg0 as ptr, arg1 as int, arg2 as int) from "$ORIGI
 | `arg2` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L218)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L223)
 
 <a id="extern_function-extern-function-platform-gtk-take-extern-function-take-arg0-as-bytes-from-origin-libminigui-gtk-so-symbol-ide-take-returns-bool-src-platform-gtk-ml-1360828473"></a>
 ### take
@@ -1595,7 +1625,7 @@ extern function take(arg0 as bytes) from "$ORIGIN/libminigui_gtk.so" symbol "ide
 | `arg0` | `bytes` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L98)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L99)
 
 <a id="constant-constant-platform-gtk-tcn-selchange-const-tcn-selchange-551-src-platform-gtk-ml-1597040592"></a>
 ### TCN_SELCHANGE
@@ -1605,7 +1635,7 @@ const TCN_SELCHANGE = -551
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L87)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L88)
 
 <a id="extern_function-extern-function-platform-gtk-ticks-ms-extern-function-ticks-ms-from-origin-libminigui-gtk-so-symbol-ide-ticks-ms-returns-int-src-platform-gtk-ml-1907156195"></a>
 ### ticks_ms
@@ -1615,7 +1645,7 @@ extern function ticks_ms() from "$ORIGIN/libminigui_gtk.so" symbol "ide_ticks_ms
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L132)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L137)
 
 <a id="extern_function-extern-function-platform-gtk-track-popup-extern-function-track-popup-arg0-as-ptr-arg1-as-ptr-arg2-as-int-arg3-as-int-from-origin-libminigui-gtk-so-symbol-ide-track-popup-returns-int-src-platform-gtk-ml-1142511048"></a>
 ### track_popup
@@ -1632,7 +1662,7 @@ extern function track_popup(arg0 as ptr, arg1 as ptr, arg2 as int, arg3 as int) 
 | `arg3` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L228)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L233)
 
 <a id="function-function-platform-gtk-tree-clear-function-tree-clear-hwnd-src-platform-gtk-ml-1104127290"></a>
 ### tree_clear
@@ -1648,7 +1678,7 @@ Remove all project tree nodes.
 | `hwnd` | `dynamic` | — | Window or control handle. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L373)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L378)
 
 <a id="extern_function-extern-function-platform-gtk-tree-expand-extern-function-tree-expand-arg0-as-ptr-arg1-as-int-from-origin-libminigui-gtk-so-symbol-ide-tree-expand-returns-void-src-platform-gtk-ml-1892812778"></a>
 ### tree_expand
@@ -1663,7 +1693,7 @@ extern function tree_expand(arg0 as ptr, arg1 as int) from "$ORIGIN/libminigui_g
 | `arg1` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L210)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L215)
 
 <a id="extern_function-extern-function-platform-gtk-tree-expanded-extern-function-tree-expanded-hwnd-as-ptr-item-as-int-from-origin-libminigui-gtk-so-symbol-ide-tree-expanded-returns-bool-src-platform-gtk-ml-837656118"></a>
 ### tree_expanded
@@ -1678,7 +1708,7 @@ extern function tree_expanded(hwnd as ptr, item as int) from "$ORIGIN/libminigui
 | `item` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L212)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L217)
 
 <a id="extern_function-extern-function-platform-gtk-tree-get-selection-extern-function-tree-get-selection-arg0-as-ptr-from-origin-libminigui-gtk-so-symbol-ide-tree-get-selection-returns-int-src-platform-gtk-ml-1971312802"></a>
 ### tree_get_selection
@@ -1692,7 +1722,7 @@ extern function tree_get_selection(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so"
 | `arg0` | `ptr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L206)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L211)
 
 <a id="extern_function-extern-function-platform-gtk-tree-hit-test-extern-function-tree-hit-test-arg0-as-ptr-arg1-as-int-arg2-as-int-from-origin-libminigui-gtk-so-symbol-ide-tree-hit-test-returns-int-src-platform-gtk-ml-1788241800"></a>
 ### tree_hit_test
@@ -1708,13 +1738,13 @@ extern function tree_hit_test(arg0 as ptr, arg1 as int, arg2 as int) from "$ORIG
 | `arg2` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L208)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L213)
 
-<a id="extern_function-extern-function-platform-gtk-tree-insert-extern-function-tree-insert-arg0-as-ptr-arg1-as-int-arg2-as-cstr-arg3-as-int-arg4-as-bool-arg5-as-int-from-origin-libminigui-gtk-so-symbol-ide-tree-insert-returns-int-src-platform-gtk-ml-1588211970"></a>
+<a id="extern_function-extern-function-platform-gtk-tree-insert-extern-function-tree-insert-arg0-as-ptr-arg1-as-int-arg2-as-cstr-arg3-as-int-arg4-as-int-from-origin-libminigui-gtk-so-symbol-ide-tree-insert-returns-int-src-platform-gtk-ml-507685469"></a>
 ### tree_insert
 
 ```ml
-extern function tree_insert(arg0 as ptr, arg1 as int, arg2 as cstr, arg3 as int, arg4 as bool, arg5 as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_tree_insert" returns int
+extern function tree_insert(arg0 as ptr, arg1 as int, arg2 as cstr, arg3 as int, arg4 as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_tree_insert" returns int
 ```
 
 | Parameter | Type | Default | Description |
@@ -1723,11 +1753,10 @@ extern function tree_insert(arg0 as ptr, arg1 as int, arg2 as cstr, arg3 as int,
 | `arg1` | `int` | — |  |
 | `arg2` | `cstr` | — |  |
 | `arg3` | `int` | — |  |
-| `arg4` | `bool` | — |  |
-| `arg5` | `int` | — |  |
+| `arg4` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L204)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L209)
 
 <a id="extern_function-extern-function-platform-gtk-tree-select-extern-function-tree-select-arg0-as-ptr-arg1-as-int-from-origin-libminigui-gtk-so-symbol-ide-tree-select-returns-void-src-platform-gtk-ml-1760035590"></a>
 ### tree_select
@@ -1742,7 +1771,7 @@ extern function tree_select(arg0 as ptr, arg1 as int) from "$ORIGIN/libminigui_g
 | `arg1` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L214)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L219)
 
 <a id="extern_function-extern-function-platform-gtk-tree-set-colors-extern-function-tree-set-colors-arg0-as-ptr-arg1-as-int-arg2-as-int-arg3-as-int-from-origin-libminigui-gtk-so-symbol-ide-tree-set-colors-returns-void-src-platform-gtk-ml-810238824"></a>
 ### tree_set_colors
@@ -1759,7 +1788,7 @@ extern function tree_set_colors(arg0 as ptr, arg1 as int, arg2 as int, arg3 as i
 | `arg3` | `int` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L142)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L147)
 
 <a id="constant-constant-platform-gtk-tvi-root-const-tvi-root-65536-src-platform-gtk-ml-127781774"></a>
 ### TVI_ROOT
@@ -1769,7 +1798,7 @@ const TVI_ROOT = -65536
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L86)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L87)
 
 <a id="constant-constant-platform-gtk-vk-a-const-vk-a-65-src-platform-gtk-ml-1238206049"></a>
 ### VK_A
@@ -1879,7 +1908,7 @@ const VK_F1 = 112
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L75)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L76)
 
 <a id="constant-constant-platform-gtk-vk-f10-const-vk-f10-121-src-platform-gtk-ml-1119178110"></a>
 ### VK_F10
@@ -1889,7 +1918,7 @@ const VK_F10 = 121
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L82)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L83)
 
 <a id="constant-constant-platform-gtk-vk-f11-const-vk-f11-122-src-platform-gtk-ml-1299093005"></a>
 ### VK_F11
@@ -1901,7 +1930,7 @@ const VK_F11 = 122
 Debugger step-over key.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L84)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L85)
 
 <a id="constant-constant-platform-gtk-vk-f12-const-vk-f12-123-src-platform-gtk-ml-1135676028"></a>
 ### VK_F12
@@ -1911,7 +1940,7 @@ const VK_F12 = 123
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L85)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L86)
 
 <a id="constant-constant-platform-gtk-vk-f2-const-vk-f2-113-src-platform-gtk-ml-994233711"></a>
 ### VK_F2
@@ -1921,7 +1950,7 @@ const VK_F2 = 113
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L76)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L77)
 
 <a id="constant-constant-platform-gtk-vk-f3-const-vk-f3-114-src-platform-gtk-ml-1897120006"></a>
 ### VK_F3
@@ -1931,7 +1960,7 @@ const VK_F3 = 114
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L77)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L78)
 
 <a id="constant-constant-platform-gtk-vk-f5-const-vk-f5-116-src-platform-gtk-ml-1430691180"></a>
 ### VK_F5
@@ -1941,7 +1970,7 @@ const VK_F5 = 116
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L78)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L79)
 
 <a id="constant-constant-platform-gtk-vk-f6-const-vk-f6-117-src-platform-gtk-ml-945039395"></a>
 ### VK_F6
@@ -1951,7 +1980,7 @@ const VK_F6 = 117
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L79)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L80)
 
 <a id="constant-constant-platform-gtk-vk-f7-const-vk-f7-118-src-platform-gtk-ml-1596831994"></a>
 ### VK_F7
@@ -1961,7 +1990,7 @@ const VK_F7 = 118
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L80)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L81)
 
 <a id="constant-constant-platform-gtk-vk-f9-const-vk-f9-120-src-platform-gtk-ml-96670693"></a>
 ### VK_F9
@@ -1971,7 +2000,7 @@ const VK_F9 = 120
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L81)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L82)
 
 <a id="constant-constant-platform-gtk-vk-g-const-vk-g-71-src-platform-gtk-ml-326193848"></a>
 ### VK_G
@@ -2053,6 +2082,16 @@ const VK_PRIOR = 33
 
 [View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L53)
 
+<a id="constant-constant-platform-gtk-vk-r-const-vk-r-82-src-platform-gtk-ml-416209288"></a>
+### VK_R
+
+```ml
+const VK_R = 82
+```
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L69)
+
 <a id="constant-constant-platform-gtk-vk-return-const-vk-return-13-src-platform-gtk-ml-431482456"></a>
 ### VK_RETURN
 
@@ -2081,7 +2120,7 @@ const VK_S = 83
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L69)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L70)
 
 <a id="constant-constant-platform-gtk-vk-shift-const-vk-shift-16-src-platform-gtk-ml-1367942721"></a>
 ### VK_SHIFT
@@ -2111,7 +2150,7 @@ const VK_T = 84
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L70)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L71)
 
 <a id="constant-constant-platform-gtk-vk-tab-const-vk-tab-9-src-platform-gtk-ml-904298371"></a>
 ### VK_TAB
@@ -2141,7 +2180,7 @@ const VK_V = 86
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L71)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L72)
 
 <a id="constant-constant-platform-gtk-vk-x-const-vk-x-88-src-platform-gtk-ml-1768819962"></a>
 ### VK_X
@@ -2151,7 +2190,7 @@ const VK_X = 88
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L72)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L73)
 
 <a id="constant-constant-platform-gtk-vk-y-const-vk-y-89-src-platform-gtk-ml-1218355767"></a>
 ### VK_Y
@@ -2161,7 +2200,7 @@ const VK_Y = 89
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L73)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L74)
 
 <a id="constant-constant-platform-gtk-vk-z-const-vk-z-90-src-platform-gtk-ml-894611887"></a>
 ### VK_Z
@@ -2171,7 +2210,7 @@ const VK_Z = 90
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L74)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L75)
 
 <a id="extern_function-extern-function-platform-gtk-watch-extern-function-watch-arg0-as-ptr-arg1-as-cstr-from-origin-libminigui-gtk-so-symbol-ide-watch-returns-void-src-platform-gtk-ml-960553861"></a>
 ### watch
@@ -2186,7 +2225,7 @@ extern function watch(arg0 as ptr, arg1 as cstr) from "$ORIGIN/libminigui_gtk.so
 | `arg1` | `cstr` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L112)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/platform/gtk.ml#L113)
 
 <a id="constant-constant-platform-gtk-wm-char-const-wm-char-258-src-platform-gtk-ml-1244074311"></a>
 ### WM_CHAR

@@ -113,6 +113,10 @@ struct AppState
   assistant_input,
   /// Stores the assistant send value associated with app state.
   assistant_send,
+  /// Start a new MiniLLM conversation.
+  assistant_new,
+  /// Background MiniLLM session.
+  agent,
   /// Stores the status value associated with app state.
   status,
   /// Stores the font ui value associated with app state.
@@ -756,14 +760,12 @@ const ID_AI_INCLUDE_HELP = 1599
 const ID_AI_SETTINGS_OK = 1600
 /// Defines the id ai settings cancel constant used by the main module.
 const ID_AI_SETTINGS_CANCEL = 1601
-/// Defines the id ai allow insecure tls constant used by the main module.
-const ID_AI_ALLOW_INSECURE_TLS = 1602
 /// Defines the id ai key mode constant used by the main module.
 const ID_AI_KEY_MODE = 1603
 /// Defines the id ai api key edit constant used by the main module.
 const ID_AI_API_KEY_EDIT = 1604
-/// Defines the assistant max tool rounds constant used by the main module.
-const ASSISTANT_MAX_TOOL_ROUNDS = 12
+/// Reset the MiniLLM conversation and any pending inference.
+const ID_ASSISTANT_NEW = 1784
 
 /// Defines the id ctx tab close constant used by the main module.
 const ID_CTX_TAB_CLOSE = 1201
@@ -1123,6 +1125,7 @@ function _panel_activate(st, tab)
   desktop.visible(st.assistant_output, tab == 5)
   desktop.visible(st.assistant_input, tab == 5)
   desktop.visible(st.assistant_send, tab == 5)
+  desktop.visible(st.assistant_new, tab == 5)
   st = _hide_autocomplete(st)
   if tab == 0 then
     st.result_mode = "log"
@@ -1270,48 +1273,34 @@ end function
 /// Return the current assistant tool context assembled by the AI module.
 /// @param st st value consumed by this operation.
 function _assistant_tool_context(st)
-  return assistant.tool_context(st.project, _effective_compiler(st), st.assistant_config, st.current_file, st.open_files, st.open_dirty, st.active_tab, st.open_texts, st.build_last_log)
-end function
-
-/// Return a simple string argument from a JSON object produced by tool calling.
-/// @param args Command-line or caller-supplied arguments.
-/// @param name Name of the affected item.
-function _assistant_json_arg(args, name)
-  return ai_provider.json_field_string(args, name)
-end function
-
-/// Return true when a resolved path stays inside the current project root.
-/// @param st st value consumed by this operation.
-/// @param path Path of the file or directory used by the operation.
-function _assistant_path_inside_project(st, path)
-  if typeof(st.project) != "struct" or typeof(path) != "string" or path == "" then return false end if
-  root = project_model.abspath(st.project.root)
-  abs = project_model.abspath(path)
-#if TARGET_OS == "linux"
-  root_l = root
-  abs_l = abs
-#else
-  root_l = s.toLowerAscii(root)
-  abs_l = s.toLowerAscii(abs)
-#endif
-  if abs_l == root_l then return true end if
-  if len(abs_l) > len(root_l) and s.startsWith(abs_l, root_l) then
-    sep = abs[len(root)]
-    if sep == "\\" or sep == "/" then return true end if
+  context = assistant.tool_context(st.project, _effective_compiler(st), st.assistant_config, st.current_file, st.open_files, st.open_dirty, st.active_tab, st.open_texts, st.build_last_log)
+  if assistant.allowed(st.project.root, st.current_file) and not _active_is_markdown(st) then
+    sel = win.edit_getsel(st.editor)
+    if sel[0] != sel[1] then context = _assistant_selection_text(st) + "\n" + context end if
   end if
-  return false
+  return assistant.excerpt(context,8500)
 end function
 
-/// Resolve a tool path against the project root and reject paths outside it.
-/// @param st st value consumed by this operation.
-/// @param rel_path Path associated with rel.
-function _assistant_resolve_project_tool_path(st, rel_path)
-  if typeof(rel_path) != "string" or s.trim(rel_path) == "" then return ["", "Missing required path argument."] end if
-  rel_path = s.trim(rel_path)
-  target = rel_path
-  if _is_abs(target) == false then target = project_model.path_join(st.project.root, target) end if
-  if _assistant_path_inside_project(st, target) == false then return ["", "Path is outside the current project: " + rel_path] end if
-  return [project_model.abspath(target), ""]
+/// @internal
+function _assistant_arg(args, name)
+  for each pair in args
+    if pair[0] == name then return pair[1] end if
+  end for
+  return ""
+end function
+
+/// @internal
+function _assistant_tab(st, path)
+  if len(st.open_files) == 0 then return -1 end if
+  for i = 0 to len(st.open_files) - 1
+    current = project_model.abspath(st.open_files[i])
+#if TARGET_OS == "windows"
+    if s.toLowerAscii(current) == s.toLowerAscii(path) then return i end if
+#else
+    if current == path then return i end if
+#endif
+  end for
+  return -1
 end function
 
 /// Return true when assistant tools may modify project files.
@@ -1328,7 +1317,7 @@ end function
 /// @param text Text consumed by the operation.
 function _assistant_sync_written_file(st, path, text)
   text = _normalize_editor_text(text)
-  idx = _path_index(st.open_files, path)
+  idx = _assistant_tab(st, path)
   if idx >= 0 then
     if idx < len(st.open_texts) then st.open_texts[idx] = text end if
     if idx < len(st.open_saved_texts) then st.open_saved_texts[idx] = text end if
@@ -1341,52 +1330,67 @@ function _assistant_sync_written_file(st, path, text)
       st.last_line_numbers_text = ""
     end if
   end if
-  st.project = project_model.load_project(st.project.root)
-  st = _refresh_tabs(st)
-  _set_title(st)
-  return st
+  return _reload_tree_only(st)
 end function
 
-/// Write an assistant-provided project file after project-boundary validation.
-/// @param st st value consumed by this operation.
-/// @param rel_path Path associated with rel.
-/// @param content content value consumed by this operation.
-function _assistant_write_project_file(st, rel_path, content)
-  if _assistant_write_tools_enabled(st) == false then return [st, "Write tools are disabled. Set AI tool mode to write in Configuration > AI Assistant Settings."] end if
-  if typeof(content) != "string" then return [st, "Missing required content argument."] end if
-  resolved = _assistant_resolve_project_tool_path(st, rel_path)
-  if resolved[1] != "" then return [st, resolved[1]] end if
-  path = resolved[0]
-  parent = project_model.dirname(path)
-  if fs.exists(parent) == false then return [st, "Parent directory does not exist: " + _project_relative_path(st, parent)] end if
-  wr = fs.writeAllText(path, _normalize_editor_text(content))
-  if typeof(wr) == "error" then return [st, "Write failed: " + wr.message] end if
-  st = _assistant_sync_written_file(st, path, content)
-  return [st, "wrote: " + _project_relative_path(st, path) + "\nchars: " + len(content)]
+/// @internal
+function _assistant_review(st, path, before, after)
+  dlg = desktop.dialog("MiniLLM - Review change", 820, 560)
+  if dlg is void then return false end if
+  desktop.widget(dlg,"label",0,"Save to " + path + "?",st.font_ui,16,12,770,28)
+  preview = desktop.widget(dlg,"output",0,"",st.font_code,16,48,770,402)
+  win.set_window_text(preview,"--- Before\r\n" + before + "\r\n\r\n+++ After\r\n" + after)
+  win.edit_setsel(preview,0,0)
+  win.edit_scroll_caret(preview)
+  reject = desktop.widget(dlg,"button",2310,"Reject",st.font_ui,490,464,140,36)
+  accept = desktop.widget(dlg,"button",2311,"Save change",st.font_ui,644,464,142,36)
+  desktop.show(dlg)
+  win.focus_control(reject)
+  action = -1
+  while action == -1
+    action = choices.poll(dlg,2310,[reject,accept])
+  end while
+  desktop.finishDialog(dlg)
+  return action == 2311
 end function
 
-/// Replace exact text in a project file for small assistant edits.
-/// @param st st value consumed by this operation.
-/// @param rel_path Path associated with rel.
-/// @param old_text old_text value consumed by this operation.
-/// @param new_text new_text value consumed by this operation.
-function _assistant_replace_in_project_file(st, rel_path, old_text, new_text)
-  if _assistant_write_tools_enabled(st) == false then return [st, "Write tools are disabled. Set AI tool mode to write in Configuration > AI Assistant Settings."] end if
-  if typeof(old_text) != "string" or old_text == "" then return [st, "Missing required old_text argument."] end if
-  if typeof(new_text) != "string" then return [st, "Missing required new_text argument."] end if
-  resolved = _assistant_resolve_project_tool_path(st, rel_path)
-  if resolved[1] != "" then return [st, resolved[1]] end if
-  path = resolved[0]
-  if fs.exists(path) == false then return [st, "Project file not found: " + rel_path] end if
-  current = fs.readAllText(path)
-  if typeof(current) != "string" then return [st, "Project file could not be read: " + rel_path] end if
-  pos = s.indexOf(current, old_text, 0)
-  if pos < 0 then return [st, "old_text was not found in " + _project_relative_path(st, path)] end if
-  next_text = s.substr(current, 0, pos) + new_text + s.substr(current, pos + len(old_text), len(current) - pos - len(old_text))
-  wr = fs.writeAllText(path, _normalize_editor_text(next_text))
-  if typeof(wr) == "error" then return [st, "Replace failed: " + wr.message] end if
-  st = _assistant_sync_written_file(st, path, next_text)
-  return [st, "replaced text in: " + _project_relative_path(st, path) + "\nold_chars: " + len(old_text) + "\nnew_chars: " + len(new_text)]
+/// @internal
+function _assistant_edit(st, call)
+  global _workspace
+  if not _assistant_write_tools_enabled(st) then return [st,"Read-only mode."] end if
+  name = _assistant_arg(call.arguments,"path")
+  path = assistant.resolve(st.project.root,name)
+  if path == "" then return [st,"Denied: expected a relative project source or documentation file."] end if
+  idx = _assistant_tab(st,path)
+  if idx >= 0 and st.open_dirty[idx] then return [st,"Blocked: unsaved changes in " + name] end if
+  exists = fs.exists(path)
+  original = ""
+  if exists then
+    original = session.normalized(fs.readAllText(path))
+    if idx >= 0 and original != _saved_text_at(st,idx) then return [st,"Blocked: file changed on disk."] end if
+  else if idx >= 0 then return [st,"Blocked: file removed on disk."] end if
+  before = original
+  after = session.normalized(_assistant_arg(call.arguments,"content"))
+  updated = after
+  if call.name == "miniide_replace_in_project_file" then
+    before = session.normalized(_assistant_arg(call.arguments,"old_text"))
+    after = session.normalized(_assistant_arg(call.arguments,"new_text"))
+    if before == "" then return [st,"Missing original text."] end if
+    pos = s.indexOf(original,before,0)
+    if pos < 0 then return [st,"Original text not found. Read the file again."] end if
+    if s.indexOf(original,before,pos+1) >= 0 then return [st,"Ambiguous match. Include more surrounding text."] end if
+    updated = s.replaceAll(original,before,after)
+  end if
+  if exists and updated == original then return [st,"Already up to date."] end if
+  if not _assistant_review(st,name,before,after) then return [st,"User rejected the change. Do not retry."] end if
+  if assistant.resolve(st.project.root,name) != path then return [st,"Path changed."] end if
+  if exists then
+    session.save(_workspace,path,updated,original)
+  else
+    session._publish(path,updated,void,false)
+  end if
+  st = _assistant_sync_written_file(st,path,updated)
+  return [st,"Saved " + name]
 end function
 
 /// Build a project language snapshot using the current open editor buffers.
@@ -1506,6 +1510,7 @@ end function
 function _assistant_execute_tool_call(st, call)
   if typeof(call) != "struct" then return [st, "Invalid tool call."] end if
   name = call.name
+  if name == "miniide_get_selection" and not assistant.allowed(st.project.root, st.current_file) then return [st,"Selection unavailable."] end if
   if name == "miniide_get_active_file" then
     return [st, assistant.active_file_text(st.project.root, st.current_file, st.active_tab, st.open_texts)]
   end if
@@ -1525,135 +1530,181 @@ function _assistant_execute_tool_call(st, call)
     return [st, _assistant_diagnostics_text(st)]
   end if
   if name == "miniide_search_symbols" then
-    return [st, _assistant_symbols_text(st, _assistant_json_arg(call.arguments, "query"))]
+    return [st, _assistant_symbols_text(st, _assistant_arg(call.arguments, "query"))]
   end if
   if name == "miniide_find_references" then
-    return [st, _assistant_references_text(st, _assistant_json_arg(call.arguments, "symbol"))]
+    return [st, _assistant_references_text(st, _assistant_arg(call.arguments, "symbol"))]
   end if
   if name == "miniide_get_selection" then
     return [st, _assistant_selection_text(st)]
   end if
-  if name == "miniide_write_project_file" then
-    return _assistant_write_project_file(st, _assistant_json_arg(call.arguments, "path"), _assistant_json_arg(call.arguments, "content"))
-  end if
-  if name == "miniide_replace_in_project_file" then
-    return _assistant_replace_in_project_file(st, _assistant_json_arg(call.arguments, "path"), _assistant_json_arg(call.arguments, "old_text"), _assistant_json_arg(call.arguments, "new_text"))
-  end if
+  if name == "miniide_write_project_file" or name == "miniide_replace_in_project_file" then return _assistant_edit(st,call) end if
   if name == "miniide_read_project_file" then
-    rel_path = _assistant_json_arg(call.arguments, "path")
-    resolved = _assistant_resolve_project_tool_path(st, rel_path)
-    if resolved[1] != "" then return [st, resolved[1]] end if
-    path = resolved[0]
-    if fs.exists(path) == false then return [st, "Project file not found: " + rel_path] end if
-    text = fs.readAllText(path)
-    if typeof(text) != "string" then return [st, "Project file could not be read: " + rel_path] end if
-    return [st, "file: " + _project_relative_path(st, path) + "\nchars: " + len(text) + "\n```minilang\n" + assistant.excerpt(text, 8000) + "\n```"]
+    rel = _assistant_arg(call.arguments,"path")
+    path = assistant.resolve(st.project.root,rel)
+    if path == "" then return [st,"Denied: invalid project path or file type."] end if
+    idx = _assistant_tab(st,path)
+    text = ""
+    if idx >= 0 then
+      text = st.open_texts[idx]
+    else
+      if not fs.isFile(path) then return [st,"File not found."] end if
+      text = session.normalized(fs.readAllText(path))
+    end if
+    first = project_config.int_from_text(_assistant_arg(call.arguments,"start_line"),1)
+    pos = 0
+    if first < 1 then return [st,"Invalid line number."] end if
+    if first > 1 then
+      for line = 2 to first
+        pos = s.indexOf(text,"\n",pos) + 1
+        if pos == 0 then return [st,"End of file."] end if
+      end for
+    end if
+    return [st, rel + " from line " + first + "\n" + assistant.excerpt(s.substr(text,pos,len(text)-pos),8000)]
   end if
   return [st, "Unsupported assistant tool: " + name]
 end function
 
-/// Execute tool calls requested by the assistant model.
-/// @param st st value consumed by this operation.
-/// @param calls calls value consumed by this operation.
-function _assistant_execute_tool_calls(st, calls)
-  text = ""
-  if typeof(calls) != "array" or len(calls) <= 0 then return [st, text] end if
-  for i = 0 to len(calls) - 1
-    call = calls[i]
-    if text != "" then text = text + "\n\n" end if
-    call_id = ""
-    call_name = ""
-    if typeof(call) == "struct" then
-      call_id = call.id
-      call_name = call.name
-    end if
-    result = _assistant_execute_tool_call(st, call)
-    st = result[0]
-    text = text + "tool_call_id: " + call_id + "\n"
-    text = text + "tool_name: " + call_name + "\n"
-    text = text + "result:\n" + result[1]
-  end for
-  return [st, text]
-end function
-
-/// Show the assistant panel.
-/// @param st st value consumed by this operation.
-function _show_assistant_panel(st)
-  if typeof(st.assistant_transcript) != "string" or st.assistant_transcript == "" then
-    st.assistant_transcript = "Assistant:\r\nRead-only MiniLang tooling is ready. Enable provider calls in Configuration > AI Assistant Settings."
+/// @internal
+function _assistant_render(st)
+  label = "Send"
+  if st.agent.busy then label = "Stop" end if
+  win.set_window_text(st.assistant_send,label)
+  if st.panel.active != 5 then return st end if
+  text = st.assistant_transcript
+  if len(text) > 96000 then
+    text = s.substr(text,len(text)-80000,80000)
+    st.assistant_transcript = text
   end if
-  st = _panel_activate(st, 5)
-  win.set_window_text(st.assistant_output, st.assistant_transcript)
+  if st.agent.busy and not st.agent.streaming then text = text + "\r\n\r\nMiniLLM is working..." end if
+  win.set_window_text(st.assistant_output,text)
   win.edit_set_background(st.assistant_output, theme.panel_bg(st))
   win.rich_set_all_color(st.assistant_output, theme.editor_fg(st))
-  win.edit_setsel(st.assistant_output, len(st.assistant_transcript), len(st.assistant_transcript))
+  win.edit_setsel(st.assistant_output,len(text),len(text))
   win.edit_scroll_caret(st.assistant_output)
   return st
 end function
 
-/// Handle one assistant prompt through local read-only tooling.
-/// @param st st value consumed by this operation.
+/// @internal
+function _show_assistant_panel(st)
+  if st.assistant_transcript == "" then
+    st.assistant_transcript = "MiniLLM  |  " + st.assistant_config.model + "  |  " + st.assistant_config.tool_mode
+    if not st.assistant_config.enabled then st.assistant_transcript = "Set up MiniLLM in Configuration > AI Assistant Settings." end if
+  end if
+  st = _panel_activate(st,5)
+  return _assistant_render(st)
+end function
+
+/// @internal
+function _assistant_reset(st)
+  if st.agent.waiting and st.build_running then st = _stop_build_job(st) end if
+  ai_provider.stop(st.agent)
+  st.assistant_transcript = ""
+  win.set_window_text(st.assistant_input,"")
+  return _assistant_render(st)
+end function
+
+/// @internal
 function _assistant_send(st)
-  st = _sync_active_tab(st)
+  global _workspace
+  if st.agent.busy then
+    if st.agent.waiting and st.build_running then st = _stop_build_job(st) end if
+    ai_provider.stop(st.agent)
+    st = _assistant_append(st,"MiniLLM","Stopped. The next message starts a new conversation.")
+    return _assistant_render(st)
+  end if
   prompt = s.trim(win.get_control_text(st.assistant_input))
   if prompt == "" then return _show_assistant_panel(st) end if
-  win.set_window_text(st.assistant_input, "")
-  st = _assistant_append(st, "You", prompt)
-  if st.assistant_config.enabled == false then
-    st = _assistant_append(st, "Assistant", "AI provider calls are disabled. Open Configuration > AI Assistant Settings to enable the assistant. Local tool context is available through Assistant > Show Tool Context.")
+  cfg = st.assistant_config
+  if not cfg.enabled then
+    st = _assistant_append(st,"MiniLLM","Enable the assistant in Configuration > AI Assistant Settings.")
     return _show_assistant_panel(st)
   end if
-  st = _show_assistant_panel(st)
-  win.set_window_text(st.panel_title, "Assistant - running")
-  context = _assistant_tool_context(st)
-  transcript_before_tools = st.assistant_transcript
-  accumulated_tool_results = ""
-  final_text = ""
-  failed_text = ""
-  round = 0
-  done = false
-  while done == false and round < ASSISTANT_MAX_TOOL_ROUNDS
-    win.set_window_text(st.panel_title, "Assistant - tool round " + (round + 1))
-    result = ai_provider.chat_completion(st.project.root, st.assistant_config, prompt, context, transcript_before_tools, accumulated_tool_results, true)
-    if typeof(result) != "struct" then
-      failed_text = "Assistant provider call failed."
-      done = true
-    else if result.ok == false then
-      failed_text = "Assistant provider call failed:\r\n\r\n" + result.text
-      done = true
-    else if typeof(result.tool_calls) == "array" and len(result.tool_calls) > 0 then
-      round = round + 1
-      tool_result = _assistant_execute_tool_calls(st, result.tool_calls)
-      st = tool_result[0]
-      tool_results = tool_result[1]
-      if accumulated_tool_results != "" then accumulated_tool_results = accumulated_tool_results + "\n\n" end if
-      accumulated_tool_results = accumulated_tool_results + "tool_round: " + round + "\n" + tool_results
-      st = _assistant_append(st, "Tools", "Round " + round + "\r\n" + tool_results)
-      st = _show_assistant_panel(st)
-    else
-      final_text = result.text
-      done = true
-    end if
-  end while
-  if failed_text == "" and final_text == "" and accumulated_tool_results != "" then
-    win.set_window_text(st.panel_title, "Assistant - finalizing")
-    final_result = ai_provider.chat_completion(st.project.root, st.assistant_config, prompt + "\n\nTool round limit reached. Provide a final concise answer from the gathered tool results. Do not request more tools.", context, transcript_before_tools, accumulated_tool_results, false)
-    if typeof(final_result) == "struct" and final_result.ok and final_result.text != "" then
-      final_text = final_result.text
-    else if typeof(final_result) == "struct" then
-      failed_text = "Assistant reached " + ASSISTANT_MAX_TOOL_ROUNDS + " tool rounds and the final answer request failed:\r\n\r\n" + final_result.text
-    else
-      failed_text = "Assistant reached " + ASSISTANT_MAX_TOOL_ROUNDS + " tool rounds and the final answer request failed."
-    end if
+  if cfg.provider != "minillm" and st.agent.job is void then
+    source = cfg.api_key_env
+    if cfg.api_key_mode == "direct" then source = "direct API key" end if
+    question = "Send prompts, project code and tool results to this endpoint for this chat?\n\n" + cfg.base_url + "\nModel: " + cfg.model + "\nCredentials: " + source
+    if win.message_box(st.hwnd,question,"MiniLLM - Remote chat",win.MB_YESNO | win.MB_DEFBUTTON2) != win.IDYES then return st end if
   end if
-  if failed_text != "" then
-    st = _assistant_append(st, "Assistant", failed_text)
-  else if final_text != "" then
-    st = _assistant_append(st, "Assistant", final_text)
+  st = _sync_active_tab(st)
+  context = _assistant_tool_context(st)
+  started = try(ai_provider.start(st.agent,_workspace,cfg,prompt,context))
+  if typeof(started) == "error" then
+    ai_provider.stop(st.agent)
+    st = _assistant_append(st,"MiniLLM",started.message)
   else
-    st = _assistant_append(st, "Assistant", "Assistant stopped after " + ASSISTANT_MAX_TOOL_ROUNDS + " tool rounds without a final answer. Try a narrower request or switch AI tool mode to read-only for analysis-only questions.")
+    win.set_window_text(st.assistant_input,"")
+    st = _assistant_append(st,"You",prompt)
   end if
   return _show_assistant_panel(st)
+end function
+
+/// @internal
+function _assistant_action(st, name)
+  if not _assistant_write_tools_enabled(st) then return [st,"Read-only mode."] end if
+  if st.build_running then return [st,"Another job is running."] end if
+  if _has_dirty_tabs(st) then return [st,"Blocked: ask the user to save unsaved tabs first."] end if
+  action = "Build the project"
+  if name == "miniide_run_tests" then action = "Build and execute the project tests" end if
+  if win.message_box(st.hwnd,action + " in " + st.project.root + "?","MiniLLM",win.MB_YESNO | win.MB_DEFBUTTON2) != win.IDYES then return [st,"User declined. Do not retry."] end if
+  if name == "miniide_build" then st = _build_project(st) else st = _run_tests(st) end if
+  if not st.build_running then return [st,"Could not start the requested job. Check project settings."] end if
+  st.agent.waiting = true
+  return [_show_assistant_panel(st),"Started"]
+end function
+
+/// @internal
+function _assistant_tick(st)
+  if st.agent.job is void then return st end if
+  if st.agent.root != project_model.abspath(st.project.root) then return _assistant_reset(st) end if
+  if st.agent.waiting and not st.build_running then
+    log = st.build_last_log
+    if len(log) > 10000 then log = s.substr(log,0,5000) + "\n...\n" + s.substr(log,len(log)-5000,5000) end if
+    ai_provider.reply(st.agent,log)
+    st = _assistant_append(st,"Result",assistant.excerpt(log,400))
+    return _show_assistant_panel(st)
+  end if
+  event = ai_provider.poll(st.agent)
+  if event is void then return st end if
+  kind = event[0]
+  value = event[1]
+  if kind == "text" then
+    if not st.agent.streaming then st = _assistant_append(st,"MiniLLM","") end if
+    st.agent.streaming = true
+    st.assistant_transcript = st.assistant_transcript + value
+  else if kind == "tool" then
+    st.agent.streaming = false
+    st = _sync_active_tab(st)
+    call = ai_provider.ToolCall(value,event[2])
+    path = _assistant_arg(call.arguments,"path")
+    st = _assistant_append(st,"Tool",value + " " + path)
+    st = _assistant_render(st)
+    result = void
+    if value == "miniide_build" or value == "miniide_run_tests" then
+      result = try(_assistant_action(st,value))
+    else
+      result = try(_assistant_execute_tool_call(st,call))
+    end if
+    if typeof(result) == "error" then result = [st,"Tool failed: " + result.message] end if
+    st = result[0]
+    if not st.agent.waiting then
+      reply = assistant.excerpt(result[1],11500)
+      ai_provider.reply(st.agent,reply)
+      if s.startsWith(value,"miniide_write") or s.startsWith(value,"miniide_replace") or value == "miniide_build" or value == "miniide_run_tests" or s.startsWith(reply,"Denied") or s.startsWith(reply,"Tool failed") then
+        st = _assistant_append(st,"Result",reply)
+      end if
+    end if
+  else
+    if kind == "done" then
+      if not st.agent.streaming then st = _assistant_append(st,"MiniLLM","No visible answer returned.") end if
+      if value == "length" or value == "max_tokens" then st = _assistant_append(st,"MiniLLM","Token limit reached.") end if
+    else
+      st = _assistant_append(st,"MiniLLM",value)
+    end if
+    st.agent.busy = false
+    st.agent.streaming = false
+  end if
+  return _assistant_render(st)
 end function
 
 /// Show assistant tool context in the assistant panel.
@@ -2401,15 +2452,10 @@ function _load_assistant_tool_mode(p)
   return assistant.normalize_tool_mode(project_config.load_value(p, "ai.toolMode", "read-only"))
 end function
 
-/// Load whether assistant HTTPS certificate validation may be relaxed.
-/// @param p p value consumed by this operation.
-function _load_assistant_allow_insecure_tls(p)
-  return project_config.load_bool(p, "ai.allowInsecureTls", false)
-end function
-
 /// Load build configuration.
 /// @param st st value consumed by this operation.
 function _load_build_config(st)
+  st = _assistant_reset(st)
   profile = _load_build_profile(st.project)
   st.build_profile = profile
   st.theme_mode = _load_theme_mode(st.project)
@@ -2437,7 +2483,6 @@ function _load_build_config(st)
     _load_assistant_api_key(st.project),
     _load_assistant_model(st.project),
     _load_assistant_tool_mode(st.project),
-    _load_assistant_allow_insecure_tls(st.project),
     project_config.load_bool(st.project, "ai.includeOpenTabs", true),
     project_config.load_bool(st.project, "ai.includeProjectFiles", true),
     project_config.load_bool(st.project, "ai.includeMiniLangHelp", true))
@@ -2469,7 +2514,6 @@ function _save_config(st)
   text = text + "ai.apiKey=" + direct_key + "\n"
   text = text + "ai.model=" + st.assistant_config.model + "\n"
   text = text + "ai.toolMode=" + st.assistant_config.tool_mode + "\n"
-  text = text + "ai.allowInsecureTls=" + st.assistant_config.allow_insecure_tls + "\n"
   text = text + "ai.includeOpenTabs=" + st.assistant_config.include_tabs + "\n"
   text = text + "ai.includeProjectFiles=" + st.assistant_config.include_project + "\n"
   text = text + "ai.includeMiniLangHelp=" + st.assistant_config.include_help + "\n"
@@ -2510,6 +2554,7 @@ function _apply_theme(st)
   win.set_control_dark_theme(st.autocomplete_list, dark)
   win.set_control_dark_theme(st.assistant_input, dark)
   win.set_control_dark_theme(st.assistant_send, dark)
+  win.set_control_dark_theme(st.assistant_new, dark)
   win.tree_set_colors(st.tree, theme.panel_bg(st), theme.editor_fg(st), theme.border_color(st))
   workspace.applyColors(st, dark)
   win.invalidate(st.tabbar, void, true)
@@ -2598,7 +2643,7 @@ function _create_menus()
   win.menu_item(file_menu, win.MF_STRING, ID_NEW_FORM, "New MiniGui Form...")
   win.menu_item(file_menu, win.MF_STRING, ID_RELOAD_DISK, "Reload from Disk")
   win.menu_item(file_menu, win.MF_STRING, ID_RESTORE_PREVIOUS, "Restore Previous Save...")
-  win.menu_item(file_menu, win.MF_STRING, ID_FILE_RELOAD, "&Reload Project")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_RELOAD, "&Reload Project\tCtrl+R")
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_CLOSE_TAB, "&Close Tab")
   win.menu_item(file_menu, win.MF_SEPARATOR, 0, "")
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_SAVE, "&Save\tCtrl+S")
@@ -2611,7 +2656,7 @@ function _create_menus()
   win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_START, "Start &Debugging\tCtrl+F6")
   win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_NATIVE, "Start Native Debugging\tCtrl+Shift+F6")
   win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_NATIVE_LOCALS, "Start Native Debugging with Locals")
-  win.menu_item(debug_menu, win.MF_STRING, ID_FILE_STOP, "Stop Debugging")
+  win.menu_item(debug_menu, win.MF_STRING, ID_FILE_STOP, "Stop Debugging\tShift+F5")
   win.menu_item(debug_menu, win.MF_SEPARATOR, 0, "")
   win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_TOGGLE_BREAKPOINT, "Toggle Breakpoint\tF9")
   win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_CONTINUE, "Debug Continue\tCtrl+F5")
@@ -2624,7 +2669,7 @@ function _create_menus()
   win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_STACK, "Debug Call Stack")
   win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_VARIABLES, "Debug Variables")
   win.menu_item(debug_menu, win.MF_STRING, ID_DEBUG_BREAKPOINTS, "Debug Breakpoints")
-  win.menu_item(file_menu, win.MF_STRING, ID_FILE_STOP, "St&op")
+  win.menu_item(file_menu, win.MF_STRING, ID_FILE_STOP, "St&op\tShift+F5")
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_TEST, "Run &Tests\tF7")
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_TEST_CURRENT, "Run Current Test &File\tCtrl+F7")
   win.menu_item(file_menu, win.MF_STRING, ID_FILE_TEST_RELATED, "Run &Related Test File\tCtrl+Shift+F7")
@@ -3142,7 +3187,7 @@ function _populate_project_tree(st)
   end if
   folder = project_model.basename(root_path)
   if folder != "" and folder != root_name then root_name = root_name + "  [" + folder + "]" end if
-  root_handle = win.tree_insert(st.tree, win.TVI_ROOT, root_name, -1, true, 2)
+  root_handle = win.tree_insert(st.tree, win.TVI_ROOT, root_name, -1, 2)
   handles = handles + [root_handle]
   paths = paths + [root_path]
   dirs = dirs + [true]
@@ -3154,7 +3199,7 @@ function _populate_project_tree(st)
       if typeof(f) != "struct" then continue end if
       parent = root_handle
       if f.depth >= 0 and f.depth < len(parents) then parent = parents[f.depth] end if
-      item_handle = win.tree_insert(st.tree, parent, f.name, i, f.is_dir, _tree_icon(f.path, f.is_dir))
+      item_handle = win.tree_insert(st.tree, parent, f.name, i, _tree_icon(f.path, f.is_dir))
       handles = handles + [item_handle]
       paths = paths + [f.path]
       dirs = dirs + [f.is_dir]
@@ -4594,6 +4639,7 @@ function _open_project_file(st, path)
   st.editor = st.code_editor
   desktop.visible(st.code_editor, true)
   st.project = loaded_project
+  st.build_last_log = ""
   next_log = try(diagnostic_log.configure(loaded_project.root))
   if typeof(next_log) == "string" then st.panel.log_path = next_log end if
   st = _record_event(st, "INFO", "project.open", "Opened " + loaded_project.root)
@@ -4957,7 +5003,6 @@ function _show_config(st)
   msg = msg + "AI direct API key: " + _mask_secret(st.assistant_config.api_key) + "\n"
   msg = msg + "AI model: " + st.assistant_config.model + "\n"
   msg = msg + "AI tool mode: " + st.assistant_config.tool_mode + "\n"
-  msg = msg + "AI allow self-signed TLS: " + st.assistant_config.allow_insecure_tls + "\n\n"
   msg = msg + "Edit .miniide.cfg for advanced options:\n"
   msg = msg + "compiler, profile, theme, keepGoing, maxErrors, subsystem, extraArgs, ai.*"
   win.message_box(st.hwnd, msg, "MiniIDE configuration", 0)
@@ -5060,6 +5105,7 @@ end function
 /// @param provider provider value consumed by this operation.
 function _provider_combo_index(provider)
   provider = assistant.normalize_provider(provider)
+  if provider == "minillm" then return 2 end if
   if provider == "openai-compatible" then return 1 end if
   return 0
 end function
@@ -5068,6 +5114,7 @@ end function
 /// @param provider_combo provider_combo value consumed by this operation.
 function _provider_from_combo(provider_combo)
   idx = win.combo_getsel(provider_combo)
+  if idx == 2 then return "minillm" end if
   if idx == 1 then return "openai-compatible" end if
   return "openai"
 end function
@@ -5078,6 +5125,7 @@ end function
 function _populate_provider_combo(provider_combo, provider)
   win.combo_add(provider_combo, "openai")
   win.combo_add(provider_combo, "openai-compatible")
+  win.combo_add(provider_combo, "MiniLLM local (GGUF)")
   win.combo_setsel(provider_combo, _provider_combo_index(provider))
 end function
 
@@ -5108,18 +5156,15 @@ end function
 
 /// Refresh assistant settings toggle buttons.
 /// @param enabled_btn enabled_btn value consumed by this operation.
-/// @param tls_btn tls_btn value consumed by this operation.
 /// @param tabs_btn tabs_btn value consumed by this operation.
 /// @param project_btn project_btn value consumed by this operation.
 /// @param help_btn help_btn value consumed by this operation.
 /// @param enabled enabled value consumed by this operation.
-/// @param allow_insecure_tls allow_insecure_tls value consumed by this operation.
 /// @param include_tabs include_tabs value consumed by this operation.
 /// @param include_project include_project value consumed by this operation.
 /// @param include_help include_help value consumed by this operation.
-function _refresh_assistant_settings_buttons(enabled_btn, tls_btn, tabs_btn, project_btn, help_btn, enabled, allow_insecure_tls, include_tabs, include_project, include_help)
+function _refresh_assistant_settings_buttons(enabled_btn, tabs_btn, project_btn, help_btn, enabled, include_tabs, include_project, include_help)
   win.set_window_text(enabled_btn, "Assistant: " + _on_off(enabled))
-  win.set_window_text(tls_btn, "Allow self-signed TLS: " + _on_off(allow_insecure_tls))
   win.set_window_text(tabs_btn, "Open tabs: " + _on_off(include_tabs))
   win.set_window_text(project_btn, "Project files: " + _on_off(include_project))
   win.set_window_text(help_btn, "MiniLang help: " + _on_off(include_help))
@@ -5134,11 +5179,10 @@ end function
 /// @param model_edit model_edit value consumed by this operation.
 /// @param tool_mode_edit tool_mode_edit value consumed by this operation.
 /// @param enabled enabled value consumed by this operation.
-/// @param allow_insecure_tls allow_insecure_tls value consumed by this operation.
 /// @param include_tabs include_tabs value consumed by this operation.
 /// @param include_project include_project value consumed by this operation.
 /// @param include_help include_help value consumed by this operation.
-function _read_assistant_dialog_config(provider_combo, base_url_edit, key_mode_combo, key_env_edit, api_key_edit, model_edit, tool_mode_edit, enabled, allow_insecure_tls, include_tabs, include_project, include_help)
+function _read_assistant_dialog_config(provider_combo, base_url_edit, key_mode_combo, key_env_edit, api_key_edit, model_edit, tool_mode_edit, enabled, include_tabs, include_project, include_help)
   return assistant.AssistantConfig(
     enabled,
     _provider_from_combo(provider_combo),
@@ -5148,7 +5192,6 @@ function _read_assistant_dialog_config(provider_combo, base_url_edit, key_mode_c
     s.trim(win.get_control_text(api_key_edit)),
     s.trim(win.get_control_text(model_edit)),
     assistant.normalize_tool_mode(win.get_control_text(tool_mode_edit)),
-    allow_insecure_tls,
     include_tabs,
     include_project,
     include_help)
@@ -5163,7 +5206,7 @@ function _open_assistant_settings_window(st)
   _settings_label(dlg, st.font_ui, "Provider", 20, 26, 140, 24)
   provider_combo = _settings_combo_id(dlg, st.font_ui, 180, 22, 250, 120, ID_AI_PROVIDER_EDIT)
   _populate_provider_combo(provider_combo, st.assistant_config.provider)
-  _settings_label(dlg, st.font_ui, "Choose OpenAI or an OpenAI-compatible endpoint.", 448, 26, 320, 24)
+  _settings_label(dlg, st.font_ui, "Local GGUF ignores URL and API credentials.", 448, 26, 320, 24)
 
   _settings_label(dlg, st.font_ui, "Base URL", 20, 76, 140, 24)
   base_url_edit = _settings_edit_id(dlg, st.font_ui, st.assistant_config.base_url, 180, 72, 560, 26, ID_AI_BASE_URL_EDIT)
@@ -5181,24 +5224,23 @@ function _open_assistant_settings_window(st)
   api_key_edit = _settings_password_id(dlg, st.font_ui, st.assistant_config.api_key, 180, 192, 320, 26, ID_AI_API_KEY_EDIT)
   _settings_label(dlg, st.font_ui, "Used only in Direct key mode; saved in .miniide.cfg.", 514, 196, 248, 24)
 
-  _settings_label(dlg, st.font_ui, "Model", 20, 236, 140, 24)
-  model_edit = _settings_edit_id(dlg, st.font_ui, st.assistant_config.model, 180, 232, 220, 26, ID_AI_MODEL_EDIT)
+  _settings_label(dlg, st.font_ui, "Model / GGUF path", 20, 236, 140, 24)
+  model_edit = _settings_edit_id(dlg, st.font_ui, st.assistant_config.model, 180, 232, 560, 26, ID_AI_MODEL_EDIT)
 
   _settings_label(dlg, st.font_ui, "Tool mode", 20, 276, 140, 24)
   tool_mode_edit = _settings_edit_id(dlg, st.font_ui, st.assistant_config.tool_mode, 180, 272, 220, 26, ID_AI_TOOL_MODE_EDIT)
-  _settings_label(dlg, st.font_ui, "read-only or write. Write tools stay inside the project.", 414, 276, 326, 24)
+  _settings_label(dlg, st.font_ui, "read-only or write (confirm edits and jobs)", 414, 276, 326, 24)
 
   enabled = st.assistant_config.enabled
-  allow_insecure_tls = st.assistant_config.allow_insecure_tls
   include_tabs = st.assistant_config.include_tabs
   include_project = st.assistant_config.include_project
   include_help = st.assistant_config.include_help
   enabled_btn = _settings_button(dlg, st.font_ui, "", 180, 326, 150, 28, ID_AI_ENABLED)
-  tls_btn = _settings_button(dlg, st.font_ui, "", 342, 326, 220, 28, ID_AI_ALLOW_INSECURE_TLS)
+  _settings_label(dlg, st.font_ui, "Remote HTTPS requires a trusted certificate.", 342, 330, 400, 24)
   tabs_btn = _settings_button(dlg, st.font_ui, "", 180, 366, 150, 28, ID_AI_INCLUDE_TABS)
   project_btn = _settings_button(dlg, st.font_ui, "", 342, 366, 150, 28, ID_AI_INCLUDE_PROJECT)
   help_btn = _settings_button(dlg, st.font_ui, "", 504, 366, 150, 28, ID_AI_INCLUDE_HELP)
-  _refresh_assistant_settings_buttons(enabled_btn, tls_btn, tabs_btn, project_btn, help_btn, enabled, allow_insecure_tls, include_tabs, include_project, include_help)
+  _refresh_assistant_settings_buttons(enabled_btn, tabs_btn, project_btn, help_btn, enabled, include_tabs, include_project, include_help)
 
   ok_btn = _settings_button(dlg, st.font_ui, "OK", 540, 460, 92, 30, ID_AI_SETTINGS_OK)
   cancel_btn = _settings_button(dlg, st.font_ui, "Cancel", 644, 460, 100, 30, ID_AI_SETTINGS_CANCEL)
@@ -5232,7 +5274,8 @@ function _open_assistant_settings_window(st)
           done = true
           handled = true
         else if key == win.VK_RETURN then
-          st.assistant_config = _read_assistant_dialog_config(provider_combo, base_url_edit, key_mode_combo, key_env_edit, api_key_edit, model_edit, tool_mode_edit, enabled, allow_insecure_tls, include_tabs, include_project, include_help)
+          st = _assistant_reset(st)
+          st.assistant_config = _read_assistant_dialog_config(provider_combo, base_url_edit, key_mode_combo, key_env_edit, api_key_edit, model_edit, tool_mode_edit, enabled, include_tabs, include_project, include_help)
           st = _save_config(st)
           done = true
           handled = true
@@ -5240,18 +5283,18 @@ function _open_assistant_settings_window(st)
       else if code == win.WM_COMMAND and hwnd == dlg then
         cid = win.msg_command_id(msg)
         if cid == ID_AI_ENABLED then enabled = enabled == false end if
-        if cid == ID_AI_ALLOW_INSECURE_TLS then allow_insecure_tls = allow_insecure_tls == false end if
         if cid == ID_AI_INCLUDE_TABS then include_tabs = include_tabs == false end if
         if cid == ID_AI_INCLUDE_PROJECT then include_project = include_project == false end if
         if cid == ID_AI_INCLUDE_HELP then include_help = include_help == false end if
-        if cid == ID_AI_ENABLED or cid == ID_AI_ALLOW_INSECURE_TLS or cid == ID_AI_INCLUDE_TABS or cid == ID_AI_INCLUDE_PROJECT or cid == ID_AI_INCLUDE_HELP then
-          _refresh_assistant_settings_buttons(enabled_btn, tls_btn, tabs_btn, project_btn, help_btn, enabled, allow_insecure_tls, include_tabs, include_project, include_help)
+        if cid == ID_AI_ENABLED or cid == ID_AI_INCLUDE_TABS or cid == ID_AI_INCLUDE_PROJECT or cid == ID_AI_INCLUDE_HELP then
+          _refresh_assistant_settings_buttons(enabled_btn, tabs_btn, project_btn, help_btn, enabled, include_tabs, include_project, include_help)
           handled = true
         else if cid == ID_AI_SETTINGS_CANCEL then
           done = true
           handled = true
         else if cid == ID_AI_SETTINGS_OK then
-          st.assistant_config = _read_assistant_dialog_config(provider_combo, base_url_edit, key_mode_combo, key_env_edit, api_key_edit, model_edit, tool_mode_edit, enabled, allow_insecure_tls, include_tabs, include_project, include_help)
+          st = _assistant_reset(st)
+          st.assistant_config = _read_assistant_dialog_config(provider_combo, base_url_edit, key_mode_combo, key_env_edit, api_key_edit, model_edit, tool_mode_edit, enabled, include_tabs, include_project, include_help)
           st = _save_config(st)
           done = true
           handled = true
@@ -7613,11 +7656,10 @@ function _create_state(root)
   assistant_api_key = _load_assistant_api_key(p)
   assistant_model = _load_assistant_model(p)
   assistant_tool_mode = _load_assistant_tool_mode(p)
-  assistant_allow_insecure_tls = _load_assistant_allow_insecure_tls(p)
   assistant_include_tabs = project_config.load_bool(p, "ai.includeOpenTabs", true)
   assistant_include_project = project_config.load_bool(p, "ai.includeProjectFiles", true)
   assistant_include_help = project_config.load_bool(p, "ai.includeMiniLangHelp", true)
-  assistant_config = assistant.AssistantConfig(assistant_enabled, assistant_provider, assistant_base_url, assistant_api_key_mode, assistant_api_key_env, assistant_api_key, assistant_model, assistant_tool_mode, assistant_allow_insecure_tls, assistant_include_tabs, assistant_include_project, assistant_include_help)
+  assistant_config = assistant.AssistantConfig(assistant_enabled, assistant_provider, assistant_base_url, assistant_api_key_mode, assistant_api_key_env, assistant_api_key, assistant_model, assistant_tool_mode, assistant_include_tabs, assistant_include_project, assistant_include_help)
   hwnd = desktop.start()
   menus = _create_menus()
   font_ui = win.make_font(-16, "Segoe UI", false)
@@ -7655,9 +7697,10 @@ function _create_state(root)
   assistant_output = desktop.widget(hwnd, "output", 0, "", font_code)
   assistant_input = desktop.widget(hwnd, "input", ID_ASSISTANT_PANEL, "", font_ui)
   assistant_send = desktop.widget(hwnd, "button", ID_ASSISTANT_SEND, "Send", font_ui)
+  assistant_new = desktop.widget(hwnd, "button", ID_ASSISTANT_NEW, "New chat", font_ui)
   autocomplete_list = desktop.widget(hwnd, "list", ID_AUTOCOMPLETE_LIST, "", font_ui)
   status = desktop.widget(hwnd, "label", 0, "", font_ui)
-  for each item in [panel_title, activity, result_list, assistant_output, assistant_input, assistant_send, autocomplete_list]
+  for each item in [panel_title, activity, result_list, assistant_output, assistant_input, assistant_send, assistant_new, autocomplete_list]
     desktop.visible(item, false)
   end for
 
@@ -7670,7 +7713,7 @@ function _create_state(root)
     PanelView("assistant", "Assistant", [], [], [], []),
   ]
   panel = PanelState(panel_tabs, activity, 0, "", views, "", 0, [], log_path)
-  st = AppState(hwnd, menus[0], menus[1], menus[2], menus[3], menus[4], menus[5], chrome, tree_images, tree, tabbar, line_numbers, editor, editor, log, panel_title, result_list, autocomplete_list, assistant_output, assistant_input, assistant_send, status, font_ui, font_code, p, compiler_path, build_keep_going, build_max_errors, build_subsystem, build_extra_args, build_profile, theme_mode, assistant_config, "", [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], -1, "", -1, [], [], [], "", "", -1, 0, 0, false, "", 0, "", -1, 0, false, 0, 0, array(256, 0), -1, "", 0, "", "log", [], [], [], [], "", void, "", false, "", "", 0, "", "", 0, true, "", "", 1, false, [], [], [], [], [], [], [], [], [], [], [], "", "", 0, "", "", false, panel)
+  st = AppState(hwnd, menus[0], menus[1], menus[2], menus[3], menus[4], menus[5], chrome, tree_images, tree, tabbar, line_numbers, editor, editor, log, panel_title, result_list, autocomplete_list, assistant_output, assistant_input, assistant_send, assistant_new, ai_provider.create(), status, font_ui, font_code, p, compiler_path, build_keep_going, build_max_errors, build_subsystem, build_extra_args, build_profile, theme_mode, assistant_config, "", [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], -1, "", -1, [], [], [], "", "", -1, 0, 0, false, "", 0, "", -1, 0, false, 0, 0, array(256, 0), -1, "", 0, "", "log", [], [], [], [], "", void, "", false, "", "", 0, "", "", 0, true, "", "", 1, false, [], [], [], [], [], [], [], [], [], [], [], "", "", 0, "", "", false, panel)
   startup_event = try(diagnostic_log.append(log_path, "INFO", "startup", "Controls created"))
   next = try(_load_build_config(st))
   if typeof(next) == "error" then st = _recover_error(st, "startup.config", next) else st = next end if
@@ -9253,7 +9296,8 @@ function _perform_command(st, id)
   end if
   if id >= gestures.REPLACE and id <= gestures.PROJECT_FIND then return _editor_command(st, id) end if
   // Keep validation near the top so callers can treat invalid input as a no-op.
-  if id >= ID_PANEL_CONSOLE and id <= ID_PANEL_ASSISTANT then return _panel_activate(st, id - ID_PANEL_CONSOLE) end if
+  if id == ID_PANEL_ASSISTANT then return _show_assistant_panel(st) end if
+  if id >= ID_PANEL_CONSOLE and id < ID_PANEL_ASSISTANT then return _panel_activate(st, id - ID_PANEL_CONSOLE) end if
   if id != 0 then st = _record_event(st, "INFO", "command", "id=" + id) end if
   if id == ID_FILE_OPEN_PROJECT then return _open_project_dialog(st) end if
   if id == ID_FILE_QUICK_OPEN then return _open_quick_open_window(st) end if
@@ -9417,6 +9461,7 @@ function _handle_command(st, msg)
     return st
   end if
   if id == ID_EDITOR_TABS then return _handle_tab_selection(st) end if
+  if id == ID_ASSISTANT_NEW and win.msg_command_notify(msg) == 0 then return _show_assistant_panel(_assistant_reset(st)) end if
   if id == ID_ASSISTANT_SEND and win.msg_command_notify(msg) == 0 then return _assistant_send(st) end if
   if id == ID_RESULT_LIST and st.result_mode == "problems" and win.msg_command_notify(msg) == win.LBN_SELCHANGE then
     return _open_result_selection(st)
@@ -9571,7 +9616,6 @@ function _handle_hotkeys(st)
   if _key_pressed(st, win.VK_F10) then return _debug_resume(st, "step") end if
   if ctrl and shift and _key_pressed(st, win.VK_F6) then return _debug_start(st, true) end if
   if ctrl and _key_pressed(st, win.VK_F6) then return _debug_start(st) end if
-  if ctrl and _key_pressed(st, win.VK_F5) then return _debug_resume(st, "continue") end if
   if ctrl and _key_pressed(st, win.VK_O) then return _open_project_dialog(st) end if
   if ctrl and shift and _key_pressed(st, 77) then return _open_designer(st) end if
   if ctrl and shift and _key_pressed(st, win.VK_E) then return _refactor(st, "variable") end if
@@ -9600,7 +9644,6 @@ function _handle_hotkeys(st)
     return _refactor(st, "rename")
   end if
   if _key_pressed(st, win.VK_F3) then return _find_next(st) end if
-  if _key_pressed(st, win.VK_F5) then return _build_project(st) end if
   if _key_pressed(st, win.VK_F6) then return _run_project(st) end if
   if _key_pressed(st, win.VK_F7) then return _run_tests(st) end if
   if shift and _key_pressed(st, win.VK_F12) then return _find_references(st) end if
@@ -9668,6 +9711,7 @@ function _pump_messages(st)
         st = _open_tree_file_at(st, pos[0], pos[1])
       end if
     else if code == win.WM_LBUTTONDOWN or code == win.WM_MOUSEMOVE or code == win.WM_RBUTTONDOWN then
+      if code != win.WM_RBUTTONDOWN and workspace.dividerPointer(st,msg) then continue end if
       if code == win.WM_MOUSEMOVE then
         st = _update_cursor_for_mouse(st, msg)
       end if
@@ -9704,6 +9748,26 @@ function _pump_messages(st)
       editorKey = win.msg_hwnd(msg) == st.editor or gestures.pinned(st, true) >= 0
       if key == win.VK_ESCAPE and hints_ui.showing() then
         st = _hide_autocomplete(st)
+        handled = true
+      // Route the whole F5 family from the actual key event. Polling global
+      // state could stop a job while Shift+F5 was pressed in another app.
+      else if key == win.VK_F5 and not win.event_modifier(win.VK_MENU) then
+        handled = true
+#if TARGET_OS == "windows"
+        if (win.msg_lparam_ptr(msg) & 0x40000000) != 0 then continue end if
+#endif
+        if ctrl then
+          st = _debug_resume(st, "continue")
+        else if shift then
+          if st.build_running then st = _stop_build_job(st) end if
+        else
+          st = _build_project(st)
+        end if
+      else if key == win.VK_R and ctrl and not shift and not win.event_modifier(win.VK_MENU) then
+#if TARGET_OS == "windows"
+        if (win.msg_lparam_ptr(msg) & 0x40000000) != 0 then continue end if
+#endif
+        st = _reload_project(st)
         handled = true
       else if editorKey and ctrl and (key == win.VK_Z or key == win.VK_Y) then
         if key == win.VK_Y or shift then st = _edit_redo(st) else st = _edit_undo(st) end if
@@ -9761,7 +9825,7 @@ function _pump_messages(st)
         win.focus_control(st.editor)
         handled = true
       else if win.msg_hwnd(msg) == st.assistant_input and key == win.VK_RETURN then
-        st = _assistant_send(st)
+        if not st.agent.busy then st = _assistant_send(st) end if
         handled = true
       else
         if win.msg_hwnd(msg) == st.editor and (key == win.VK_BACK or key == win.VK_DELETE) then
@@ -9902,6 +9966,15 @@ function _run(root)
       next = try(_update_editor_aux(st))
       if typeof(next) == "error" then st = _recover_error(st, "editor-aux", next) else st = next end if
     end if
+    if st.agent.job is not void then
+      next = try(_assistant_tick(st))
+      if typeof(next) == "error" then
+        ai_provider.stop(st.agent)
+        st = _assistant_render(_assistant_append(st,"MiniLLM",next.message))
+      else
+        st = next
+      end if
+    end if
     polled = try(terminal.tick(st))
     snapshot = try(_session_tick(st, false, false))
     if typeof(snapshot) == "struct" then st = snapshot end if
@@ -9911,6 +9984,7 @@ function _run(root)
     win.sleep_ms(8)
 #endif
   end while
+  ai_provider.stop(st.agent)
   snapshot = try(_session_tick(st, true, true))
   win.destroy_menu(st.main_menu)
   return 0

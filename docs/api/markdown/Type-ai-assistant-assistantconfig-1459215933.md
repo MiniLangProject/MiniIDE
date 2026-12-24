@@ -12,21 +12,9 @@ struct AssistantConfig
 Represents the assistant config data used by the ai assistant module.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L26)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L27)
 
 ## Members
-
-<a id="field-field-ai-assistant-assistantconfig-allow-insecure-tls-allow-insecure-tls-src-ai-assistant-ml-1417479504"></a>
-### allow_insecure_tls
-
-```ml
-allow_insecure_tls
-```
-
-Stores the allow insecure tls value associated with assistant config.
-
-
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L44)
 
 <a id="field-field-ai-assistant-assistantconfig-api-key-api-key-src-ai-assistant-ml-1986512976"></a>
 ### api_key
@@ -38,7 +26,7 @@ api_key
 Stores the api key value associated with assistant config.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L38)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L39)
 
 <a id="field-field-ai-assistant-assistantconfig-api-key-env-api-key-env-src-ai-assistant-ml-2005371692"></a>
 ### api_key_env
@@ -50,7 +38,7 @@ api_key_env
 Stores the api key env value associated with assistant config.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L36)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L37)
 
 <a id="field-field-ai-assistant-assistantconfig-api-key-mode-api-key-mode-src-ai-assistant-ml-950461700"></a>
 ### api_key_mode
@@ -62,7 +50,7 @@ api_key_mode
 Stores the api key mode value associated with assistant config.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L34)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L35)
 
 <a id="field-field-ai-assistant-assistantconfig-base-url-base-url-src-ai-assistant-ml-1879427034"></a>
 ### base_url
@@ -74,7 +62,7 @@ base_url
 Stores the base url value associated with assistant config.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L32)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L33)
 
 <a id="field-field-ai-assistant-assistantconfig-enabled-enabled-src-ai-assistant-ml-1153168424"></a>
 ### enabled
@@ -86,7 +74,7 @@ enabled
 Stores the enabled value associated with assistant config.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L28)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L29)
 
 <a id="field-field-ai-assistant-assistantconfig-include-help-include-help-src-ai-assistant-ml-1856206016"></a>
 ### include_help
@@ -98,7 +86,7 @@ include_help
 Stores the include help value associated with assistant config.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L50)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L49)
 
 <a id="field-field-ai-assistant-assistantconfig-include-project-include-project-src-ai-assistant-ml-1165264864"></a>
 ### include_project
@@ -110,7 +98,7 @@ include_project
 Stores the include project value associated with assistant config.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L48)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L47)
 
 <a id="field-field-ai-assistant-assistantconfig-include-tabs-include-tabs-src-ai-assistant-ml-1842749542"></a>
 ### include_tabs
@@ -122,7 +110,7 @@ include_tabs
 Stores the include tabs value associated with assistant config.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L46)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L45)
 
 <a id="field-field-ai-assistant-assistantconfig-model-model-src-ai-assistant-ml-531186064"></a>
 ### model
@@ -134,7 +122,7 @@ model
 Stores the model value associated with assistant config.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L40)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L41)
 
 <a id="field-field-ai-assistant-assistantconfig-provider-provider-src-ai-assistant-ml-1613493286"></a>
 ### provider
@@ -146,7 +134,7 @@ provider
 Stores the provider value associated with assistant config.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L30)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L31)
 
 <a id="field-field-ai-assistant-assistantconfig-tool-mode-tool-mode-src-ai-assistant-ml-139625792"></a>
 ### tool_mode
@@ -158,4 +146,4 @@ tool_mode
 Stores the tool mode value associated with assistant config.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L42)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L43)

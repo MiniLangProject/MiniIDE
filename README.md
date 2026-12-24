@@ -188,9 +188,9 @@ imports in place.
 
 ## Linux build and run
 
-Place MiniIDE, MiniGui 0.4.0 and MiniLangCompilerML side by side. The Linux
+Place MiniIDE, MiniGui 0.4.0, MiniLLM 1.0 and MiniLangCompilerML side by side. The Linux
 build uses MiniGui's GTK backend and `MiniLangCompilerML/build/mlc_linux_x64`.
-For other checkout locations, set `MINIGUI_ROOT` and `MINILANG_ROOT` to
+For other checkout locations, set `MINIGUI_ROOT`, `MINILLM_ROOT` and `MINILANG_ROOT` to
 absolute paths. On Ubuntu 24.04 x86-64, run these commands from MiniIDE.
 
 ```bash
@@ -201,7 +201,7 @@ bash tools/build_linux.sh
 ```
 
 Keep `miniide`, `minigui`, `mlfmt`, `minilang_lsp`, `miniide_debug`, `miniide_git`,
-`libminiide.so` and the matching `libminigui_gtk.so` together.
+`miniide_agent`, `minillm_plugin_abi.so`, `model-plugins/`, `libminiide.so` and the matching `libminigui_gtk.so` together.
 The build compiles MiniIDE's editor extensions into the MiniGui backend.
 Use `bash tools/build_linux.sh --native-only` to rebuild both libraries.
 Projects can set `compiler=/absolute/path/to/MiniLangCompilerML/build/mlc_linux_x64`
@@ -249,8 +249,8 @@ Set `MINIIDE_OUT` to use an alternate build directory.
   clickable Problems/results panel.
 - Lightweight active-file live diagnostics summary in the status bar after
   editor idle.
-- Bottom Assistant panel with project-aware read-only tool context and
-  OpenAI/OpenAI-compatible provider settings.
+- MiniLLM chat with project tools, local GGUF or remote models, reviewed
+  edits, and build and test feedback.
 - Project-wide symbol outline and search, including classes, interfaces,
   methods, fields, and top-level variables. Open source buffers are indexed
   before they are saved; typed receivers and `this` support member completion
@@ -314,7 +314,9 @@ tabs during a build and return to the transcript after running the program.
 Set `compilerTimings=false` in the project’s `.miniide.cfg` to omit the
 additional `--profile-compiler` flag. While a job runs, **Stop** is enabled
 and the toolbar disables Project, Build, Run, Tests and Reload. Editing and
-saving remain available.
+saving remain available. Hover over a toolbar icon for its description and
+keyboard shortcut. Press `Shift+F5` to stop the active job or `Ctrl+R` to
+reload the project from disk. Reload prompts you about unsaved files.
 
 Console, Build Output, Log and Terminal highlight errors in red and warnings
 in amber. New output scrolls to the end unless you have selected text to copy.
@@ -516,7 +518,7 @@ the generated pages still open and the warnings remain in the build log.
 
 ```text
 src/
-  ai/             Assistant configuration and read-only MiniIDE context helpers.
+  ai/             MiniLLM client, project context and IPC.
   build/          Background build, run, clean, and process-control services.
   editor/         Editor buffer helpers.
   help/           Language-reference lookup and search helpers.
@@ -587,7 +589,7 @@ machine-specific paths.
 
 ## Windows build
 
-Place MiniIDE, MiniGui and MiniLangCompilerML side by side. From MiniIDE run
+Place MiniIDE, MiniGui, MiniLLM 1.0 and MiniLangCompilerML side by side. From MiniIDE run
 
 ```powershell
 pwsh .\tools\build.ps1
@@ -595,12 +597,17 @@ pwsh .\tools\build.ps1
 
 The build imports MiniGuiLib from the sibling MiniGui directory and places
 `minigui_extra.dll` next to `build\MiniIDE.exe`. Keep them together with
-`minigui.exe`, `mlfmt.exe`, `miniide_debug.exe`, `miniide_git.exe` and `minilang_lsp.exe`
+`minigui.exe`, `mlfmt.exe`, `miniide_debug.exe`, `miniide_git.exe`, `minilang_lsp.exe`,
+`miniide_agent.exe`, `minillm_plugin_abi.dll` and `model-plugins/`
 when distributing or moving MiniIDE. For MiniPixels projects, also include
 `miniide_pixels.exe` and `minipixels_audio.dll`. If the MiniGui DLL is missing, the script runs
 MiniGui's `native\windows\build.ps1`, which needs Visual Studio C++ x64 build
 tools and may download the WebView2 SDK. A MiniGui release containing the
 DLL avoids that build step.
+
+Set `MINILLM_ROOT` to use another MiniLLM checkout. The build stages the standard
+library in `build/agent-imports` and leaves the checkout unchanged. This directory
+is only needed at build time.
 
 Pass `-MiniGuiRoot` and `-Compiler` to select other paths for MiniGui and
 `mlc_win64.exe`. Use `-Name MiniIDE_dev.exe` to build while MiniIDE is running.
@@ -758,43 +765,58 @@ release.extraArgs=--trace-calls
 file, output file, import paths, and build options. `extraArgs` is appended to
 the compiler command for advanced flags such as heap or tracing options.
 
-Use `Configuration > AI Assistant Settings...` to configure the optional coding
-assistant. When enabled, MiniIDE sends the user prompt plus local tool context
-to an OpenAI-compatible chat-completions endpoint through native WinHTTP
-networking. The context can include the active file excerpt, open tab excerpts,
-indexed project files, the latest build log, and a MiniLang language-reference
-excerpt. MiniIDE exposes OpenAI-compatible tools for the active file, open
-tabs, project file list, bounded project-file reads, current selection, latest
-build log, MiniLang help, diagnostics, symbol search, and references. In
-`ai.toolMode=write`, the assistant can also overwrite/create project files and
-perform exact text replacements, guarded so paths must stay inside the current
-project. The assistant may request tools over up to twelve local rounds;
-MiniIDE executes them locally, streams tool results into the Assistant panel,
-and then forces a final response without additional tools if the round limit is
-reached.
+### MiniLLM coding assistant
 
-API keys are referenced through an environment variable name such as
-`OPENAI_API_KEY` by default. If needed, the assistant settings can be switched
-to direct-key mode; in that mode MiniIDE stores `ai.apiKey` in `.miniide.cfg`,
-so environment-variable mode remains the safer default for shared projects.
-For private OpenAI-compatible clusters with self-signed certificates,
-`ai.allowInsecureTls=true` relaxes certificate validation for assistant
-requests only.
+Open **Configuration > AI Assistant Settings**. The assistant starts disabled.
+Choose **MiniLLM local (GGUF)** and enter the absolute file path of a
+tool-capable chat model in **Model / GGUF path**. Enable the assistant and
+open the **Assistant** tab. This runs CPU inference locally. The first response
+can take several minutes, depending on the model, context and hardware.
+Models are supplied separately. An example project configuration is
 
 ```ini
-ai.enabled=false
-ai.provider=openai
-ai.baseUrl=https://api.openai.com/v1
-ai.apiKeyMode=env
-ai.apiKeyEnv=OPENAI_API_KEY
-ai.apiKey=
-ai.model=gpt-5.1
+ai.enabled=true
+ai.provider=minillm
+ai.model=C:\Models\coding-instruct.gguf
 ai.toolMode=read-only
-ai.allowInsecureTls=false
 ai.includeOpenTabs=true
 ai.includeProjectFiles=true
 ai.includeMiniLangHelp=true
 ```
+
+For remote inference, choose **openai** or **openai-compatible**, enter a
+model name and the API base URL (for example `https://api.openai.com/v1`).
+MiniLLM uses streaming Chat Completions on Windows. The Linux transport uses
+libsoup with non-streaming Chat Completions. Use a trusted certificate for
+HTTPS. The old `ai.allowInsecureTls` bypass is no longer supported.
+Environment mode reads `ai.apiKeyEnv` (default `OPENAI_API_KEY`). Clear the
+variable name for an endpoint without authentication. Direct mode saves
+`ai.apiKey` in plaintext in the project's `.miniide.cfg`. Keep that file private.
+
+Before the first remote message, review the destination and key source.
+Only approve trusted endpoints. Prompts can include editor excerpts, selected
+code, tab names, project paths and language help. The context toggles control
+the initial excerpts. The model can also request project data through tools.
+**Navigation > Assistant Tool Context** shows the current prompt context.
+
+- In **read-only** mode, ask about code, diagnostics, declarations, references,
+  selections, build logs and MiniLang syntax. File reads prefer unsaved buffers
+  and support a starting line. File tools reject hidden files, links, traversal
+  and paths outside the project.
+- In **write** mode, the agent can propose a new file, a complete rewrite or
+  an exact replacement. Review the before and after text before saving.
+  An ambiguous replacement or an unsaved target tab blocks the change.
+  Builds and tests require separate approval and saved tabs. Tests execute
+  project code. Results return to the same conversation for further work.
+- Each turn permits up to twelve tool calls. The helper keeps the model and
+  conversation in memory between turns. **Stop** cancels the helper and any
+  build or test it started. Previously saved changes remain on disk.
+  **New chat** clears the transcript and starts fresh. The helper exits after
+  30 minutes idle. Project and assistant settings reloads also clear the chat.
+  Temporary messages use the per-user session directory.
+
+Run `pwsh tests/run_tests.ps1 -AgentOnly -BuiltIDE build/MiniIDE.exe` to test
+the chat against a loopback server and a disposable project on Windows.
 
 ## Main Commands
 

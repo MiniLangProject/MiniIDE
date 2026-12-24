@@ -92,7 +92,7 @@ static gboolean ide_key(W window, GdkEventKey *ev, N owner) {
   if ((ev->state & GDK_MOD1_MASK) && key >= 37 && key <= 40) return TRUE;
   if ((ev->state & GDK_CONTROL_MASK) && key > 0 && key < 128) {
     if (key == 'I' && (ev->state & GDK_SHIFT_MASK)) return TRUE;
-    if (strchr("OESFGPT ZY", key)) return TRUE;
+    if (strchr("OESFGPRT ZY", key)) return TRUE;
     if (primary && focus && GTK_IS_TEXT_VIEW(focus) && gtk_text_view_get_editable(GTK_TEXT_VIEW(focus)))
       return strchr("XCVA", key) != NULL;
   }
@@ -107,6 +107,30 @@ static gboolean ide_mouse(W w, GdkEventButton *e, N n) {
 }
 static gboolean ide_motion(W w, GdkEventMotion *e, N n) {
   enqueue(n, 512, 0, e->x, e->y, e->state);
+  return FALSE;
+}
+// Only forward events from the workspace background. Child controls already
+// deliver their own events, with coordinates relative to that control.
+static gboolean divider_event(W w, GdkEvent *e, N n) {
+  if (gtk_get_event_widget(e) != w) return FALSE;
+  if (e->type == GDK_MOTION_NOTIFY) return ide_motion(w, &e->motion, n);
+  if (e->type == GDK_BUTTON_PRESS && e->button.button == 1)
+    return ide_mouse(w, &e->button, n);
+  if (e->type == GDK_ENTER_NOTIFY)
+    enqueue(n, 512, 0, e->crossing.x, e->crossing.y, e->crossing.state);
+  if (e->type == GDK_LEAVE_NOTIFY) enqueue(n, 512, 0, -1, -1, 0);
+  return FALSE;
+}
+// A tree view can consume the first motion as the pointer leaves its bin
+// window. Use the crossing position so even a stationary hover updates.
+static gboolean divider_crossing(W w, GdkEventCrossing *event, gpointer unused) {
+  W top = gtk_widget_get_toplevel(w);
+  N owner = g_object_get_data(G_OBJECT(top), "ide-control");
+  if (owner && GTK_IS_WINDOW(top)) {
+    int x, y;
+    gdk_window_get_origin(gtk_widget_get_window(top), &x, &y);
+    enqueue(owner, 512, 0, event->x_root-x, event->y_root-y, event->state);
+  }
   return FALSE;
 }
 static void ide_changed(GtkTextBuffer *buf, N n) {
@@ -125,6 +149,14 @@ void ide_watch(N n, S role) {
   g_object_set_data(G_OBJECT(w), "ide-control", n);
   if (GTK_IS_WINDOW(w)) {
     g_signal_connect(w, "key-press-event", G_CALLBACK(ide_key), n);
+    if (!strcmp(role, "window")) {
+      gtk_widget_add_events(w, GDK_POINTER_MOTION_MASK | GDK_BUTTON_PRESS_MASK |
+                              GDK_ENTER_NOTIFY_MASK | GDK_LEAVE_NOTIFY_MASK);
+      g_signal_connect(w, "enter-notify-event", G_CALLBACK(divider_event), n);
+      g_signal_connect(w, "motion-notify-event", G_CALLBACK(divider_event), n);
+      g_signal_connect(w, "button-press-event", G_CALLBACK(divider_event), n);
+      g_signal_connect(w, "leave-notify-event", G_CALLBACK(divider_event), n);
+    }
     return;
   }
   if (GTK_IS_SCROLLED_WINDOW(n->mount))
@@ -139,6 +171,10 @@ void ide_watch(N n, S role) {
       gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(n->mount), GTK_POLICY_EXTERNAL, GTK_POLICY_EXTERNAL);
     gtk_widget_add_events(w, GDK_POINTER_MOTION_MASK);
     g_signal_connect(w, "motion-notify-event", G_CALLBACK(ide_motion), n);
+  }
+  if (GTK_IS_TREE_VIEW(w)) {
+    gtk_widget_add_events(w, GDK_LEAVE_NOTIFY_MASK);
+    g_signal_connect(w, "leave-notify-event", G_CALLBACK(divider_crossing), NULL);
   }
   if (GTK_IS_NOTEBOOK(w)) gtk_notebook_set_scrollable(GTK_NOTEBOOK(w), TRUE);
   gtk_widget_add_events(w, GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK);
@@ -167,6 +203,30 @@ I ide_dimension(N n, B height) {
 }
 static GdkDevice *pointer_device(void) {
   return gdk_seat_get_pointer(gdk_display_get_default_seat(gdk_display_get_default()));
+}
+static GdkCursor *divider_shape(GdkWindow *w, I mode) {
+  if (!mode) return NULL;
+  return gdk_cursor_new_from_name(gdk_window_get_display(w), mode == 1 ? "ew-resize" : "ns-resize");
+}
+void ide_divider_cursor(N n, I mode) {
+  GdkWindow *w = gtk_widget_get_window(n->widget);
+  if (!w) return;
+  GdkCursor *cursor = divider_shape(w, mode);
+  gdk_window_set_cursor(w, cursor);
+  if (cursor) g_object_unref(cursor);
+}
+void ide_divider_capture(N n, I mode) {
+  GdkWindow *w = gtk_widget_get_window(n->widget);
+  if (!w) return;
+  GdkSeat *seat = gdk_display_get_default_seat(gdk_window_get_display(w));
+  if (mode) {
+    GdkCursor *cursor = divider_shape(w, mode);
+    gdk_seat_grab(seat, w, GDK_SEAT_CAPABILITY_POINTER, FALSE, cursor, NULL, NULL, NULL);
+    if (cursor) g_object_unref(cursor);
+  } else {
+    gdk_seat_ungrab(seat);
+    gdk_window_set_cursor(w, NULL);
+  }
 }
 B ide_has_focus(N n) { return mg_alive(n) && gtk_widget_has_focus(n->widget); }
 B ide_pressed(N n) {
@@ -423,7 +483,7 @@ static GtkTreePath *item_path(N n, I id) {
   return gtk_tree_model_get_path(gtk_tree_view_get_model(GTK_TREE_VIEW(n->widget)),
                                 &g_array_index(n->tree_items,GtkTreeIter,i));
 }
-I ide_tree_insert(N n, I parent, S text, I param, B children, I image) {
+I ide_tree_insert(N n, I parent, S text, I param, I image) {
   return mg_add_tree_item(n,text,parent > 0 ? parent : 0);
 }
 I ide_tree_get_selection(N n) {

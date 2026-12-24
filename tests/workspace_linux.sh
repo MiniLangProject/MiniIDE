@@ -105,9 +105,10 @@ kill -0 "$shell_pid"
 xdotool mousemove 1223 818 click 1 sleep .5
 if kill -0 "$shell_pid" 2>/dev/null; then echo "Shell remained active after Stop" >&2; exit 1; fi
 echo 'Terminal passed'
-xdotool windowfocus "$win" mousemove 964 358 mousedown 1 sleep .25 mousemove 243 358 sleep .28 mouseup 1 sleep .42
+# Start away from the small center grips to cover the full divider edges.
+xdotool windowfocus "$win" mousemove 964 190 mousedown 1 sleep .25 mousemove 243 190 sleep .28 mouseup 1 sleep .42
 grep -q '0,0,0,2,0' "$temp"/state/*/workspace.json
-xdotool mousemove 640 640 mousedown 1 sleep .25 mousemove 640 296 sleep .28 mouseup 1 sleep .42
+xdotool mousemove 850 640 mousedown 1 sleep .25 mousemove 850 296 sleep .28 mouseup 1 sleep .42
 grep -q '0,1,0,2,2' "$temp"/state/*/workspace.json
 echo 'Panel docking passed'
 palette 'Resolve Conflicts'

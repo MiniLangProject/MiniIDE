@@ -66,6 +66,7 @@ const VK_F = 0x46
 const VK_G = 0x47
 const VK_O = 0x4F
 const VK_P = 0x50
+const VK_R = 0x52
 const VK_S = 0x53
 const VK_T = 0x54
 const VK_V = 0x56
@@ -120,6 +121,10 @@ extern function dimension(arg0 as ptr, arg1 as bool) from "$ORIGIN/libminigui_gt
 extern function pointer_pos(arg0 as ptr, arg1 as bool) from "$ORIGIN/libminigui_gtk.so" symbol "ide_pointer_pos" returns int
 /// @internal
 extern function cursor(arg0 as cstr) from "$ORIGIN/libminigui_gtk.so" symbol "ide_cursor" returns void
+/// @internal
+extern function divider_cursor(hwnd as ptr,mode as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_divider_cursor" returns void
+/// @internal
+extern function divider_capture(hwnd as ptr,mode as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_divider_capture" returns void
 /// @internal
 extern function focus_control(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" symbol "ide_focus_control" returns void
 /// @internal
@@ -201,7 +206,7 @@ extern function rich_set_format(arg0 as ptr, arg1 as int, arg2 as int, arg3 as i
 /// @internal
 extern function rich_set_color(arg0 as ptr, arg1 as int, arg2 as int, arg3 as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_rich_set_color" returns void
 /// @internal
-extern function tree_insert(arg0 as ptr, arg1 as int, arg2 as cstr, arg3 as int, arg4 as bool, arg5 as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_tree_insert" returns int
+extern function tree_insert(arg0 as ptr, arg1 as int, arg2 as cstr, arg3 as int, arg4 as int) from "$ORIGIN/libminigui_gtk.so" symbol "ide_tree_insert" returns int
 /// @internal
 extern function tree_get_selection(arg0 as ptr) from "$ORIGIN/libminigui_gtk.so" symbol "ide_tree_get_selection" returns int
 /// @internal
