@@ -1589,6 +1589,7 @@ end function
 function _show_assistant_panel(st)
   if st.assistant_transcript == "" then
     st.assistant_transcript = "MiniLLM  |  " + st.assistant_config.model + "  |  " + st.assistant_config.tool_mode
+    if st.assistant_config.provider == "minillm-vulkan" then st.assistant_transcript = st.assistant_transcript + "  |  Vulkan" end if
     if not st.assistant_config.enabled then st.assistant_transcript = "Set up MiniLLM in Configuration > AI Assistant Settings." end if
   end if
   st = _panel_activate(st,5)
@@ -1620,7 +1621,7 @@ function _assistant_send(st)
     st = _assistant_append(st,"MiniLLM","Enable the assistant in Configuration > AI Assistant Settings.")
     return _show_assistant_panel(st)
   end if
-  if cfg.provider != "minillm" and st.agent.job is void then
+  if not assistant.is_local(cfg.provider) and st.agent.job is void then
     source = cfg.api_key_env
     if cfg.api_key_mode == "direct" then source = "direct API key" end if
     question = "Send prompts, project code and tool results to this endpoint for this chat?\n\n" + cfg.base_url + "\nModel: " + cfg.model + "\nCredentials: " + source
@@ -1668,7 +1669,9 @@ function _assistant_tick(st)
   if event is void then return st end if
   kind = event[0]
   value = event[1]
-  if kind == "text" then
+  if kind == "device" then
+    st = _assistant_append(st,"Inference",value)
+  else if kind == "text" then
     if not st.agent.streaming then st = _assistant_append(st,"MiniLLM","") end if
     st.agent.streaming = true
     st.assistant_transcript = st.assistant_transcript + value
@@ -1699,6 +1702,9 @@ function _assistant_tick(st)
       if not st.agent.streaming then st = _assistant_append(st,"MiniLLM","No visible answer returned.") end if
       if value == "length" or value == "max_tokens" then st = _assistant_append(st,"MiniLLM","Token limit reached.") end if
     else
+      if kind == "error" and st.assistant_config.provider == "minillm-vulkan" and st.agent.job is void then
+        value = value + " Check the Vulkan and OpenCL drivers or choose MiniLLM local (CPU)."
+      end if
       st = _assistant_append(st,"MiniLLM",value)
     end if
     st.agent.busy = false
@@ -5105,6 +5111,7 @@ end function
 /// @param provider provider value consumed by this operation.
 function _provider_combo_index(provider)
   provider = assistant.normalize_provider(provider)
+  if provider == "minillm-vulkan" then return 3 end if
   if provider == "minillm" then return 2 end if
   if provider == "openai-compatible" then return 1 end if
   return 0
@@ -5114,6 +5121,7 @@ end function
 /// @param provider_combo provider_combo value consumed by this operation.
 function _provider_from_combo(provider_combo)
   idx = win.combo_getsel(provider_combo)
+  if idx == 3 then return "minillm-vulkan" end if
   if idx == 2 then return "minillm" end if
   if idx == 1 then return "openai-compatible" end if
   return "openai"
@@ -5125,7 +5133,8 @@ end function
 function _populate_provider_combo(provider_combo, provider)
   win.combo_add(provider_combo, "openai")
   win.combo_add(provider_combo, "openai-compatible")
-  win.combo_add(provider_combo, "MiniLLM local (GGUF)")
+  win.combo_add(provider_combo, "MiniLLM local (CPU)")
+  win.combo_add(provider_combo, "MiniLLM local (GPU - Vulkan)")
   win.combo_setsel(provider_combo, _provider_combo_index(provider))
 end function
 

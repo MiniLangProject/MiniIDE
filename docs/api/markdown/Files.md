@@ -4,7 +4,7 @@
 
 | File | Package | Reachable | Symbols |
 | --- | --- | --- | ---: |
-| [src/ai/assistant.ml](File-src-ai-assistant-ml-1857925730.md) | `ai.assistant` | yes | 26 |
+| [src/ai/assistant.ml](File-src-ai-assistant-ml-1857925730.md) | `ai.assistant` | yes | 27 |
 | [src/ai/channel.ml](File-src-ai-channel-ml-995916935.md) | `ai.channel` | yes | 2 |
 | [src/ai/provider.ml](File-src-ai-provider-ml-178084207.md) | `ai.provider` | yes | 16 |
 | [src/build/build_service.ml](File-src-build-build-service-ml-412506232.md) | `build.build_service` | yes | 108 |

@@ -201,7 +201,10 @@ bash tools/build_linux.sh
 ```
 
 Keep `miniide`, `minigui`, `mlfmt`, `minilang_lsp`, `miniide_debug`, `miniide_git`,
-`miniide_agent`, `minillm_plugin_abi.so`, `model-plugins/`, `libminiide.so` and the matching `libminigui_gtk.so` together.
+`miniide_agent`, `miniide_agent_vulkan`, `minillm_plugin_abi.so`, `model-plugins/`,
+`libminiide.so` and the matching `libminigui_gtk.so` together. Set
+`MINIIDE_AGENT_BUILD=cpu` to skip the Vulkan helper or `MINIIDE_AGENT_BUILD=vulkan`
+to build only the GPU helper.
 The build compiles MiniIDE's editor extensions into the MiniGui backend.
 Use `bash tools/build_linux.sh --native-only` to rebuild both libraries.
 Projects can set `compiler=/absolute/path/to/MiniLangCompilerML/build/mlc_linux_x64`
@@ -598,7 +601,7 @@ pwsh .\tools\build.ps1
 The build imports MiniGuiLib from the sibling MiniGui directory and places
 `minigui_extra.dll` next to `build\MiniIDE.exe`. Keep them together with
 `minigui.exe`, `mlfmt.exe`, `miniide_debug.exe`, `miniide_git.exe`, `minilang_lsp.exe`,
-`miniide_agent.exe`, `minillm_plugin_abi.dll` and `model-plugins/`
+`miniide_agent.exe`, `miniide_agent_vulkan.exe`, `minillm_plugin_abi.dll` and `model-plugins/`
 when distributing or moving MiniIDE. For MiniPixels projects, also include
 `miniide_pixels.exe` and `minipixels_audio.dll`. If the MiniGui DLL is missing, the script runs
 MiniGui's `native\windows\build.ps1`, which needs Visual Studio C++ x64 build
@@ -607,7 +610,9 @@ DLL avoids that build step.
 
 Set `MINILLM_ROOT` to use another MiniLLM checkout. The build stages the standard
 library in `build/agent-imports` and leaves the checkout unchanged. This directory
-is only needed at build time.
+is only needed at build time. The default build produces both helpers.
+`-AgentBackend CPU` builds only the CPU and remote helper. Use
+`-AgentBackend Vulkan` to rebuild only the GPU helper.
 
 Pass `-MiniGuiRoot` and `-Compiler` to select other paths for MiniGui and
 `mlc_win64.exe`. Use `-Name MiniIDE_dev.exe` to build while MiniIDE is running.
@@ -768,21 +773,30 @@ the compiler command for advanced flags such as heap or tracing options.
 ### MiniLLM coding assistant
 
 Open **Configuration > AI Assistant Settings**. The assistant starts disabled.
-Choose **MiniLLM local (GGUF)** and enter the absolute file path of a
-tool-capable chat model in **Model / GGUF path**. Enable the assistant and
-open the **Assistant** tab. This runs CPU inference locally. The first response
-can take several minutes, depending on the model, context and hardware.
-Models are supplied separately. An example project configuration is
+Choose **MiniLLM local (GPU - Vulkan)** or **MiniLLM local (CPU)** and enter
+the absolute file path of a tool-capable GGUF chat model in **Model / GGUF path**.
+Enable the assistant and open the **Assistant** tab. Both modes run locally.
+Models are supplied separately. A Vulkan project configuration looks like this
 
 ```ini
 ai.enabled=true
-ai.provider=minillm
+ai.provider=minillm-vulkan
 ai.model=C:\Models\coding-instruct.gguf
 ai.toolMode=read-only
 ai.includeOpenTabs=true
 ai.includeProjectFiles=true
 ai.includeMiniLangHelp=true
 ```
+
+Vulkan requests all model layers on the GPU. Use a current graphics driver
+with the Vulkan and OpenCL loaders. MiniLLM prefers a discrete GPU. To choose
+a device, set `MINILLM_GPU_DEVICE` to its zero-based index before starting
+MiniIDE. The first message shows the device and execution path, such as
+`vulkan-graph` or `vulkan-layerwise`. Speed depends on the model architecture.
+If the driver is missing or the model exceeds available GPU memory, select
+a smaller model or switch to **MiniLLM local (CPU)**. Existing
+`ai.provider=minillm` settings retain CPU mode. CPU inference can take several
+minutes. The separate CPU and remote helper needs no GPU driver.
 
 For remote inference, choose **openai** or **openai-compatible**, enter a
 model name and the API base URL (for example `https://api.openai.com/v1`).
@@ -817,6 +831,8 @@ the initial excerpts. The model can also request project data through tools.
 
 Run `pwsh tests/run_tests.ps1 -AgentOnly -BuiltIDE build/MiniIDE.exe` to test
 the chat against a loopback server and a disposable project on Windows.
+Add `-VulkanModel C:\Models\coding-instruct.gguf` to exercise local inference
+through the settings dialog and verify the reported backend and reply instead.
 
 ## Main Commands
 

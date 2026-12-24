@@ -82,7 +82,17 @@ function _open(req)
   settings.maxToolResultChars = 12000
   settings.timeoutMs = 180000
   settings.remoteUsage = false
-  if req[3] == "minillm" then
+  if req[3] == "minillm" or req[3] == "minillm-vulkan" then
+    // Both helpers share the protocol. Never send local requests to an API
+    // or silently start an expensive CPU session when Vulkan was selected.
+    settings.backend = "cpu"
+    settings.requireGpu = false
+    settings.gpuLayers = 0
+    if req[3] == "minillm-vulkan" then
+      settings.backend = "vulkan"
+      settings.requireGpu = true
+      settings.gpuLayers = -1
+    end if
     // CPU prompt evaluation includes tool schemas and the current source.
     // Large projects can exceed the HTTP deadline before the first token.
     settings.timeoutMs = 1800000
@@ -133,6 +143,9 @@ end function
 function _serve()
   req = _receive(".request", 10000)
   c = _open(req)
+  if req[3] == "minillm-vulkan" then
+    _emit(["device", c.model.device + " (" + c.session.executionBackend() + ")"])
+  end if
   _register(c, req[8])
   agent = chat.Agent.create(c)
   while true

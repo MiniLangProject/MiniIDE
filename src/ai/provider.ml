@@ -48,12 +48,12 @@ function start(client, ws, config, prompt, context)
   if client.root != ws.root then stop(client) end if
   if client.job is void then
     base = projects.dirname(proc.executablePath())
-    tool = ""
-#if TARGET_OS == "linux"
     tool = fs.joinPath(base,"miniide_agent")
-#else
-    tool = fs.joinPath(base,"miniide_agent.exe")
+    if config.provider == "minillm-vulkan" then tool = tool + "_vulkan" end if
+#if TARGET_OS == "windows"
+    tool = tool + ".exe"
 #endif
+    if config.provider == "minillm-vulkan" and not fs.isFile(tool) then return error(7924, "Vulkan helper missing. Build the Vulkan agent or choose MiniLLM local (CPU).") end if
     if not fs.isFile(tool) then return error(7922, "MiniLLM helper missing. Rebuild MiniIDE with MiniLLM.") end if
     client.prefix = fs.joinPath(ws.dir,"agent-" + proc.id() + "-" + clock.ticks())
     client.job = jobs.start_tool(base, tool, jobs._q(client.prefix), client.prefix + ".log")

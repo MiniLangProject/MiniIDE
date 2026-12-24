@@ -17,6 +17,7 @@ param(
   [switch]$SkipUi,
   [switch]$UiOnly,
   [switch]$AgentOnly,
+  [string]$VulkanModel,
   [string]$BuiltIDE,
   [switch]$UseBuiltTools,
   [switch]$KeepArtifacts
@@ -1072,7 +1073,7 @@ public static class MiniIdeUiSmoke {
   $projectRoot = New-TestProject
   if ($AgentOnly) {
     . "$Root/tests/agent_smoke.ps1"
-    $listener = Start-AgentFixture $projectRoot
+    if (!$VulkanModel) { $listener = Start-AgentFixture $projectRoot }
   }
   $p = Start-Process -FilePath $exe -ArgumentList @($projectRoot) -WindowStyle Hidden -PassThru
   $childPids = @()
@@ -1118,7 +1119,8 @@ public static class MiniIdeUiSmoke {
     Assert-True ($activityLog -ne [IntPtr]::Zero) "Diagnostic Log control missing."
     Assert-True ([MiniIdeUiSmoke]::ClassName($hwnd) -eq 'MiniGuiWindow') "Expected a MiniGui workspace window."
     if ($AgentOnly) {
-      Test-AgentChat $listener $hwnd $p $projectRoot
+      if ($VulkanModel) { Test-VulkanChat $hwnd $p $projectRoot $VulkanModel }
+      else { Test-AgentChat $listener $hwnd $p $projectRoot }
       return
     }
     # BM_CLICK exercises the real MiniGui event binding and the queued command.
@@ -1489,7 +1491,7 @@ public static class MiniIdeUiSmoke {
     Test-UnsavedChanges $p $hwnd $projectRoot
   }
   finally {
-    if ($AgentOnly) { $listener.Stop() }
+    if ($AgentOnly -and !$VulkanModel) { $listener.Stop() }
     foreach ($cpid in $childPids) {
       try { Stop-Process -Id $cpid -Force -ErrorAction SilentlyContinue } catch {}
     }
@@ -1508,12 +1510,14 @@ $env:MINIIDE_STATE_DIR = Join-Path $TempRoot 'state'
 
 try {
   if ($UiOnly -or $AgentOnly) {
-    if ($SkipUi -or !$BuiltIDE) { throw 'Use -UiOnly with -BuiltIDE and without -SkipUi.' }
+    if ($SkipUi -or !$BuiltIDE) { throw 'Use -UiOnly or -AgentOnly with -BuiltIDE and without -SkipUi.' }
+    if ($AgentOnly -and $VulkanModel) { $VulkanModel = (Resolve-Path -LiteralPath $VulkanModel).Path }
     $script:CompiledMiniIdeExe = (Resolve-Path -LiteralPath $BuiltIDE).Path
     if (!$AgentOnly) {
       Invoke-Checked $Compiler @('tests/git_native_test.ml','build/git_native_test.exe','-I','src','-I',$CompilerInclude) $Root | Out-Null
     }
-    Step "UI background compile smoke" { Test-UiBuildSmoke }
+    if ($AgentOnly) { Step "MiniLLM chat" { Test-UiBuildSmoke } }
+    else { Step "UI background compile smoke" { Test-UiBuildSmoke } }
     Write-Host "[test] OK"
     return
   }

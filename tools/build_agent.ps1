@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-param([string]$Compiler, [string]$Output, [string]$RepositoryRoot = $env:MINILLM_ROOT)
+param([string]$Compiler, [string]$Output, [string]$RepositoryRoot = $env:MINILLM_ROOT,
+      [ValidateSet('All','CPU','Vulkan')][string]$Backend = 'All')
 $ErrorActionPreference = 'Stop'
 if (!$RepositoryRoot) { $RepositoryRoot = "$PSScriptRoot\..\..\MiniLLM" }
 $RepositoryRoot = (Resolve-Path -LiteralPath $RepositoryRoot).Path
@@ -35,5 +36,12 @@ $literal = ConvertTo-Json -InputObject $assets -Compress
 [IO.File]::WriteAllText((Join-Path $standard 'llm_generator_assets.ml'), "package std.llm_generator_assets`nfunction csv() return $literal end function`n")
 
 & "$RepositoryRoot/scripts/windows/build-model-plugins.ps1" -Compiler $Compiler -Imports $importRoot -Output $Output
-& $Compiler "$PSScriptRoot/miniide_agent.ml" "$Output/miniide_agent.exe" -I "$PSScriptRoot/../src" -I $importRoot --no-object-pipeline --gc-concurrent --gc-limit 256m --heap-reserve 80g
-if ($LASTEXITCODE) { throw 'MiniLLM agent compilation failed.' }
+$options = @('-I', "$PSScriptRoot/../src", '-I', $importRoot, '--no-object-pipeline', '--gc-concurrent', '--gc-limit', '256m', '--heap-reserve', '80g')
+if ($Backend -ne 'CPU') {
+    & $Compiler "$PSScriptRoot/miniide_agent.ml" "$Output/miniide_agent_vulkan.exe" @options '-DMLLM_MINILANG_VULKAN=1'
+    if ($LASTEXITCODE) { throw 'MiniLLM Vulkan agent compilation failed.' }
+}
+if ($Backend -ne 'Vulkan') {
+    & $Compiler "$PSScriptRoot/miniide_agent.ml" "$Output/miniide_agent.exe" @options
+    if ($LASTEXITCODE) { throw 'MiniLLM CPU agent compilation failed.' }
+}

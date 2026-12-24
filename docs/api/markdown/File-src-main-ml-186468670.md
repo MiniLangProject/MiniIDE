@@ -77,7 +77,7 @@ Show the MiniIDE About dialog.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7623)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7632)
 
 <a id="function-function-accept-autocomplete-function-accept-autocomplete-st-src-main-ml-247667462"></a>
 ### _accept_autocomplete
@@ -93,7 +93,7 @@ Accept autocomplete.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5983)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5992)
 
 <a id="function-function-activate-tab-function-activate-tab-st-idx-src-main-ml-437663059"></a>
 ### _activate_tab
@@ -110,7 +110,7 @@ Switch to tab.
 | `idx` | `dynamic` | — | idx value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2912)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2918)
 
 <a id="function-function-active-dirty-function-active-dirty-st-src-main-ml-1132970574"></a>
 ### _active_dirty
@@ -142,7 +142,7 @@ Return the active folds.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2010)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2016)
 
 <a id="function-function-active-is-markdown-function-active-is-markdown-st-src-main-ml-1676987966"></a>
 ### _active_is_markdown
@@ -158,7 +158,7 @@ Return true when the active tab displays Markdown content.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2237)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2243)
 
 <a id="function-function-active-live-diagnostics-text-function-active-live-diagnostics-text-st-src-main-ml-890238588"></a>
 ### _active_live_diagnostics_text
@@ -174,7 +174,7 @@ Count lightweight diagnostics for the active file.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8701)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8710)
 
 <a id="function-function-all-line-numbers-text-function-all-line-numbers-text-count-src-main-ml-1228934064"></a>
 ### _all_line_numbers_text
@@ -190,7 +190,7 @@ Return the all line numbers text.
 | `count` | `dynamic` | — | Number of items or units to process. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8606)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8615)
 
 <a id="function-function-alt-down-function-alt-down-src-main-ml-509192441"></a>
 ### _alt_down
@@ -202,7 +202,7 @@ function _alt_down()
 Return the alt down.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7781)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7790)
 
 <a id="function-function-api-key-mode-combo-index-function-api-key-mode-combo-index-mode-src-main-ml-1018505324"></a>
 ### _api_key_mode_combo_index
@@ -218,7 +218,7 @@ Return the combo-box index for the assistant API-key source.
 | `mode` | `dynamic` | — | Mode selecting the requested behavior. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5134)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5143)
 
 <a id="function-function-api-key-mode-from-combo-function-api-key-mode-from-combo-key-mode-combo-src-main-ml-1189444117"></a>
 ### _api_key_mode_from_combo
@@ -234,7 +234,7 @@ Return the API-key source represented by the combo-box selection.
 | `key_mode_combo` | `dynamic` | — | key_mode_combo value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5142)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5151)
 
 <a id="function-function-apply-compile-settings-function-apply-compile-settings-st-dlg-values-keep-going-subsystem-src-main-ml-172881274"></a>
 ### _apply_compile_settings
@@ -254,7 +254,7 @@ Apply compile settings.
 | `subsystem` | `dynamic` | — | subsystem value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5369)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5378)
 
 <a id="function-function-apply-syntax-highlight-function-apply-syntax-highlight-st-src-main-ml-1922084294"></a>
 ### _apply_syntax_highlight
@@ -270,7 +270,7 @@ Apply syntax highlight.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2266)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2272)
 
 <a id="function-function-apply-theme-function-apply-theme-st-src-main-ml-8455698"></a>
 ### _apply_theme
@@ -286,7 +286,7 @@ Apply theme.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2547)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2553)
 
 <a id="function-function-assistant-action-function-assistant-action-st-name-src-main-ml-1991811619"></a>
 ### _assistant_action
@@ -301,7 +301,7 @@ function _assistant_action(st, name)
 | `name` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1643)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1644)
 
 <a id="function-function-assistant-append-function-assistant-append-st-role-text-src-main-ml-260957019"></a>
 ### _assistant_append
@@ -427,7 +427,7 @@ function _assistant_reset(st)
 | `st` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1599)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1600)
 
 <a id="function-function-assistant-review-function-assistant-review-st-path-before-after-src-main-ml-892903288"></a>
 ### _assistant_review
@@ -474,7 +474,7 @@ function _assistant_send(st)
 | `st` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1608)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1609)
 
 <a id="function-function-assistant-show-context-function-assistant-show-context-st-src-main-ml-2096636560"></a>
 ### _assistant_show_context
@@ -490,7 +490,7 @@ Show assistant tool context in the assistant panel.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1712)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1718)
 
 <a id="function-function-assistant-symbols-text-function-assistant-symbols-text-st-query-src-main-ml-434226332"></a>
 ### _assistant_symbols_text
@@ -554,7 +554,7 @@ function _assistant_tick(st)
 | `st` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1657)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1658)
 
 <a id="function-function-assistant-tool-context-function-assistant-tool-context-st-src-main-ml-1205491374"></a>
 ### _assistant_tool_context
@@ -602,7 +602,7 @@ Return the autocomplete.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6056)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6065)
 
 <a id="function-function-basename-function-basename-path-src-main-ml-1671612980"></a>
 ### _basename
@@ -634,7 +634,7 @@ Build project.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3855)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3861)
 
 <a id="global-global-buildstart-buildstart-src-main-ml-365348809"></a>
 ### _buildStart
@@ -660,7 +660,7 @@ Return the caret status text.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8675)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8684)
 
 <a id="function-function-check-editor-dirty-function-check-editor-dirty-st-src-main-ml-2093041946"></a>
 ### _check_editor_dirty
@@ -676,7 +676,7 @@ Check editor dirty.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3125)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3131)
 
 <a id="function-function-clean-project-function-clean-project-st-src-main-ml-1882043930"></a>
 ### _clean_project
@@ -692,7 +692,7 @@ Clean project.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4279)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4285)
 
 <a id="function-function-close-all-tabs-function-close-all-tabs-st-src-main-ml-236750150"></a>
 ### _close_all_tabs
@@ -708,7 +708,7 @@ Close all tabs.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8005)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8014)
 
 <a id="function-function-close-current-tab-function-close-current-tab-st-src-main-ml-1932962966"></a>
 ### _close_current_tab
@@ -724,7 +724,7 @@ Close the active editor tab.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7943)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7952)
 
 <a id="function-function-close-other-tabs-function-close-other-tabs-st-src-main-ml-2031262628"></a>
 ### _close_other_tabs
@@ -740,7 +740,7 @@ Close other tabs.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7949)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7958)
 
 <a id="function-function-close-tab-function-close-tab-st-idx-src-main-ml-1621358731"></a>
 ### _close_tab
@@ -757,7 +757,7 @@ Close tab.
 | `idx` | `dynamic` | — | idx value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7857)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7866)
 
 <a id="function-function-command-palette-ids-function-command-palette-ids-src-main-ml-1880811487"></a>
 ### _command_palette_ids
@@ -769,7 +769,7 @@ function _command_palette_ids()
 Return the command IDs exposed by the command palette.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6100)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6109)
 
 <a id="function-function-compile-source-function-compile-source-st-mode-src-main-ml-836485343"></a>
 ### _compile_source
@@ -786,7 +786,7 @@ Compile the generated wrapper with the selected build profile and import paths.
 | `mode` | `dynamic` | — | Requested operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3704)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3710)
 
 <a id="function-function-compiler-log-function-compiler-log-st-value-activate-src-main-ml-1142815112"></a>
 ### _compiler_log
@@ -845,7 +845,7 @@ Return the popup display text for a completion item.
 | `item` | `dynamic` | — | item value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5946)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5955)
 
 <a id="function-function-completion-insert-text-function-completion-insert-text-item-prefix-src-main-ml-1807631268"></a>
 ### _completion_insert_text
@@ -862,7 +862,7 @@ Return the text to insert for a completion item.
 | `prefix` | `dynamic` | — | prefix value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5959)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5968)
 
 <a id="function-function-completion-item-label-function-completion-item-label-item-src-main-ml-2080472914"></a>
 ### _completion_item_label
@@ -878,7 +878,7 @@ Return the user-facing label for a completion item.
 | `item` | `dynamic` | — | item value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5933)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5942)
 
 <a id="function-function-confirm-close-function-confirm-close-st-only-1-keep-1-src-main-ml-636365651"></a>
 ### _confirm_close
@@ -896,7 +896,7 @@ Collect decisions before saving anything. The caller closes tabs only on success
 | `keep` | `dynamic` | <code>&#45;1</code> | Index of a tab excluded from the group. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3405)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3411)
 
 <a id="function-function-copy-path-recursive-function-copy-path-recursive-src-dest-src-main-ml-207467447"></a>
 ### _copy_path_recursive
@@ -913,7 +913,7 @@ Copy path recursive.
 | `dest` | `dynamic` | — | dest value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8177)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8186)
 
 <a id="function-function-copy-tree-item-function-copy-tree-item-st-src-main-ml-1550352320"></a>
 ### _copy_tree_item
@@ -929,7 +929,7 @@ Copy tree item.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8496)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8505)
 
 <a id="function-function-create-markdown-view-function-create-markdown-view-st-src-main-ml-1132134868"></a>
 ### _create_markdown_view
@@ -957,7 +957,7 @@ function _create_menus()
 Create menus.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2602)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2608)
 
 <a id="function-function-create-state-function-create-state-root-src-main-ml-1123921625"></a>
 ### _create_state
@@ -973,7 +973,7 @@ Create state.
 | `root` | `dynamic` | — | root value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7630)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7639)
 
 <a id="function-function-ctrl-down-function-ctrl-down-src-main-ml-976891319"></a>
 ### _ctrl_down
@@ -985,7 +985,7 @@ function _ctrl_down()
 Return the control down.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7771)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7780)
 
 <a id="function-function-current-nav-location-function-current-nav-location-st-src-main-ml-600292210"></a>
 ### _current_nav_location
@@ -1001,7 +1001,7 @@ Return the current editor location for navigation history.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1730)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1736)
 
 <a id="function-function-debug-breakpoint-key-function-debug-breakpoint-key-st-file-line-no-src-main-ml-277471536"></a>
 ### _debug_breakpoint_key
@@ -1019,7 +1019,7 @@ Normalize a source file and line to the debugger's breakpoint key.
 | `line_no` | `dynamic` | — | One-based source line. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3930)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3936)
 
 <a id="function-function-debug-condition-function-debug-condition-st-src-main-ml-414647558"></a>
 ### _debug_condition
@@ -1035,7 +1035,7 @@ Edit a condition or create a new breakpoint at the cursor.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3911)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3917)
 
 <a id="function-function-debug-dir-function-debug-dir-st-src-main-ml-256246982"></a>
 ### _debug_dir
@@ -1051,7 +1051,7 @@ Return the per-project debug-control directory.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3884)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3890)
 
 <a id="function-function-debug-inspect-function-debug-inspect-st-src-main-ml-32082962"></a>
 ### _debug_inspect
@@ -1067,7 +1067,7 @@ Inspect the current frame or prepare watches for the next stop.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3897)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3903)
 
 <a id="function-function-debug-line-numbers-text-function-debug-line-numbers-text-st-first-count-src-main-ml-632644601"></a>
 ### _debug_line_numbers_text
@@ -1085,7 +1085,7 @@ Render source breakpoint and stopped-line markers beside editor line numbers.
 | `count` | `dynamic` | — | Visible editor line count. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8622)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8631)
 
 <a id="function-function-debug-poll-break-function-debug-poll-break-st-log-text-src-main-ml-23145374"></a>
 ### _debug_poll_break
@@ -1102,7 +1102,7 @@ Navigate to a newly reported source-level debugger stop.
 | `log_text` | `dynamic` | — | Captured debugger output. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4437)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4443)
 
 <a id="function-function-debug-resume-function-debug-resume-st-command-src-main-ml-338838361"></a>
 ### _debug_resume
@@ -1119,7 +1119,7 @@ Continue to the next breakpoint or step to the next source probe.
 | `command` | `dynamic` | — | continue, step, over or out. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4057)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4063)
 
 <a id="function-function-debug-runner-function-debug-runner-src-main-ml-1127295133"></a>
 ### _debug_runner
@@ -1131,7 +1131,7 @@ function _debug_runner()
 Locate the bundled native runner beside the IDE.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3984)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3990)
 
 <a id="function-function-debug-settings-function-debug-settings-st-src-main-ml-848055558"></a>
 ### _debug_settings
@@ -1147,7 +1147,7 @@ Keep watch expressions and conditions with the current user's project preference
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3890)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3896)
 
 <a id="function-function-debug-show-breakpoints-function-debug-show-breakpoints-st-src-main-ml-680379680"></a>
 ### _debug_show_breakpoints
@@ -1163,7 +1163,7 @@ List active source breakpoints and let users jump to them.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4127)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4133)
 
 <a id="function-function-debug-show-stack-function-debug-show-stack-st-src-main-ml-1611878760"></a>
 ### _debug_show_stack
@@ -1179,7 +1179,7 @@ Show the call stack at the current source stop.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4069)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4075)
 
 <a id="function-function-debug-show-variables-function-debug-show-variables-st-src-main-ml-1902089318"></a>
 ### _debug_show_variables
@@ -1195,7 +1195,7 @@ Show the runtime values captured at the current source stop.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4108)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4114)
 
 <a id="function-function-debug-source-path-function-debug-source-path-st-path-src-main-ml-1544807559"></a>
 ### _debug_source_path
@@ -1212,7 +1212,7 @@ Resolve a debugger source path from project-relative or absolute GDB output.
 | `path` | `dynamic` | — | Reported source path. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3937)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3943)
 
 <a id="function-function-debug-start-function-debug-start-st-native-false-generated-false-snapshots-false-src-main-ml-42025605"></a>
 ### _debug_start
@@ -1231,7 +1231,7 @@ Compile and launch a source-level debug session.
 | `snapshots` | `dynamic` | <code>false</code> | Capture locals in a private native debug build. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3997)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4003)
 
 <a id="function-function-debug-toggle-breakpoint-function-debug-toggle-breakpoint-st-src-main-ml-599367134"></a>
 ### _debug_toggle_breakpoint
@@ -1247,7 +1247,7 @@ Toggle a source-line breakpoint at the editor caret.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3961)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3967)
 
 <a id="function-function-default-root-function-default-root-args-src-main-ml-312573278"></a>
 ### _default_root
@@ -1263,7 +1263,7 @@ Return the default project root used at startup.
 | `args` | `dynamic` | — | Command-line or caller-supplied arguments. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9919)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9928)
 
 <a id="function-function-delete-path-recursive-function-delete-path-recursive-path-src-main-ml-2062469630"></a>
 ### _delete_path_recursive
@@ -1279,7 +1279,7 @@ Delete path recursive.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8204)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8213)
 
 <a id="function-function-delete-tree-item-function-delete-tree-item-st-src-main-ml-778002360"></a>
 ### _delete_tree_item
@@ -1295,7 +1295,7 @@ Delete tree item.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8481)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8490)
 
 <a id="function-function-design-form-function-design-form-st-path-src-main-ml-1520914519"></a>
 ### _design_form
@@ -1312,7 +1312,7 @@ Open a MiniGui form without replacing the active editor.
 | `path` | `dynamic` | — | Local file path. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2965)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2971)
 
 <a id="function-function-destroy-all-markdown-views-function-destroy-all-markdown-views-st-src-main-ml-559407690"></a>
 ### _destroy_all_markdown_views
@@ -1361,7 +1361,7 @@ Find the diagnostic associated with a result-log line.
 | `line_idx` | `dynamic` | — | line_idx value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1946)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1952)
 
 <a id="function-function-dirty-tab-names-function-dirty-tab-names-st-src-main-ml-1958523406"></a>
 ### _dirty_tab_names
@@ -1377,7 +1377,7 @@ Return the dirty tab names.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3369)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3375)
 
 <a id="function-function-display-to-source-line-function-display-to-source-line-text-folds-display-line-src-main-ml-578233489"></a>
 ### _display_to_source_line
@@ -1395,7 +1395,7 @@ Map a visible editor line back to its original source line.
 | `display_line` | `dynamic` | — | display_line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2109)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2115)
 
 <a id="function-function-edit-copy-function-edit-copy-st-src-main-ml-933702714"></a>
 ### _edit_copy
@@ -1411,7 +1411,7 @@ Send the copy operation to a edit control.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7493)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7502)
 
 <a id="function-function-edit-cut-function-edit-cut-st-src-main-ml-1319391898"></a>
 ### _edit_cut
@@ -1427,7 +1427,7 @@ Send the cut operation to a edit control.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7484)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7493)
 
 <a id="function-function-edit-paste-function-edit-paste-st-src-main-ml-1669736348"></a>
 ### _edit_paste
@@ -1443,7 +1443,7 @@ Send the paste operation to a edit control.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7501)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7510)
 
 <a id="function-function-edit-redo-function-edit-redo-st-src-main-ml-79510078"></a>
 ### _edit_redo
@@ -1459,7 +1459,7 @@ Send the redo operation to a edit control.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7573)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7582)
 
 <a id="function-function-edit-select-all-function-edit-select-all-st-src-main-ml-2037089086"></a>
 ### _edit_select_all
@@ -1475,7 +1475,7 @@ Send the select all operation to a edit control.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7510)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7519)
 
 <a id="function-function-edit-undo-function-edit-undo-st-src-main-ml-2128150322"></a>
 ### _edit_undo
@@ -1491,7 +1491,7 @@ Send the undo operation to a edit control.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7552)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7561)
 
 <a id="function-function-editor-command-function-editor-command-st-id-src-main-ml-724408305"></a>
 ### _editor_command
@@ -1508,7 +1508,7 @@ Dispatch gestures from keyboard, menu or palette.
 | `id` | `dynamic` | — | Editor command identifier. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5814)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5823)
 
 <a id="function-function-editor-display-text-function-editor-display-text-text-src-main-ml-1839864682"></a>
 ### _editor_display_text
@@ -1524,7 +1524,7 @@ Convert internal editor text to the display form expected by RichEdit.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2003)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2009)
 
 <a id="function-function-editor-replace-function-editor-replace-st-value-caret-src-main-ml-1383489208"></a>
 ### _editor_replace
@@ -1542,7 +1542,7 @@ Replace the active source in one undo step.
 | `caret` | `dynamic` | — | Caret offset after the edit. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5725)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5734)
 
 <a id="function-function-editor-search-function-editor-search-st-id-src-main-ml-1763221053"></a>
 ### _editor_search
@@ -1559,7 +1559,7 @@ Present project matches or stage replacements in unsaved tabs.
 | `id` | `dynamic` | — | Editor command identifier. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5752)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5761)
 
 <a id="function-function-effective-compiler-function-effective-compiler-st-src-main-ml-1703856018"></a>
 ### _effective_compiler
@@ -1575,7 +1575,7 @@ Return the effective compiler.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2540)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2546)
 
 <a id="function-function-ensure-markdown-view-slots-function-ensure-markdown-view-slots-st-src-main-ml-1258654872"></a>
 ### _ensure_markdown_view_slots
@@ -1607,7 +1607,7 @@ Return the entry file.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2803)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2809)
 
 <a id="function-function-find-fold-end-function-find-fold-end-lines-start-line-src-main-ml-1195746453"></a>
 ### _find_fold_end
@@ -1624,7 +1624,7 @@ Find the matching end line for a fold starting at start_line.
 | `start_line` | `dynamic` | — | start_line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2063)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2069)
 
 <a id="function-function-find-next-function-find-next-st-src-main-ml-1072890150"></a>
 ### _find_next
@@ -1640,7 +1640,7 @@ Find next.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7409)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7418)
 
 <a id="function-function-find-next-in-editor-function-find-next-in-editor-st-query-src-main-ml-1321585178"></a>
 ### _find_next_in_editor
@@ -1657,7 +1657,7 @@ Find next in editor.
 | `query` | `dynamic` | — | query value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7306)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7315)
 
 <a id="function-function-find-references-function-find-references-st-src-main-ml-1292080110"></a>
 ### _find_references
@@ -1673,7 +1673,7 @@ Find references for the current symbol-like word.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7041)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7050)
 
 <a id="function-function-find-symbol-function-find-symbol-index-name-src-main-ml-1841440104"></a>
 ### _find_symbol
@@ -1690,7 +1690,7 @@ Find symbol.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7429)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7438)
 
 <a id="function-function-find-workspace-tool-function-find-workspace-tool-st-relative-path-src-main-ml-634076952"></a>
 ### _find_workspace_tool
@@ -1707,7 +1707,7 @@ Find a workspace tool relative to the project, IDE executable, or launch directo
 | `relative_path` | `dynamic` | — | Workspace-relative tool path. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3483)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3489)
 
 <a id="function-function-first-project-file-function-first-project-file-p-src-main-ml-377292685"></a>
 ### _first_project_file
@@ -1723,7 +1723,7 @@ Return the first project file.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2788)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2794)
 
 <a id="function-function-fold-end-at-function-fold-end-at-folds-source-line-src-main-ml-126617131"></a>
 ### _fold_end_at
@@ -1740,7 +1740,7 @@ Return the fold end at the requested location.
 | `source_line` | `dynamic` | — | source_line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2030)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2036)
 
 <a id="function-function-fold-end-kind-function-fold-end-kind-line-src-main-ml-1508690901"></a>
 ### _fold_end_kind
@@ -1756,7 +1756,7 @@ Return the fold end kind.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2050)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2056)
 
 <a id="function-function-fold-index-at-function-fold-index-at-folds-source-line-src-main-ml-732935307"></a>
 ### _fold_index_at
@@ -1773,7 +1773,7 @@ Return the fold index at the requested location.
 | `source_line` | `dynamic` | — | source_line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2017)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2023)
 
 <a id="function-function-fold-start-kind-function-fold-start-kind-line-src-main-ml-267904513"></a>
 ### _fold_start_kind
@@ -1789,7 +1789,7 @@ Return the fold start kind.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2038)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2044)
 
 <a id="function-function-follow-markdown-link-function-follow-markdown-link-st-x-y-src-main-ml-687350089"></a>
 ### _follow_markdown_link
@@ -1807,7 +1807,7 @@ Follow a Markdown link to another local page, an anchor, or an external file.
 | `y` | `dynamic` | — | Vertical click coordinate. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3050)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3056)
 
 <a id="function-function-format-build-log-function-format-build-log-st-log-text-running-exit-code-src-main-ml-1097486985"></a>
 ### _format_build_log
@@ -1826,7 +1826,7 @@ Format build log.
 | `exit_code` | `dynamic` | — | exit_code value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4358)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4364)
 
 <a id="function-function-format-current-function-format-current-st-src-main-ml-1359701830"></a>
 ### _format_current
@@ -1842,7 +1842,7 @@ Format a copy of the active buffer using the compiler's Classic/Modern formatter
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5738)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5747)
 
 <a id="function-function-generate-minidoc-function-generate-minidoc-st-src-main-ml-842647414"></a>
 ### _generate_minidoc
@@ -1858,7 +1858,7 @@ Generate MiniDoc for the active project.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3591)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3597)
 
 <a id="function-function-generate-pixels-catalog-function-generate-pixels-catalog-st-preview-src-main-ml-1824888726"></a>
 ### _generate_pixels_catalog
@@ -1875,7 +1875,7 @@ Build the local asset catalog and optional visual gallery.
 | `preview` | `dynamic` | — | Open the visual gallery after generation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3574)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3580)
 
 <a id="function-function-git-commit-dialog-function-git-commit-dialog-st-src-main-ml-961948934"></a>
 ### _git_commit_dialog
@@ -1891,7 +1891,7 @@ Prompt for a commit subject and write exactly the staged index.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9228)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9237)
 
 <a id="function-function-git-selected-file-function-git-selected-file-st-src-main-ml-302998110"></a>
 ### _git_selected_file
@@ -1907,7 +1907,7 @@ Return the Git file selected in Changes, or the active source file.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9028)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9037)
 
 <a id="function-function-git-show-diff-function-git-show-diff-st-staged-src-main-ml-172459936"></a>
 ### _git_show_diff
@@ -1924,7 +1924,7 @@ Open a read-only virtual tab with a native Git line diff.
 | `staged` | `dynamic` | — | Whether to compare HEAD against the index. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9146)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9155)
 
 <a id="function-function-git-show-history-function-git-show-history-st-src-main-ml-1097244222"></a>
 ### _git_show_history
@@ -1940,7 +1940,7 @@ Display the first-parent local commit history.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9200)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9209)
 
 <a id="function-function-git-show-status-function-git-show-status-st-src-main-ml-691273686"></a>
 ### _git_show_status
@@ -1956,7 +1956,7 @@ Show staged, working, and untracked paths from the native MiniLang engine.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9039)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9048)
 
 <a id="function-function-git-stage-selected-function-git-stage-selected-st-src-main-ml-877826566"></a>
 ### _git_stage_selected
@@ -1972,7 +1972,7 @@ Stage a selected file or its removal from the worktree.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9168)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9177)
 
 <a id="function-function-git-unstage-selected-function-git-unstage-selected-st-src-main-ml-1955988232"></a>
 ### _git_unstage_selected
@@ -1988,7 +1988,7 @@ Restore the selected path in the index from HEAD.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9186)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9195)
 
 <a id="function-function-git-workbench-function-git-workbench-st-id-src-main-ml-587881509"></a>
 ### _git_workbench
@@ -2005,7 +2005,7 @@ Keep review operations separate from staging and from branch changes.
 | `id` | `dynamic` | — | Selected Git command ID. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9074)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9083)
 
 <a id="function-function-goto-bookmark-function-goto-bookmark-st-step-src-main-ml-531822804"></a>
 ### _goto_bookmark
@@ -2022,7 +2022,7 @@ Jump to the next or previous session bookmark.
 | `step` | `dynamic` | — | step value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1872)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1878)
 
 <a id="function-function-goto-definition-function-goto-definition-st-src-main-ml-1142371270"></a>
 ### _goto_definition
@@ -2038,7 +2038,7 @@ Move the editor caret to definition.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7451)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7460)
 
 <a id="function-function-goto-line-col-function-goto-line-col-st-line-no-col-no-src-main-ml-896558158"></a>
 ### _goto_line_col
@@ -2056,7 +2056,7 @@ Move the editor caret to line col.
 | `col_no` | `dynamic` | — | col_no value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7167)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7176)
 
 <a id="function-function-goto-line-number-function-goto-line-number-st-line-no-src-main-ml-889140700"></a>
 ### _goto_line_number
@@ -2073,7 +2073,7 @@ Move the editor caret to line number.
 | `line_no` | `dynamic` | — | line_no value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7176)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7185)
 
 <a id="function-function-guard-no-dirty-function-guard-no-dirty-st-action-name-src-main-ml-1943146140"></a>
 ### _guard_no_dirty
@@ -2090,7 +2090,7 @@ Guard no dirty.
 | `action_name` | `dynamic` | — | action_name value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3393)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3399)
 
 <a id="function-function-handle-command-function-handle-command-st-msg-src-main-ml-1588832023"></a>
 ### _handle_command
@@ -2107,7 +2107,7 @@ Handle command.
 | `msg` | `dynamic` | — | msg value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9456)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9465)
 
 <a id="function-function-handle-context-menu-function-handle-context-menu-st-src-main-ml-281597994"></a>
 ### _handle_context_menu
@@ -2123,7 +2123,7 @@ Handle context menu.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9011)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9020)
 
 <a id="function-function-handle-context-menu-at-function-handle-context-menu-at-st-mx-my-src-main-ml-1767988033"></a>
 ### _handle_context_menu_at
@@ -2141,7 +2141,7 @@ Handle context menu at.
 | `my` | `dynamic` | — | my value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9005)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9014)
 
 <a id="function-function-handle-context-menu-at-force-function-handle-context-menu-at-force-st-mx-my-force-src-main-ml-1819419538"></a>
 ### _handle_context_menu_at_force
@@ -2160,7 +2160,7 @@ Handle context menu at the force.
 | `force` | `dynamic` | — | force value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8981)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8990)
 
 <a id="function-function-handle-hotkeys-function-handle-hotkeys-st-src-main-ml-24960216"></a>
 ### _handle_hotkeys
@@ -2176,7 +2176,7 @@ Handle hotkeys.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9601)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9610)
 
 <a id="function-function-handle-set-cursor-function-handle-set-cursor-st-msg-src-main-ml-1525399997"></a>
 ### _handle_set_cursor
@@ -2193,7 +2193,7 @@ Handle set cursor.
 | `msg` | `dynamic` | — | msg value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9514)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9523)
 
 <a id="function-function-handle-syscommand-function-handle-syscommand-st-msg-src-main-ml-635825021"></a>
 ### _handle_syscommand
@@ -2210,7 +2210,7 @@ Handle syscommand.
 | `msg` | `dynamic` | — | msg value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9572)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9581)
 
 <a id="function-function-handle-tab-selection-function-handle-tab-selection-st-src-main-ml-1548112314"></a>
 ### _handle_tab_selection
@@ -2226,7 +2226,7 @@ Handle tab selection.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7813)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7822)
 
 <a id="function-function-handle-window-button-function-handle-window-button-st-hit-src-main-ml-1023682507"></a>
 ### _handle_window_button
@@ -2243,7 +2243,7 @@ Handle window button.
 | `hit` | `dynamic` | — | hit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9548)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9557)
 
 <a id="function-function-has-dirty-tabs-function-has-dirty-tabs-st-src-main-ml-1928797524"></a>
 ### _has_dirty_tabs
@@ -2259,7 +2259,7 @@ Return true when any open tab has unsaved changes.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3386)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3392)
 
 <a id="function-function-has-disabled-phase-function-has-disabled-phase-phases-name-src-main-ml-800134386"></a>
 ### _has_disabled_phase
@@ -2293,7 +2293,7 @@ Return true when open path under.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8137)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8146)
 
 <a id="function-function-hide-autocomplete-function-hide-autocomplete-st-src-main-ml-350476678"></a>
 ### _hide_autocomplete
@@ -2309,7 +2309,7 @@ Hide autocomplete.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5880)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5889)
 
 <a id="function-function-hide-markdown-views-except-function-hide-markdown-views-except-st-keep-idx-src-main-ml-25152705"></a>
 ### _hide_markdown_views_except
@@ -2342,7 +2342,7 @@ Return the initial find text.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7292)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7301)
 
 <a id="function-function-initial-symbol-search-text-function-initial-symbol-search-text-st-src-main-ml-142189424"></a>
 ### _initial_symbol_search_text
@@ -2358,7 +2358,7 @@ Return the initial symbol search text.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6549)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6558)
 
 <a id="function-function-inline-action-function-inline-action-st-fix-mode-src-main-ml-402249915"></a>
 ### _inline_action
@@ -2375,7 +2375,7 @@ Show active-file compiler diagnostics or apply one confirmed fix as an undoable 
 | `fix_mode` | `dynamic` | — | Apply a suggestion on the caret line. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5842)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5851)
 
 <a id="function-function-invalidate-highlight-function-invalidate-highlight-st-src-main-ml-2127992256"></a>
 ### _invalidate_highlight
@@ -2488,7 +2488,7 @@ Return true when a path looks like a MiniLang test file.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4165)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4171)
 
 <a id="function-function-is-virtual-doc-path-function-is-virtual-doc-path-path-src-main-ml-1200992914"></a>
 ### _is_virtual_doc_path
@@ -2520,7 +2520,7 @@ Return true when a character belongs to an editor word.
 | `ch` | `dynamic` | — | ch value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5674)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5683)
 
 <a id="function-function-join-imports-function-join-imports-imports-src-main-ml-530298815"></a>
 ### _join_imports
@@ -2536,7 +2536,7 @@ Join imports.
 | `imports` | `dynamic` | — | imports value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2590)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2596)
 
 <a id="function-function-jump-to-line-col-function-jump-to-line-col-st-line-no-col-no-src-main-ml-1027528648"></a>
 ### _jump_to_line_col
@@ -2554,7 +2554,7 @@ Move the editor caret to line col.
 | `col_no` | `dynamic` | — | col_no value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7144)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7153)
 
 <a id="function-function-key-pressed-function-key-pressed-st-vk-src-main-ml-744012791"></a>
 ### _key_pressed
@@ -2571,7 +2571,7 @@ Return the key pressed.
 | `vk` | `dynamic` | — | vk value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7758)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7767)
 
 <a id="function-function-language-help-path-function-language-help-path-st-src-main-ml-1596887068"></a>
 ### _language_help_path
@@ -2587,7 +2587,7 @@ Return the language help path.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5568)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5577)
 
 <a id="function-function-language-snapshot-function-language-snapshot-st-src-main-ml-503559694"></a>
 ### _language_snapshot
@@ -2619,7 +2619,7 @@ Arrange the MiniGui dock regions for the current document.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7744)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7753)
 
 <a id="function-function-line-label-function-line-label-line-no-marker-src-main-ml-1249255787"></a>
 ### _line_label
@@ -2636,7 +2636,7 @@ Return the line label.
 | `marker` | `dynamic` | — | marker value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8578)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8587)
 
 <a id="function-function-live-diagnostics-key-function-live-diagnostics-key-st-src-main-ml-1122687862"></a>
 ### _live_diagnostics_key
@@ -2652,7 +2652,7 @@ Return a key that invalidates the active-file live diagnostics cache.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8690)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8699)
 
 <a id="function-function-load-assistant-api-key-function-load-assistant-api-key-p-src-main-ml-1526661587"></a>
 ### _load_assistant_api_key
@@ -2668,7 +2668,7 @@ Load the optional direct assistant API key.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2439)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2445)
 
 <a id="function-function-load-assistant-api-key-env-function-load-assistant-api-key-env-p-src-main-ml-1049790111"></a>
 ### _load_assistant_api_key_env
@@ -2684,7 +2684,7 @@ Load assistant API key environment variable name.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2433)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2439)
 
 <a id="function-function-load-assistant-api-key-mode-function-load-assistant-api-key-mode-p-src-main-ml-1414728929"></a>
 ### _load_assistant_api_key_mode
@@ -2700,7 +2700,7 @@ Load whether the assistant API key is read from an environment variable or confi
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2427)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2433)
 
 <a id="function-function-load-assistant-base-url-function-load-assistant-base-url-p-src-main-ml-508941741"></a>
 ### _load_assistant_base_url
@@ -2716,7 +2716,7 @@ Load assistant base URL.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2421)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2427)
 
 <a id="function-function-load-assistant-model-function-load-assistant-model-p-src-main-ml-9244233"></a>
 ### _load_assistant_model
@@ -2732,7 +2732,7 @@ Load assistant model.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2445)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2451)
 
 <a id="function-function-load-assistant-provider-function-load-assistant-provider-p-src-main-ml-966527369"></a>
 ### _load_assistant_provider
@@ -2748,7 +2748,7 @@ Load assistant provider.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2415)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2421)
 
 <a id="function-function-load-assistant-tool-mode-function-load-assistant-tool-mode-p-src-main-ml-415087275"></a>
 ### _load_assistant_tool_mode
@@ -2764,7 +2764,7 @@ Load assistant tool mode.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2451)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2457)
 
 <a id="function-function-load-build-config-function-load-build-config-st-src-main-ml-1579889566"></a>
 ### _load_build_config
@@ -2780,7 +2780,7 @@ Load build configuration.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2457)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2463)
 
 <a id="function-function-load-build-extra-args-function-load-build-extra-args-p-src-main-ml-1647935005"></a>
 ### _load_build_extra_args
@@ -2796,7 +2796,7 @@ Load build extra args.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2409)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2415)
 
 <a id="function-function-load-build-keep-going-function-load-build-keep-going-p-src-main-ml-1384310777"></a>
 ### _load_build_keep_going
@@ -2812,7 +2812,7 @@ Load build keep going.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2387)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2393)
 
 <a id="function-function-load-build-max-errors-function-load-build-max-errors-p-src-main-ml-1558007649"></a>
 ### _load_build_max_errors
@@ -2828,7 +2828,7 @@ Load build max errors.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2393)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2399)
 
 <a id="function-function-load-build-profile-function-load-build-profile-p-src-main-ml-868623209"></a>
 ### _load_build_profile
@@ -2844,7 +2844,7 @@ Load build profile.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2347)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2353)
 
 <a id="function-function-load-build-subsystem-function-load-build-subsystem-p-src-main-ml-1499050301"></a>
 ### _load_build_subsystem
@@ -2860,7 +2860,7 @@ Load build subsystem.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2401)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2407)
 
 <a id="function-function-load-compiler-path-function-load-compiler-path-p-src-main-ml-844049375"></a>
 ### _load_compiler_path
@@ -2876,7 +2876,7 @@ Load compiler path.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2375)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2381)
 
 <a id="function-function-load-theme-mode-function-load-theme-mode-p-src-main-ml-2139519421"></a>
 ### _load_theme_mode
@@ -2892,7 +2892,7 @@ Load theme mode.
 | `p` | `dynamic` | — | p value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2355)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2361)
 
 <a id="function-function-log-clear-function-log-clear-st-src-main-ml-1544598422"></a>
 ### _log_clear
@@ -2908,7 +2908,7 @@ Return the log clear.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7614)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7623)
 
 <a id="function-function-log-copy-function-log-copy-st-src-main-ml-235302320"></a>
 ### _log_copy
@@ -2924,7 +2924,7 @@ Return the log copy.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7594)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7603)
 
 <a id="function-function-log-diagnostic-at-function-log-diagnostic-at-st-x-y-src-main-ml-39743723"></a>
 ### _log_diagnostic_at
@@ -2942,7 +2942,7 @@ Return the log diagnostic at the requested location.
 | `y` | `dynamic` | — | Vertical coordinate used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1977)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1983)
 
 <a id="function-function-log-lines-function-log-lines-text-src-main-ml-714716210"></a>
 ### _log_lines
@@ -2958,7 +2958,7 @@ Split the result log into individual display lines.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1936)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1942)
 
 <a id="function-function-log-select-all-function-log-select-all-st-src-main-ml-1438328266"></a>
 ### _log_select_all
@@ -2974,7 +2974,7 @@ Return the log select all.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7604)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7613)
 
 <a id="function-function-mark-active-dirty-pending-function-mark-active-dirty-pending-st-src-main-ml-40573402"></a>
 ### _mark_active_dirty_pending
@@ -3022,7 +3022,7 @@ Return a redacted value for secrets shown in diagnostics dialogs.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4974)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4980)
 
 <a id="function-function-minidoc-is-stale-function-minidoc-is-stale-st-path-src-main-ml-1614238197"></a>
 ### _minidoc_is_stale
@@ -3039,7 +3039,7 @@ Return true when generated MiniDoc predates a relevant source file.
 | `path` | `dynamic` | — | Generated Markdown index path. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3645)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3651)
 
 <a id="function-function-module-source-function-module-source-path-src-main-ml-680738110"></a>
 ### _module_source
@@ -3055,7 +3055,7 @@ Return the module source.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8161)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8170)
 
 <a id="function-function-mouse-over-log-diagnostic-function-mouse-over-log-diagnostic-st-x-y-src-main-ml-33962299"></a>
 ### _mouse_over_log_diagnostic
@@ -3073,7 +3073,7 @@ Return true when the mouse is over a clickable log diagnostic.
 | `y` | `dynamic` | — | Vertical coordinate used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1988)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1994)
 
 <a id="function-function-move-command-palette-selection-function-move-command-palette-selection-command-list-visible-ids-delta-src-main-ml-1530093710"></a>
 ### _move_command_palette_selection
@@ -3091,7 +3091,7 @@ Move the selected command palette row.
 | `delta` | `dynamic` | — | delta value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6164)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6173)
 
 <a id="function-function-navigate-back-function-navigate-back-st-src-main-ml-884770530"></a>
 ### _navigate_back
@@ -3107,7 +3107,7 @@ Navigate backward through jump history.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1800)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1806)
 
 <a id="function-function-navigate-forward-function-navigate-forward-st-src-main-ml-1880854766"></a>
 ### _navigate_forward
@@ -3123,7 +3123,7 @@ Navigate forward through jump history.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1812)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1818)
 
 <a id="function-function-new-project-create-from-dialog-function-new-project-create-from-dialog-dlg-name-edit-parent-edit-kind-combo-default-parent-src-main-ml-151921598"></a>
 ### _new_project_create_from_dialog
@@ -3143,7 +3143,7 @@ Try to create a project from the New Project dialog fields.
 | `default_parent` | `dynamic` | — | default_parent value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4738)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4744)
 
 <a id="function-function-new-standard-project-function-new-standard-project-st-src-main-ml-2134624164"></a>
 ### _new_standard_project
@@ -3159,7 +3159,7 @@ Create standard project.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4771)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4777)
 
 <a id="function-function-new-tree-file-function-new-tree-file-st-ext-ml-src-main-ml-792874741"></a>
 ### _new_tree_file
@@ -3176,7 +3176,7 @@ Create tree file.
 | `ext` | `dynamic` | <code>&#34;&#46;ml&#34;</code> | File extension including the leading dot. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8226)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8235)
 
 <a id="function-function-new-tree-folder-function-new-tree-folder-st-src-main-ml-1977349258"></a>
 ### _new_tree_folder
@@ -3192,7 +3192,7 @@ Create tree folder.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8251)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8260)
 
 <a id="function-function-new-tree-test-file-function-new-tree-test-file-st-ext-ml-src-main-ml-2099472185"></a>
 ### _new_tree_test_file
@@ -3209,7 +3209,7 @@ Create tree test file.
 | `ext` | `dynamic` | <code>&#34;&#46;ml&#34;</code> | File extension including the leading dot. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8239)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8248)
 
 <a id="function-function-norm-path-key-function-norm-path-key-path-src-main-ml-1469665026"></a>
 ### _norm_path_key
@@ -3225,7 +3225,7 @@ Return the norm path key.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8112)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8121)
 
 <a id="function-function-normalize-editor-text-function-normalize-editor-text-text-src-main-ml-1899146826"></a>
 ### _normalize_editor_text
@@ -3241,7 +3241,7 @@ Normalize editor text so RichEdit and MiniLang use the same line endings.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1994)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2000)
 
 <a id="function-function-normalize-project-kind-function-normalize-project-kind-value-src-main-ml-591124080"></a>
 ### _normalize_project_kind
@@ -3257,7 +3257,7 @@ Normalize project kind.
 | `value` | `dynamic` | — | Value consumed or transformed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4716)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4722)
 
 <a id="function-function-on-off-function-on-off-value-src-main-ml-946182698"></a>
 ### _on_off
@@ -3273,7 +3273,7 @@ Return a compact On/Off label for toggle buttons.
 | `value` | `dynamic` | — | Value consumed or transformed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5089)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5095)
 
 <a id="function-function-open-assistant-settings-window-function-open-assistant-settings-window-st-src-main-ml-303035896"></a>
 ### _open_assistant_settings_window
@@ -3289,7 +3289,7 @@ Open assistant settings window.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5202)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5211)
 
 <a id="function-function-open-command-palette-function-open-command-palette-st-src-main-ml-729060748"></a>
 ### _open_command_palette
@@ -3305,7 +3305,7 @@ Open command palette window.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6186)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6195)
 
 <a id="function-function-open-compile-settings-window-function-open-compile-settings-window-st-src-main-ml-1999713518"></a>
 ### _open_compile_settings_window
@@ -3321,7 +3321,7 @@ Open compile settings window.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5426)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5435)
 
 <a id="function-function-open-designer-function-open-designer-st-src-main-ml-1404666314"></a>
 ### _open_designer
@@ -3337,7 +3337,7 @@ Edit the startup form when available, otherwise create a new form.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2948)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2954)
 
 <a id="function-function-open-file-function-open-file-st-path-restore-text-false-src-main-ml-1961348491"></a>
 ### _open_file
@@ -3355,7 +3355,7 @@ Open file.
 | `restore_text` | `dynamic` | <code>false</code> | Open MSON as text when restoring a tab. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2990)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2996)
 
 <a id="function-function-open-file-structure-window-function-open-file-structure-window-st-src-main-ml-1715576376"></a>
 ### _open_file_structure_window
@@ -3371,7 +3371,7 @@ Show current file structure.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6638)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6647)
 
 <a id="function-function-open-find-window-function-open-find-window-st-src-main-ml-1508121906"></a>
 ### _open_find_window
@@ -3387,7 +3387,7 @@ Open find window.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7334)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7343)
 
 <a id="function-function-open-goto-line-window-function-open-goto-line-window-st-src-main-ml-1249447094"></a>
 ### _open_goto_line_window
@@ -3403,7 +3403,7 @@ Open goto line window.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7195)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7204)
 
 <a id="function-function-open-goto-symbol-window-function-open-goto-symbol-window-st-src-main-ml-1726160226"></a>
 ### _open_goto_symbol_window
@@ -3419,7 +3419,7 @@ Open goto symbol window.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6560)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6569)
 
 <a id="function-function-open-language-help-function-open-language-help-st-src-main-ml-824251998"></a>
 ### _open_language_help
@@ -3435,7 +3435,7 @@ Open language help.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5576)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5585)
 
 <a id="function-function-open-language-help-search-function-open-language-help-search-st-src-main-ml-1552731006"></a>
 ### _open_language_help_search
@@ -3451,7 +3451,7 @@ Open language help search.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5600)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5609)
 
 <a id="function-function-open-log-diagnostic-at-function-open-log-diagnostic-at-st-x-y-src-main-ml-2002806539"></a>
 ### _open_log_diagnostic_at
@@ -3469,7 +3469,7 @@ Open log diagnostic at.
 | `y` | `dynamic` | — | Vertical coordinate used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1967)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1973)
 
 <a id="function-function-open-nav-location-function-open-nav-location-st-loc-src-main-ml-1124933600"></a>
 ### _open_nav_location
@@ -3486,7 +3486,7 @@ Open a navigation location without recording a new history entry.
 | `loc` | `dynamic` | — | loc value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1792)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1798)
 
 <a id="function-function-open-problem-location-function-open-problem-location-st-file-line-no-col-no-src-main-ml-223425820"></a>
 ### _open_problem_location
@@ -3505,7 +3505,7 @@ Open problem location.
 | `col_no` | `dynamic` | — | col_no value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1907)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1913)
 
 <a id="function-function-open-project-dialog-function-open-project-dialog-st-src-main-ml-508812574"></a>
 ### _open_project_dialog
@@ -3521,7 +3521,7 @@ Open project dialog.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4708)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4714)
 
 <a id="function-function-open-project-file-function-open-project-file-st-path-src-main-ml-1162812783"></a>
 ### _open_project_file
@@ -3538,7 +3538,7 @@ Open project file.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4624)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4630)
 
 <a id="function-function-open-quick-open-window-function-open-quick-open-window-st-src-main-ml-202808096"></a>
 ### _open_quick_open_window
@@ -3554,7 +3554,7 @@ Open quick file window.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6367)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6376)
 
 <a id="function-function-open-result-selection-function-open-result-selection-st-src-main-ml-725046766"></a>
 ### _open_result_selection
@@ -3570,7 +3570,7 @@ Open result selection.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1921)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1927)
 
 <a id="function-function-open-selected-tree-file-function-open-selected-tree-file-st-src-main-ml-333962654"></a>
 ### _open_selected_tree_file
@@ -3586,7 +3586,7 @@ Open selected tree file.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7824)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7833)
 
 <a id="function-function-open-tree-file-at-function-open-tree-file-at-st-mx-my-src-main-ml-429161815"></a>
 ### _open_tree_file_at
@@ -3604,7 +3604,7 @@ Open tree file at.
 | `my` | `dynamic` | — | my value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7801)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7810)
 
 <a id="function-function-open-tree-file-index-function-open-tree-file-index-st-idx-src-main-ml-1187143927"></a>
 ### _open_tree_file_index
@@ -3621,7 +3621,7 @@ Open tree file index.
 | `idx` | `dynamic` | — | idx value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7788)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7797)
 
 <a id="function-function-open-virtual-tab-function-open-virtual-tab-st-path-text-src-main-ml-2044004648"></a>
 ### _open_virtual_tab
@@ -3639,7 +3639,7 @@ Open virtual tab.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3086)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3092)
 
 <a id="global-global-page-page-src-main-ml-1050542337"></a>
 ### _page
@@ -3682,7 +3682,7 @@ Paste tree item.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8506)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8515)
 
 <a id="function-function-path-index-function-path-index-paths-path-src-main-ml-175101182"></a>
 ### _path_index
@@ -3716,7 +3716,7 @@ Dispatch a menu, toolbar, or context-menu command.
 | `id` | `dynamic` | — | Stable identifier of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9282)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9291)
 
 <a id="function-function-perform-palette-command-function-perform-palette-command-st-id-src-main-ml-907337497"></a>
 ### _perform_palette_command
@@ -3733,7 +3733,7 @@ Dispatch a command selected through the command palette through the normal comma
 | `id` | `dynamic` | — | Stable identifier of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6123)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6132)
 
 <a id="function-function-phase-disabled-function-phase-disabled-st-phase-src-main-ml-1786171641"></a>
 ### _phase_disabled
@@ -3762,7 +3762,7 @@ function _pixels_sdk()
 Locate the SDK source tree for compiling MiniPixels applications.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3538)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3544)
 
 <a id="function-function-pixels-tool-function-pixels-tool-src-main-ml-1021076463"></a>
 ### _pixels_tool
@@ -3774,7 +3774,7 @@ function _pixels_tool()
 Locate the optional MiniPixels adapter beside the installed IDE.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3529)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3535)
 
 <a id="function-function-poll-build-function-poll-build-st-src-main-ml-2014312196"></a>
 ### _poll_build
@@ -3790,7 +3790,7 @@ Poll build_service.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4464)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4470)
 
 <a id="function-function-pop-nav-stack-function-pop-nav-stack-stack-src-main-ml-134556125"></a>
 ### _pop_nav_stack
@@ -3806,7 +3806,7 @@ Return a stack without the last navigation item.
 | `stack` | `dynamic` | — | stack value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1770)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1776)
 
 <a id="function-function-pop-snapshot-function-pop-snapshot-stack-src-main-ml-206123363"></a>
 ### _pop_snapshot
@@ -3839,7 +3839,7 @@ Populate the API-key source combo box.
 | `mode` | `dynamic` | — | Mode selecting the requested behavior. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5151)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5160)
 
 <a id="function-function-populate-project-tree-function-populate-project-tree-st-src-main-ml-1662014862"></a>
 ### _populate_project_tree
@@ -3855,7 +3855,7 @@ Populate project tree.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3174)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3180)
 
 <a id="function-function-populate-provider-combo-function-populate-provider-combo-provider-combo-provider-src-main-ml-348447080"></a>
 ### _populate_provider_combo
@@ -3872,7 +3872,7 @@ Populate the provider type combo box.
 | `provider` | `dynamic` | — | provider value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5125)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5133)
 
 <a id="function-function-popup-command-function-popup-command-st-menu-mx-my-src-main-ml-812835082"></a>
 ### _popup_command
@@ -3891,7 +3891,7 @@ Return the popup command.
 | `my` | `dynamic` | — | my value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8835)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8844)
 
 <a id="function-function-popup-existing-command-function-popup-existing-command-st-menu-mx-my-src-main-ml-1971134428"></a>
 ### _popup_existing_command
@@ -3910,7 +3910,7 @@ Return the popup existing command.
 | `my` | `dynamic` | — | my value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8850)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8859)
 
 <a id="function-function-profile-compile-args-function-profile-compile-args-st-src-main-ml-2116709654"></a>
 ### _profile_compile_args
@@ -3926,7 +3926,7 @@ Add native source symbols for the Debug profile without changing Release builds.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3677)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3683)
 
 <a id="function-function-profile-config-value-function-profile-config-value-p-profile-key-default-value-src-main-ml-1756069804"></a>
 ### _profile_config_value
@@ -3945,7 +3945,7 @@ Return the profile config value.
 | `default_value` | `dynamic` | — | default_value value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2366)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2372)
 
 <a id="function-function-project-index-summary-function-project-index-summary-st-src-main-ml-274498982"></a>
 ### _project_index_summary
@@ -3961,7 +3961,7 @@ Return a compact project index summary.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4762)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4768)
 
 <a id="function-function-project-relative-path-function-project-relative-path-st-path-src-main-ml-1906652167"></a>
 ### _project_relative_path
@@ -3978,7 +3978,7 @@ Return the project relative path.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5317)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5326)
 
 <a id="function-function-provider-combo-index-function-provider-combo-index-provider-src-main-ml-432410792"></a>
 ### _provider_combo_index
@@ -3994,7 +3994,7 @@ Return the combo-box index for a provider type.
 | `provider` | `dynamic` | — | provider value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5106)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5112)
 
 <a id="function-function-provider-from-combo-function-provider-from-combo-provider-combo-src-main-ml-1839556667"></a>
 ### _provider_from_combo
@@ -4010,7 +4010,7 @@ Return the provider type represented by the combo-box selection.
 | `provider_combo` | `dynamic` | — | provider_combo value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5115)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5122)
 
 <a id="function-function-pump-messages-function-pump-messages-st-src-main-ml-859811970"></a>
 ### _pump_messages
@@ -4026,7 +4026,7 @@ Run the Win32 message loop and dispatch MiniIDE UI events.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9656)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9665)
 
 <a id="function-function-push-nav-stack-function-push-nav-stack-stack-loc-src-main-ml-760002081"></a>
 ### _push_nav_stack
@@ -4043,7 +4043,7 @@ Push one location onto a bounded navigation stack.
 | `loc` | `dynamic` | — | loc value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1755)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1761)
 
 <a id="function-function-push-snapshot-function-push-snapshot-stack-text-src-main-ml-1119687064"></a>
 ### _push_snapshot
@@ -4077,7 +4077,7 @@ Show or open project files matching a query.
 | `query` | `dynamic` | — | query value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6300)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6309)
 
 <a id="function-function-read-assistant-dialog-config-function-read-assistant-dialog-config-provider-combo-base-url-edit-key-mode-combo-key-env-edit-api-key-edit-model-edit-tool-mode-edit-enabled-include-tabs-include-project-include-help-src-main-ml-63878453"></a>
 ### _read_assistant_dialog_config
@@ -4103,7 +4103,7 @@ Read assistant settings from controls.
 | `include_help` | `dynamic` | — | include_help value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5185)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5194)
 
 <a id="function-function-read-compile-settings-values-function-read-compile-settings-values-st-controls-entry-value-output-value-compiler-value-src-main-ml-1364637042"></a>
 ### _read_compile_settings_values
@@ -4123,7 +4123,7 @@ Read compile settings values.
 | `compiler_value` | `dynamic` | — | compiler_value value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5339)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5348)
 
 <a id="function-function-read-editor-function-read-editor-st-src-main-ml-840975866"></a>
 ### _read_editor
@@ -4139,7 +4139,7 @@ Read the active editor, routing Markdown tabs through their cached source.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2155)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2161)
 
 <a id="function-function-read-goto-line-function-read-goto-line-dlg-edit-src-main-ml-1884011250"></a>
 ### _read_goto_line
@@ -4156,7 +4156,7 @@ Read goto line.
 | `edit` | `dynamic` | — | edit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7183)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7192)
 
 <a id="function-function-read-rename-name-function-read-rename-name-dlg-edit-src-main-ml-760783678"></a>
 ### _read_rename_name
@@ -4173,7 +4173,7 @@ Read rename name.
 | `edit` | `dynamic` | — | edit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8263)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8272)
 
 <a id="function-function-rebuild-project-function-rebuild-project-st-src-main-ml-296939974"></a>
 ### _rebuild_project
@@ -4189,7 +4189,7 @@ Rebuild project.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4289)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4295)
 
 <a id="function-function-record-edit-activity-function-record-edit-activity-st-src-main-ml-1305677580"></a>
 ### _record_edit_activity
@@ -4240,7 +4240,7 @@ Record the current location before an explicit navigation jump.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1781)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1787)
 
 <a id="function-function-record-undo-snapshot-function-record-undo-snapshot-st-idx-src-main-ml-394977715"></a>
 ### _record_undo_snapshot
@@ -4292,7 +4292,7 @@ Request a compiler-backed preview using the latest unsaved editor buffers.
 | `mode` | `dynamic` | — | Requested operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7029)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7038)
 
 <a id="function-function-refresh-active-markdown-view-function-refresh-active-markdown-view-st-preserve-view-src-main-ml-908576804"></a>
 ### _refresh_active_markdown_view
@@ -4309,7 +4309,7 @@ Re-render the active Markdown tab with the current theme.
 | `preserve_view` | `dynamic` | — | preserve_view value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2245)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2251)
 
 <a id="function-function-refresh-assistant-settings-buttons-function-refresh-assistant-settings-buttons-enabled-btn-tabs-btn-project-btn-help-btn-enabled-include-tabs-include-project-include-help-src-main-ml-1421791250"></a>
 ### _refresh_assistant_settings_buttons
@@ -4332,7 +4332,7 @@ Refresh assistant settings toggle buttons.
 | `include_help` | `dynamic` | — | include_help value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5166)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5175)
 
 <a id="function-function-refresh-command-palette-list-function-refresh-command-palette-list-command-list-ids-labels-search-texts-query-src-main-ml-603283361"></a>
 ### _refresh_command_palette_list
@@ -4352,7 +4352,7 @@ Refresh the visible command palette list and return visible command IDs.
 | `query` | `dynamic` | — | query value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6133)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6142)
 
 <a id="function-function-refresh-settings-buttons-function-refresh-settings-buttons-keep-btn-subsystem-btn-keep-going-subsystem-src-main-ml-1793651784"></a>
 ### _refresh_settings_buttons
@@ -4371,7 +4371,7 @@ Refresh settings buttons.
 | `subsystem` | `dynamic` | — | subsystem value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5099)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5105)
 
 <a id="function-function-refresh-tabs-function-refresh-tabs-st-src-main-ml-2099618008"></a>
 ### _refresh_tabs
@@ -4387,7 +4387,7 @@ Refresh tabs.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2832)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2838)
 
 <a id="function-function-reload-config-function-reload-config-st-src-main-ml-2111335322"></a>
 ### _reload_config
@@ -4403,7 +4403,7 @@ Reload config.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4934)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4940)
 
 <a id="function-function-reload-project-function-reload-project-st-src-main-ml-1259745494"></a>
 ### _reload_project
@@ -4419,7 +4419,7 @@ Reload project.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4566)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4572)
 
 <a id="function-function-reload-tree-only-function-reload-tree-only-st-src-main-ml-1911749854"></a>
 ### _reload_tree_only
@@ -4435,7 +4435,7 @@ Reload tree only.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8069)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8078)
 
 <a id="function-function-relocate-project-function-relocate-project-st-name-linked-src-main-ml-2065548456"></a>
 ### _relocate_project
@@ -4451,7 +4451,7 @@ function _relocate_project(st, name, linked)
 | `linked` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8277)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8286)
 
 <a id="function-function-remember-caret-function-remember-caret-st-src-main-ml-704951458"></a>
 ### _remember_caret
@@ -4467,7 +4467,7 @@ Remember the caret separately for each mounted document.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3226)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3232)
 
 <a id="function-function-remove-fold-at-function-remove-fold-at-folds-source-line-src-main-ml-207729265"></a>
 ### _remove_fold_at
@@ -4484,7 +4484,7 @@ Return the remove fold at the requested location.
 | `source_line` | `dynamic` | — | source_line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8533)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8542)
 
 <a id="function-function-rename-root-function-rename-root-st-src-main-ml-1009232966"></a>
 ### _rename_root
@@ -4498,7 +4498,7 @@ function _rename_root(st)
 | `st` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8353)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8362)
 
 <a id="function-function-rename-tree-item-function-rename-tree-item-st-src-main-ml-1181556206"></a>
 ### _rename_tree_item
@@ -4514,7 +4514,7 @@ Return the rename tree item.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8401)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8410)
 
 <a id="function-function-replace-active-text-function-replace-active-text-st-text-fromhistory-false-src-main-ml-1016870793"></a>
 ### _replace_active_text
@@ -4532,7 +4532,7 @@ Replace active text.
 | `fromHistory` | `dynamic` | <code>false</code> | Restore the caret relative to the unchanged text after it. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7520)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7529)
 
 <a id="function-function-replace-pin-function-replace-pin-st-idx-text-src-main-ml-1591424778"></a>
 ### _replace_pin
@@ -4550,7 +4550,7 @@ Transfer a secondary edit to the tab and refresh the dirty marker.
 | `text` | `dynamic` | — | Normalized document or transcript text. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2860)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2866)
 
 <a id="function-function-request-exit-function-request-exit-st-src-main-ml-75301100"></a>
 ### _request_exit
@@ -4566,7 +4566,7 @@ Request application shutdown after checking unsaved tabs.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9018)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9027)
 
 <a id="function-function-rerun-failed-test-case-function-rerun-failed-test-case-st-src-main-ml-522775700"></a>
 ### _rerun_failed_test_case
@@ -4582,7 +4582,7 @@ Rerun every individual test case that is currently failing.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4268)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4274)
 
 <a id="function-function-reset-compiler-function-reset-compiler-st-src-main-ml-22958510"></a>
 ### _reset_compiler
@@ -4598,7 +4598,7 @@ Reset compiler.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4926)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4932)
 
 <a id="function-function-resolve-function-resolve-root-path-src-main-ml-416104222"></a>
 ### _resolve
@@ -4632,7 +4632,7 @@ Resolve result file.
 | `file` | `dynamic` | — | file value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1720)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1726)
 
 <a id="function-function-restore-session-function-restore-session-st-src-main-ml-961930502"></a>
 ### _restore_session
@@ -4648,7 +4648,7 @@ Restore only files from this workspace, never execute a saved command.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3235)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3241)
 
 <a id="function-function-restore-version-function-restore-version-st-from-history-src-main-ml-1278882091"></a>
 ### _restore_version
@@ -4665,7 +4665,7 @@ Reload a changed file with confirmation, or stage its previous save for review.
 | `from_history` | `dynamic` | — | Read the previous saved version instead of the current disk file. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3299)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3305)
 
 <a id="function-function-reveal-active-file-function-reveal-active-file-st-src-main-ml-299051750"></a>
 ### _reveal_active_file
@@ -4681,7 +4681,7 @@ Reveal the active editor file in the project tree.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7836)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7845)
 
 <a id="function-function-run-function-run-root-src-main-ml-2131536183"></a>
 ### _run
@@ -4697,7 +4697,7 @@ Initialize MiniIDE, open the initial project, and start the message loop.
 | `root` | `dynamic` | — | root value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9930)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9939)
 
 <a id="function-function-run-current-test-file-function-run-current-test-file-st-src-main-ml-37558098"></a>
 ### _run_current_test_file
@@ -4713,7 +4713,7 @@ Run the currently open test file.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4171)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4177)
 
 <a id="function-function-run-next-queued-test-function-run-next-queued-test-st-src-main-ml-724925508"></a>
 ### _run_next_queued_test
@@ -4729,7 +4729,7 @@ Start the next queued individual test case.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4245)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4251)
 
 <a id="function-function-run-pixels-command-function-run-pixels-command-st-action-src-main-ml-200642512"></a>
 ### _run_pixels_command
@@ -4746,7 +4746,7 @@ Run the native MiniPixels project adapter.
 | `action` | `dynamic` | — | MiniPixels command. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3553)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3559)
 
 <a id="function-function-run-project-function-run-project-st-src-main-ml-831703146"></a>
 ### _run_project
@@ -4762,7 +4762,7 @@ Run project.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3868)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3874)
 
 <a id="function-function-run-related-test-file-function-run-related-test-file-st-src-main-ml-2035078646"></a>
 ### _run_related_test_file
@@ -4778,7 +4778,7 @@ Run the first test file related to the currently open source file.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4185)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4191)
 
 <a id="function-function-run-selected-test-case-function-run-selected-test-case-st-src-main-ml-538912838"></a>
 ### _run_selected_test_case
@@ -4794,7 +4794,7 @@ Run the test case selected in the Test Explorer results.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4229)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4235)
 
 <a id="function-function-run-test-case-function-run-test-case-st-file-name-line-no-src-main-ml-296711935"></a>
 ### _run_test_case
@@ -4813,7 +4813,7 @@ Compile and run one selected zero-argument test function in an isolated harness.
 | `line_no` | `dynamic` | — | Source line of the function. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4204)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4210)
 
 <a id="function-function-run-tests-function-run-tests-st-src-main-ml-1674662298"></a>
 ### _run_tests
@@ -4829,7 +4829,7 @@ Run tests.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4153)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4159)
 
 <a id="function-function-safe-identifier-function-safe-identifier-name-src-main-ml-356882274"></a>
 ### _safe_identifier
@@ -4845,7 +4845,7 @@ Return the safe identifier.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8148)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8157)
 
 <a id="function-function-same-nav-location-function-same-nav-location-a-b-src-main-ml-1555975602"></a>
 ### _same_nav_location
@@ -4862,7 +4862,7 @@ Return true when two navigation locations point to the same place.
 | `b` | `dynamic` | — | b value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1747)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1753)
 
 <a id="function-function-same-or-child-path-function-same-or-child-path-parent-child-src-main-ml-906080627"></a>
 ### _same_or_child_path
@@ -4879,7 +4879,7 @@ Return the same or child path.
 | `child` | `dynamic` | — | child value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8125)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8134)
 
 <a id="function-function-save-all-function-save-all-st-src-main-ml-586890774"></a>
 ### _save_all
@@ -4895,7 +4895,7 @@ Save all dirty editable tabs.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3471)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3477)
 
 <a id="function-function-save-all-open-function-save-all-open-st-only-1-src-main-ml-542146373"></a>
 ### _save_all_open
@@ -4912,7 +4912,7 @@ Save all open.
 | `only` | `dynamic` | <code>&#45;1</code> | Tab to save, or -1 for all dirty tabs. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3444)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3450)
 
 <a id="function-function-save-compiler-path-function-save-compiler-path-st-src-main-ml-2706318"></a>
 ### _save_compiler_path
@@ -4928,7 +4928,7 @@ Save compiler path.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2534)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2540)
 
 <a id="function-function-save-config-function-save-config-st-src-main-ml-5561254"></a>
 ### _save_config
@@ -4944,7 +4944,7 @@ Save configuration.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2494)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2500)
 
 <a id="function-function-save-current-function-save-current-st-src-main-ml-1688176070"></a>
 ### _save_current
@@ -4960,7 +4960,7 @@ Save current.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3330)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3336)
 
 <a id="function-function-saved-text-at-function-saved-text-at-st-idx-src-main-ml-28914891"></a>
 ### _saved_text_at
@@ -4993,7 +4993,7 @@ Search current word.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6985)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6994)
 
 <a id="function-function-search-language-help-function-search-language-help-st-query-src-main-ml-404659562"></a>
 ### _search_language_help
@@ -5010,7 +5010,7 @@ Search language help.
 | `query` | `dynamic` | — | query value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5587)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5596)
 
 <a id="function-function-select-build-profile-function-select-build-profile-st-profile-src-main-ml-1223256805"></a>
 ### _select_build_profile
@@ -5027,7 +5027,7 @@ Select build profile.
 | `profile` | `dynamic` | — | profile value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4337)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4343)
 
 <a id="function-function-select-compiler-function-select-compiler-st-src-main-ml-2115275034"></a>
 ### _select_compiler
@@ -5043,7 +5043,7 @@ Select compiler.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4904)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4910)
 
 <a id="function-function-select-completion-prefix-function-select-completion-prefix-editor-prefix-src-main-ml-1467221710"></a>
 ### _select_completion_prefix
@@ -5060,7 +5060,7 @@ Select the current prefix when a fuzzy completion replaces it.
 | `prefix` | `dynamic` | — | prefix value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5973)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5982)
 
 <a id="function-function-select-theme-function-select-theme-st-mode-src-main-ml-1323079537"></a>
 ### _select_theme
@@ -5077,7 +5077,7 @@ Select theme.
 | `mode` | `dynamic` | — | Mode selecting the requested behavior. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2579)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2585)
 
 <a id="function-function-select-tree-item-at-function-select-tree-item-at-st-mx-my-src-main-ml-1889650983"></a>
 ### _select_tree_item_at
@@ -5095,7 +5095,7 @@ Select tree item at.
 | `my` | `dynamic` | — | my value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8893)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8902)
 
 <a id="function-function-select-workspace-compiler-function-select-workspace-compiler-st-kind-src-main-ml-87640796"></a>
 ### _select_workspace_compiler
@@ -5112,7 +5112,7 @@ Select a compiler supplied by the current workspace.
 | `kind` | `dynamic` | — | Native compiler family. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4916)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4922)
 
 <a id="function-function-selected-command-palette-id-function-selected-command-palette-id-visible-ids-selected-src-main-ml-1119301027"></a>
 ### _selected_command_palette_id
@@ -5129,7 +5129,7 @@ Return the selected command ID from a filtered command palette list.
 | `selected` | `dynamic` | — | selected value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6155)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6164)
 
 <a id="function-function-selected-editor-text-function-selected-editor-text-st-src-main-ml-1220796106"></a>
 ### _selected_editor_text
@@ -5145,7 +5145,7 @@ Return the selected editor text.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7281)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7290)
 
 <a id="function-function-selected-project-kind-function-selected-project-kind-kind-combo-src-main-ml-190537982"></a>
 ### _selected_project_kind
@@ -5161,7 +5161,7 @@ Return the selected project kind.
 | `kind_combo` | `dynamic` | — | kind_combo value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4725)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4731)
 
 <a id="function-function-selected-tree-index-function-selected-tree-index-st-src-main-ml-1655432118"></a>
 ### _selected_tree_index
@@ -5177,7 +5177,7 @@ Return the selected tree index.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8045)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8054)
 
 <a id="function-function-semantic-members-function-semantic-members-st-source-cursor-receiver-src-main-ml-717676878"></a>
 ### _semantic_members
@@ -5196,7 +5196,7 @@ Ask the native MiniLang frontend for scoped members of a receiver.
 | `receiver` | `dynamic` | — | Dotted expression before the requested member. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6008)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6017)
 
 <a id="function-function-session-tick-function-session-tick-st-force-discard-src-main-ml-938213677"></a>
 ### _session_tick
@@ -5214,7 +5214,7 @@ Periodically write a private snapshot. Never save a draft into the project.
 | `discard` | `dynamic` | — | Remove recovery drafts when true. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3269)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3275)
 
 <a id="function-function-set-command-palette-selection-function-set-command-palette-selection-command-list-visible-ids-selected-src-main-ml-1583443797"></a>
 ### _set_command_palette_selection
@@ -5232,7 +5232,7 @@ Set the selected command palette row.
 | `selected` | `dynamic` | — | selected value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6177)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6186)
 
 <a id="function-function-set-dirty-from-saved-function-set-dirty-from-saved-st-idx-src-main-ml-536614333"></a>
 ### _set_dirty_from_saved
@@ -5282,7 +5282,7 @@ Refresh the window title with project, active file, and dirty marker.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2333)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2339)
 
 <a id="function-function-settings-button-function-settings-button-parent-font-text-x-y-w-h-control-id-src-main-ml-1280737976"></a>
 ### _settings_button
@@ -5305,7 +5305,7 @@ Return the settings button.
 | `control_id` | `dynamic` | — | Identifier of control. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5083)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5089)
 
 <a id="function-function-settings-combo-id-function-settings-combo-id-parent-font-x-y-w-h-control-id-src-main-ml-1109912017"></a>
 ### _settings_combo_id
@@ -5327,7 +5327,7 @@ Create a settings combo box with fixed choices.
 | `control_id` | `dynamic` | — | Identifier of control. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5070)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5076)
 
 <a id="function-function-settings-edit-function-settings-edit-parent-font-text-x-y-w-h-src-main-ml-924790037"></a>
 ### _settings_edit
@@ -5349,7 +5349,7 @@ Create a standard settings edit control.
 | `h` | `dynamic` | — | h value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5032)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5038)
 
 <a id="function-function-settings-edit-id-function-settings-edit-id-parent-font-text-x-y-w-h-control-id-src-main-ml-1720279534"></a>
 ### _settings_edit_id
@@ -5372,7 +5372,7 @@ Create a settings edit control with a stable command ID.
 | `control_id` | `dynamic` | — | Identifier of control. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5045)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5051)
 
 <a id="function-function-settings-label-function-settings-label-parent-font-text-x-y-w-h-src-main-ml-1054364343"></a>
 ### _settings_label
@@ -5394,7 +5394,7 @@ Create a static label for settings dialogs.
 | `h` | `dynamic` | — | h value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5020)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5026)
 
 <a id="function-function-settings-password-id-function-settings-password-id-parent-font-text-x-y-w-h-control-id-src-main-ml-1393772476"></a>
 ### _settings_password_id
@@ -5417,7 +5417,7 @@ Create a password-style settings edit control for direct API keys.
 | `control_id` | `dynamic` | — | Identifier of control. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5058)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5064)
 
 <a id="function-function-shift-down-function-shift-down-src-main-ml-388012879"></a>
 ### _shift_down
@@ -5429,7 +5429,7 @@ function _shift_down()
 Return the shift down.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7776)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7785)
 
 <a id="function-function-short-symbol-name-function-short-symbol-name-name-src-main-ml-627778598"></a>
 ### _short_symbol_name
@@ -5445,7 +5445,7 @@ Return the short symbol name.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7416)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7425)
 
 <a id="function-function-show-assistant-panel-function-show-assistant-panel-st-src-main-ml-1906043522"></a>
 ### _show_assistant_panel
@@ -5478,7 +5478,7 @@ Show autocomplete popup.
 | `automatic` | `dynamic` | <code>false</code> | Whether typing triggered completion. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5896)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5905)
 
 <a id="function-function-show-bookmarks-function-show-bookmarks-st-src-main-ml-1569385422"></a>
 ### _show_bookmarks
@@ -5494,7 +5494,7 @@ Show all session bookmarks in the result panel.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1849)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1855)
 
 <a id="function-function-show-call-hierarchy-function-show-call-hierarchy-st-src-main-ml-445555762"></a>
 ### _show_call_hierarchy
@@ -5510,7 +5510,7 @@ Show call hierarchy for the current symbol-like word.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7075)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7084)
 
 <a id="function-function-show-code-inspections-function-show-code-inspections-st-src-main-ml-1259593906"></a>
 ### _show_code_inspections
@@ -5526,7 +5526,7 @@ Show code inspections.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6953)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6962)
 
 <a id="function-function-show-config-function-show-config-st-src-main-ml-1958844490"></a>
 ### _show_config
@@ -5542,7 +5542,7 @@ Show configuration.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4982)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4988)
 
 <a id="function-function-show-editor-context-function-show-editor-context-st-mx-my-src-main-ml-191270407"></a>
 ### _show_editor_context
@@ -5560,7 +5560,7 @@ Show editor context.
 | `my` | `dynamic` | — | my value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8935)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8944)
 
 <a id="function-function-show-import-graph-function-show-import-graph-st-src-main-ml-1050117070"></a>
 ### _show_import_graph
@@ -5576,7 +5576,7 @@ Show import graph.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6786)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6795)
 
 <a id="function-function-show-log-context-function-show-log-context-st-mx-my-src-main-ml-979710041"></a>
 ### _show_log_context
@@ -5594,7 +5594,7 @@ Show log context.
 | `my` | `dynamic` | — | my value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8965)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8974)
 
 <a id="function-function-show-outline-function-show-outline-st-src-main-ml-1561230168"></a>
 ### _show_outline
@@ -5610,7 +5610,7 @@ Show outline.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6443)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6452)
 
 <a id="function-function-show-problems-function-show-problems-st-src-main-ml-2033388970"></a>
 ### _show_problems
@@ -5626,7 +5626,7 @@ Show problems.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6886)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6895)
 
 <a id="function-function-show-project-index-function-show-project-index-st-src-main-ml-420009088"></a>
 ### _show_project_index
@@ -5642,7 +5642,7 @@ Show project index.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6825)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6834)
 
 <a id="function-function-show-project-symbols-function-show-project-symbols-st-src-main-ml-1586098206"></a>
 ### _show_project_symbols
@@ -5658,7 +5658,7 @@ Show all project symbols.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6543)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6552)
 
 <a id="function-function-show-project-symbols-query-function-show-project-symbols-query-st-query-src-main-ml-670133024"></a>
 ### _show_project_symbols_query
@@ -5675,7 +5675,7 @@ Show project symbols matching a query.
 | `query` | `dynamic` | — | query value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6512)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6521)
 
 <a id="function-function-show-recent-files-function-show-recent-files-st-src-main-ml-499337446"></a>
 ### _show_recent_files
@@ -5691,7 +5691,7 @@ Show the files currently open in this session.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6334)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6343)
 
 <a id="function-function-show-related-tests-function-show-related-tests-st-src-main-ml-1926171626"></a>
 ### _show_related_tests
@@ -5707,7 +5707,7 @@ Show tests related to the current file.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6755)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6764)
 
 <a id="function-function-show-result-panel-function-show-result-panel-st-mode-title-rows-files-lines-cols-src-main-ml-1473942255"></a>
 ### _show_result_panel
@@ -5745,7 +5745,7 @@ Show symbol info for the current symbol-like word.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7111)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L7120)
 
 <a id="function-function-show-tab-context-function-show-tab-context-st-mx-my-src-main-ml-1023893991"></a>
 ### _show_tab_context
@@ -5763,7 +5763,7 @@ Show tab context.
 | `my` | `dynamic` | — | my value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8872)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8881)
 
 <a id="function-function-show-test-explorer-function-show-test-explorer-st-src-main-ml-1793345884"></a>
 ### _show_test_explorer
@@ -5779,7 +5779,7 @@ Show test explorer.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6723)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6732)
 
 <a id="function-function-show-todos-function-show-todos-st-src-main-ml-579652630"></a>
 ### _show_todos
@@ -5795,7 +5795,7 @@ Show TODO and FIXME items.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6693)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6702)
 
 <a id="function-function-show-top-menu-function-show-top-menu-st-idx-src-main-ml-301257907"></a>
 ### _show_top_menu
@@ -5812,7 +5812,7 @@ Open a native command popup from the MiniGui menu bar.
 | `idx` | `dynamic` | — | Selected menu index. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8862)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8871)
 
 <a id="function-function-show-tree-context-function-show-tree-context-st-mx-my-src-main-ml-439959619"></a>
 ### _show_tree_context
@@ -5830,7 +5830,7 @@ Show tree context.
 | `my` | `dynamic` | — | my value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8908)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8917)
 
 <a id="function-function-show-variables-function-show-variables-st-src-main-ml-500162114"></a>
 ### _show_variables
@@ -5846,7 +5846,7 @@ Show source-level variables, parameters and fields in the current file.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6487)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6496)
 
 <a id="function-function-show-welcome-function-show-welcome-st-src-main-ml-97178664"></a>
 ### _show_welcome
@@ -5862,7 +5862,7 @@ Show welcome.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4871)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4877)
 
 <a id="function-function-show-workspace-health-function-show-workspace-health-st-src-main-ml-1374051326"></a>
 ### _show_workspace_health
@@ -5878,7 +5878,7 @@ Show workspace health.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6644)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L6653)
 
 <a id="function-function-simple-line-numbers-text-function-simple-line-numbers-text-first-visible-count-src-main-ml-1154241615"></a>
 ### _simple_line_numbers_text
@@ -5895,7 +5895,7 @@ Return the simple line numbers text.
 | `count` | `dynamic` | — | Number of items or units to process. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8589)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8598)
 
 <a id="function-function-source-line-to-display-line-function-source-line-to-display-line-text-folds-source-line-src-main-ml-964933066"></a>
 ### _source_line_to_display_line
@@ -5913,7 +5913,7 @@ Map an original source line to its visible editor line.
 | `source_line` | `dynamic` | — | source_line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2134)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2140)
 
 <a id="function-function-stage-edits-function-stage-edits-st-patches-summary-keep-active-src-main-ml-98781416"></a>
 ### _stage_edits
@@ -5932,7 +5932,7 @@ Apply a confirmed batch to undoable editor buffers after validating the entire s
 | `keep_active` | `dynamic` | — | Restore the original active tab when true. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5789)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5798)
 
 <a id="function-function-start-compile-job-function-start-compile-job-st-mode-src-main-ml-588347787"></a>
 ### _start_compile_job
@@ -5949,7 +5949,7 @@ Start compile job.
 | `mode` | `dynamic` | — | Mode selecting the requested behavior. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3692)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3698)
 
 <a id="function-function-start-current-test-compile-job-function-start-current-test-compile-job-st-test-file-src-main-ml-1621032623"></a>
 ### _start_current_test_compile_job
@@ -5966,7 +5966,7 @@ Start compiling the current test file.
 | `test_file` | `dynamic` | — | test_file value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3814)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3820)
 
 <a id="function-function-start-integration-job-function-start-integration-job-st-mode-tool-args-src-main-ml-1399535302"></a>
 ### _start_integration_job
@@ -5985,7 +5985,7 @@ Start a background integration command with captured output.
 | `args` | `dynamic` | — | Quoted argument tail. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3516)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3522)
 
 <a id="function-function-start-related-test-compile-job-function-start-related-test-compile-job-st-test-file-src-main-ml-1627473399"></a>
 ### _start_related_test_compile_job
@@ -6002,7 +6002,7 @@ Start compiling a related test file.
 | `test_file` | `dynamic` | — | test_file value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3821)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3827)
 
 <a id="function-function-start-run-job-function-start-run-job-st-src-main-ml-1996813534"></a>
 ### _start_run_job
@@ -6018,7 +6018,7 @@ Start run job.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3758)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3764)
 
 <a id="function-function-start-run-job-with-prefix-function-start-run-job-with-prefix-st-prefix-src-main-ml-1410858130"></a>
 ### _start_run_job_with_prefix
@@ -6035,7 +6035,7 @@ Start run job, optionally keeping a previous compile log above live program outp
 | `prefix` | `dynamic` | — | prefix value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3736)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3742)
 
 <a id="function-function-start-test-compile-job-function-start-test-compile-job-st-src-main-ml-521785102"></a>
 ### _start_test_compile_job
@@ -6051,7 +6051,7 @@ Start test compile job.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3764)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3770)
 
 <a id="function-function-start-test-file-compile-job-function-start-test-file-compile-job-st-test-file-mode-label-src-main-ml-826145728"></a>
 ### _start_test_file_compile_job
@@ -6070,7 +6070,7 @@ Start compiling a specific test file.
 | `label` | `dynamic` | — | label value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3789)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3795)
 
 <a id="function-function-start-test-run-job-function-start-test-run-job-st-src-main-ml-1079048694"></a>
 ### _start_test_run_job
@@ -6086,7 +6086,7 @@ Start test run job.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3849)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3855)
 
 <a id="function-function-start-test-run-job-with-prefix-function-start-test-run-job-with-prefix-st-prefix-src-main-ml-790358222"></a>
 ### _start_test_run_job_with_prefix
@@ -6103,7 +6103,7 @@ Start test run job, optionally keeping a previous test compile log above live te
 | `prefix` | `dynamic` | — | prefix value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3828)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3834)
 
 <a id="function-function-stop-build-job-function-stop-build-job-st-src-main-ml-2060677274"></a>
 ### _stop_build_job
@@ -6119,7 +6119,7 @@ Stop build job.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4307)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4313)
 
 <a id="function-function-strip-cr-function-strip-cr-line-src-main-ml-1460663231"></a>
 ### _strip_cr
@@ -6135,7 +6135,7 @@ Remove carriage returns from editor or log text.
 | `line` | `dynamic` | — | line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2227)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2233)
 
 <a id="function-function-sync-active-tab-function-sync-active-tab-st-src-main-ml-1351469566"></a>
 ### _sync_active_tab
@@ -6151,7 +6151,7 @@ Synchronize active tab.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2871)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2877)
 
 <a id="function-function-sync-line-numbers-function-sync-line-numbers-st-first-src-main-ml-581795408"></a>
 ### _sync_line_numbers
@@ -6168,7 +6168,7 @@ Synchronize line numbers.
 | `first` | `dynamic` | — | Zero-based top row. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8647)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8656)
 
 <a id="function-function-sync-pin-function-sync-pin-st-src-main-ml-513231710"></a>
 ### _sync_pin
@@ -6184,7 +6184,7 @@ Keep the right editor in the same undo, save and recovery model as other tabs.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2847)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2853)
 
 <a id="function-function-tab-at-function-tab-at-st-mx-my-src-main-ml-841649383"></a>
 ### _tab_at
@@ -6202,7 +6202,7 @@ Return the tab at the requested location.
 | `my` | `dynamic` | — | my value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8821)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8830)
 
 <a id="function-function-tab-label-function-tab-label-st-idx-src-main-ml-736461399"></a>
 ### _tab_label
@@ -6219,7 +6219,7 @@ Send the label operation to a tab control.
 | `idx` | `dynamic` | — | idx value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2816)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2822)
 
 <a id="function-function-test-file-source-function-test-file-source-path-src-main-ml-581848130"></a>
 ### _test_file_source
@@ -6235,7 +6235,7 @@ Return the test file source.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8169)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8178)
 
 <a id="function-function-toggle-bookmark-function-toggle-bookmark-st-src-main-ml-2118430486"></a>
 ### _toggle_bookmark
@@ -6251,7 +6251,7 @@ Toggle a bookmark at the current editor line.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1824)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L1830)
 
 <a id="function-function-toggle-fold-at-caret-function-toggle-fold-at-caret-st-src-main-ml-132541872"></a>
 ### _toggle_fold_at_caret
@@ -6267,7 +6267,7 @@ Toggle fold at the caret.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8555)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8564)
 
 <a id="function-function-toggle-fold-from-y-function-toggle-fold-from-y-st-my-src-main-ml-1984466220"></a>
 ### _toggle_fold_from_y
@@ -6284,7 +6284,7 @@ Toggle fold from the y.
 | `my` | `dynamic` | — | my value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8566)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8575)
 
 <a id="function-function-toggle-fold-line-function-toggle-fold-line-st-source-line-src-main-ml-1125220762"></a>
 ### _toggle_fold_line
@@ -6301,7 +6301,7 @@ Toggle fold line.
 | `source_line` | `dynamic` | — | source_line value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8549)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8558)
 
 <a id="function-function-toggle-keep-going-function-toggle-keep-going-st-src-main-ml-444939158"></a>
 ### _toggle_keep_going
@@ -6317,7 +6317,7 @@ Toggle keep going.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4942)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4948)
 
 <a id="function-function-toggle-max-errors-function-toggle-max-errors-st-src-main-ml-1496391742"></a>
 ### _toggle_max_errors
@@ -6333,7 +6333,7 @@ Toggle max errors.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4962)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4968)
 
 <a id="function-function-toggle-subsystem-function-toggle-subsystem-st-src-main-ml-1796767288"></a>
 ### _toggle_subsystem
@@ -6349,7 +6349,7 @@ Toggle subsystem.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4950)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L4956)
 
 <a id="function-function-tree-handle-index-function-tree-handle-index-st-handle-src-main-ml-1076516332"></a>
 ### _tree_handle_index
@@ -6366,7 +6366,7 @@ Send the handle index operation to a tree-view control.
 | `handle` | `dynamic` | — | Native or runtime handle used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3153)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3159)
 
 <a id="function-function-tree-icon-function-tree-icon-path-is-dir-src-main-ml-989646790"></a>
 ### _tree_icon
@@ -6383,7 +6383,7 @@ Send the icon operation to a tree-view control.
 | `is_dir` | `dynamic` | — | is_dir value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3166)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3172)
 
 <a id="function-function-tree-target-dir-function-tree-target-dir-st-src-main-ml-367805610"></a>
 ### _tree_target_dir
@@ -6399,7 +6399,7 @@ Send the target directory operation to a tree-view control.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8056)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8065)
 
 <a id="function-function-unfold-all-function-unfold-all-st-src-main-ml-578469848"></a>
 ### _unfold_all
@@ -6415,7 +6415,7 @@ Return the unfold all.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8526)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8535)
 
 <a id="function-function-unique-file-path-function-unique-file-path-dir-stem-ext-src-main-ml-283577682"></a>
 ### _unique_file_path
@@ -6433,7 +6433,7 @@ Return the unique file path.
 | `ext` | `dynamic` | — | ext value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8083)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8092)
 
 <a id="function-function-unique-named-path-function-unique-named-path-dir-name-src-main-ml-1357012997"></a>
 ### _unique_named_path
@@ -6450,7 +6450,7 @@ Return the unique named path.
 | `name` | `dynamic` | — | Name of the affected item. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8098)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8107)
 
 <a id="function-function-update-console-function-update-console-st-value-src-main-ml-109694541"></a>
 ### _update_console
@@ -6484,7 +6484,7 @@ Update cursor for mouse.
 | `msg` | `dynamic` | — | msg value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9482)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9491)
 
 <a id="function-function-update-editor-aux-function-update-editor-aux-st-src-main-ml-637552906"></a>
 ### _update_editor_aux
@@ -6500,7 +6500,7 @@ Update editor aux.
 | `st` | `dynamic` | — | st value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8775)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8784)
 
 <a id="function-function-update-live-diagnostics-function-update-live-diagnostics-st-now-src-main-ml-766187670"></a>
 ### _update_live_diagnostics
@@ -6517,7 +6517,7 @@ Refresh cached active-file live diagnostics after editor idle.
 | `now` | `dynamic` | — | now value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8758)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L8767)
 
 <a id="function-function-view-minidoc-function-view-minidoc-st-src-main-ml-767372302"></a>
 ### _view_minidoc
@@ -6533,7 +6533,7 @@ Open fresh generated documentation, regenerating it after source changes.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3669)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3675)
 
 <a id="function-function-visible-rows-function-visible-rows-st-src-main-ml-1793422228"></a>
 ### _visible_rows
@@ -6547,7 +6547,7 @@ function _visible_rows(st)
 | `st` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2326)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2332)
 
 <a id="function-function-visible-text-from-source-function-visible-text-from-source-text-folds-src-main-ml-1353164778"></a>
 ### _visible_text_from_source
@@ -6564,7 +6564,7 @@ Return source text with folded line ranges collapsed.
 | `folds` | `dynamic` | — | folds value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2085)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2091)
 
 <a id="function-function-word-at-pos-function-word-at-pos-text-pos-src-main-ml-772395396"></a>
 ### _word_at_pos
@@ -6581,7 +6581,7 @@ Return the word at position.
 | `pos` | `dynamic` | — | pos value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5703)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5712)
 
 <a id="function-function-word-prefix-before-function-word-prefix-before-text-pos-src-main-ml-386316244"></a>
 ### _word_prefix_before
@@ -6598,7 +6598,7 @@ Return the word prefix before.
 | `pos` | `dynamic` | — | pos value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5686)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L5695)
 
 <a id="global-global-workspace-workspace-src-main-ml-206424481"></a>
 ### _workspace
@@ -6610,7 +6610,7 @@ _workspace
 One workspace is attached to each running IDE instance.
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3220)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3226)
 
 <a id="function-function-write-active-editor-function-write-active-editor-st-text-src-main-ml-237693171"></a>
 ### _write_active_editor
@@ -6627,7 +6627,7 @@ Write active editor.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2215)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2221)
 
 <a id="function-function-write-debug-breakpoints-function-write-debug-breakpoints-st-src-main-ml-2090758982"></a>
 ### _write_debug_breakpoints
@@ -6643,7 +6643,7 @@ Persist source breakpoints for the instrumented child process.
 | `st` | `dynamic` | — | Current IDE state. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3946)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3952)
 
 <a id="function-function-write-editor-function-write-editor-st-text-src-main-ml-233319079"></a>
 ### _write_editor
@@ -6660,7 +6660,7 @@ Write text to the active editor control without changing tab metadata.
 | `text` | `dynamic` | — | Text consumed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2162)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2168)
 
 <a id="function-function-write-markdown-active-editor-function-write-markdown-active-editor-st-text-preserve-view-src-main-ml-1189793531"></a>
 ### _write_markdown_active_editor
@@ -6678,7 +6678,7 @@ Activate and populate the cached view for the current Markdown tab.
 | `preserve_view` | `dynamic` | — | preserve_view value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2177)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L2183)
 
 - [AppState](Type-appstate-1337352337.md) — struct
 - [CompileSettingsControls](Type-compilesettingscontrols-1542950461.md) — struct
@@ -8932,7 +8932,7 @@ const ID_RELOAD_DISK = 1442
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3221)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3227)
 
 <a id="constant-constant-id-rename-cancel-const-id-rename-cancel-1533-src-main-ml-1621810512"></a>
 ### ID_RENAME_CANCEL
@@ -8978,7 +8978,7 @@ const ID_RESTORE_PREVIOUS = 1443
 ```
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3222)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L3228)
 
 <a id="constant-constant-id-result-list-const-id-result-list-1090-src-main-ml-1049555986"></a>
 ### ID_RESULT_LIST
@@ -9258,7 +9258,7 @@ Run the program entry point.
 | `args` | `dynamic` | — | Command-line or caller-supplied arguments. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L9995)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/main.ml#L10004)
 
 <a id="constant-constant-max-tabs-const-max-tabs-32-src-main-ml-1346607269"></a>
 ### MAX_TABS

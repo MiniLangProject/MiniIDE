@@ -53,9 +53,15 @@ end struct
 /// @param value Value consumed or transformed by the operation.
 function normalize_provider(value)
   value = s.toLowerAscii(s.trim(value))
+  if value == "minillm-vulkan" then return "minillm-vulkan" end if
   if value == "minillm" or value == "local" then return "minillm" end if
   if value == "openai-compatible" or value == "compatible" then return "openai-compatible" end if
   return "openai"
+end function
+
+/// @internal
+function is_local(provider)
+  return provider == "minillm" or provider == "minillm-vulkan"
 end function
 
 /// Normalize API-key source names accepted by the settings dialog and config file.

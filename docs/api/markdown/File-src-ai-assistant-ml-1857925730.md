@@ -34,7 +34,7 @@ Return active file metadata plus a bounded source excerpt.
 | `open_texts` | `dynamic` | — | open_texts value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L155)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L161)
 
 <a id="function-function-ai-assistant-allowed-function-allowed-root-path-src-ai-assistant-ml-874435882"></a>
 ### allowed
@@ -49,7 +49,7 @@ function allowed(root, path)
 | `path` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L120)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L126)
 
 - [ai.assistant.AssistantConfig](Type-ai-assistant-assistantconfig-1459215933.md) — struct
 <a id="function-function-ai-assistant-build-log-text-function-build-log-text-log-text-src-ai-assistant-ml-1963398539"></a>
@@ -66,7 +66,7 @@ Return the latest build/run log for assistant diagnostics.
 | `log_text` | `dynamic` | — | log_text value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L218)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L224)
 
 <a id="function-function-ai-assistant-excerpt-function-excerpt-text-limit-src-ai-assistant-ml-1565308137"></a>
 ### excerpt
@@ -83,7 +83,7 @@ Return text capped to a prompt-safe excerpt.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L80)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L86)
 
 <a id="function-function-ai-assistant-help-text-function-help-text-project-root-compiler-path-src-ai-assistant-ml-1284702302"></a>
 ### help_text
@@ -100,7 +100,21 @@ Return MiniLang reference availability for assistant tooling.
 | `compiler_path` | `dynamic` | — | Path associated with compiler. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L210)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L216)
+
+<a id="function-function-ai-assistant-is-local-function-is-local-provider-src-ai-assistant-ml-1104890792"></a>
+### is_local
+
+```ml
+function is_local(provider)
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `provider` | `dynamic` | — |  |
+
+
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L63)
 
 <a id="function-function-ai-assistant-normalize-api-key-mode-function-normalize-api-key-mode-value-src-ai-assistant-ml-1127170026"></a>
 ### normalize_api_key_mode
@@ -116,7 +130,7 @@ Normalize API-key source names accepted by the settings dialog and config file.
 | `value` | `dynamic` | — | Value consumed or transformed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L63)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L69)
 
 <a id="function-function-ai-assistant-normalize-provider-function-normalize-provider-value-src-ai-assistant-ml-1404899358"></a>
 ### normalize_provider
@@ -148,7 +162,7 @@ Normalize tool modes accepted by config and the settings dialog.
 | `value` | `dynamic` | — | Value consumed or transformed by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L71)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L77)
 
 <a id="function-function-ai-assistant-open-tab-contents-text-function-open-tab-contents-text-root-open-files-open-texts-limit-each-src-ai-assistant-ml-236167525"></a>
 ### open_tab_contents_text
@@ -167,7 +181,7 @@ Return bounded source excerpts for all open editor tabs.
 | `limit_each` | `dynamic` | — | limit_each value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L174)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L180)
 
 <a id="function-function-ai-assistant-open-tabs-text-function-open-tabs-text-root-open-files-open-dirty-active-tab-src-ai-assistant-ml-536387148"></a>
 ### open_tabs_text
@@ -186,7 +200,7 @@ Return open tabs in the compact form sent to assistant tooling.
 | `active_tab` | `dynamic` | — | active_tab value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L136)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L142)
 
 <a id="function-function-ai-assistant-project-files-text-function-project-files-text-root-project-files-limit-src-ai-assistant-ml-1639852307"></a>
 ### project_files_text
@@ -204,7 +218,7 @@ Return a bounded project-file index for assistant tooling.
 | `limit` | `dynamic` | — | limit value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L190)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L196)
 
 <a id="function-function-ai-assistant-relative-path-function-relative-path-root-path-src-ai-assistant-ml-1614722766"></a>
 ### relative_path
@@ -221,7 +235,7 @@ Return a path relative to the project root when possible.
 | `path` | `dynamic` | — | Path of the file or directory used by the operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L90)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L96)
 
 <a id="function-function-ai-assistant-resolve-function-resolve-root-path-src-ai-assistant-ml-1051293730"></a>
 ### resolve
@@ -236,7 +250,7 @@ function resolve(root, path)
 | `path` | `dynamic` | — |  |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L103)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L109)
 
 <a id="function-function-ai-assistant-tool-context-function-tool-context-project-value-compiler-path-config-current-file-open-files-open-dirty-active-tab-open-texts-latest-build-log-src-ai-assistant-ml-176518748"></a>
 ### tool_context
@@ -260,4 +274,4 @@ Assemble the local assistant context from IDE state snapshots.
 | `latest_build_log` | `dynamic` | — | latest_build_log value consumed by this operation. |
 
 
-[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L234)
+[View source](https://github.com/MiniLangProject/MiniIDE/blob/main/src/ai/assistant.ml#L240)

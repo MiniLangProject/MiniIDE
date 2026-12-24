@@ -8,6 +8,8 @@ import std.string as s
 function main(args)
   root = args[0]
   if assistant.normalize_provider("MiniLLM") != "minillm" then return 1 end if
+  if not assistant.is_local(assistant.normalize_provider("MiniLLM-Vulkan")) then return 11 end if
+  if not assistant.is_local("minillm") or assistant.is_local("openai-compatible") then return 12 end if
   if assistant.normalize_tool_mode("unknown") != "read-only" then return 2 end if
   for each name in ["../outside.ml","..\\outside.ml","/root.ml","C:\\other.ml",".miniide.cfg",".env",".git/config.ml","file.ml:ads.ml","hidden/.secret.txt","data.bin"]
     if assistant.resolve(root,name) != "" then return 3 end if

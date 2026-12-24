@@ -14,6 +14,7 @@
 - [`ai.assistant.build_log_text`](File-src-ai-assistant-ml-1857925730.md#function-function-ai-assistant-build-log-text-function-build-log-text-log-text-src-ai-assistant-ml-1963398539) — function
 - [`ai.assistant.excerpt`](File-src-ai-assistant-ml-1857925730.md#function-function-ai-assistant-excerpt-function-excerpt-text-limit-src-ai-assistant-ml-1565308137) — function
 - [`ai.assistant.help_text`](File-src-ai-assistant-ml-1857925730.md#function-function-ai-assistant-help-text-function-help-text-project-root-compiler-path-src-ai-assistant-ml-1284702302) — function
+- [`ai.assistant.is_local`](File-src-ai-assistant-ml-1857925730.md#function-function-ai-assistant-is-local-function-is-local-provider-src-ai-assistant-ml-1104890792) — function
 - [`ai.assistant.normalize_api_key_mode`](File-src-ai-assistant-ml-1857925730.md#function-function-ai-assistant-normalize-api-key-mode-function-normalize-api-key-mode-value-src-ai-assistant-ml-1127170026) — function
 - [`ai.assistant.normalize_provider`](File-src-ai-assistant-ml-1857925730.md#function-function-ai-assistant-normalize-provider-function-normalize-provider-value-src-ai-assistant-ml-1404899358) — function
 - [`ai.assistant.normalize_tool_mode`](File-src-ai-assistant-ml-1857925730.md#function-function-ai-assistant-normalize-tool-mode-function-normalize-tool-mode-value-src-ai-assistant-ml-2031531210) — function

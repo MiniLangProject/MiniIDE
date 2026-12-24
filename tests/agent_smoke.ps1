@@ -1,5 +1,50 @@
 # SPDX-License-Identifier: Apache-2.0
-# Runs only against a generated project and a loopback Chat Completions server.
+# Both fixtures operate on the disposable project created by Test-UiBuildSmoke.
+function Test-VulkanChat($hwnd,$p,$projectRoot,$model) {
+  [MiniIdeUiSmoke]::PostMessage($hwnd,273,1080,0) | Out-Null
+  for ($i=0; $i -lt 100; $i++) {
+    $dlg = [MiniIdeUiSmoke]::TopWindowsForPid($p.Id) | Where-Object {
+      [MiniIdeUiSmoke]::Text($_) -eq 'AI Assistant Settings'
+    } | Select-Object -First 1
+    if ($dlg -and [MiniIdeUiSmoke]::GetDlgItem($dlg,1600) -ne 0) { break }
+    Start-Sleep -Milliseconds 50
+  }
+  Assert-True ($i -lt 100) 'Missing assistant settings dialog.'
+  $combo = [MiniIdeUiSmoke]::GetDlgItem($dlg,1591)
+  Assert-True ([MiniIdeUiSmoke]::SendMessage($combo,334,3,0).ToInt64() -eq 3) 'Vulkan option missing.'
+  [MiniIdeUiSmoke]::SendMessageText([MiniIdeUiSmoke]::GetDlgItem($dlg,1594),12,0,[Text.StringBuilder]::new($model)) | Out-Null
+  [MiniIdeUiSmoke]::PostMessage($dlg,273,1596,0) | Out-Null
+  [MiniIdeUiSmoke]::PostMessage($dlg,273,1600,0) | Out-Null
+  for ($i=0; $i -lt 100; $i++) {
+    Start-Sleep -Milliseconds 50
+    $cfg = Get-Content -LiteralPath (Join-Path $projectRoot '.miniide.cfg') -Raw
+    if ($cfg -and $cfg.Contains('ai.provider=minillm-vulkan') -and $cfg.Contains("ai.model=$model") -and $cfg.Contains('ai.enabled=true')) { break }
+  }
+  Assert-True ($i -lt 100) 'Failed to save the Vulkan model.'
+  [MiniIdeUiSmoke]::PostMessage($hwnd,273,1135,0) | Out-Null
+  $prompt = 'What is two plus two? Reply only with the number. Do not call tools.'
+  [MiniIdeUiSmoke]::SendMessageText([MiniIdeUiSmoke]::GetDlgItem($hwnd,1077),12,0,[Text.StringBuilder]::new($prompt)) | Out-Null
+  $timer = [Diagnostics.Stopwatch]::StartNew()
+  [MiniIdeUiSmoke]::PostMessage($hwnd,273,1078,0) | Out-Null
+  $first = 0
+  $send = [MiniIdeUiSmoke]::GetDlgItem($hwnd,1078)
+  while ($timer.Elapsed.TotalSeconds -lt 150 -and !$p.HasExited) {
+    Start-Sleep -Milliseconds 80
+    $text = ''
+    foreach ($child in [MiniIdeUiSmoke]::Children($hwnd)) {
+      if ([MiniIdeUiSmoke]::ClassName($child) -notlike 'RICHEDIT*') {continue}
+      $buf = [Text.StringBuilder]::new(8192)
+      [MiniIdeUiSmoke]::SendMessageText($child,13,8192,$buf) | Out-Null
+      if ($buf.ToString().Contains($prompt) -or $buf.ToString().Contains('MiniLLM:')) { $text = $buf.ToString(); break }
+    }
+    if (!$first -and $text -match 'MiniLLM:\s+\S' -and $text.Contains('Inference:')) { $first = $timer.ElapsedMilliseconds }
+    if ($text -and [MiniIdeUiSmoke]::Text($send) -eq 'Send') { break }
+  }
+  Write-Host "[agent] First visible reply after $first ms. $text"
+  Assert-True ($text -match 'Inference:\s+Vulkan.+\(vulkan-' -and $first -gt 0) 'No Vulkan inference result.'
+  Assert-True ($text -match 'MiniLLM:\s+4\b') 'Unexpected model answer to the arithmetic prompt.'
+}
+
 function Start-AgentFixture($projectRoot) {
   $server = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
   $server.Start()
